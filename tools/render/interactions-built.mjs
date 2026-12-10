@@ -26,7 +26,10 @@
  *   Assistant's theme as Home Assistant applies it: Fluvy's on the Fluvy theme, the other theme's (or Home Assistant's
  *   first colour) once it leaves, though Home Assistant wrote them while Fluvy's sheet was still on;
  * - a view Home Assistant themed with the theme named Fluvy before the bundle arrived (Linen's colours written on it)
- *   wears the house's palette, light and dark, and one in another theme keeps its own (#72).
+ *   wears the house's palette, light and dark, and one in another theme keeps its own (#72);
+ * - Inter's faces are fetched for what a page draws: a Russian page fetches the Cyrillic, an English page with no
+ *   italic text its upright Latin face alone (a card's `i` dots included), and italic text, in the page or in a shadow
+ *   root, fetches the italic and is drawn in it.
  *
  *   node interactions-built.mjs        (`pnpm visual` runs it with the suites)
  */
@@ -47,6 +50,8 @@ const manifest = await readJson(join(FRONTEND, 'manifest.json')).catch(() => {
   console.error(`${FRONTEND}: no build (run pnpm build)`);
   process.exit(1);
 });
+/** A face's file in the build, by its name in `packages/fonts/files`. */
+const FONT = (file) => `fonts/${file}`;
 /** A chunk's file by its name (`chunks/wall-<hash>.js`). */
 const chunk = (name) =>
   Object.keys(manifest.files).find((file) =>
@@ -474,15 +479,13 @@ function haStandIns(pencil) {
   const worn = await tab.evaluate(() => window.exercise());
   const fetchedFonts = await fonts();
   check(
-    'the Fluvy theme: the page fetches Inter, both faces',
-    ['inter-variable.woff2', 'inter-italic-variable.woff2'].every((file) =>
-      fetchedFonts.some((name) => name.endsWith(`/fonts/${file}`)),
-    ),
+    'the Fluvy theme: the page fetches Inter’s upright face',
+    fetchedFonts.some((name) => name.endsWith(`/${FONT('inter-variable.woff2')}`)),
     fetchedFonts.join(', '),
   );
   check(
-    'the Fluvy theme: …and not its Cyrillic, which no letter on an English page asks for',
-    !fetchedFonts.some((name) => name.includes('cyrillic')),
+    'the Fluvy theme: …and neither its italic nor its Cyrillic, which no text on an English page asks for',
+    fetchedFonts.length === 1,
     fetchedFonts.join(', '),
   );
   check(
@@ -816,6 +819,122 @@ function applyTheme([name, css]) {
     'ru: every Cyrillic letter on it is drawn in Inter',
     holders.length > 0 && [...faces].join() === 'Inter',
     `${holders.length} texts · ${[...faces].join(', ')}`,
+  );
+  await tab.close();
+}
+
+{
+  // an English page on the Fluvy theme: Inter's italic is fetched for italic text alone, and draws it as Inter's italic
+  // (neither a slant the browser makes of the upright face nor another face)
+  const tab = await browser.newPage();
+  await tab.addInitScript(standIn);
+  await tab.goto(`${BASE}/lovelace/home?lang=en`);
+  await tab.waitForFunction(() => Boolean(window.__fluvy), null, { timeout: 15000 });
+  await tab.evaluate(() => {
+    const style = document.documentElement.style;
+    style.setProperty('--fluvy-theme', '1');
+    style.setProperty('--ha-font-family-body', 'Inter, sans-serif');
+  });
+  /** Inter's Latin faces in the page, and the font files it fetched. */
+  const state = () =>
+    tab.evaluate(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await document.fonts.ready;
+      return {
+        latin: [...document.fonts]
+          .filter((face) => face.family === 'Inter' && !face.unicodeRange.includes('U+400'))
+          .map((face) => `${face.style} ${face.status}`)
+          .join(),
+        files: performance
+          .getEntriesByType('resource')
+          .map((entry) => entry.name)
+          .filter((name) => name.includes('/fonts/')),
+      };
+    });
+  // a page of ours with no italic text: a card whose dots are `i` elements, and Home Assistant's upright words
+  const dots = await tab.evaluate(async () => {
+    const hass = window.standInHass('en');
+    hass.states['person.ada'] = {
+      entity_id: 'person.ada',
+      state: 'home',
+      attributes: { friendly_name: 'Ada' },
+      last_changed: '2026-10-17T06:00:00Z',
+      last_updated: '2026-10-17T06:00:00Z',
+      context: { id: '', parent_id: null, user_id: null },
+    };
+    const card = document.createElement('fluvy-people-card');
+    card.setConfig({ type: 'custom:fluvy-people-card', entities: ['person.ada'] });
+    card.hass = hass;
+    const words = Object.assign(document.createElement('p'), {
+      id: 'upright',
+      textContent: 'Living room lights',
+    });
+    words.style.fontFamily = 'var(--ha-font-family-body)';
+    document.body.replaceChildren(card, words);
+    await card.updateComplete;
+    return card.shadowRoot.querySelectorAll('i').length;
+  });
+  const plain = await state();
+  check(
+    'en: a page with no italic text fetches Inter’s upright face alone, its italic left out',
+    dots > 0 &&
+      plain.latin === 'normal loaded,italic unloaded' &&
+      plain.files.length === 1 &&
+      plain.files[0].endsWith(`/${FONT('inter-variable.woff2')}`),
+    `${dots} dots · ${plain.latin} · ${plain.files.join(', ')}`,
+  );
+  // italic text as Home Assistant draws it here and there: an emphasis in the page, a style in a shadow root
+  await tab.evaluate(() => {
+    const emphasis = Object.assign(document.createElement('em'), {
+      id: 'emphasis',
+      textContent: 'Last triggered by a person',
+    });
+    emphasis.style.fontFamily = 'var(--ha-font-family-body)';
+    const host = Object.assign(document.createElement('div'), { id: 'host' });
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      '<span style="font-family: var(--ha-font-family-body); font-style: italic">No changes yet</span>';
+    document.body.append(emphasis, host);
+  });
+  const italic = await state();
+  check(
+    'en: italic text fetches Inter’s italic, the moment it is laid out',
+    italic.latin === 'normal loaded,italic loaded' &&
+      italic.files.some((name) => name.endsWith(`/${FONT('inter-italic-variable.woff2')}`)) &&
+      !italic.files.some((name) => name.includes('cyrillic')),
+    `${italic.latin} · ${italic.files.join(', ')}`,
+  );
+  // the face the browser drew each text in, as it reports it for the text's element
+  const cdp = await tab.context().newCDPSession(tab);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+  /** The faces drawn in the element a selector finds, through the shadow roots: `family/PostScript name`. */
+  const drawn = async (selector, within) => {
+    let scope = root.nodeId;
+    if (within) {
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: scope, selector: within });
+      const { node } = await cdp.send('DOM.describeNode', { nodeId, depth: 1, pierce: true });
+      scope = (
+        await cdp.send('DOM.pushNodesByBackendIdsToFrontend', {
+          backendNodeIds: [node.shadowRoots[0].backendNodeId],
+        })
+      ).nodeIds[0];
+    }
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: scope, selector });
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+    return fonts.map((font) => `${font.familyName}/${font.postScriptName}`).join();
+  };
+  const faces = {
+    upright: await drawn('#upright'),
+    emphasis: await drawn('#emphasis'),
+    shadow: await drawn('span', '#host'),
+  };
+  check(
+    'en: italic text, in the page and in a shadow root, is drawn in Inter’s italic; upright text in its upright face',
+    faces.upright === 'Inter/Inter-Regular' &&
+      faces.emphasis === 'Inter/Inter-Italic' &&
+      faces.shadow === 'Inter/Inter-Italic',
+    JSON.stringify(faces),
   );
   await tab.close();
 }

@@ -16,8 +16,10 @@ The subset covers Latin, Latin Extended-A (the letters of Polish, Czech, Slovak,
 Belarusian's, Bulgarian's, Serbian's, and №) is a file of its own beside each, registered with its `unicode-range`:
 a page fetches it only when it draws a Cyrillic letter, and the Latin files, their letters and their widths are as
 they were. The bundle registers the faces itself with the `FontFace` API (a Home Assistant theme cannot carry
-`@font-face`), the Latin ones for every other character so the two never claim one letter; `fonts.css` is for pages
-that load them as a stylesheet (the design lab, the playground).
+`@font-face`), the Latin ones for every other character so the two never claim one letter. It fetches the upright
+Latin face as Fluvy comes into use; an italic one only where a page draws italic text (Fluvy's own text never is, Home
+Assistant's is here and there), the Latin italic joining the page with the upright face so the browser never takes
+it for upright text. `fonts.css` is for pages that load them as a stylesheet (the design lab, the playground).
 
 ## Regenerating
 

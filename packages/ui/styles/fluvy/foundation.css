@@ -40,6 +40,13 @@
   list-style: none;
 }
 
+/* an `i` here is a shape (a dot, a swatch, a cursor), never words: upright, it asks the browser for no italic face (a
+   browser fetches the face of an element's style even where it holds no letter, and Inter's italic is fetched only
+   where a page draws italic text) */
+.fv-frame i {
+  font-style: normal;
+}
+
 /* Japanese wraps between its phrases, never inside a word (追|加), where the browser knows them (Chromium 119+; the
    rest keep their own breaks). Home Assistant writes its language on <html>; every other language is left as it is:
    Chinese wraps between any two characters, as it is set. */

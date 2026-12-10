@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { afterAll, describe, expect, it } from 'vitest';
 import { THEME_SENTINEL } from '@fluvy/tokens/config';
-import { FACES_ADDED } from '../fonts.js';
+import { addFonts, FACES_ADDED } from '../fonts.js';
 import { startLook } from '../look/start.js';
 
 /*
  * Inter is registered by the look once Fluvy is in use on the page, never before: a page on another theme asks for
  * no face of ours, and the moment Home Assistant applies the Fluvy theme (its sentinel inline on <html>) every face is
- * registered, once. The Latin faces are fetched then; the Cyrillic ones are the page's to fetch when it draws a
- * Cyrillic letter, the browser reading their range.
+ * registered, once. The upright Latin face is fetched then; the others are the page's to fetch when it draws a letter
+ * in their range and style (italic text, a Cyrillic letter), the browser reading both. The Latin italic joins the page
+ * with the upright face: alone in it, the browser would draw upright text in it.
  */
 
 /** The faces the page asked for, as `FontFace` stood in: their family and source, their load answered at once. */
@@ -21,7 +22,7 @@ class FakeFace {
   constructor(
     family: string,
     readonly source: string,
-    readonly descriptors: { readonly unicodeRange: string },
+    readonly descriptors: { readonly style: string; readonly unicodeRange: string },
   ) {
     asked.push(`${family}: ${source}`);
   }
@@ -71,19 +72,27 @@ describe('the look registers Inter', () => {
       ),
     ]);
     expect(added).toHaveLength(4);
-    // the two loaded first say so as they are added; the two on demand are the page's own to load
-    expect(said).toEqual([FACES_ADDED, FACES_ADDED]);
+    // the Cyrillic faces are the page's at once; the upright Latin face joins once loaded, its italic with it, and they
+    // say so as they are added (the italic is the page's own to load)
+    expect(added.map((face) => face.descriptors.style)).toEqual([
+      'normal',
+      'italic',
+      'normal',
+      'italic',
+    ]);
+    expect(added.slice(2).map((face) => face.source)).toEqual([
+      expect.stringMatching(/\/inter-variable\.woff2/),
+      expect.stringMatching(/\/inter-italic-variable\.woff2/),
+    ]);
+    expect(said).toEqual([FACES_ADDED]);
     // the theme applied again (dark mode): nothing more is asked for
     document.documentElement.style.setProperty('--primary-color', '#856529');
     await settle();
     expect(asked).toHaveLength(4);
   });
 
-  it('fetches the Latin faces, and leaves the Cyrillic ones to a page that draws a Cyrillic letter', () => {
-    expect(fetched).toEqual([
-      expect.stringMatching(/\/inter-variable\.woff2/),
-      expect.stringMatching(/\/inter-italic-variable\.woff2/),
-    ]);
+  it('fetches the upright Latin face, and leaves italic text and Cyrillic letters to the page that draws them', () => {
+    expect(fetched).toEqual([expect.stringMatching(/\/inter-variable\.woff2/)]);
     // each letter in one file's range: Ж, ё and № in the Cyrillic one, A, ł, ° and → in the Latin one
     const range = (file: string): string =>
       added.find((face) => face.source.includes(`/${file}`))!.descriptors.unicodeRange;
@@ -93,5 +102,32 @@ describe('the look registers Inter', () => {
       expect([covers(latin, code), covers(cyrillic, code)]).toEqual([false, true]);
     for (const code of [0x41, 0x142, 0xb0, 0x2192])
       expect([covers(latin, code), covers(cyrillic, code)]).toEqual([true, false]);
+  });
+});
+
+describe('the upright Latin face cannot be fetched', () => {
+  it('leaves Latin text to the page’s own fonts: its italic never joins alone, to stand in for upright text', async () => {
+    const joined: string[] = [];
+    class Offline {
+      constructor(
+        _family: string,
+        readonly source: string,
+      ) {}
+      load(): Promise<Offline> {
+        return this.source.includes('/inter-variable.woff2')
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve(this);
+      }
+    }
+    const page = {
+      defaultView: { FontFace: Offline },
+      fonts: { add: (face: Offline) => joined.push(face.source), dispatchEvent: () => true },
+    } as unknown as Document;
+    addFonts(page);
+    await settle();
+    expect(joined).toEqual([
+      expect.stringMatching(/\/inter-cyrillic-variable\.woff2/),
+      expect.stringMatching(/\/inter-italic-cyrillic-variable\.woff2/),
+    ]);
   });
 });

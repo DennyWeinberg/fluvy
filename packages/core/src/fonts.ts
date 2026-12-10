@@ -13,17 +13,17 @@ const CYRILLIC = 'U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116';
 const LATIN = 'U+0000-03FF, U+0460-048F, U+0492-04AF, U+04B2-2115, U+2117-10FFFF';
 
 /**
- * The faces, each with the characters it draws. The Latin ones are fetched when Fluvy is in use; a Cyrillic one only
- * when the page lays out a Cyrillic letter (the browser fetches a face by its range), so a page in any other language
- * never asks for it.
+ * The faces by the characters they draw: each range's upright file and its italic one, and whether the upright one is
+ * fetched as Fluvy comes into use (the Latin one, which nearly every letter on a page is drawn in). Every other face is
+ * fetched once the page lays out a letter in its range and its style (the browser fetches a face by both): an italic
+ * one only where a page draws italic text (Home Assistant does, here and there; Fluvy's own text never is), a Cyrillic
+ * one only where it draws a Cyrillic letter, so a page in any other language never asks for it.
  */
 const FACES: ReadonlyArray<
-  readonly [file: string, style: string, range: string, onDemand: boolean]
+  readonly [range: string, upright: string, italic: string, fetchedFirst: boolean]
 > = [
-  ['inter-variable.woff2', 'normal', LATIN, false],
-  ['inter-italic-variable.woff2', 'italic', LATIN, false],
-  ['inter-cyrillic-variable.woff2', 'normal', CYRILLIC, true],
-  ['inter-italic-cyrillic-variable.woff2', 'italic', CYRILLIC, true],
+  [LATIN, 'inter-variable.woff2', 'inter-italic-variable.woff2', true],
+  [CYRILLIC, 'inter-cyrillic-variable.woff2', 'inter-italic-cyrillic-variable.woff2', false],
 ];
 
 /** A host page that ships Inter itself (the playground, a test) opts out with `__FLUVY_FONTS__ = false`. */
@@ -55,21 +55,29 @@ export function addFonts(target: Document): void {
   // `new URL('…', import.meta.url)` literal so the bundler does not try to inline the font files.
   const here: string = import.meta.url;
   const base = new URL(folder ?? new URL('fonts/', here).href);
-  for (const [file, style, unicodeRange, onDemand] of FACES) {
-    const face = new Face('Inter', `url(${new URL(file, base).href}) format("woff2")`, {
+  const face = (file: string, style: string, unicodeRange: string): FontFace =>
+    new Face('Inter', `url(${new URL(file, base).href}) format("woff2")`, {
       style,
       weight: '100 900',
       display: 'swap',
       unicodeRange,
     });
-    // a face on demand is the page's from the start, fetched once a letter in its range is laid out: the page's fonts
-    // then say `loadingdone` themselves, where a face loaded first and added after must be said (`FACES_ADDED`)
-    if (onDemand) target.fonts.add(face);
-    else
-      face
+  for (const [range, uprightFile, italicFile, fetchedFirst] of FACES) {
+    const upright = face(uprightFile, 'normal', range);
+    const italic = face(italicFile, 'italic', range);
+    // a face on demand is the page's to fetch once a letter it draws is laid out: the page's fonts then say
+    // `loadingdone` themselves, where a face loaded first and added after must be said (`FACES_ADDED`). An italic joins
+    // the page with its upright face, never before it: alone in the page's fonts, the browser would draw upright text in
+    // it as well (a family's one face stands in for every style) and fetch it to do so
+    if (!fetchedFirst) {
+      target.fonts.add(upright);
+      target.fonts.add(italic);
+    } else
+      upright
         .load()
         .then((loaded) => {
           target.fonts.add(loaded);
+          target.fonts.add(italic);
           target.fonts.dispatchEvent(new Event(FACES_ADDED));
         })
         .catch(() => {
