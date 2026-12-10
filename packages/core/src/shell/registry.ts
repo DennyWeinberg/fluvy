@@ -399,6 +399,8 @@ export const SHEETS: readonly ShellSheet[] = [
     'ha-energy-water-settings',
     'ha-energy-device-settings',
     'ha-energy-device-settings-water',
+    // Home Assistant 2026.12 lists water's and gas's devices in one card
+    'ha-energy-device-settings-water-gas',
     'ha-backup-summary-card',
     'ha-config-section-updates',
     'ha-config-repairs-dashboard',

@@ -3,7 +3,13 @@ import { startShell, type ShellEnv, type ShellHandle } from '../shell/index.js';
 import { SHEETS } from '../shell/registry.js';
 import { FACE_SHEETS } from '../shell/css/fields.js';
 import { FIELD_FACES, mask } from '../shell/css/shared.js';
-import { CONFIG_GLYPHS, configListCss } from '../shell/css/settings.js';
+import {
+  CONFIG_GLYPHS,
+  configListCss,
+  energyConfigCss,
+  energySettingsCss,
+} from '../shell/css/settings.js';
+import { automationRowCss } from '../shell/css/automation.js';
 import { rowSupportingCss } from '../shell/css/lists.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
@@ -185,6 +191,28 @@ describe('shell registry', () => {
     const rows = SHEETS.filter((sheet) => sheet.id.startsWith('row:'));
     expect(rows.map((sheet) => sheet.target)).toContain('ha-list-item-switch');
     for (const row of rows) expect(row.css, row.id).toBe(rowSupportingCss);
+  });
+
+  it('keeps the energy settings as they were in the cards Home Assistant 2026.12 redrew, the rules before it unchanged (#349)', () => {
+    const heading = (tag: string): string | undefined =>
+      SHEETS.find((sheet) => sheet.id === `heading:${tag}`)?.css;
+    // water's and gas's devices, one card from 2026.12, drawn as water's card was
+    expect(heading('ha-energy-device-settings-water-gas')).toBe(
+      heading('ha-energy-device-settings-water'),
+    );
+    expect(heading('ha-energy-device-settings-water-gas')).toContain(energySettingsCss);
+    // the add button 8 under the sources: in a row of its own (to 2026.11) or bare under their list (2026.12)
+    expect(energySettingsCss).toContain('.items-container + .row { margin-top: 8px; }');
+    expect(energySettingsCss).toContain('.items { margin-bottom: 8px; }');
+    // a list that ends its card keeps no space of its own over the card's foot, as the box before it kept none
+    expect(energySettingsCss).toContain('.card-content > .items:last-child { margin-bottom: 0; }');
+    // a source that opens a page holds its glyph and title in a link, centred as the row is
+    expect(automationRowCss).toContain('.row, .link { align-items: center; }');
+    // the notice on the cards' column at every width: 2026.12's content width, its own 600 before it
+    expect(energyConfigCss).toContain(
+      'ha-alert { width: calc(100% - 32px); max-width: var(--ha-content-width-narrow, 600px); }',
+    );
+    expect(energyConfigCss).not.toContain('@media');
   });
 
   it('never sets a dialog’s or a sheet’s height to zero: Home Assistant takes a dialog’s maximum from its minimum (#73)', () => {

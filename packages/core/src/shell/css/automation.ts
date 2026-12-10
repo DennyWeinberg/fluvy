@@ -18,8 +18,13 @@ export const sidebarCardCss =
 export const sidebarCss =
   ':host { --ha-bottom-sheet-border-width: 1px; --ha-bottom-sheet-border-color: var(--fluvy-edge, var(--fluvy-border)); }';
 
-/** A trigger / condition / action row: controls centred on multi-line rows, 56 tall with the border, titles 15/500; the leading glyph a 24 box, not an inline icon on a text line (24.17 px, rows on sub-pixels). */
-export const automationRowCss = `.row { align-items: center; min-height: 54px; }
+/**
+ * A trigger / condition / action row: controls centred on multi-line rows, 56 tall with the border, titles 15/500; the
+ * leading glyph a 24 box, not an inline icon on a text line (24.17 px, rows on sub-pixels). A row that opens a page
+ * (Home Assistant 2026.12's energy sources) holds its glyph and title in a link, centred as the row is.
+ */
+export const automationRowCss = `.row, .link { align-items: center; }
+.row { min-height: 54px; }
 .leading-icon-wrapper { padding-top: 0; }
 ::slotted([slot="leading-icon"]) { display: flex; }
 ::slotted([slot="header"]) { font-size: 15px; font-weight: 500; }`;

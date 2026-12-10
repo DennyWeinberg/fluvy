@@ -210,9 +210,13 @@ export const assistPrefCss = 'ha-list-item { --mdc-list-side-padding-left: 12px;
 export const pageSearchCss = `.search ha-input-search { padding: 6px 16px; background: var(--primary-background-color); }
 @media (min-width: 871px) { .search ha-input-search { --ha-input-search-height: 36px; --ha-input-search-border-radius: var(--fluvy-radius-control); padding-block: 10px; } }`;
 
-/** Energy settings: the page's 16 gutter on the phone, the notice on it too (it ran edge to edge). */
+/**
+ * Energy settings: the page's 16 gutter on the phone, the notice inside it too (it ran edge to edge: on the phone,
+ * and from Home Assistant 2026.12, which dropped the notice's 600 measure, at every width), as wide as the cards'
+ * column: 2026.12's content width, the notice's own 600 before it.
+ */
 export const energyConfigCss = `.content { padding-inline: 16px; }
-@media (max-width: 632px) { ha-alert { margin-inline: 16px; } }`;
+ha-alert { width: calc(100% - 32px); max-width: var(--ha-content-width-narrow, 600px); }`;
 
 /** Brand images in lists (repairs, backup locations): the small tile's corners, not a sharp square. */
 export const brandImageCss = 'img { border-radius: 10px; }';
@@ -329,11 +333,15 @@ export const gridSectionCss =
 
 /**
  * The energy settings cards: sub-heads ("Grid connections") as heads (600) with 8 to their box, the add button
- * 8 under the box and 24 above the next head, the rows' second line 13 px (it was 0.9 em: 12.6).
+ * 8 under the box and 24 above the next head, the rows' second line 13 px (it was 0.9 em: 12.6). To Home Assistant
+ * 2026.11 the sources are rows in one box and the button sits in a row of its own; from 2026.12 they are a list of
+ * cards with the button bare under it, and a list that ends the card keeps no space of its own over the card's foot.
  */
 export const energySettingsCss = `h3 { font-weight: 600; margin: 24px 0 8px; }
 .row:has(> ha-button) { height: auto; }
 .items-container + .row { margin-top: 8px; }
+.items { margin-bottom: 8px; }
+.card-content > .items:last-child { margin-bottom: 0; }
 .label.secondary { font-size: 13px; }`;
 
 /** Settings pages built on HA's `.content { padding: 28px 20px 0 }`: the 16 gutter of every other page on the phone. */
