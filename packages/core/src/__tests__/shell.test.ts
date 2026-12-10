@@ -12,6 +12,7 @@ import {
 import { automationRowCss } from '../shell/css/automation.js';
 import { editBarCss } from '../shell/css/dashboard.js';
 import { rowSupportingCss } from '../shell/css/lists.js';
+import { todoListCardCss } from '../shell/css/panels.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
 import { WALL_BACK_ATTRIBUTE, WALL_HEADER_ATTRIBUTE } from '../look/attributes.js';
@@ -223,6 +224,13 @@ describe('shell registry', () => {
     // a 24 icon, not a button: its padding makes its box
     expect(editBarCss).toContain(
       '.edit-mode ha-tab-group-tab[aria-selected="true"] .edit-icon.handle { padding: 6px; }',
+    );
+  });
+
+  it('keeps the to-do card’s empty state 8 under the add field, where Home Assistant 2026.12’s list pads nothing (#349)', () => {
+    expect(todoListCardCss).toContain(':host { --fluvy-empty-margin: 0 16px 16px; }');
+    expect(todoListCardCss).toContain(
+      'ha-list-selectable { --fluvy-empty-margin: 8px 16px 16px; }',
     );
   });
 

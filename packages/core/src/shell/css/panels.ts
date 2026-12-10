@@ -24,8 +24,12 @@ export const viewPanelCss = 'hui-view-container { min-height: 100%; }';
 /** To-do: the page's 16 gutter around the list (HA leaves 8), as padding: a margin collapsed through the pane's full height and scrolled the page 16 px for nothing; the floating button's room kept below. */
 export const todoPanelCss = '#columns { margin: 0; padding: 16px 16px 86px; }';
 
-/** The to-do card (the To-do panel, dashboards): "You have no to-do items" as the empty state. */
+/**
+ * The to-do card (the To-do panel, dashboards): "You have no to-do items" as the empty state, 8 under the add field:
+ * the list's own 8 to Home Assistant 2026.11, its own margin from 2026.12, whose list has none.
+ */
 export const todoListCardCss = `:host { --fluvy-empty-margin: 0 16px 16px; }
+ha-list-selectable { --fluvy-empty-margin: 8px 16px 16px; }
 ${emptyState('.empty', 'check')}`;
 
 /** The full log: the log box sized from the frame, so only it scrolls. */
