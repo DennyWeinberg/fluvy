@@ -27,6 +27,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   touched it (#349).
 - The system log keeps each row's time, level and integration on one line on Home Assistant 2026.12, where they ran to
   two or three (#349).
+- A Camera card's live picture too narrow for both of its rounds (a 152 px card at 1:1) keeps full screen and leaves
+  the snapshot out, where the two reached within 4 px of its edges (#348).
+- A card whose saved config comes to ask for a part drawn apart (the People card's compact row, see-through, exact
+  colours, another temperature unit) draws it as soon as it is here, where it kept its old look until the page was
+  reloaded.
 
 ### Added
 

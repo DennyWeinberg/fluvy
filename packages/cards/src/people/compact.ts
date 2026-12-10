@@ -71,6 +71,7 @@ const SHEET = css`
   }
   .pc-badge > .fv-battery {
     gap: 0;
+    margin-top: 0;
   }
   .pc-badge > .fv-battery > span {
     display: none;

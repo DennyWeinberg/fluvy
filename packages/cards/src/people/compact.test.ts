@@ -201,6 +201,22 @@ describe('the People card’s compact row (#351)', () => {
   });
 });
 
+describe('the People card’s size in the masonry', () => {
+  it('gives the masonry its declared size, the grid and the rows counted as always', () => {
+    const size = (config: Omit<PeopleCardConfig, 'type'>): number => {
+      const card = document.createElement('fluvy-people-card') as FluvyPeopleCard;
+      card.setConfig({ type: 'custom:fluvy-people-card', ...config });
+      return card.getCardSize();
+    };
+    expect(size({ variant: 'compact', people: SEVEN })).toBe(Math.round(284 / 50));
+    expect(size({ people: SEVEN.slice(0, 3), show_head: false })).toBe(
+      Math.round(height({ people: SEVEN.slice(0, 3), show_head: false }) / 50),
+    );
+    expect(size({ people: SEVEN.slice(0, 3) })).toBe(4);
+    expect(size({ variant: 'rows', people: SEVEN.slice(0, 3) })).toBe(5);
+  });
+});
+
 describe('the People card without its head (#351)', () => {
   it('takes the head away whole in every layout, its title read, its map round with it', async () => {
     for (const variant of ['compact', 'grid', 'rows'] as const) {

@@ -812,9 +812,11 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
     // a picker's preview out of sight: its first update waits (`waitForSight`), later asks joining it
     const sighted = this.sighted;
     if (sighted) return sighted.promise.then(() => this.scheduleUpdate());
-    // see-through or quiet, the first frame is drawn in what it wears, never solid or dashed a moment before
-    const wearing = this.hasUpdated ? undefined : this.wearing();
-    if (wearing) return wearing.then(() => this.scheduleUpdate());
+    // see-through or quiet, the first frame is drawn in what it wears, never solid or dashed a moment before; a config
+    // that asks for more after it (a layout switched) draws on and again once that is here
+    const wearing = this.wearing();
+    if (wearing && !this.hasUpdated) return wearing.then(() => this.scheduleUpdate());
+    void wearing?.then(() => this.requestUpdate());
     if (unread.has(this)) {
       const cards = [...unread];
       unread.clear();

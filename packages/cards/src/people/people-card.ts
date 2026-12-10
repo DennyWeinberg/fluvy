@@ -302,7 +302,6 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     return this.config?.show_battery === true ? personBattery(this.hass, item.entity) : undefined;
   }
 
-  /** Watched: the people and the batteries shown beside them. */
   /** The people, their phones' batteries, and what their last change is read from (`since`). */
   protected override watched(): readonly string[] {
     const items = this.items();
@@ -315,9 +314,16 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     ];
   }
 
+  /**
+   * The card's size in Home Assistant's 50 px units (the masonry's columns): the compact row and a card without its
+   * head (#351) as declared, the grid and the rows as they always counted.
+   */
   override getCardSize(): number {
+    const config = this.config;
+    if (config && (config.variant === 'compact' || config.show_head === false))
+      return Math.max(1, Math.round(FluvyPeopleCard.layoutHeight(config) / 50));
     const count = this.items().length || 1;
-    return this.config?.variant === 'rows' ? 2 + count : 2 + 2 * Math.ceil(count / 3);
+    return config?.variant === 'rows' ? 2 + count : 2 + 2 * Math.ceil(count / 3);
   }
 
   override getGridOptions(): LovelaceGridOptions {
