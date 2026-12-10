@@ -4,6 +4,7 @@ import { SHEETS } from '../shell/registry.js';
 import { FACE_SHEETS } from '../shell/css/fields.js';
 import { FIELD_FACES, mask } from '../shell/css/shared.js';
 import { CONFIG_GLYPHS, configListCss } from '../shell/css/settings.js';
+import { rowSupportingCss } from '../shell/css/lists.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
 import { WALL_BACK_ATTRIBUTE, WALL_HEADER_ATTRIBUTE } from '../look/attributes.js';
@@ -178,6 +179,12 @@ describe('shell registry', () => {
         `ha-svg-icon.icon-background[data-fluvy-glyph="${glyph}"] {`,
       );
     }
+  });
+
+  it('draws a switch row (Home Assistant 2026.12) as every other row: its sentence wraps on our two lines (#349)', () => {
+    const rows = SHEETS.filter((sheet) => sheet.id.startsWith('row:'));
+    expect(rows.map((sheet) => sheet.target)).toContain('ha-list-item-switch');
+    for (const row of rows) expect(row.css, row.id).toBe(rowSupportingCss);
   });
 
   it('never sets a dialog’s or a sheet’s height to zero: Home Assistant takes a dialog’s maximum from its minimum (#73)', () => {

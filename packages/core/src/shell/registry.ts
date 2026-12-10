@@ -476,6 +476,8 @@ export const SHEETS: readonly ShellSheet[] = [
     'ha-list-item-button',
     'ha-list-item-option',
     'ha-list-item-value',
+    // a row that is a switch (Home Assistant 2026.12)
+    'ha-list-item-switch',
   ].map((tag): ShellSheet => ({ id: `row:${tag}`, target: tag, css: rowSupportingCss })),
   { id: 'check-list-item', target: 'ha-check-list-item', css: checkListItemCss },
   { id: 'md-list-item', target: 'ha-md-list-item', css: mdListItemCss },
