@@ -2157,7 +2157,8 @@
     "editor.verb": "O que um novo agendamento faz",
     "editor.workday": "Sensor de dias úteis",
     "editor.workday_help": "Deixa um agendamento rodar só em dias úteis",
-    "editor.time_step": "Passo do horário (minutos)"
+    "editor.time_step": "Passo do horário (minutos)",
+    "remove": "Remover"
   },
   "cards-about": {
     "tile": "Uma luz, interruptor, cortina, ventilador, player, número ou sensor como bloco: grande com uma régua de precisão ou duas leituras, linha compacta ou mini.",

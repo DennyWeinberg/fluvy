@@ -2157,7 +2157,8 @@
     "editor.verb": "Cosa fa una nuova programmazione",
     "editor.workday": "Sensore giorni lavorativi",
     "editor.workday_help": "Fa girare una programmazione solo nei giorni lavorativi",
-    "editor.time_step": "Passo dell’ora (minuti)"
+    "editor.time_step": "Passo dell’ora (minuti)",
+    "remove": "Rimuovi"
   },
   "cards-about": {
     "tile": "Una luce, un interruttore, una copertura, una ventola, un lettore, un numero o un sensore come riquadro: grande con un righello di precisione o due letture, riga compatta o mini.",

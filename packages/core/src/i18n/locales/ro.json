@@ -1556,6 +1556,7 @@
     "editor.workday": "Senzor de zi lucrătoare",
     "editor.workday_help": "Permite unui program să ruleze doar în zilele lucrătoare",
     "editor.time_step": "Pas de timp (minute)",
+    "remove": "Elimină",
     "days_count_few": "{count} zile"
   },
   "cards-about": {

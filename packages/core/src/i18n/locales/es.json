@@ -2157,7 +2157,8 @@
     "editor.verb": "Qué hace un horario nuevo",
     "editor.workday": "Sensor de laborables",
     "editor.workday_help": "Permite que un horario corra solo en días laborables",
-    "editor.time_step": "Paso de la hora (minutos)"
+    "editor.time_step": "Paso de la hora (minutos)",
+    "remove": "Quitar"
   },
   "cards-about": {
     "tile": "Una luz, un interruptor, una persiana, un ventilador, un reproductor, un número o un sensor como mosaico: grande con una regla de precisión o dos lecturas, fila compacta o mini.",

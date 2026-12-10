@@ -1511,7 +1511,8 @@
     "editor.verb": "Ett nytt schema gör",
     "editor.workday": "Arbetsdagssensor",
     "editor.workday_help": "Låter ett schema köras bara på arbetsdagar",
-    "editor.time_step": "Tidssteg (minuter)"
+    "editor.time_step": "Tidssteg (minuter)",
+    "remove": "Ta bort"
   },
   "cards-about": {
     "tile": "En lampa, brytare, fläkt, spelare, sensor, ett skydd eller nummer som bricka: stor med precisionslinjal eller två mätvärden, kompakt rad eller mini.",

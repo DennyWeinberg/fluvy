@@ -650,7 +650,8 @@
     "editor.verb": "新计划默认动作",
     "editor.workday": "工作日传感器",
     "editor.workday_help": "让计划仅在工作日运行",
-    "editor.time_step": "时间步长（分钟）"
+    "editor.time_step": "时间步长（分钟）",
+    "remove": "移除"
   },
   "cards-about": {
     "tile": "灯、开关、窗帘、风扇、播放器、数值或传感器做成磁贴：大号带精确标尺或两个读数、紧凑行，或迷你。",

@@ -723,7 +723,8 @@
     "editor.verb": "Akcja nowego harmonogramu",
     "editor.workday": "Czujnik dni roboczych",
     "editor.workday_help": "Pozwala uruchamiać harmonogram tylko w dni robocze",
-    "editor.time_step": "Krok czasu (minuty)"
+    "editor.time_step": "Krok czasu (minuty)",
+    "remove": "Usuń"
   },
   "cards-about": {
     "tile": "Światło, przełącznik, osłona, wentylator, odtwarzacz, liczba lub czujnik jako kafelek: duży z precyzyjną linijką lub dwoma odczytami, kompaktowy wiersz albo mini.",

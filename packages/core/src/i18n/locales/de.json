@@ -2157,7 +2157,8 @@
     "editor.verb": "Was ein neuer Zeitplan tut",
     "editor.workday": "Werktagssensor",
     "editor.workday_help": "Lässt einen Zeitplan nur an Werktagen laufen",
-    "editor.time_step": "Zeitschritt (Minuten)"
+    "editor.time_step": "Zeitschritt (Minuten)",
+    "remove": "Entfernen"
   },
   "cards-about": {
     "tile": "Eine Leuchte, ein Schalter, eine Abdeckung, ein Lüfter, ein Player, eine Zahl oder ein Sensor als Kachel: groß mit Präzisionsskala oder zwei Messwerten, als kompakte Zeile oder mini.",

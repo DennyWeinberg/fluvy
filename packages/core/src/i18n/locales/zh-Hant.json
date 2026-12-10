@@ -1511,7 +1511,8 @@
     "editor.verb": "新排程的預設動作",
     "editor.workday": "工作日感測器",
     "editor.workday_help": "讓排程只在工作日執行",
-    "editor.time_step": "時間間隔（分鐘）"
+    "editor.time_step": "時間間隔（分鐘）",
+    "remove": "移除"
   },
   "cards-about": {
     "tile": "將燈光、開關、窗簾、風扇、播放器、數字或感測器做成資訊方塊：大型附精準標尺或兩個讀數、精簡列，或迷你。",

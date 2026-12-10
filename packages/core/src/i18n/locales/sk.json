@@ -669,7 +669,8 @@
     "editor.verb": "Čo vykoná nový rozvrh",
     "editor.workday": "Snímač pracovného dňa",
     "editor.workday_help": "Umožňuje spúšťať rozvrh iba v pracovné dni",
-    "editor.time_step": "Časový krok (minúty)"
+    "editor.time_step": "Časový krok (minúty)",
+    "remove": "Odstrániť"
   },
   "cards-about": {
     "tile": "Svetlo, vypínač, tienenie, ventilátor, prehrávač, číslo alebo snímač ako dlaždica: veľká s presnou stupnicou alebo dvoma hodnotami, kompaktný riadok alebo mini.",

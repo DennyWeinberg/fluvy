@@ -1511,7 +1511,8 @@
     "editor.verb": "En ny tidsplan gør",
     "editor.workday": "Arbejdsdagssensor",
     "editor.workday_help": "Lader en tidsplan køre på arbejdsdage alene",
-    "editor.time_step": "Tidsinterval (minutter)"
+    "editor.time_step": "Tidsinterval (minutter)",
+    "remove": "Fjern"
   },
   "cards-about": {
     "tile": "Et lys, en kontakt, et gardin, en blæser, en afspiller, et tal eller en sensor som flise: stor med en præcisionslineal eller to aflæsninger, kompakt række eller mini.",

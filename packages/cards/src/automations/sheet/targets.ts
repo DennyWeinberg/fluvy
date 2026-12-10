@@ -143,7 +143,7 @@ export function chosenChips(
         class="fv-chip"
         data-target
         data-fit="28"
-        aria-label=${`${localize(hass, 'editor.remove')} · ${name}`}
+        aria-label=${`${localize(hass, 'automations.remove')} · ${name}`}
         title=${name}
         @click=${() => onRemove(id)}
       >

@@ -80,6 +80,7 @@
     "editor.verb": "A new schedule does",
     "editor.workday": "Workday sensor",
     "editor.workday_help": "Lets a schedule run on working days only",
-    "editor.time_step": "Time step (minutes)"
+    "editor.time_step": "Time step (minutes)",
+    "remove": "Remove"
   }
 }

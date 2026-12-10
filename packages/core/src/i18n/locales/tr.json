@@ -2157,7 +2157,8 @@
     "editor.verb": "Yeni bir zamanlamanın yaptığı",
     "editor.workday": "İş günü sensörü",
     "editor.workday_help": "Zamanlamayı yalnızca iş günlerinde çalıştırır",
-    "editor.time_step": "Saat adımı (dakika)"
+    "editor.time_step": "Saat adımı (dakika)",
+    "remove": "Kaldır"
   },
   "cards-about": {
     "tile": "Bir ışık, anahtar, panjur, fan, oynatıcı, sayı veya sensör kutu olarak: hassas cetvelli ya da iki okumalı büyük, kompakt satır veya mini.",

@@ -669,7 +669,8 @@
     "editor.verb": "Nový plán provádí",
     "editor.workday": "Senzor pracovního dne",
     "editor.workday_help": "Umožní spustit plán jen v pracovních dnech",
-    "editor.time_step": "Krok času (minuty)"
+    "editor.time_step": "Krok času (minuty)",
+    "remove": "Odebrat"
   },
   "cards-about": {
     "tile": "Světlo, vypínač, kryt, ventilátor, přehrávač, číslo nebo senzor jako dlaždice: velká s přesným pravítkem nebo dvěma hodnotami, kompaktní řádek nebo mini.",

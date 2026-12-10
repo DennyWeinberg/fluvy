@@ -2157,7 +2157,8 @@
     "editor.verb": "Wat een nieuw schema doet",
     "editor.workday": "Werkdagsensor",
     "editor.workday_help": "Laat een schema alleen op werkdagen lopen",
-    "editor.time_step": "Tijdstap (minuten)"
+    "editor.time_step": "Tijdstap (minuten)",
+    "remove": "Verwijderen"
   },
   "cards-about": {
     "tile": "Een lamp, schakelaar, raambekleding, ventilator, speler, getal of sensor als tegel: groot met een precisieliniaal of twee meetwaarden, als compacte rij of mini.",

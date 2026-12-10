@@ -2157,7 +2157,8 @@
     "editor.verb": "Ce que fait un nouvel horaire",
     "editor.workday": "Capteur jours ouvrés",
     "editor.workday_help": "Limite un horaire aux jours ouvrés",
-    "editor.time_step": "Pas de l’heure (minutes)"
+    "editor.time_step": "Pas de l’heure (minutes)",
+    "remove": "Retirer"
   },
   "cards-about": {
     "tile": "Une lumière, un interrupteur, un volet, un ventilateur, un lecteur, un nombre ou un capteur en tuile : grande avec une règle de précision ou deux mesures, ligne compacte ou mini.",

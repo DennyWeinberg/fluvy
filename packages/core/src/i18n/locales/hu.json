@@ -1930,7 +1930,8 @@
     "editor.verb": "Az új ütemezés teendője",
     "editor.workday": "Munkanap-érzékelő",
     "editor.workday_help": "Lehetővé teszi, hogy egy ütemezés csak munkanapokon fusson",
-    "editor.time_step": "Időlépték (perc)"
+    "editor.time_step": "Időlépték (perc)",
+    "remove": "Eltávolítás"
   },
   "cards-about": {
     "tile": "Lámpa, kapcsoló, árnyékoló, ventilátor, lejátszó, szám vagy érzékelő csempeként: nagy, precíziós vonalzóval vagy két kijelzővel, kompakt sorként vagy mini.",
