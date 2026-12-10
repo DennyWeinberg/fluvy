@@ -186,7 +186,8 @@ export function checkBudgets(file: string, text: string, facts: Facts): Finding[
   else {
     const listed = new Set((list[1] as string).split(','));
     const onDemand = Object.keys(facts.budgets).filter(
-      (name) => !['fluvy.js', 'loader.js', 'core', 'rolldown-runtime', 'lang'].includes(name),
+      (name) =>
+        !['fluvy.js', 'loader.js', 'core', 'rolldown-runtime', 'lang', 'lang-pages'].includes(name),
     );
     for (const name of onDemand)
       if (!listed.has(name))

@@ -51,8 +51,11 @@ language, so the card starts from Fluvy's.
   family's chunk, so a page that never opens the settings panel never carries the panel's words, and the editors'
   (`editor.json`) with the fields every editor is built of. A new key goes in
   the part that already holds its namespace; a new namespace goes in `core.json` unless only one family says it.
-  Every other language is fetched whole the first time it is needed (a chunk of its own), so a dashboard pays for
-  the language it speaks and no other.
+  Every other language is fetched the first time it is needed, so a dashboard pays for the language it speaks and
+  no other, and the build cuts it in two by namespace (`packages/bundle/languages.mjs`): what a dashboard draws, and
+  the words only the settings panel, the card editors and the pages of ours draw, fetched the first time one of them
+  opens. A translator keeps one file and changes nothing; a new namespace only the pages say is named in its list
+  there (`PAGES_WORDS`), and `pnpm test` says when one is missing or when a dashboard says one of them.
 - **The cards' names and what they are** (1.22, #193): `cards` (in `core.json`) and `cards-about` (its own part,
   `cards-about.json`), keyed by the card's type without `fluvy-` and `-card` (`energy-flow`). They are what Home
   Assistant's card picker lists each card as ("Fluvy · " and the name), what its card editor is titled and what

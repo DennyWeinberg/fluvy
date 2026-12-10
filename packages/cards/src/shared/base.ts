@@ -3,6 +3,7 @@ import {
   failedToLoad,
   FluvyCard,
   isEntityId,
+  pagesWords,
   shownIn,
   wornFrom,
   type ActionConfig,
@@ -336,8 +337,8 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
   /**
    * The visual editor: the card's form, its lists item by item, its defaults shown, its older names read. The
    * editor is fetched the first time a card is edited (Home Assistant awaits this, and says what failed in the
-   * editor's place): a dashboard never loads it. A page left open through an update cannot fetch it any more, and
-   * asks the server which build it serves.
+   * editor's place), with the words only the editors draw: a dashboard never loads either. A page left open through
+   * an update cannot fetch it any more, and asks the server which build it serves.
    */
   static async getConfigElement(): Promise<HTMLElement> {
     // what a chart card's editor reads of the chart engine lands with the bundle, so this waits on nothing in practice
@@ -345,6 +346,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
       import('./rows-editor.js'),
       this.editor(),
       loadChartEngine(),
+      pagesWords(),
     ]).catch((error: unknown) => {
       failedToLoad(error);
       throw error;

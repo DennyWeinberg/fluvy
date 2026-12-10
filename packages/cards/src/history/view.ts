@@ -12,6 +12,7 @@ import {
   markLanguage,
   navigate,
   onWords,
+  pagesWords,
   readStored,
   strings,
   unitKey,
@@ -669,7 +670,11 @@ export class FluvyHistory extends LitElement {
   }
 }
 
-if (!customElements.get('fluvy-history')) customElements.define('fluvy-history', FluvyHistory);
+// defined once its words are here (the pages' part of the language, fetched beside this file: `takeover.ts`), so its
+// first frame says them: Home Assistant's page holds our waiting bar till then
+void pagesWords().then(() => {
+  if (!customElements.get('fluvy-history')) customElements.define('fluvy-history', FluvyHistory);
+});
 
 declare global {
   interface HTMLElementTagNameMap {

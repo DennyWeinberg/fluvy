@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+import { languageParts } from '../../packages/bundle/languages.mjs';
 
 /** The playground's own pages the Web page card shows (`apps/playground/public/web`). */
 const WEB = new URL('../playground/public/web/', import.meta.url);
@@ -31,10 +32,13 @@ function webPages(): Plugin {
   };
 }
 
-/** Published under https://acosta290.github.io/fluvy/ — the base is the repository's name. */
+/**
+ * Published under https://acosta290.github.io/fluvy/ — the base is the repository's name. A language comes in its two
+ * parts, as in the bundle: the settings page fetches its words when it opens.
+ */
 export default defineConfig({
   base: '/fluvy/',
-  plugins: [webPages()],
+  plugins: [languageParts(), webPages()],
   server: { host: '127.0.0.1', fs: { allow: ['../..'] } },
   build: { target: 'es2022', outDir: 'dist', emptyOutDir: true, sourcemap: false },
 });

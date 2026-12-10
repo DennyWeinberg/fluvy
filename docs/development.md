@@ -76,8 +76,10 @@ and those Fluvy hands Home Assistant, `AT_ONCE` in `tools/icons/extract-glyphs.m
 what only the chunks fetched later share (the dates and the month grid, the ticker, a sheet's laid width, where a
 modal sheet stands on a phone, a name's plain letters, a person's own picture in a head's circle: with the first
 chunk that needs them)
-and a language's catalogue (English's core part ships in core; a lazy family's English part travels with the family's
-chunk, registered as it lands). `packages/bundle/groups.mjs` says which chunk each module goes to; a family's group
+and a language's catalogue in its two parts (1.29, `packages/bundle/languages.mjs` cuts it by namespace: what a
+dashboard draws, fetched the first time the language is spoken, and the words only the settings panel, the card editors
+and the pages of ours draw, fetched the first time one of them opens; English's core part ships in core, and a lazy
+family's English part travels with the family's chunk, registered as it lands). `packages/bundle/groups.mjs` says which chunk each module goes to; a family's group
 names its English part, or core keeps it, and every module no group names lands in core: the build stops
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
@@ -202,7 +204,8 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `activity` | 32 KB | the Activity page |
 | `history` | 16 KB | the History page |
 | `details-history` | 10 KB | our history in Home Assistant's details dialog (1.20, #162): the block, its readers of the recorder and its English; fetched the first time a dialog shows it |
-| `lang` | 56 KB | a language's catalogue (`lang-de`, `lang-fr`, …) |
+| `lang` | 33 KB | what a dashboard draws of a language (`lang-de`, `lang-fr`, …): the first part of its catalogue (1.29) |
+| `lang-pages` | 25 KB | the rest of a language (`lang-de-pages`, …): the words only the settings panel, the card editors and the pages of ours draw, fetched the first time one of them opens (1.29) |
 | `rolldown-runtime` | 2 KB | the bundler's runtime |
 | `loader.js` | 4 KB | the loader the integration puts on every page |
 

@@ -5,8 +5,18 @@
  * family's English part (`core/src/i18n/locales/en/<part>.json`) is named by the family's group, or core keeps it.
  */
 
-/** A language's catalogue (English is in parts: its core part ships in core, a family's with the family): fetched the first time that language is spoken. */
+/**
+ * A language's catalogue (English is in parts: its core part ships in core, a family's with the family): what a
+ * dashboard draws, fetched the first time that language is spoken (`languages.mjs` cuts it).
+ */
 const LANGUAGE = /\/packages\/core\/src\/i18n\/locales\/([\w-]+)\.json/;
+
+/**
+ * A language's second part (1.29, `languages.mjs`): the words only the settings panel, the card editors and the pages
+ * of ours draw, fetched the first time one of them opens. Named before the language's own part, whose test takes it
+ * too.
+ */
+const LANGUAGE_PAGES = /\/packages\/core\/src\/i18n\/locales\/([\w-]+)\.json\?pages$/;
 
 /**
  * What the pages and the settings panel share and a dashboard never needs: the date picker both pages open, the
@@ -709,7 +719,7 @@ const FORMS =
  */
 
 /**
- * Where each module goes, first match wins: a language's catalogue, the page controls, the Activity page, the History
+ * Where each module goes, first match wins: a language's pages' part and its catalogue, the page controls, the Activity page, the History
  * page, our history in the details dialog, Customise, a dashboard's sidebar in the panel, the settings panel, the
  * naming words, the strategy and the heights it counts with the house, the wall, the fields the forms and the families' editors
  * share, each family's editors, the forms of the cards every page carries, the weather
@@ -729,6 +739,7 @@ const FORMS =
  * @type {readonly Group[]}
  */
 export const GROUPS = [
+  { name: (id) => `lang-${LANGUAGE_PAGES.exec(id)?.[1]}-pages`, test: LANGUAGE_PAGES },
   { name: (id) => `lang-${LANGUAGE.exec(id)?.[1]}`, test: LANGUAGE },
   { name: 'pages', test: PAGES },
   { name: 'activity', test: ACTIVITY },

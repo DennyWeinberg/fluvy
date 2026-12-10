@@ -17,14 +17,24 @@ export * from './languages.js';
 /**
  * Fluvy's own words. English is the fallback of every lookup: its core part ships inline, and a lazy family's part
  * arrives with the family's chunk (`addEnglish`), so a page that never opens the panel never carries the panel's
- * words. Every other language is a catalogue fetched the first time it is needed (a chunk of its own), so a dashboard
- * pays for the language it speaks and no other. The language is one decision, `languageOf(hass)`: the person's choice
- * in Fluvy's settings, else Home Assistant's, resolved to a language Fluvy has. Entity states and attribute values
- * come translated from Home Assistant itself.
+ * words. Every other language is a catalogue fetched the first time it is needed, so a dashboard pays for the language
+ * it speaks and no other; the build cuts it in two (`packages/bundle/languages.mjs`), and a dashboard fetches only
+ * what it draws, the rest coming the first time the panel, a card editor or a page of ours opens (`pagesWords`). The
+ * language is one decision, `languageOf(hass)`: the person's choice in Fluvy's settings, else Home Assistant's,
+ * resolved to a language Fluvy has. Entity states and attribute values come translated from Home Assistant itself.
  */
 
 type Table = Readonly<Record<string, unknown>>;
 type Loaded = Readonly<Record<string, Table>>;
+
+/**
+ * A language's catalogue as its chunk gives it: whole, or, as the build cuts it, what a dashboard draws and the way to
+ * the rest (`pages`: the panel's, the card editors' and the pages' words, a chunk of their own).
+ */
+interface Part {
+  readonly default: Loaded;
+  readonly pages?: () => Promise<{ readonly default: Loaded }>;
+}
 
 /** The language chosen in Fluvy's settings, remembered here so the next page load fetches it before `hass` arrives. */
 const HINT_KEY = 'fluvy:language';
@@ -32,12 +42,16 @@ const HINT_KEY = 'fluvy:language';
 /** English as far as it has arrived: the core part, and each family's part its chunk registered. */
 const englishTables: Record<string, Table> = { ...english };
 const catalogues: Partial<Record<LanguageCode, Loaded>> = { en: englishTables };
+/** The pages' part of each language here without it: fetched once this page wants it. */
+const rest = new Map<LanguageCode, NonNullable<Part['pages']>>();
+/** This page has opened the panel, a card editor or a page of ours: every language it speaks comes whole from then on. */
+let pagesWanted = false;
 const loading = new Map<LanguageCode, Promise<void>>();
 const listeners = new Set<() => void>();
 const speakers = new Set<(code: LanguageCode) => void>();
 
 /** Each language's catalogue as its own chunk: the loader map is explicit so the bundler sees every one. */
-const LOADERS: Record<Exclude<LanguageCode, 'en'>, () => Promise<{ default: Loaded }>> = {
+const LOADERS: Record<Exclude<LanguageCode, 'en'>, () => Promise<Part>> = {
   'en-US': () => import('./locales/en-US.json'),
   es: () => import('./locales/es.json'),
   de: () => import('./locales/de.json'),
@@ -133,7 +147,7 @@ export function languageOf(
 ): LanguageCode {
   if (hass?.config) country = hass.config.country;
   const code = override ?? resolveLanguage(hass?.language, country);
-  if (!catalogues[code]) void ensureLanguage(code);
+  if (!languageReady(code)) void ensureLanguage(code);
   // a word asked with neither Home Assistant's language nor the person's is English by default, not the page's
   if (override || hass?.language) hint(code);
   return code;
@@ -148,28 +162,60 @@ export function onLanguage(speaker: (code: LanguageCode) => void): () => void {
   return () => speakers.delete(speaker);
 }
 
-/** The words of a language are here (English always). */
-export const languageReady = (code: LanguageCode): boolean => Boolean(catalogues[code]);
+/** The words of a language are here (English always): all this page draws, the pages' part too once it wants it. */
+export const languageReady = (code: LanguageCode): boolean =>
+  Boolean(catalogues[code]) && !(pagesWanted && rest.has(code));
 
 /**
- * Fetches a language's catalogue once; resolved at once when it is here. Never rejects: a failed fetch keeps
- * English, and the next call tries again.
+ * What a language lacks of what this page draws: its catalogue, and its pages' part where this page wants it, taken in
+ * at once (a panel open as its language changes says the new one's words all together, never its dashboard's alone).
+ * What came is taken in, and said, even where the other part did not come.
+ */
+async function fetchWords(code: Exclude<LanguageCode, 'en'>): Promise<void> {
+  let words = catalogues[code];
+  try {
+    if (!words) {
+      const part = await LOADERS[code]();
+      words = part.default;
+      if (part.pages) rest.set(code, part.pages);
+    }
+    const pages = pagesWanted && rest.get(code);
+    if (pages) {
+      words = { ...words, ...(await pages()).default };
+      rest.delete(code);
+    }
+  } finally {
+    loading.delete(code);
+    if (words && words !== catalogues[code]) {
+      catalogues[code] = words;
+      for (const listener of listeners) listener();
+    }
+  }
+}
+
+/**
+ * Fetches what a language lacks of what this page draws, once; resolved at once when it is here. Never rejects: a
+ * failed fetch keeps English, and the next call tries again.
  */
 export function ensureLanguage(code: LanguageCode): Promise<void> {
-  if (catalogues[code] || code === 'en') return Promise.resolve();
+  if (code === 'en' || languageReady(code)) return Promise.resolve();
   const pending = loading.get(code);
   if (pending) return pending;
-  const promise = LOADERS[code]()
-    .then((module) => {
-      catalogues[code] = module.default;
-      for (const listener of listeners) listener();
-    })
-    .catch((error: unknown) => {
-      console.warn(`fluvy: the ${code} words did not load`, error);
-    })
-    .finally(() => loading.delete(code));
+  const promise = fetchWords(code).catch((error: unknown) => {
+    console.warn(`fluvy: the ${code} words did not load`, error);
+  });
   loading.set(code, promise);
   return promise;
+}
+
+/**
+ * The words only the settings panel, the card editors and the pages of ours draw (each language's second part):
+ * fetched the first time one of them opens, for the language this page speaks and every one it speaks from then on.
+ * Resolves once they are here, before what draws them does; never rejects.
+ */
+export function pagesWords(): Promise<void> {
+  pagesWanted = true;
+  return ensureLanguage(pageLanguage());
 }
 
 /** Runs when a language's words arrive: the cards on the page say them at once. */
@@ -264,16 +310,18 @@ export function plural(
 
 /** Words in a fixed language, whatever the person chose (a dashboard pinned to a language). */
 export function wordsIn(code: LanguageCode): (key: MessageKey, values?: Values) => string {
-  if (!catalogues[code]) void ensureLanguage(code);
+  if (!languageReady(code)) void ensureLanguage(code);
   return (key, values) => {
     const [namespace, name] = split(key);
     return fill(word(code, [namespace], name), values);
   };
 }
 
-/** Every language Fluvy ships, loaded (the tests and the tools: nothing waits on a fetch afterwards). */
-export const preloadLanguages = (): Promise<void[]> =>
-  Promise.all(LANGUAGE_CODES.map((code) => ensureLanguage(code)));
+/** Every language Fluvy ships, loaded whole (the tests and the tools: nothing waits on a fetch afterwards). */
+export function preloadLanguages(): Promise<void[]> {
+  pagesWanted = true;
+  return Promise.all(LANGUAGE_CODES.map((code) => ensureLanguage(code)));
+}
 
 /** The language this browser last said Fluvy's words in (`languageOf` remembers it), else the page's, if either. */
 export function rememberedLanguage(): LanguageCode | undefined {

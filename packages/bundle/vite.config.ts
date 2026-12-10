@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { GROUPS } from './groups.mjs';
 import { builtNames } from './scripts/fonts.mjs';
+import { languageParts } from './languages.mjs';
 
 // Fluvy's one version and licence: the root package.json's (tokens and theme read the same)
 const { version, license } = JSON.parse(
@@ -125,7 +126,7 @@ function coreHoldsWhatEveryPageRuns(): Plugin {
  * 3.3.3).
  */
 export default defineConfig({
-  plugins: [compactLiterals(), coreHoldsWhatEveryPageRuns()],
+  plugins: [compactLiterals(), languageParts(), coreHoldsWhatEveryPageRuns()],
   define: {
     __FLUVY_VERSION__: JSON.stringify(version),
     __FLUVY_FONT_FILES__: JSON.stringify(builtNames()),

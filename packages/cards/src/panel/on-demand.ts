@@ -1,10 +1,13 @@
+import { pagesWords } from '@fluvy/core';
+
 /** The settings panel's address (the integration registers it at `/fluvy`), and nothing that merely starts with it (`/fluvy-home`). */
 const PANEL = /^\/fluvy(\/|$)/;
 
 let loading: Promise<unknown> | undefined;
 
-/** The panel's own file, fetched once. */
-export const loadPanel = (): Promise<unknown> => (loading ??= import('./define.js'));
+/** The panel's own file, fetched once, beside its words (the panel waits for them before it is defined). */
+export const loadPanel = (): Promise<unknown> =>
+  (loading ??= Promise.all([import('./define.js'), pagesWords()]));
 
 /**
  * The settings panel is its own file, fetched when its page is opened — every other page never pays for it. Home

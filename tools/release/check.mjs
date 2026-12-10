@@ -478,8 +478,13 @@ const BUDGETS = {
   // the dialogs and the devices' sheets, a card as tall as its row, the History bars' ranges, a tyre's warning, about
   // 1.2 KB a language: Russian, the longest, measured at 54.4 KB, Ukrainian at 54.2 KB)
   // 56 KB since 2026-12-09 (1.28: the round's words, about 0.4 KB a language: Russian, the longest, went 462 B over 55,
-  // and Ukrainian 124): measured at 55.5 KB
-  lang: 57_344,
+  // and Ukrainian 124): measured at 55.5 KB. Every budget above was the whole catalogue's.
+  // 1.29: a language in two parts (`packages/bundle/languages.mjs`). What a dashboard draws (`lang-ru`): Russian, the
+  // longest, measured at 31.9 KB, Ukrainian at 31.7 KB
+  lang: 33_792,
+  // the words only the settings panel, the card editors and the pages of ours draw (`lang-ru-pages`), fetched the first
+  // time one of them opens: Russian, the longest, measured at 23.5 KB, Ukrainian at 23.4 KB
+  'lang-pages': 25_600,
   'rolldown-runtime': 2048,
   'loader.js': 4096,
 };
@@ -538,12 +543,14 @@ if (release) {
       problem(`frontend/manifest.json: version ${built.version} ≠ ${version}`);
     if (!/^[0-9a-f]{8}$/.test(built.build ?? '')) problem('frontend/manifest.json: no build stamp');
     // every script under its budget (gzip): what a page pays for what it opens. A chunk is named before its
-    // eight-character hash (`chunks/strategy-6-wdQvpS.js` → `strategy`; a language's catalogue is `lang`); the
-    // fonts are not scripts and have no budget here
+    // eight-character hash (`chunks/strategy-6-wdQvpS.js` → `strategy`; a language's two parts are `lang` and
+    // `lang-pages`); the fonts are not scripts and have no budget here
     for (const [file, { gzip }] of Object.entries(built.files ?? {})) {
       if (!/^(fluvy\.js|loader\.js|chunks\/.+\.js)$/.test(file)) continue;
       const name = file.replace(/^chunks\//, '').replace(/-[\w-]{8}\.js$/, '');
-      const budget = BUDGETS[name.startsWith('lang-') ? 'lang' : name];
+      const language =
+        name.startsWith('lang-') && (name.endsWith('-pages') ? 'lang-pages' : 'lang');
+      const budget = BUDGETS[language || name];
       if (budget === undefined)
         problem(`${file}: no budget for this chunk (tools/release/check.mjs)`);
       else if (gzip > budget) problem(`${file}: ${gzip} B gzip over its budget of ${budget} B`);

@@ -16,6 +16,7 @@ import {
   localize,
   markLanguage,
   onWords,
+  pagesWords,
   type MessageKey,
 } from './i18n/index.js';
 import { layoutHeightOf } from './layout-heights.js';
@@ -770,6 +771,8 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
    * it comes within a screen of the list's view.
    */
   private waitForSight(): void {
+    // the picker is open: what each card is, which its search reads, comes with the rest of the editors' words
+    void pagesWords();
     if (typeof IntersectionObserver !== 'function' || !this.config) return;
     // one wait for the card's life: taken away and put back (the picker's search), it waits on
     if (!this.sighted) {
@@ -896,6 +899,9 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    // a dashboard in edit mode (or an editor's preview): the editors' words are on their way before one is opened, what
+    // each card is among them, which the card picker's search reads
+    if (changed.has('preview') && this.preview) void pagesWords();
     // the first frame's look was read as it was scheduled, with the `hass` it is drawn with; another theme, or another
     // language (Chinese draws in a face of its own, `:lang(zh-Hans)`), is read again with the face it draws in
     if (changed.has('hass') && this.hasUpdated) {
