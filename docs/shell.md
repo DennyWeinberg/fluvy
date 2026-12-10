@@ -118,7 +118,7 @@ The two wraps that do not run Home Assistant's code first act only where Fluvy i
   is left as it is; a lending that throws steps aside, and the render runs as Home Assistant wrote it.
 
 The report also sets Home Assistant's version beside the releases this build was checked against
-(`Home Assistant 2026.10.2 (checked: 2026.9–2026.10)`), and the console says the same at its debug level once the page
+(`Home Assistant 2026.12.1 (checked: 2026.9–2026.12)`), and the console says the same at its debug level once the page
 connects. A version outside that range is a note, never a stop: what still fits works, and what does not steps aside.
 
 ## After a Home Assistant release

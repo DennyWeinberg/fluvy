@@ -19,7 +19,7 @@ import { THEMED_ATTRIBUTE } from './attributes.js';
  * (`engine.ts`).
  */
 
-/** Home Assistant's record on an element it themed (frontend 2026.9–2026.10): the theme's key, `__dark` in dark mode. */
+/** Home Assistant's record on an element it themed (frontend 2026.9–2026.12): the theme's key, `__dark` in dark mode. */
 interface ThemeRecord {
   readonly cacheKey?: string;
 }

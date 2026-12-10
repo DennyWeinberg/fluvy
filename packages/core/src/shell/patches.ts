@@ -50,7 +50,7 @@ const asides = new WeakMap<Document, Record<string, string>>();
 export const asidesOf = (doc: Document): Readonly<Record<string, string>> => asides.get(doc) ?? {};
 
 /** The Home Assistant releases this build was checked against: the floor HACS installs on, to the latest checked. */
-export const CHECKED = '2026.9–2026.10';
+export const CHECKED = '2026.9–2026.12';
 
 type HassElement = Element & { hass?: { config?: { version?: string } } };
 

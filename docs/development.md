@@ -216,7 +216,7 @@ the built folder. A tag `v1.2.0` makes `release.yml` build, check, zip the integ
 publish the release HACS installs from.
 
 The Home Assistant releases a build was checked against are `CHECKED` in `packages/core/src/shell/patches.ts`
-(`2026.9–2026.10`): the shell's report and the console set the page's Home Assistant beside them (a note, never a
+(`2026.9–2026.12`): the shell's report and the console set the page's Home Assistant beside them (a note, never a
 stop; `docs/shell.md`). Its floor is held to `hacs.json`'s `homeassistant` by a test; its end moves when a release is
 checked against a newer Home Assistant.
 
