@@ -19,6 +19,9 @@
  *   them (a chart's font and colour, an icon's path, no attribute of ours, no Inter or sheet in HACS's frame, the
  *   page's chrome), and once Home Assistant applies the Fluvy theme they take Fluvy's; HACS's frame is told where the
  *   house keeps Home Assistant's icons, and its icons follow Settings' choice (1.19);
+ * - Settings' icon circles take the accent and our glyph in both shapes Home Assistant draws them (a `div` around the
+ *   icon to 2026.11, the icon itself from 2026.12), and the shell's report finds them there and flags a list drawn in
+ *   a shape its rules do not draw (#349);
  * - where the house's look covers every page, the page's background and theme colour and the frame's mark follow Home
  *   Assistant's theme as Home Assistant applies it: Fluvy's on the Fluvy theme, the other theme's (or Home Assistant's
  *   first colour) once it leaves, though Home Assistant wrote them while Fluvy's sheet was still on;
@@ -510,6 +513,25 @@ function haStandIns(pencil) {
     'another theme: a Settings icon circle keeps Home Assistant’s colours, and no glyph of ours over it',
     Object.values(plain.circles).every((circle) => !circle.hidden && !circle.masked),
     JSON.stringify(plain.circles),
+  );
+  // the shell's report finds those circles in the shapes its rules draw, and flags a list drawn in a shape they do not
+  // (#349: its probe was the circle's class alone, which a release that reshaped the circle still had)
+  const circleProbe = await tab.evaluate(() => {
+    const probe = () =>
+      window.__fluvy.shell.report().sheets.find((sheet) => sheet.id === 'config-list').probe;
+    const root = document.querySelector('ha-config-navigation-list').shadowRoot;
+    const drawn = probe();
+    const items = [...root.childNodes];
+    root.innerHTML =
+      '<ha-list-item-button><ha-icon slot="start" class="icon-background"></ha-icon></ha-list-item-button>';
+    const other = probe();
+    root.replaceChildren(...items);
+    return { drawn, other };
+  });
+  check(
+    'the Fluvy theme: the shell’s report finds Settings’ icon circles in both shapes, and flags one its rules do not draw',
+    circleProbe.drawn === true && circleProbe.other === false,
+    JSON.stringify(circleProbe),
   );
   check(
     'the Fluvy theme: HACS’s frame gets Inter and its shell',

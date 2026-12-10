@@ -132,8 +132,10 @@ and type:
 __fluvy.shell.report()
 ```
 
-It lists every sheet and whether Home Assistant still draws the element it was written for, the shell's wraps (`true`
-made, `false` its method is gone, `null` its element is not on this page yet), every patch that stepped aside with what
+It lists every sheet and whether Home Assistant still draws the element it was written for (where the sheet's rules
+hang on a shape, as Settings' icon circles do, that shape: a release that draws it another way is reported, not only
+one that drops it), the shell's wraps (`true` made, `false` its method is gone, `null` its element is not on this page
+yet), every patch that stepped aside with what
 it threw (a panel frame's in that frame's own report, under `frames`), and Home Assistant's version. Paste it into an issue; the fix is usually a small one and ships in the next
 release.
 

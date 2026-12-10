@@ -161,6 +161,7 @@ import {
   haEmptyStateCss,
   hardwareCss,
   helperDialogCss,
+  ICON_CIRCLES,
   inputCopyCss,
   integrationActionCardCss,
   integrationHeaderCss,
@@ -213,7 +214,11 @@ export interface ShellSheet {
   readonly id: string;
   readonly target: string;
   readonly css: string;
-  /** A selector expected in the target's shadow root while it is on screen: `report()` tells whether Home Assistant still draws it. */
+  /**
+   * A selector expected in the target's shadow root while it is on screen: `report()` tells whether Home Assistant
+   * still draws it. Where the sheet's rules hang on a shape (an icon inside its circle), the probe is that shape, in
+   * every form the rules draw, so a release that draws it another way is reported, not just one that drops it.
+   */
   readonly probe?: string;
   /**
    * A selector whose presence means the probe is not expected: one of our pages stands in the panel's place, so
@@ -350,21 +355,21 @@ export const SHEETS: readonly ShellSheet[] = [
     id: 'config-list',
     target: 'ha-config-navigation-list',
     css: configListCss,
-    probe: '.icon-background',
+    probe: ICON_CIRCLES,
     choice: 'settings',
   },
   {
     id: 'config-info',
     target: 'ha-config-info',
     css: configListCss,
-    probe: '.icon-background',
+    probe: ICON_CIRCLES,
     choice: 'settings',
   },
   {
     id: 'restart-dialog',
     target: 'dialog-restart',
     css: configListCss,
-    probe: '.icon-background',
+    probe: ICON_CIRCLES,
     choice: 'settings',
   },
   { id: 'config-section', target: 'ha-config-section', css: configSectionCss },

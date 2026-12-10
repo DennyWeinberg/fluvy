@@ -33,9 +33,17 @@ class FakeSvgIcon extends LitElement {
   declare path?: string;
 }
 
-/** Home Assistant's Settings list (2026.12: the icon is its own circle), whose icon circles and Material icons are Settings' icon choice. */
+/**
+ * Home Assistant's Settings list, whose icon circles and Material icons are Settings' icon choice, its item's icon in a
+ * release's shape: the circle itself (2026.12), inside a `div` circle (to 2026.11), or a shape no rule of ours draws.
+ */
 class FakeConfigList extends LitElement {
+  static override properties = { shape: {} };
+  declare shape?: 'wrapped' | 'other' | undefined;
   protected override render() {
+    if (this.shape === 'wrapped')
+      return html`<div class="icon-background"><ha-svg-icon .path=${mdiCog}></ha-svg-icon></div>`;
+    if (this.shape === 'other') return html`<ha-icon class="icon-background"></ha-icon>`;
     return html`<ha-svg-icon class="icon-background" .path=${mdiCog}></ha-svg-icon>`;
   }
 }
@@ -181,6 +189,22 @@ describe('shell on real Lit classes', () => {
     const header = report?.sheets.find((entry) => entry.id === 'dialog-header');
     expect(report?.active).toBe(true);
     expect(header).toMatchObject({ attached: true, instances: 2, probe: true });
+  });
+
+  it('finds Settings’ icon circles in each shape its rules draw, and reports one they do not (#349)', async () => {
+    const probe = (): boolean | null | undefined =>
+      shell?.report().sheets.find((entry) => entry.id === 'config-list')?.probe;
+    expect(probe()).toBe(true);
+    for (const [shape, found] of [
+      ['wrapped', true],
+      ['other', false],
+    ] as const) {
+      list.shape = shape;
+      await list.updateComplete;
+      expect(probe(), shape).toBe(found);
+    }
+    list.shape = undefined;
+    await list.updateComplete;
   });
 
   it('says each place’s choice in a panel frame too (HACS): its icons follow Settings’, from its first moment', async () => {

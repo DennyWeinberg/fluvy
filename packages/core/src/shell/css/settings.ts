@@ -35,13 +35,19 @@ export const configGlyph = (href: string): IconName | undefined =>
   CONFIG_GLYPHS[href.replace(/[?#].*$/, '').replace(/\/$/, '')];
 
 /**
+ * Settings' icons as our circles draw them: inside a `div` circle (to Home Assistant 2026.11) or the circle itself
+ * (2026.12). The sheets' probe too, so the shell's report says when a release draws them in a shape we do not.
+ */
+export const ICON_CIRCLES = '.icon-background ha-svg-icon, ha-svg-icon.icon-background';
+
+/**
  * Settings lists: the frontend paints each section's icon on its own brand colour; here every one is our icon
  * circle (accent on the accent's wash) with our glyph (named on the circle by `shell/navigation.ts`). Up to Home
  * Assistant 2026.11 the circle is a `div` around the icon; from 2026.12 it is the icon itself, which carries the
  * white ink and cannot be masked without losing the circle, so our glyph is drawn over it.
  */
 export const configListCss = `.icon-background { background-color: var(--fluvy-accent-wash) !important; }
-.icon-background ha-svg-icon, ha-svg-icon.icon-background { color: var(--fluvy-accent); }
+${ICON_CIRCLES} { color: var(--fluvy-accent); }
 ha-svg-icon.icon-background[data-fluvy-glyph] { position: relative; color: transparent; }
 ha-svg-icon.icon-background[data-fluvy-glyph]::after { content: ''; position: absolute; inset: 0; background-color: var(--fluvy-accent); }
 ${[...new Set(Object.values(CONFIG_GLYPHS))]
