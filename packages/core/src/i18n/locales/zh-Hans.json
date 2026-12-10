@@ -1240,7 +1240,9 @@
     "max_entity": "来自实体的最大值",
     "label": "圆环内的标签",
     "badge": "徽章文本",
-    "stats": "显示的数值"
+    "stats": "显示的数值",
+    "way_in": "流入",
+    "way_out": "流出"
   },
   "heading": {
     "living_room": "客厅"

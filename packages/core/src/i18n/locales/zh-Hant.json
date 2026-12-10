@@ -442,7 +442,9 @@
     "max_entity": "最大值取自實體",
     "label": "圓環內的標示",
     "badge": "徽章文字",
-    "stats": "顯示的數值"
+    "stats": "顯示的數值",
+    "way_in": "流入",
+    "way_out": "流出"
   },
   "heading": {
     "living_room": "客廳"

@@ -1734,7 +1734,9 @@
     "max_entity": "Maksimum z encji",
     "label": "Etykieta w pierścieniu",
     "badge": "Tekst plakietki",
-    "stats": "Pokazane wartości"
+    "stats": "Pokazane wartości",
+    "way_in": "pobór",
+    "way_out": "oddanie"
   },
   "greeting": {
     "morning": "Dzień dobry",

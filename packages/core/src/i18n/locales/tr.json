@@ -1129,7 +1129,9 @@
     "max_entity": "Bir varlıktan maksimum",
     "label": "Halkanın içindeki etiket",
     "badge": "Rozet metni",
-    "stats": "Gösterilen değerler"
+    "stats": "Gösterilen değerler",
+    "way_in": "alınan",
+    "way_out": "verilen"
   },
   "heading": {
     "living_room": "Oturma odası"

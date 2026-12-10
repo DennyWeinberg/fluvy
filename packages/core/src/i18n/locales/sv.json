@@ -442,7 +442,9 @@
     "max_entity": "Maximum från en entitet",
     "label": "Etikett inuti ringen",
     "badge": "Märkets text",
-    "stats": "Visade värden"
+    "stats": "Visade värden",
+    "way_in": "in",
+    "way_out": "ut"
   },
   "heading": {
     "living_room": "Vardagsrum"

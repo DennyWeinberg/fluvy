@@ -1129,7 +1129,9 @@
     "max_entity": "Maximum aus einer Entität",
     "label": "Beschriftung im Ring",
     "badge": "Badge-Text",
-    "stats": "Angezeigte Werte"
+    "stats": "Angezeigte Werte",
+    "way_in": "Bezug",
+    "way_out": "Einspeisung"
   },
   "heading": {
     "living_room": "Wohnzimmer"

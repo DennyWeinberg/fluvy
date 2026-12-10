@@ -1129,7 +1129,9 @@
     "max_entity": "Maximum depuis une entité",
     "label": "Étiquette dans l’anneau",
     "badge": "Texte du badge",
-    "stats": "Valeurs affichées"
+    "stats": "Valeurs affichées",
+    "way_in": "entrant",
+    "way_out": "sortant"
   },
   "heading": {
     "living_room": "Salon"

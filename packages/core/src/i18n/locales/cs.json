@@ -1603,7 +1603,9 @@
     "max_entity": "Maximum z entity",
     "label": "Popisek uvnitř prstence",
     "badge": "Text odznaku",
-    "stats": "Zobrazené údaje"
+    "stats": "Zobrazené údaje",
+    "way_in": "dovnitř",
+    "way_out": "ven"
   },
   "heading": {
     "living_room": "Obývák"

@@ -442,7 +442,9 @@
     "max_entity": "Maximum from an entity",
     "label": "Label inside the ring",
     "badge": "Badge text",
-    "stats": "Figures shown"
+    "stats": "Figures shown",
+    "way_in": "in",
+    "way_out": "out"
   },
   "heading": {
     "living_room": "Living room"

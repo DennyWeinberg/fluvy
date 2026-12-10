@@ -824,7 +824,9 @@
     "max_entity": "Maximum egy entitásból",
     "label": "Felirat a gyűrűn belül",
     "badge": "Jelvény szövege",
-    "stats": "Megjelenített adatok"
+    "stats": "Megjelenített adatok",
+    "way_in": "be",
+    "way_out": "ki"
   },
   "heading": {
     "living_room": "Nappali"

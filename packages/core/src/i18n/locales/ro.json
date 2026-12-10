@@ -457,7 +457,9 @@
     "max_entity": "Maximul dintr-o entitate",
     "label": "Etichetă în inel",
     "badge": "Textul insignei",
-    "stats": "Cifre afișate"
+    "stats": "Cifre afișate",
+    "way_in": "intrare",
+    "way_out": "ieșire"
   },
   "heading": {
     "living_room": "Living"

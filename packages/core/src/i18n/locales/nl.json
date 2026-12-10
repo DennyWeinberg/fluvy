@@ -1129,7 +1129,9 @@
     "max_entity": "Maximum uit een entiteit",
     "label": "Label in de ring",
     "badge": "Badgetekst",
-    "stats": "Getoonde waarden"
+    "stats": "Getoonde waarden",
+    "way_in": "afname",
+    "way_out": "retour"
   },
   "heading": {
     "living_room": "Woonkamer"

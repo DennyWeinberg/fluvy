@@ -1129,7 +1129,9 @@
     "max_entity": "Máximo desde una entidad",
     "label": "Texto dentro del anillo",
     "badge": "Texto de la insignia",
-    "stats": "Valores mostrados"
+    "stats": "Valores mostrados",
+    "way_in": "entra",
+    "way_out": "sale"
   },
   "heading": {
     "living_room": "Salón"

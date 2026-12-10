@@ -72,7 +72,6 @@ import {
 import { toneOf } from '../shared/colour.js';
 
 const strings = words('gauge');
-const ways = words('energy-flow');
 
 export type GaugeVariant = 'ring' | 'bar' | 'signed';
 export const GAUGE_VARIANTS: readonly GaugeVariant[] = ['ring', 'bar', 'signed'];
@@ -832,7 +831,7 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
       view,
     );
     const way = (v: number): string =>
-      v > 0 ? ways(this.hass, 'way_in') : v < 0 ? ways(this.hass, 'way_out') : '';
+      v > 0 ? strings(this.hass, 'way_in') : v < 0 ? strings(this.hass, 'way_out') : '';
     // one precision for the value and its min / max / average — the entity's own, else the largest figure's — so
     // "1.0 kW out" stands beside "2.2 kW out" and "−0.9 °C" beside "−4.2 °C"
     const largest = Math.max(

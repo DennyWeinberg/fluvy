@@ -1129,7 +1129,9 @@
     "max_entity": "Máximo de uma entidade",
     "label": "Etiqueta dentro do anel",
     "badge": "Texto do selo",
-    "stats": "Valores apresentados"
+    "stats": "Valores apresentados",
+    "way_in": "a entrar",
+    "way_out": "a sair"
   },
   "heading": {
     "living_room": "Sala"

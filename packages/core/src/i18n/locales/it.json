@@ -1129,7 +1129,9 @@
     "max_entity": "Massimo da un’entità",
     "label": "Etichetta nell’anello",
     "badge": "Testo del badge",
-    "stats": "Valori mostrati"
+    "stats": "Valori mostrati",
+    "way_in": "in entrata",
+    "way_out": "in uscita"
   },
   "heading": {
     "living_room": "Soggiorno"

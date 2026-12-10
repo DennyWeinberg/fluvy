@@ -442,7 +442,9 @@
     "max_entity": "Maksimum fra en entitet",
     "label": "Tekst i ringen",
     "badge": "Mærkatens tekst",
-    "stats": "Viste tal"
+    "stats": "Viste tal",
+    "way_in": "ind",
+    "way_out": "ud"
   },
   "heading": {
     "living_room": "Stue"

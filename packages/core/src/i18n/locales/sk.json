@@ -1603,7 +1603,9 @@
     "max_entity": "Maximum z entity",
     "label": "Popis v kruhu",
     "badge": "Text odznaku",
-    "stats": "Zobrazené údaje"
+    "stats": "Zobrazené údaje",
+    "way_in": "odber",
+    "way_out": "dodávka"
   },
   "heading": {
     "living_room": "Obývačka"

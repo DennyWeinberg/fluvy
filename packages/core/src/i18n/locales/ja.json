@@ -824,7 +824,9 @@
     "max_entity": "最大値のエンティティ",
     "label": "リング内のラベル",
     "badge": "バッジのテキスト",
-    "stats": "表示する値"
+    "stats": "表示する値",
+    "way_in": "入",
+    "way_out": "出"
   },
   "heading": {
     "living_room": "リビング"
