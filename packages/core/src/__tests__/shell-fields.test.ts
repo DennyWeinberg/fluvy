@@ -3,6 +3,7 @@ import { FIELDS_ATTRIBUTE } from '../look/attributes.js';
 import { FIELD_STYLES } from '../settings/schema.js';
 import { FACE_SHEETS, drawnFace, faceOf, outlinedFieldCss } from '../shell/css/fields.js';
 import { comboItemCss } from '../shell/css/lists.js';
+import { entitySettingsEditorCss } from '../shell/css/more-info.js';
 import { FIELD_FACES, mask, type FieldFace } from '../shell/css/shared.js';
 import { SHEETS } from '../shell/registry.js';
 
@@ -97,6 +98,22 @@ describe('the fields’ faces', () => {
       for (const sheet of Object.values(FACE_SHEETS))
         expect(sheet(face), name).not.toMatch(/border-(width|style)|outline:/);
     }
+  });
+
+  it('puts a fixed prefix on the value’s line, in the entity settings’ field (to 2026.11) or the input’s own (2026.12)', () => {
+    const line = 'padding-top: 16px;';
+    for (const [name, face] of FACES) {
+      const css = FACE_SHEETS['ha-input'](face);
+      expect(
+        rule(css, ':host([appearance="material"]) wa-input:not(.no-label)::part(input)'),
+        name,
+      ).toBe(line);
+      // Home Assistant sets the input's own prefix on its 12 px value line
+      expect(rule(css, ':host([appearance="material"]) .prefix.inset'), name).toBe(
+        line.replace('padding', 'margin'),
+      );
+    }
+    expect(rule(entitySettingsEditorCss, '.input-prefix')).toBe(line.replace('padding', 'margin'));
   });
 
   it('draws the pointer’s state only where there is a pointer: a finger never leaves a field hovered', () => {

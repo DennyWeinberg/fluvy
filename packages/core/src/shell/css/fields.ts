@@ -72,12 +72,14 @@ ha-ripple { display: none; }
 /**
  * `ha-input` (Web Awesome's input in Home Assistant's "material" appearance): the box, and a raised label 11/500 on 16
  * from 10 down with the value 16 under it, as the pickers draw theirs, so a stack of fields and selects keeps one label
- * line and one value line.
+ * line and one value line; a fixed prefix (an entity ID's "light.", drawn by the input itself from Home Assistant
+ * 2026.12) on the value's line.
  */
 const input = (
   f: FieldFace,
 ): string => `:host([appearance="material"]) wa-input.label-raised::part(label), :host([appearance="material"]:focus-within) wa-input::part(label) { padding-top: 10px; line-height: 16px; font-weight: 500; }
 :host([appearance="material"]) wa-input:not(.no-label)::part(input) { padding-top: 16px; }
+:host([appearance="material"]) .prefix.inset { margin-top: 16px; }
 :host([appearance="material"]) wa-input::part(base) { ${fieldRest(f)} }
 @media (hover: hover) { :host([appearance="material"]) wa-input:not(:disabled)::part(base):hover { ${fieldHover(f)} } }
 :host([appearance="material"]:focus-within) wa-input::part(base) { ${fieldFocus(f)} }

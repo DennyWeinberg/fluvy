@@ -35,7 +35,8 @@ ha-tab-group-tab[active]::part(base) { background: var(--fluvy-accent-fill); col
 /**
  * Entity settings: the sub-line of a row that opens more settings (Voice assistants: the aliases) wraps on the
  * phone instead of ending in an ellipsis; the rows' text on the fields' column (HA's 13 side padding plus the
- * template's 4 px of whitespace put it 1 px right of the fields).
+ * template's 4 px of whitespace put it 1 px right of the fields); the entity ID's prefix on the value's line (to Home
+ * Assistant 2026.11: from 2026.12 the input draws it, and the field's face places it).
  */
 export const entitySettingsEditorCss = `.menu-item { --mdc-list-side-padding: 16px; }
 .menu-item[twoline] { height: auto; min-height: 72px; padding-block: 16px; box-sizing: border-box; }
