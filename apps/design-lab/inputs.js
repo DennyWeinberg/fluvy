@@ -5,7 +5,7 @@
   const F = globalThis.FLUVY;
   const { G } = F;
   const card = (mode, body, cls = '') =>
-    `<article class="fv-frame fv-card in-card ${cls}" data-frame data-mode="${mode}" data-palette="linen" data-card>${body}</article>`;
+    `<article class="fv-frame fv-card lab-in-card ${cls}" data-frame data-mode="${mode}" data-palette="linen" data-card>${body}</article>`;
   const field = (title, sub, control = '', top = false) =>
     `<div class="in-field ${top ? 'in-field--top' : ''}"><div class="in-field__text"><span class="fv-row__title">${title}</span>${sub ? `<span class="fv-row__sub">${sub}</span>` : ''}</div>${control}</div>`;
 
@@ -115,21 +115,21 @@
         sub: 'Thursday 17 September',
         trailing: F.badge('3 events', 'neutral'),
       }) +
-        `<div class="in-events">${[
+        `<div class="lab-in-events">${[
           ['09:30', 'Dentist', 'Ona · 45 min', 'water'],
           ['13:00', 'Lunch with Pau', 'Casa Lola', 'heat'],
           ['18:30', 'Yoga', 'Online · 1 h', 'media'],
         ]
           .map(
             ([t, n, m, tone]) =>
-              `<div class="in-event"><span class="in-event__time">${t}</span><span class="in-event__bar in-event__bar--${tone}"></span><span class="fv-row__text"><span class="fv-row__title">${n}</span><span class="fv-row__sub">${m}</span></span></div>`,
+              `<div class="lab-in-event"><span class="lab-in-event__time">${t}</span><span class="lab-in-event__bar lab-in-event__bar--${tone}"></span><span class="fv-row__text"><span class="fv-row__title">${n}</span><span class="fv-row__sub">${m}</span></span></div>`,
           )
           .join('')}</div>` +
         `<div class="in-rows">${F.listRow({ glyph: 'calendar', title: 'Tomorrow', sub: '2 events · first at 08:15', trailing: 'chevron', tone: 'neutral' })}</div>`,
     );
 
   const timerFrame = () => `
-<div class="fv-frame in-stack" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame lab-in-stack" data-frame data-mode="light" data-palette="linen">
   <article class="fv-card" data-card>
     ${F.head({ glyph: 'timer', tone: 'accent', title: 'Kitchen timer', sub: 'Ends 22:05', trailing: F.badge('Running', 'accent') })}
     <div class="in-timer fv-value-row">${F.readout({ label: 'Remaining', value: '12:34', size: 'l', group: 'tm' })}<div class="in-timer__cmds">${F.round('pause', 'fv-round--accent', 'Pause')}${F.round('stop', 'fv-round--quiet', 'Cancel')}</div></div>

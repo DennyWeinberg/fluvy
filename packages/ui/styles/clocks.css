@@ -1,6 +1,6 @@
 /* Clock sheet composition. Primitives in fluvy.css. */
 .ck-card,
-.ck-tiles {
+.lab-ck-tiles {
   width: 360px;
 }
 
@@ -184,7 +184,7 @@
   margin-top: auto;
 }
 
-.ck-tiles__row {
+.lab-ck-tiles__row {
   margin-top: 8px;
 }
 

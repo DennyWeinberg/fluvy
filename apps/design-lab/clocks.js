@@ -136,12 +136,12 @@
     );
   /* tiles: one anatomy for the digital pair (time · state · readout foot); analog tiles are the face alone */
   const d6 = () => `
-<div class="fv-frame ck-tiles" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame lab-ck-tiles" data-frame data-mode="light" data-palette="linen">
   <div class="fv-grid2">
     <article class="fv-tile ck-tile" data-card><p class="ck-tile__time" data-baseline="tt" data-align="optical">21:47</p><p class="fv-tile__state">Thu 17 Sep</p><div class="fv-tile__foot">${F.readout({ label: 'Sunrise', value: '07:31', size: 'xs', group: 'tf' })}${F.readout({ label: 'Sunset', value: '20:12', size: 'xs', group: 'tf' })}</div></article>
     <article class="fv-tile ck-tile" data-card><p class="ck-tile__time" data-baseline="tt" data-align="optical">21:47</p><p class="fv-tile__state">Clear night</p><div class="fv-tile__foot">${F.readout({ label: 'Outside', value: '18', unit: '°C', size: 'xs', group: 'tf' })}${F.readout({ label: 'Tonight', value: '13', unit: '°C', size: 'xs', group: 'tf' })}</div></article>
   </div>
-  <div class="fv-grid2 ck-tiles__row">
+  <div class="fv-grid2 lab-ck-tiles__row">
     <article class="fv-tile ck-tile ck-tile--analog" data-card>${face({ R: 56, seconds: false })}</article>
     <article class="fv-tile ck-tile ck-tile--analog" data-card>${face({ R: 56, numerals: 'quarters', seconds: false })}</article>
   </div>

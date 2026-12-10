@@ -7,7 +7,9 @@
  *   [data-mode='dark'] <sel>   → :host([dark]) <sel>    (cards reflect Home Assistant's dark mode on the host)
  *   [data-mode='dark']         → :host([dark])          (the mode's custom properties, which reach into a control's shadow root)
  *   [data-motion='reduced'] <sel> → :host([reduced-motion]) <sel>  (a person chose reduced motion in fluvy's settings)
- *   .lab-* rules               → dropped                (sheet scaffolding, never shipped)
+ *   .lab-* rules               → dropped                (sheet scaffolding and what only the lab's pages draw: never
+ *                                                          shipped, and `styles.test.ts` fails on a shipped class no
+ *                                                          source of the packages names)
  *
  * It also writes the token fallback block used when the fluvy theme is not active on the view.
  * Output is committed (`src/styles/generated/*.ts`); `pnpm --filter @fluvy/ui build:styles` refreshes it
@@ -180,15 +182,20 @@ export async function inlineImports(file: string): Promise<string> {
   return parts.join('');
 }
 
-export async function build(): Promise<Record<string, string>> {
+/** Each approved sheet as the cards adopt it, by its name (`fluvy`, `slider` …). */
+export async function sheets(): Promise<Record<string, string>> {
   const files = (await readdir(SRC)).filter((f) => f.endsWith('.css')).sort();
+  const out: Record<string, string> = {};
+  for (const file of files)
+    out[file.replace(/\.css$/, '')] = transformStylesheet(await inlineImports(join(SRC, file)));
+  return out;
+}
+
+export async function build(): Promise<Record<string, string>> {
   const outputs: Record<string, string> = {};
-  for (const file of files) {
-    const name = file.replace(/\.css$/, '');
-    const css = transformStylesheet(await inlineImports(join(SRC, file)));
+  for (const [name, css] of Object.entries(await sheets()))
     outputs[`${name}.ts`] =
-      `// Generated from packages/ui/styles/${file} by scripts/build-styles.ts — do not edit.\nexport const ${camel(name)}Css = ${JSON.stringify(css)};\n`;
-  }
+      `// Generated from packages/ui/styles/${name}.css by scripts/build-styles.ts — do not edit.\nexport const ${camel(name)}Css = ${JSON.stringify(css)};\n`;
   outputs['tokens.ts'] =
     `// Generated from @fluvy/tokens (palette: ${DEFAULT_PALETTE}) by scripts/build-styles.ts — do not edit.\nexport const tokensCss = ${JSON.stringify(tokenFallback())};\n`;
   return outputs;

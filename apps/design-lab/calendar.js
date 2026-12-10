@@ -173,7 +173,7 @@
   /* 6 · tiles: a mini day tile and the next-event tile, both on the tile head anatomy */
   const next = DAYS[TODAY].find(([from]) => from > NOW);
   const tiles = () => `
-<div class="fv-frame cd-tiles" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame lab-cd-tiles" data-frame data-mode="light" data-palette="linen">
   <div class="fv-grid2">
     <article class="fv-tile cd-tile" data-card><div class="fv-tile__head"><span class="cd-tile__date"><span class="cd-tile__day" data-baseline="td">17</span><span class="cd-tile__month" data-baseline="td">Sep</span></span></div><p class="fv-tile__name">Thursday</p><p class="fv-tile__state">${DAYS[TODAY].length} events · ${left} left</p><p class="fv-tile__state cd-tile__meta">Week 38</p></article>
     <article class="fv-tile cd-tile" data-card><div class="fv-tile__head">${F.ico('calendar', 'accent')}<span class="fv-tile__value">${hm(next[0])}</span></div><p class="fv-tile__name">${next[2]}</p><p class="fv-tile__state">${next[3]}</p><p class="fv-tile__state cd-tile__meta">In ${Math.round((next[0] - NOW) * 60)} min</p></article>

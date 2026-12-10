@@ -402,21 +402,6 @@
   color: var(--fluvy-text-secondary);
 }
 
-.fv-big {
-  display: flex;
-  align-items: baseline;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 44px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.fv-big .fv-unit {
-  margin-left: 6px;
-  font-size: 16px;
-}
-
 .fv-readout__label {
   height: 16px;
   font-size: 11px;
@@ -567,17 +552,18 @@
    The rule belongs to the row, not to a list of its owners: a new page that uses `.fv-cols` is centred
    because it is that row, never because someone remembered to add its class here. */
 .fv-cols .fv-readout,
-.hm-legend .fv-readout,
+.lab-hm-legend .fv-readout,
 .hm-stats .fv-readout,
 .am-area__stats .fv-readout {
   text-align: center;
 }
 
 .fv-cols .fv-readout__value,
-.hm-legend .fv-readout__value,
+.lab-hm-legend .fv-readout__value,
 .hm-stats .fv-readout__value,
 .am-area__stats .fv-readout__value,
-:is(.fv-cols, .hm-legend, .hm-stats, .am-area__stats) .fv-readout__label--icon {
+:is(.fv-cols, .hm-stats, .am-area__stats) .fv-readout__label--icon,
+.lab-hm-legend .fv-readout__label--icon {
   justify-content: center;
 }
 

@@ -210,7 +210,7 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
       .am-card {
         width: 100%;
       }
-      /* the sheet scopes this under its lab frame (.am-sensors); here the tile is the card itself */
+      /* the sheet scopes this under its lab frame (.lab-am-sensors); here the tile is the card itself */
       .fv-tile .fv-readout {
         margin-top: 12px;
       }

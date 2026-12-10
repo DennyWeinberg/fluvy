@@ -100,7 +100,7 @@
         sub: 'Today · vs yesterday',
         trailing: F.badge('−12 %', 'accent'),
       }) +
-        `<div class="ef-top fv-value-row">${F.readout({ label: 'So far today', value: '9.8', unit: 'kWh', size: 'l', group: 'kwh' })}${F.badge('2.34 € today', 'accent').replace('fv-badge ', 'fv-badge ef-cost ')}</div>` +
+        `<div class="ef-top fv-value-row">${F.readout({ label: 'So far today', value: '9.8', unit: 'kWh', size: 'l', group: 'kwh' })}${F.badge('2.34 € today', 'accent').replace('fv-badge ', 'fv-badge lab-ef-cost ')}</div>` +
         `<div class="ef-chart">${F.curve([0.6, 0.4, 0.3, 0.3, 0.5, 1.4, 2.1, 1.6, 1.2, 1.9, 2.8, 2.2, 2.5], { extent: NOW, padTop: 44, id: 'ef-fill-1' })}${F.bubble(NOW * 320, '2.5', ' kW')}</div>` +
         F.axis(
           [

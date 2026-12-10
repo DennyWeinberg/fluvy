@@ -231,25 +231,6 @@
   pointer-events: none;
 }
 
-.fv-mini {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-  border-radius: 8px;
-  background: var(--fluvy-card);
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--tone-on, var(--fluvy-text));
-}
-
-.fv-mini--quiet {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--tone-border, var(--fluvy-border));
-  font-weight: 500;
-}
-
 .fv-tile--off {
   display: flex;
   align-items: center;

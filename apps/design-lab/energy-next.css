@@ -702,7 +702,7 @@
 }
 
 /* nested rows: ink bars, one scale */
-.en-bar--ink {
+.lab-en-bar--ink {
   background: var(--en-home);
 }
 .en-top--end {

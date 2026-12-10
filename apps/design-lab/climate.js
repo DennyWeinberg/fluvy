@@ -59,7 +59,7 @@
   <div class="fv-sheet__grabber"><span></span></div>
   <div class="fv-sheet__head"><div class="fv-card__titles"><h2 class="fv-sheet__title">Living room</h2><p class="fv-card__sub">Thermostat · Heating</p></div>${F.toggle(true, 'heat')}</div>
   <div class="cl-dial-row cl-dial-row--l">${F.dial({ R: 120, tick: 12, tone: 'heat', ...THERMO, target: 21.5, current: 20.8, value: '21.5', sub: 'Heating to target' })}</div>
-  <div class="cl-readouts">
+  <div class="lab-cl-readouts">
     ${F.readout({ label: 'Current temp', value: '20.8', unit: '°C', trend: 'trendUp', group: 'cur' })}
     ${F.readout({ label: 'Humidity', value: '46', unit: '%', trend: 'trendDown', group: 'cur' })}
   </div>
@@ -69,14 +69,14 @@
   ${presetChips('Comfort')}
   ${F.label('Fan')}
   ${fanChips('Auto', true)}
-  <div class="cl-rows">
+  <div class="lab-cl-rows">
     ${F.listRow({ glyph: 'swing', title: 'Swing', sub: 'Vertical', trailing: 'switch', on: true })}
     ${F.listRow({ glyph: 'clock', title: 'Schedule', sub: 'Weekdays · 06:30 – 22:00', trailing: 'chevron' })}
   </div>
 </div>`;
 
   const compact = () => `
-<div class="fv-frame cl-compact" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame lab-cl-compact" data-frame data-mode="light" data-palette="linen">
   <div class="fv-grid2">
     <article class="fv-tile fv-tile--heat is-on" data-card>
       <div class="fv-tile__head">${F.ico('thermo', 'heat')}<span class="fv-tile__value">21.5°</span></div>
@@ -85,16 +85,16 @@
       ${F.ruler({ w: 140, h: 44, value: 0.433, tone: 'heat', minor: 1 / 15, major: 1 / 3, knobSize: 28 })}
     </article>
     <article class="fv-tile" data-card>
-      <div class="fv-tile__head">${F.ico('thermo', 'neutral')}<span class="fv-tile__value fv-tile__value--quiet">19.2°</span></div>
+      <div class="fv-tile__head">${F.ico('thermo', 'neutral')}<span class="fv-tile__value lab-fv-tile__value--quiet">19.2°</span></div>
       <h3 class="fv-tile__name">Bedroom</h3>
       <p class="fv-tile__state">Off</p>
       ${F.ruler({ w: 140, h: 44, value: 0.28, tone: 'neutral', minor: 1 / 15, major: 1 / 3, active: false, className: 'fv-ruler--off' })}
     </article>
   </div>
-  <article class="fv-card cl-row" data-card>
+  <article class="fv-card lab-cl-row" data-card>
     ${F.ico('thermo', 'heat')}
     <div class="fv-row__text"><span class="fv-row__title">Kitchen</span><span class="fv-row__sub">Heating · 21.1°</span></div>
-    <span class="cl-row__value"><span data-baseline="row">22°</span></span>
+    <span class="lab-cl-row__value"><span data-baseline="row">22°</span></span>
     ${F.stepper()}
   </article>
 </div>`;

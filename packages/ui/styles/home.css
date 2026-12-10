@@ -1,5 +1,5 @@
 /* Home sheet composition. Frame 392, side padding 16, content 360. Primitives in fluvy.css. */
-.fv-phone {
+.lab-fv-phone {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -12,11 +12,11 @@
     0 24px 48px -24px rgb(0 0 0 / 0.35);
 }
 
-.fv-phone .fv-card {
+.lab-fv-phone .fv-card {
   margin-top: 16px;
 }
 
-.hm-status {
+.lab-hm-status {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -26,12 +26,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hm-status__icons {
+.lab-hm-status__icons {
   display: flex;
   gap: 4px;
 }
 
-.hm-status__icons svg {
+.lab-hm-status__icons svg {
   width: 20px;
   height: 20px;
 }
@@ -175,11 +175,11 @@
   margin-right: -5px; /* optical: chevron ink ends ~5px inside its 16px box */
 }
 
-.fv-phone .fv-grid2 {
+.lab-fv-phone .fv-grid2 {
   margin-top: 12px;
 }
 
-.hm-dial {
+.lab-hm-dial {
   display: flex;
   justify-content: center;
   margin-top: 16px;
@@ -187,16 +187,16 @@
 
 /* energy */
 
-.hm-energy__side {
+.lab-hm-energy__side {
   padding-bottom: 3px; /* the 20 px value on the 40 px value's baseline */
   text-align: right;
 }
 
-.hm-energy__side .fv-readout__value {
+.lab-hm-energy__side .fv-readout__value {
   justify-content: flex-end;
 }
 
-.hm-chart {
+.lab-hm-chart {
   position: relative;
   height: 120px;
   margin-top: 12px;
@@ -294,7 +294,7 @@
 }
 
 /* scenes */
-.hm-scenes {
+.lab-hm-scenes {
   margin-top: 12px !important;
 }
 
@@ -310,12 +310,12 @@
   text-align: left;
 }
 
-.hm-off {
+.lab-hm-off {
   margin-top: 16px;
 }
 
 /* nav */
-.hm-nav {
+.lab-hm-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -327,7 +327,7 @@
   box-shadow: inset 0 0 0 1px var(--fluvy-edge, var(--fluvy-border));
 }
 
-.hm-nav__item {
+.lab-hm-nav__item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -337,12 +337,12 @@
   color: var(--fluvy-text-secondary);
 }
 
-.hm-nav__item svg {
+.lab-hm-nav__item svg {
   width: 20px;
   height: 20px;
 }
 
-.hm-nav__item.is-active {
+.lab-hm-nav__item.is-active {
   background: var(--fluvy-accent-fill);
   color: var(--fluvy-accent-on-fill);
 }

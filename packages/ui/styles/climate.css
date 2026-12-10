@@ -9,22 +9,22 @@
   margin-top: 16px;
 }
 
-.cl-readouts {
+.lab-cl-readouts {
   display: grid;
   grid-template-columns: 172px 172px;
   gap: 16px;
   margin-top: 16px;
 }
 
-.cl-rows {
+.lab-cl-rows {
   margin-top: 16px;
 }
 
-.cl-compact {
+.lab-cl-compact {
   width: 360px;
 }
 
-.cl-row {
+.lab-cl-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -33,7 +33,7 @@
   padding: 16px;
 }
 
-.cl-row__value {
+.lab-cl-row__value {
   display: inline-flex;
   align-items: baseline;
   justify-content: flex-end;
@@ -45,7 +45,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fv-tile__value--quiet {
+.lab-fv-tile__value--quiet {
   color: var(--fluvy-text-secondary);
 }
 

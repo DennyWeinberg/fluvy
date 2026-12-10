@@ -48,7 +48,7 @@
   )}
   ${F.label('Source')}
   ${sources('Spotify')}
-  <div class="md-rows">
+  <div class="lab-md-rows">
     ${F.listRow({ glyph: 'volume', title: 'Group volume', sub: 'Follows the master speaker', trailing: 'value', value: '42 %', tone: 'neutral' })}
     ${F.listRow({ glyph: 'sliders', title: 'Equaliser', sub: 'Warm · bass +2', trailing: 'chevron', tone: 'neutral' })}
   </div>
@@ -63,7 +63,7 @@
   <article class="fv-card md-mini__card" data-card>
     <div class="md-mini__row">${F.ico('speaker', 'neutral')}<div class="fv-row__text"><span class="fv-row__title">Bedroom speaker</span><span class="fv-row__sub">Idle · last played 2 h ago</span></div>${F.round('play', 'fv-round--quiet', 'Play')}</div>
   </article>
-  <article class="fv-tile fv-tile--off md-mini__off" data-card>${F.ico('ban', 'off')}<div class="fv-row__text"><span class="fv-row__title">Garden speaker</span><span class="fv-row__sub">Unavailable · since 09:12</span></div></article>
+  <article class="fv-tile fv-tile--off lab-md-mini__off" data-card>${F.ico('ban', 'off')}<div class="fv-row__text"><span class="fv-row__title">Garden speaker</span><span class="fv-row__sub">Unavailable · since 09:12</span></div></article>
 </div>`;
 
   const sheet = (mode = 'light') => `
@@ -76,7 +76,7 @@
   ${transport(true, 56)}
   ${volume(296)}
   ${F.label('Up next')}
-  <div class="md-rows">
+  <div class="lab-md-rows">
     ${F.listRow({ glyph: 'note', title: 'Northern Lights', sub: 'Ola Gjeilo · 4:12', trailing: 'action', action: 'play', tone: 'neutral' })}
     ${F.listRow({ glyph: 'note', title: 'Tundra', sub: 'Ola Gjeilo · 5:03', trailing: 'action', action: 'play', tone: 'neutral' })}
     ${F.listRow({ glyph: 'note', title: 'The Ground', sub: 'Ola Gjeilo · 3:38', trailing: 'action', action: 'play', tone: 'neutral' })}
@@ -86,7 +86,7 @@
   const emptyCard = () => `
 <article class="fv-frame fv-card md-card md-card--empty" data-frame data-mode="light" data-palette="linen" data-card>
   ${F.head({ glyph: 'speaker', tone: 'neutral', title: 'Living room speaker', sub: 'Last played 2 h ago', trailing: F.badge('Idle', 'neutral') })}
-  <div class="fv-empty-state md-empty" role="status"><span class="fv-empty-state__ring">${G.speaker}</span><span class="fv-empty-state__text">Pick something to play</span></div>
+  <div class="fv-empty-state lab-md-empty" role="status"><span class="fv-empty-state__ring">${G.speaker}</span><span class="fv-empty-state__text">Pick something to play</span></div>
   ${F.label('Source')}
   ${sources('')}
 </article>`;

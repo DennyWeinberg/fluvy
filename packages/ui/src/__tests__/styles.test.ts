@@ -2,10 +2,50 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { build, TONES_SHEET, transformStylesheet } from '../../scripts/build-styles.js';
+import {
+  build,
+  parseRules,
+  sheets,
+  TONES_SHEET,
+  transformStylesheet,
+} from '../../scripts/build-styles.js';
 import { ALL_TONES, renderTonesCss, TONE_CARRIERS } from '../tones.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Every class a sheet's selectors name, in its media queries too. */
+const classesOf = (rules: Readonly<ReturnType<typeof parseRules>>): string[] =>
+  rules.flatMap((rule) =>
+    rule.nested
+      ? classesOf(rule.nested)
+      : rule.prelude.startsWith('@')
+        ? []
+        : [...rule.prelude.matchAll(/(?<![\w-])\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!),
+  );
+
+/**
+ * What the packages' sources (not their tests, not the generated sheets) say, their comments left out: each word, and
+ * each start of a class a template completes (`fv-ico--${tone}`, `lq-x${wavelength}`).
+ */
+async function sourceWords(): Promise<{ words: Set<string>; starts: string[] }> {
+  const packages = join(ROOT, '..');
+  const words = new Set<string>();
+  const starts = new Set<string>();
+  for (const name of await readdir(packages)) {
+    const src = join(packages, name, 'src');
+    const files = await readdir(src, { recursive: true }).catch(() => [] as string[]);
+    for (const file of files.filter(
+      (f) => f.endsWith('.ts') && !/(^|\/)__tests__\/|\.test\.ts$|\/styles\/generated\//.test(f),
+    )) {
+      const text = (await readFile(join(src, file), 'utf8'))
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/^\s*\/\/.*$/gm, ' ');
+      for (const word of text.match(/[\w-]+/g) ?? []) words.add(word);
+      for (const [, start] of text.matchAll(/([\w-]*-[\w-]*)\$\{/g)) starts.add(start!);
+    }
+  }
+  return { words, starts: [...starts].filter((start) => start.length >= 3) };
+}
 
 describe('stylesheet transform', () => {
   it('turns the lab frame into the host and the dark frame into the dark host', () => {
@@ -57,6 +97,20 @@ describe('stylesheet transform', () => {
         await readFile(join(dir, file), 'utf8'),
         `${file} is stale: run pnpm --filter @fluvy/ui build:styles`,
       ).toBe(content);
+  });
+
+  it('ships no class the cards never draw: what only the design lab draws is `.lab-*`, and the build leaves it out', async () => {
+    const { words, starts } = await sourceWords();
+    const shipped = new Set(
+      Object.values(await sheets()).flatMap((css) => classesOf(parseRules(css))),
+    );
+    expect(shipped.size).toBeGreaterThan(500);
+    const unnamed = [...shipped].filter(
+      (name) => !words.has(name) && !starts.some((start) => name.startsWith(start)),
+    );
+    expect(unnamed, 'rename it `.lab-*` where only the lab draws it, else take it away').toEqual(
+      [],
+    );
   });
 
   it('the committed tones sheet is the table, and names every carrier of every tone', async () => {

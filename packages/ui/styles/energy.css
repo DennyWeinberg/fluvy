@@ -29,7 +29,7 @@
   left: 0;
 }
 
-.ef-cost {
+.lab-ef-cost {
   margin-bottom: 8px;
 }
 
@@ -1163,6 +1163,6 @@
 }
 
 /* a row of the house's own consumption: ink bars on one scale */
-.en-bar--ink {
+.lab-en-bar--ink {
   background: color-mix(in srgb, var(--fluvy-text) 62%, var(--fluvy-card));
 }

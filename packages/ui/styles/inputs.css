@@ -1,6 +1,6 @@
 /* Inputs & utilities sheet composition. Primitives in fluvy.css. */
-.in-card,
-.in-stack {
+.lab-in-card,
+.lab-in-stack {
   width: 360px;
 }
 
@@ -55,11 +55,11 @@
 }
 
 /* one visible gap of 12 from a label to its control's edge: ruler knob 4 in + 4 + 4 slack, pill 4 in + 8, field 12 */
-.in-card > .fv-ruler {
+.lab-in-card > .fv-ruler {
   margin-top: 4px;
 }
 
-.in-card > .fv-chips {
+.lab-in-card > .fv-chips {
   margin-top: 8px;
 }
 
@@ -217,17 +217,17 @@
 }
 
 /* calendar: 60 rows; time right-aligned in 20..60, bar 64..68, title at 76 */
-.in-events {
+.lab-in-events {
   margin-top: 16px;
 }
 
-.in-event {
+.lab-in-event {
   display: flex;
   align-items: center;
   height: 60px;
 }
 
-.in-event__time {
+.lab-in-event__time {
   flex: 0 0 40px;
   width: 40px;
   margin-right: 4px;
@@ -239,7 +239,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.in-event__bar {
+.lab-in-event__bar {
   flex: 0 0 4px;
   width: 4px;
   height: 44px; /* the icon column's height, 8 from the row's edges */
@@ -247,13 +247,13 @@
   border-radius: 2px;
 }
 
-.in-event__bar--water {
+.lab-in-event__bar--water {
   background: var(--fluvy-state-energy-water);
 }
-.in-event__bar--heat {
+.lab-in-event__bar--heat {
   background: var(--fluvy-state-climate-heat);
 }
-.in-event__bar--media {
+.lab-in-event__bar--media {
   background: var(--fluvy-state-media-playing);
 }
 

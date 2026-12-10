@@ -448,7 +448,7 @@
   const inkRow = (o) =>
     F.barRow({ ...o, tone: 'neutral', barTone: 'neutral' }).replace(
       'fv-bar--neutral',
-      'fv-bar--neutral en-bar--ink',
+      'fv-bar--neutral lab-en-bar--ink',
     );
   const nested = () =>
     F.head({

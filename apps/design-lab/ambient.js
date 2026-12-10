@@ -37,12 +37,12 @@
   const spark = (values, id, cls = '') =>
     `<div class="am-spark ${cls}">${F.curve(values, { w: 140, h: 24, pad: 4, padX: 4, id })}</div>`;
   const sensorsFrame = () => `
-<div class="fv-frame am-sensors" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame lab-am-sensors" data-frame data-mode="light" data-palette="linen">
   <div class="fv-grid2">
     <article class="fv-tile" data-card><div class="fv-tile__head">${F.ico('thermo', 'heat')}<span class="fv-trend am-tile__trend">${G.trendUp}</span></div>${F.readout({ label: 'Temperature', value: '21.4', unit: '°C', group: 't' })}${spark([20.1, 20.4, 20.9, 21.5, 21.2, 21.4], 'am-s1', 'fv-tone--heat')}</article>
     <article class="fv-tile" data-card><div class="fv-tile__head">${F.ico('drop', 'water')}<span class="fv-trend fv-trend--down am-tile__trend">${G.trendDown}</span></div>${F.readout({ label: 'Humidity', value: '46', unit: '%', group: 'h' })}${spark([52, 50, 49, 47, 48, 46], 'am-s2', 'fv-tone--water')}</article>
   </div>
-  <article class="fv-card am-wide" data-card>
+  <article class="fv-card lab-am-wide" data-card>
     ${F.head({ glyph: 'thermo', tone: 'heat', title: 'Living room', sub: 'Temperature · last 24 h', trailing: F.round('dots', 'fv-round--quiet', 'More') })}
     <div class="am-chart fv-tone--heat">${F.curve([19.8, 19.5, 19.2, 19.4, 20.2, 21.1, 21.8, 22.4, 22.0, 21.6, 21.2, 21.4, 21.4], { extent: (21 * 60 + 47) / (24 * 60), padTop: 44, id: 'am-c1' })}${F.bubble(((21 * 60 + 47) / (24 * 60)) * 320, '21.4', ' °C')}</div>
     ${F.axis(
@@ -99,7 +99,7 @@
   const areaCard = () =>
     card(
       'light',
-      `<div class="am-area__hero"><span class="am-area__badge" style="width:152px">${G.home}Living room</span></div>
+      `<div class="lab-am-area__hero"><span class="am-area__badge" style="width:152px">${G.home}Living room</span></div>
     <div class="am-area__stats">${F.readout({ label: 'Temperature', value: '21.4', unit: '°C', group: 'a' })}${F.readout({ label: 'Humidity', value: '46', unit: '%', group: 'a' })}${F.readout({ label: 'Devices on', value: '4', unit: 'of 9', group: 'a' })}</div>
     <div class="am-rows">${F.listRow({ glyph: 'bulb', title: 'Lights', sub: '3 of 5 on', trailing: 'chevron', tone: 'light' })}${F.listRow({ glyph: 'thermo', title: 'Climate', sub: 'Heating to 21.5°', trailing: 'chevron', tone: 'heat' })}${F.listRow({ glyph: 'speaker', title: 'Media', sub: 'Idle', trailing: 'chevron', tone: 'neutral' })}${F.listRow({ glyph: 'grid', title: 'All devices', sub: '2 unavailable', trailing: 'chevron', tone: 'neutral' })}</div>`,
       'am-card--area',
@@ -122,16 +122,16 @@
 
   /* confirm sheet: hero icon (64) with the action's glyph — ⚠ stays reserved for alerts */
   const confirmSheet = () => `
-<div class="fv-frame fv-sheet am-sheet" data-frame data-mode="light" data-palette="linen">
+<div class="fv-frame fv-sheet lab-am-sheet" data-frame data-mode="light" data-palette="linen">
   <div class="fv-sheet__grabber"><span></span></div>
-  <div class="am-confirm">${F.ico('power', 'accent').replace('fv-ico ', 'fv-ico fv-ico--hero ')}<h2 class="am-confirm__title">Turn off all lights?</h2><p class="fv-card__sub am-confirm__sub">7 lights in 4 rooms will switch off. The porch light is unavailable and will be skipped.</p></div>
-  <div class="am-actions">${F.button('Cancel', 'quiet', 172)}${F.button('Turn off', 'accent', 172)}</div>
+  <div class="lab-am-confirm">${F.ico('power', 'accent').replace('fv-ico ', 'fv-ico fv-ico--hero ')}<h2 class="lab-am-confirm__title">Turn off all lights?</h2><p class="fv-card__sub lab-am-confirm__sub">7 lights in 4 rooms will switch off. The porch light is unavailable and will be skipped.</p></div>
+  <div class="lab-am-actions">${F.button('Cancel', 'quiet', 172)}${F.button('Turn off', 'accent', 172)}</div>
 </div>`;
 
   const toasts = () => `
-<div class="fv-frame am-toasts" data-frame data-mode="light" data-palette="linen">
-  <div class="am-toast">${F.ico('check', 'accent')}<span class="fv-row__text"><span class="fv-row__title">Morning scene applied</span><span class="fv-row__sub">7 devices · just now</span></span>${F.button('Undo', 'link')}</div>
-  <div class="am-toast am-toast--warn">${F.ico('warn', 'warning')}<span class="fv-row__text"><span class="fv-row__title">Porch light offline</span><span class="fv-row__sub">Retrying · check power</span></span>${F.button('Details', 'link')}</div>
+<div class="fv-frame lab-am-toasts" data-frame data-mode="light" data-palette="linen">
+  <div class="lab-am-toast">${F.ico('check', 'accent')}<span class="fv-row__text"><span class="fv-row__title">Morning scene applied</span><span class="fv-row__sub">7 devices · just now</span></span>${F.button('Undo', 'link')}</div>
+  <div class="lab-am-toast am-toast--warn">${F.ico('warn', 'warning')}<span class="fv-row__text"><span class="fv-row__title">Porch light offline</span><span class="fv-row__sub">Retrying · check power</span></span>${F.button('Details', 'link')}</div>
 </div>`;
 
   globalThis.renderAmbient = (root) => {

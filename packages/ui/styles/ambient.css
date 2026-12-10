@@ -1,8 +1,8 @@
 /* Ambient sheet composition. Primitives in fluvy.css. */
 .am-card,
-.am-sensors,
+.lab-am-sensors,
 .am-scenes,
-.am-toasts {
+.lab-am-toasts {
   width: 360px;
 }
 
@@ -89,7 +89,7 @@
   align-items: center;
 }
 
-.am-sensors .fv-tile .fv-readout {
+.lab-am-sensors .fv-tile .fv-readout {
   margin-top: 12px;
 }
 
@@ -109,7 +109,7 @@
   display: none;
 }
 
-.am-wide {
+.lab-am-wide {
   margin-top: 16px;
 }
 
@@ -231,7 +231,7 @@
   overflow: hidden;
 }
 
-.am-area__hero {
+.lab-am-area__hero {
   position: relative;
   height: 160px;
   margin: 0 -20px;
@@ -293,26 +293,12 @@
   flex: 1 1 auto;
 }
 
-.am-scene__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  color: var(--tone-on);
-}
-
-.am-scene__check svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* confirm sheet */
-.am-sheet {
+.lab-am-sheet {
   padding-bottom: 16px;
 }
 
-.am-confirm {
+.lab-am-confirm {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -320,7 +306,7 @@
   text-align: center;
 }
 
-.am-confirm__title {
+.lab-am-confirm__title {
   margin-top: 16px;
   font-size: 20px;
   font-weight: 600;
@@ -328,13 +314,13 @@
   letter-spacing: -0.01em;
 }
 
-.am-confirm__sub {
+.lab-am-confirm__sub {
   margin-top: 8px;
   white-space: normal;
   line-height: 20px;
 }
 
-.am-actions {
+.lab-am-actions {
   display: grid;
   grid-template-columns: 172px 172px;
   gap: 16px;
@@ -342,7 +328,7 @@
 }
 
 /* toasts */
-.am-toast {
+.lab-am-toast {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -355,15 +341,15 @@
     0 16px 32px -16px rgb(0 0 0 / calc(0.35 * var(--fluvy-shade, 1)));
 }
 
-.am-toast + .am-toast {
+.lab-am-toast + .lab-am-toast {
   margin-top: 16px;
 }
 
-.am-toast .fv-row__text {
+.lab-am-toast .fv-row__text {
   flex: 1 1 auto;
 }
 
-.am-toast .fv-btn {
+.lab-am-toast .fv-btn {
   height: 44px;
   font-size: 14px;
 }

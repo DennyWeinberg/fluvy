@@ -149,7 +149,7 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
     rowStyles,
     rowEndStyles,
     css`
-      /* the sheet places the ruler with .in-card > .fv-ruler (a fixed 360 card); here it is a custom element */
+      /* the sheet places the ruler with .lab-in-card > .fv-ruler (a fixed 360 card); here it is a custom element */
       fluvy-ruler {
         margin-top: 4px;
       }

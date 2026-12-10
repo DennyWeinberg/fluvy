@@ -37,7 +37,8 @@ tools/dev/                 a throwaway Home Assistant, and the installer for any
 pnpm build
   @fluvy/tokens build     src/build/run.ts → packages/tokens/dist (palettes.json, tokens.json, lab.css, the contrast report)
   @fluvy/theme build      src/build.ts → custom_components/fluvy/themes/fluvy.yaml (validated first)
-  @fluvy/ui build:styles  the approved CSS → packages/ui/src/styles/generated/*.ts (Lit css literals; committed)
+  @fluvy/ui build:styles  the approved CSS → packages/ui/src/styles/generated/*.ts (Lit css literals; committed; the
+                          `.lab-*` rules, what only the design lab draws, left out)
   @fluvy/bundle build     vite → custom_components/fluvy/frontend/{fluvy.js, chunks/*.js} + finish.mjs (loader, fonts, manifest)
 ```
 
