@@ -19649,7 +19649,8 @@
         "key": "variant",
         "values": [
           "grid",
-          "rows"
+          "rows",
+          "compact"
         ],
         "default": "grid"
       },
@@ -19662,6 +19663,17 @@
             "person.am_ona"
           ],
           "variant": "rows"
+        },
+        "compact": {
+          "type": "custom:fluvy-people-card",
+          "people": [
+            "person.am_marta",
+            "person.am_pau",
+            "person.am_ona"
+          ],
+          "variant": "compact",
+          "show_head": false,
+          "show_battery": true
         }
       },
       "layout_pictures": {
@@ -19670,6 +19682,12 @@
           "dark": "images/cards/people.rows-dark.webp",
           "width": 784,
           "height": 624
+        },
+        "compact": {
+          "light": "images/cards/people.compact-light.webp",
+          "dark": "images/cards/people.compact-dark.webp",
+          "width": 784,
+          "height": 312
         }
       },
       "keys": [
@@ -19693,8 +19711,16 @@
           "default": "grid",
           "values": {
             "grid": "Grid",
-            "rows": "Rows"
+            "rows": "Rows",
+            "compact": "Compact"
           }
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",

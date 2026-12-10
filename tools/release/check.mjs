@@ -348,6 +348,9 @@ const BUDGETS = {
   // what the greeting draws beyond its words (1.26, #260): its date and its weather as buttons, its quick actions'
   // line and their sheet; fetched by the first greeting that asks for any of it. Measured at 1.2 KB
   'hello-more': 2048,
+  // the People card's compact row (1.29, #351): its faces across the card, their batteries' badges and its sheet;
+  // fetched by the first card asked for it
+  'people-compact': 2048,
   // a list folded behind its "N more" row (1.27, #290): what cuts it and draws the row that opens the rest; fetched by
   // the first card whose config asks for a fold, and with the chunks of the rows that fold
   fold: 1024,

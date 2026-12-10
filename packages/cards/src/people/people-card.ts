@@ -9,6 +9,7 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type LovelaceGridOptions,
+  wornFrom,
 } from '@fluvy/core';
 import {
   activateKey,
@@ -27,17 +28,21 @@ import { HeadFit } from '../energy/head.js';
 import { mapHead, mapRow } from '../shared/map-head.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { headlessOf, type ShowsHead } from '../shared/head-lines.js';
 import { changedAt, sinceIds } from '../shared/since.js';
 import { renderAvatar, unplaced, type Presence } from '../shared/avatar.js';
 import { charging, personBattery, type BatterySource } from '../shared/battery.js';
-import { EMPTY, entryCount, HEAD, rowsOf, ROW } from '../shared/heights.js';
+import { COLUMN, EMPTY, entryCount, HEAD, rowsOf, ROW } from '../shared/heights.js';
 import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
 import type { PersonLine, ReadingConfig } from '../shared/readings.js';
 
 const s = strings('people');
 const DASH = '—';
 
-export type PeopleLayout = 'grid' | 'rows';
+export type PeopleLayout = 'grid' | 'rows' | 'compact';
+
+/** A face's least width in the compact row (#351): its 44 and 2 a side, so a 360 phone's card (328) holds six. */
+export const FACE = 48;
 
 /**
  * A person's line under their state (#303): one entry or a list of them, the first whose condition holds drawn — how
@@ -62,17 +67,23 @@ export interface PersonItem {
   readonly line?: LineConfig;
 }
 
-export interface PeopleCardConfig extends FluvyCardConfig, EmptyList {
+export interface PeopleCardConfig extends FluvyCardConfig, EmptyList, ShowsHead {
   title?: string;
   /** The people, in order: ids, or entries with their own name, battery, colour and actions (`entities` reads too). */
   people?: ReadonlyArray<string | PersonItem>;
   /** Everyone's phone battery: the sensor an entry names, else the one on the device of the tracker they are seen by. */
   show_battery?: boolean;
-  /** `grid` = the sheet's avatar columns; `rows` = the desktop composition's 60 rows (avatar, name, time or zone, state at the right). */
+  /**
+   * `grid` = the sheet's avatar columns; `rows` = the desktop composition's 60 rows (avatar, name, time or zone, state at
+   * the right); `compact` = everyone in one short row of faces across the card, a phone's (#351).
+   */
   variant?: PeopleLayout;
   /** Where the map round button goes (default `/map`). */
   map_path?: string;
-  /** Under a name: the zone someone is in (default), and the time they arrived (when there is no zone, or the zone is off). */
+  /**
+   * Under a name: the zone someone is in (default), and the time they arrived (when there is no zone, or the zone is
+   * off); in the compact row, how long they have been as they are, on a line of its own where asked (`true`).
+   */
   show_zone?: boolean;
   show_time?: boolean;
   /** Everyone's line under their state (#303), where theirs says none. */
@@ -81,7 +92,7 @@ export interface PeopleCardConfig extends FluvyCardConfig, EmptyList {
   _now?: string;
 }
 
-interface Person {
+export interface Person {
   readonly item: PersonItem;
   readonly view: EntityView;
   /** The name shown: the entry's, else the person's own. */
@@ -114,6 +125,18 @@ const sameDay = (a: Date, b: Date): boolean =>
   a.getDate() === b.getDate();
 
 /**
+ * The compact row (`compact.ts`, a chunk of its own, #351), once the first card that asks for it has fetched it; one
+ * that cannot be fetched leaves that card its grid.
+ */
+let compact: typeof import('./compact.js') | undefined;
+const compactChunk = wornFrom(
+  () => import('./compact.js'),
+  (module) => {
+    compact = module;
+  },
+);
+
+/**
  * Who is home: the count in the head, a round button to the map, and one 44 avatar per person —
  * the picture Home Assistant has, else initials on the accent fill — with the name and where they
  * are. Home keeps the full avatar and lights the presence dot; away dims it. Coordinates are never
@@ -123,17 +146,29 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
   /** The card's height at a 360 column, for the automatic dashboard's columns. */
   static override layoutHeight(config: PeopleCardConfig): number {
     const n = entryCount(config, ['people', 'entities']);
-    if (!n) return HEAD + EMPTY;
     const list = (config['people'] ?? config.entities ?? []) as ReadonlyArray<string | PersonItem>;
-    // a battery line under a person in the grid (20 + 4); the rows say it in their sub
+    // a battery line under a person in the grid (20 + 4); the rows say it in their sub, the compact faces on a badge
     const battery =
       config.show_battery === true ||
       list.some((entry) => typeof entry !== 'string' && entry.battery);
+    const faces = config.variant === 'compact';
     // the rows sit 16 under the head as every list's do (HEAD); the grid's columns 4 closer, each face a line taller
-    // (4 + 20) where anyone has a line of their own (#303), whether it shows now or not
-    return config.variant === 'rows'
-      ? HEAD + ROW * n
-      : 84 + ((battery ? 128 : 104) + (linesAsked(config) ? 24 : 0)) * rowsOf(n, 3);
+    // (4 + 20) where anyone has a line of their own (#303), whether it shows now or not; the compact row's faces
+    // (#351) as many to a row as a 360 column holds (`FACE`), 84 tall and 16 apart, a line taller (16) where their time
+    // is asked. A head taken away (#351) takes its 44 and the 16 under it
+    return (
+      (!n
+        ? HEAD + EMPTY
+        : config.variant === 'rows'
+          ? HEAD + ROW * n
+          : 84 +
+            (faces
+              ? config.show_time === true
+                ? 116
+                : 100
+              : (battery ? 128 : 104) + (linesAsked(config) ? 24 : 0)) *
+              rowsOf(n, faces ? Math.floor(COLUMN / FACE) : 3)) - headlessOf(config, false, 16)
+    );
   }
 
   static override styles: CSSResultGroup = [
@@ -231,8 +266,21 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     return linesAsked(this.config);
   }
 
-  /** A person's line in `room` (`row`: a row's, in its line under the name): none where nobody has one. */
-  private line(person: Person, room: number, row: boolean): PersonLine | undefined {
+  /** A card in the compact row draws its first frame once what draws it is here (#351), never as the grid first. */
+  protected override wearing(): Promise<void> | undefined {
+    return (
+      super.wearing() ??
+      (this.config?.variant === 'compact' && !compactChunk.settled
+        ? compactChunk.fetch()
+        : undefined)
+    );
+  }
+
+  /**
+   * A person's line in `room` (`row`: a row's, in its line under the name, as the compact row's state): none where
+   * nobody has one.
+   */
+  line(person: Person, room: number, row: boolean): PersonLine | undefined {
     return this.readingsEngine?.personLine(
       this,
       this.controlHost,
@@ -246,7 +294,7 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
   }
 
   /** The head's fitting (what gives way, in its order), as every card's head. */
-  private readonly headFit = new HeadFit(this);
+  readonly headFit = new HeadFit(this);
 
   /** Where a person's charge is read: their entry's sensor, else (when everyone's is shown) their phone's, found. */
   private batteryOf(item: PersonItem): BatterySource | undefined {
@@ -276,7 +324,7 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     return { columns: 12, rows: 'auto', min_columns: 6 };
   }
 
-  private now(): Date {
+  now(): Date {
     const frozen = this.config?._now ? new Date(this.config._now) : null;
     return frozen && !Number.isNaN(frozen.getTime()) ? frozen : new Date();
   }
@@ -326,7 +374,7 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     };
   }
 
-  private renderAvatar(person: Person): TemplateResult {
+  renderAvatar(person: Person): TemplateResult {
     const { name, presence, picture } = person;
     return renderAvatar({
       name,
@@ -346,7 +394,7 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
   }
 
   /** A person's battery as a figure ("78 %"), "—" when the phone says nothing. */
-  private batteryFigure(person: Person): string {
+  batteryFigure(person: Person): string {
     const level = person.battery;
     return level === null || level === undefined
       ? DASH
@@ -581,14 +629,22 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
         ...this.headActions(),
       })}
       ${
-        // the grid where every state holds its column, else the rows (whose avatars give way, the state never cut)
+        // the compact row where asked (#351); the grid where every state holds its column, else the rows (whose
+        // avatars give way, the state never cut)
         panel
           ? html`<div class="am-rows">${panel}</div>`
-          : this.config?.variant === 'rows' || !this.gridHolds(people)
-            ? this.renderRows(people)
-            : this.renderGrid(people)
+          : this.config?.variant === 'compact' && compact
+            ? compact.faces(this, this.controlHost, people)
+            : this.config?.variant === 'rows' || !this.gridHolds(people)
+              ? this.renderRows(people)
+              : this.renderGrid(people)
       }
-      ${roundFits ? nothing : mapRow(this.hass, this.headFit, this.contentWidth, open)}
+      ${
+        // the map's round under the body where the head has no room for it, gone with a head taken away (#351)
+        roundFits || this.headless
+          ? nothing
+          : mapRow(this.hass, this.headFit, this.contentWidth, open)
+      }
     </article>`;
   }
 }

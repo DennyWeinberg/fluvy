@@ -424,6 +424,11 @@
     "width": 784,
     "height": 624
   },
+  "people.compact": {
+    "example": "e307bd8a6764",
+    "width": 784,
+    "height": 312
+  },
   "openings": {
     "example": "6a30d119569f",
     "width": 784,

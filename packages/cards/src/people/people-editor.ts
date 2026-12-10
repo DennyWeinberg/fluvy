@@ -19,6 +19,8 @@ import {
   selectField,
   headFields,
   headSection,
+  headShown,
+  onlyWhen,
   showsSection,
   sinceChoices,
   sinceField,
@@ -55,6 +57,7 @@ export const keys = configKeys<PeopleCardConfig>()([
   'title',
   'people',
   'variant',
+  'show_head',
   'map_path',
   'show_zone',
   'show_time',
@@ -108,12 +111,13 @@ export const lists: readonly RowsListSpec[] = [
 /** A person's `since` offers the house's timestamp sensors. */
 export const choices: EditorChoices = sinceChoices;
 
-/** What the editor shows where the config says nothing: what the card does then. */
-export const defaults: EditorDefaults = () => ({
+/** What the editor shows where the config says nothing: what the card does then (the compact row says no time, #351). */
+export const defaults: EditorDefaults = (config) => ({
   show_battery: false,
   variant: 'grid',
+  show_head: true,
   show_zone: true,
-  show_time: true,
+  show_time: config['variant'] !== 'compact',
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -121,9 +125,9 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entitiesField('entities', ['person', 'device_tracker'], true),
       fieldRow(textField('title'), iconField()),
-      selectField('variant', ['grid', 'rows']),
-      // where the head's map round goes
-      headSection(headFields(), textField('map_path')),
+      selectField('variant', ['grid', 'rows', 'compact']),
+      // the head, taken away whole where asked (#351), and while it shows where its map round goes
+      headSection(headFields({ head: true }), onlyWhen(headShown, textField('map_path'))),
       showsSection(
         fieldRow(boolField('show_zone'), boolField('show_time')),
         boolField('show_battery'),

@@ -287,10 +287,12 @@ key hold.
   (Entities, Bars, Helpers, Actions, Updates, Openings, Items, Appliances, Alerts' rows, Thermostats, Rounds) draws
   none with `show_head: false`, as a head left with nothing in it draws none: its first part at the card's 20, its name
   read aloud alone, its height without the head and the gap under it. A head that holds a control (a "+", a round, the
-  room's switch) or a reading said nowhere else (a total, a device's state) is never offered it. What the head answered
-  goes to the rows that open their details where they name none (Entities, Bars, Openings, Thermostats, as the Alerts
-  card's rows take it); where every row answers its own (a helper's control, an action that runs, an update to install,
-  an item's sheet, an appliance's, a round's own tap), the card's own taps leave its editor with the head.
+  room's switch) or a reading said nowhere else (a total, a device's state) is never offered it; but the People card's
+  (1.29, #351), whose count its faces' dots say and whose round to the map goes with it, each face's details holding
+  its person's map. What the head answered goes to the rows that open their details where they name none (Entities,
+  Bars, Openings, Thermostats, People's faces, as the Alerts card's rows take it); where every row answers its own (a
+  helper's control, an action that runs, an update to install, an item's sheet, an appliance's, a round's own tap),
+  the card's own taps leave its editor with the head.
 - **The circle may give way; the tap never does.** The fitting order is unchanged (badge, the sub's trailing segments,
   the circle), but the circle now goes only where its room makes the name whole, or where the name would otherwise
   end before it had begun (under 96, a row's rule) — a circle that would leave the name cut anyway stays, the name
@@ -2731,6 +2733,19 @@ reads "—" there; a slot that knew part of its time reads that part.
   state, a tracker's word) a bolt crosses the glyph with a card edge and it is never low. The grid puts it under the
   state line, 4 below; a row before its detail ("▮ 78 % · 19:47"). Found from the tracker the person is seen by, else
   any of theirs, else a tracker's own `battery_level`.
+- **A phone's row (`variant: compact`, 1.29, #351):** everyone across the card in equal columns, as many to a row as
+  hold a face (48: its 44 and 2 a side, so a 360 phone's card holds six); more than that share the rows they take
+  evenly (seven on a 360 phone are four and three), every row in the same columns, a short one from the first, 16
+  apart; never a scroll, never a squeeze. A face is the 44 avatar with its presence dot over its name (13/600, which
+  may end in an ellipsis) and its state (12/500), on 16 lines, the mini tile's words: the zone, else the word ("Away"
+  where a zone's name would not hold), else "Unavailable", else a dash, never cut; a person's line (#303) takes the
+  state's place in the state's ink. A colour's ring is drawn inside the face (2, then 2 of the card), so faces 4 apart
+  keep it clear of each other. The phone's charge is a 24 × 20 badge on the face's top right corner, 4 above and 2 out,
+  as the dot is on its bottom right: the battery glyph alone, its figure read aloud, low and charging as above, a
+  phone that says nothing its empty glyph in the disabled ink (never read as a flat battery). The row says no time
+  unless `show_time: true` asks, then a third line, how long they have been as they are ("2 h", "47 min"), the rows a
+  line taller. The head stays unless `show_head: false` takes it away. Its height is its config's: 84 a row, 16
+  between, at a 360 column's six.
 
 ## Openings (1.6)
 

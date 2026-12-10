@@ -63,10 +63,11 @@ export const hidesName = (config: LovelaceCardConfig | undefined): boolean =>
 /**
  * The cards of many whose head holds only their circle, their name and a count of what they list (#283), by
  * `cardLayout`: their head can be taken away whole (`show_head: false`). One whose head holds a control (a "+", a
- * round, the room's switch) or a reading said nowhere else (a total, a device's state) keeps it.
+ * round, the room's switch) or a reading said nowhere else (a total, a device's state) keeps it; but the People
+ * card's, whose faces say who is home and whose round to the map goes with it (#351: a phone's row of faces).
  */
 const PLAIN_HEADS =
-  /^(entities|bars|helpers|actions|updates|openings|items|appliances|alerts|thermostats|rounds):/;
+  /^(entities|bars|helpers|actions|updates|openings|items|appliances|alerts|thermostats|rounds|people):/;
 
 /** What such a card adds to its keys: its head shown (the default), or taken away whole (`false`). */
 export interface ShowsHead {

@@ -388,7 +388,7 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       type: 'custom:fluvy-people-card',
       people: ['person.am_marta', 'person.am_pau', 'person.am_ona'],
     },
-    variants: { rows: {} },
+    variants: { rows: {}, compact: { config: { show_head: false, show_battery: true } } },
   },
   'fluvy-openings-card': {
     config: {

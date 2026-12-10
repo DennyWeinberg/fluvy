@@ -463,6 +463,13 @@ const ROOM_ROWS =
 const HELLO_MORE = /\/packages\/cards\/src\/hello\/more\.ts/;
 
 /**
+ * The People card's compact row (1.29, #351: everyone in a short row of faces, a phone's, their phones' batteries as
+ * badges, and its sheet): fetched by the first card asked for it, its first frame waiting for it; a dashboard whose
+ * People cards keep their grid or their rows never pays for it.
+ */
+const PEOPLE_COMPACT = /\/packages\/cards\/src\/people\/compact\.ts/;
+
+/**
  * A list folded behind its "N more" row (1.27, #290: what cuts it and draws the row that opens the rest): fetched by
  * the first card whose config asks for a fold, its first frame waiting for it, and with the chunks of the rows that
  * fold (a device's, the Room lights card's); a dashboard whose lists fold none never pays for it.
@@ -748,6 +755,7 @@ export const GROUPS = [
   { name: 'room-square', test: ROOM_SQUARE },
   { name: 'room-rows', test: ROOM_ROWS },
   { name: 'hello-more', test: HELLO_MORE },
+  { name: 'people-compact', test: PEOPLE_COMPACT },
   { name: 'fold', test: FOLD },
   { name: 'readings', test: READINGS },
   { name: 'light-colour', test: LIGHT_COLOUR },

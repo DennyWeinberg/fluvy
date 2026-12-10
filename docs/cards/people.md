@@ -22,12 +22,12 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ## Layouts
 
-`variant` chooses the layout. The picture above is `grid`, the default; each of the others is the example plus the line over it, and opens in the live demo.
+`variant` chooses the layout. The picture above is `grid`, the default; each of the others is the example plus the lines over it, and opens in the live demo.
 
 <table>
 <tbody><tr>
 <td align="center" valign="top" width="50%"><code>variant: rows</code><br><a href="https://acosta290.github.io/fluvy/?card=people&amp;layout=rows"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/people.rows-dark.webp"><img src="../images/cards/people.rows-light.webp" width="392" alt="The People card in its rows layout"></picture></a></td>
-<td align="center" valign="top" width="50%"></td>
+<td align="center" valign="top" width="50%"><code>variant: compact</code><br><code>show_head: false</code><br><code>show_battery: true</code><br><a href="https://acosta290.github.io/fluvy/?card=people&amp;layout=compact"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/people.compact-dark.webp"><img src="../images/cards/people.compact-light.webp" width="392" alt="The People card in its compact layout"></picture></a></td>
 </tr></tbody>
 </table>
 
@@ -42,6 +42,7 @@ people:
 # title:
 # icon:
 variant: grid
+show_head: true
 show_icon: auto
 name_lines: 1
 # map_path:
@@ -78,9 +79,10 @@ hide_empty: false
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `variant` | `grid` | The card’s layout. `grid` · `rows`. |
+| `variant` | `grid` | The card’s layout. `grid` · `rows` · `compact`. |
 | [`people`](#people) |  | The people the card shows, in this order. A list: [its items](#people). |
 | **Head** |  |  |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `map_path` |  | Where the map button goes. |
 | **What it shows** |  |  |
 | `show_zone` | `true` | Says under each name the zone they are in. |
@@ -141,7 +143,9 @@ An item is an entity id, or a map with `entity` and any of these fields.
 ## Guide
 
 Who is home: a face for each person with where they are and since when, their phone's battery, and the map a tap
-away. Each may have a line of their own under it.
+away. Each may have a line of their own under it, and on a phone they may all stand in one short row.
+
+### A line of their own
 
 ```yaml
 type: custom:fluvy-people-card
@@ -166,6 +170,26 @@ people:
   place of the zone or the time.
 - In a narrow column the icon goes first; a reading then says its shorter form or is left out and read aloud, and your
   own words end in an ellipsis.
+
+### A phone's row
+
+```yaml
+type: custom:fluvy-people-card
+variant: compact
+show_head: false # the title and the map's round go
+show_battery: true
+people:
+  - person.michael
+  - person.robin
+  - person.kim
+```
+
+- Everyone stands across the card in one row, as many as hold their face (six on a phone); more take a second row
+  laid out the same, never a scroll.
+- Each face says the person's name and where they are; their line, where they have one, takes the place of where they
+  are. Their phone's battery is a badge on the face, in the warning colour at 20 % and under.
+- The head stays unless `show_head: false` takes it away (in any layout). `show_time: true` adds how long each has
+  been as they are ("2 h"), a line under the rest.
 
 <details>
 <summary>Older names the card still reads</summary>

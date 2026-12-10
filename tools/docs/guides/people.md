@@ -1,5 +1,7 @@
 Who is home: a face for each person with where they are and since when, their phone's battery, and the map a tap
-away. Each may have a line of their own under it.
+away. Each may have a line of their own under it, and on a phone they may all stand in one short row.
+
+### A line of their own
 
 ```yaml
 type: custom:fluvy-people-card
@@ -24,3 +26,23 @@ people:
   place of the zone or the time.
 - In a narrow column the icon goes first; a reading then says its shorter form or is left out and read aloud, and your
   own words end in an ellipsis.
+
+### A phone's row
+
+```yaml
+type: custom:fluvy-people-card
+variant: compact
+show_head: false # the title and the map's round go
+show_battery: true
+people:
+  - person.michael
+  - person.robin
+  - person.kim
+```
+
+- Everyone stands across the card in one row, as many as hold their face (six on a phone); more take a second row
+  laid out the same, never a scroll.
+- Each face says the person's name and where they are; their line, where they have one, takes the place of where they
+  are. Their phone's battery is a badge on the face, in the warning colour at 20 % and under.
+- The head stays unless `show_head: false` takes it away (in any layout). `show_time: true` adds how long each has
+  been as they are ("2 h"), a line under the rest.
