@@ -45,9 +45,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ### Inter — SIL Open Font License 1.1
 
 The variable font by The Inter Project Authors (https://github.com/rsms/inter), shipped as a Latin + Latin
-Extended subset (`inter-variable.woff2`, `inter-italic-variable.woff2`) beside its licence, `OFL-Inter.txt`. No
-Reserved Font Name is declared, so the subset keeps the family name. The font may be used and redistributed under
-the OFL, but not sold on its own.
+Extended subset (`inter-variable.woff2`, `inter-italic-variable.woff2`, each named by its content in the build) beside
+its licence, `OFL-Inter.txt`. No Reserved Font Name is declared, so the subset keeps the family name. The font may be
+used and redistributed under the OFL, but not sold on its own.
 
 ```
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)

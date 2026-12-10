@@ -6,7 +6,7 @@
 import {
   buildOf,
   registerIcons,
-  setFontFolder,
+  setFontFiles,
   standDown,
   startLook,
   startShell,
@@ -26,6 +26,8 @@ import {
 } from '@fluvy/cards';
 
 declare const __FLUVY_VERSION__: string;
+/** Each face's name in the build, by its plain name (`scripts/fonts.mjs`: a face is named by its content). */
+declare const __FLUVY_FONT_FILES__: Readonly<Record<string, string>>;
 
 const version = __FLUVY_VERSION__;
 
@@ -56,7 +58,7 @@ const badge = (text: string): void =>
     'background:#856529;color:#fff;border-radius:4px 0 0 4px;font-weight:600',
     'background:#f1e7d2;color:#4a3a14;border-radius:0 4px 4px 0',
   );
-// the folder this build is served from (`/fluvy-frontend/<version>-<stamp>/`): the fonts sit in it, beside this file
+// the folder this build is served from (`/fluvy-frontend/<version>-<stamp>/`)
 const here: string = import.meta.url;
 if (host.__fluvy) {
   badge(`v${host.__fluvy.version} already running; this copy (v${version}) stands down`);
@@ -64,8 +66,14 @@ if (host.__fluvy) {
 } else {
   registerIcons();
   // the code that loads the fonts lives in `chunks/`, and the look registers them once Fluvy is in use on the page (a
-  // page on another theme fetches none)
-  setFontFolder(new URL('fonts/', here).href);
+  // page on another theme fetches none). They are asked of the integration's folder no update changes
+  // (`/fluvy-frontend/fonts/`, beside this build's), where a device keeps them from one version to the next, then of
+  // this build's own `fonts/`, which holds them too: a server that does not serve that folder (Home Assistant until it
+  // restarts onto this version, a copy of the build served as files) still gives them
+  setFontFiles(
+    [new URL('../fonts/', here).href, new URL('fonts/', here).href],
+    __FLUVY_FONT_FILES__,
+  );
   const look = startLook();
   // the size this device reads its dashboards at (`?zoom=` remembered, the loader's early variable taken over)
   startZoom();

@@ -1,6 +1,6 @@
 /**
  * Inter is part of the design (the 400/600 contrast, tabular numerals, optical size). A theme cannot
- * carry `@font-face`, so the bundle registers the faces itself, from the folder it was loaded from: once
+ * carry `@font-face`, so the bundle registers the faces itself, from where its entry says they are: once
  * in a page, when Fluvy is in use on it (the look says so — the theme on, Settings included, the look covering
  * the app, a wall, a dashboard that wears the look — or a card, a page or the panel of ours connects; a page on
  * another theme fetches none), and in every same-origin panel frame the shell reaches (HACS), whose document
@@ -30,14 +30,20 @@ const FACES: ReadonlyArray<
 const optedOut = (): boolean =>
   (globalThis as { __FLUVY_FONTS__?: boolean }).__FLUVY_FONTS__ === false;
 
-let folder: string | undefined;
+let folders: readonly string[] | undefined;
+let names: Readonly<Record<string, string>> = {};
 
 /**
- * Where the font files are: the build's entry says (`fonts/` beside it, in the folder the integration serves the build
- * from) — this module is bundled into a chunk one folder down, so its own URL would miss them.
+ * Where the font files are, as the build's entry says: the folders each file is asked of, in order (the next where one
+ * does not answer), and each file's name in them (the build names a face by its content). This module is bundled into
+ * a chunk one folder down, so its own URL would miss them.
  */
-export function setFontFolder(url: string): void {
-  folder = url;
+export function setFontFiles(
+  where: readonly string[],
+  named: Readonly<Record<string, string>>,
+): void {
+  folders = where;
+  names = named;
 }
 
 /**
@@ -54,35 +60,48 @@ export function addFonts(target: Document): void {
   // Resolved at run time against wherever the bundle was loaded from; kept out of a
   // `new URL('…', import.meta.url)` literal so the bundler does not try to inline the font files.
   const here: string = import.meta.url;
-  const base = new URL(folder ?? new URL('fonts/', here).href);
-  const face = (file: string, style: string, unicodeRange: string): FontFace =>
-    new Face('Inter', `url(${new URL(file, base).href}) format("woff2")`, {
-      style,
-      weight: '100 900',
-      display: 'swap',
-      unicodeRange,
-    });
+  const where = folders ?? [new URL('fonts/', here).href];
+  const face = (
+    file: string,
+    style: string,
+    unicodeRange: string,
+    from: readonly string[],
+  ): FontFace =>
+    new Face(
+      'Inter',
+      from
+        .map((folder) => `url(${new URL(names[file] ?? file, folder).href}) format("woff2")`)
+        .join(', '),
+      { style, weight: '100 900', display: 'swap', unicodeRange },
+    );
   for (const [range, uprightFile, italicFile, fetchedFirst] of FACES) {
-    const upright = face(uprightFile, 'normal', range);
-    const italic = face(italicFile, 'italic', range);
     // a face on demand is the page's to fetch once a letter it draws is laid out: the page's fonts then say
-    // `loadingdone` themselves, where a face loaded first and added after must be said (`FACES_ADDED`). An italic joins
-    // the page with its upright face, never before it: alone in the page's fonts, the browser would draw upright text in
-    // it as well (a family's one face stands in for every style) and fetch it to do so
+    // `loadingdone` themselves, where a face loaded first and added after must be said (`FACES_ADDED`)
     if (!fetchedFirst) {
-      target.fonts.add(upright);
-      target.fonts.add(italic);
-    } else
-      upright
+      target.fonts.add(face(uprightFile, 'normal', range, where));
+      target.fonts.add(face(italicFile, 'italic', range, where));
+      continue;
+    }
+    // loaded first, it is asked of one folder at a time: WebKit's `load()` waits on a source that failed rather than go
+    // on to the next
+    const load = (from: readonly string[]): Promise<readonly [FontFace, readonly string[]]> =>
+      face(uprightFile, 'normal', range, from.slice(0, 1))
         .load()
-        .then((loaded) => {
-          target.fonts.add(loaded);
-          target.fonts.add(italic);
-          target.fonts.dispatchEvent(new Event(FACES_ADDED));
-        })
-        .catch(() => {
-          /* Roboto remains: the stack has a real fallback */
-        });
+        .then(
+          (loaded) => [loaded, from] as const,
+          (error: unknown) => (from.length > 1 ? load(from.slice(1)) : Promise.reject(error)),
+        );
+    // its italic joins the page with it, from the folder that answered, never before it: alone in the page's fonts, the
+    // browser would draw upright text in it as well (a family's one face stands in for every style) and fetch it to do so
+    load(where)
+      .then(([loaded, from]) => {
+        target.fonts.add(loaded);
+        target.fonts.add(face(italicFile, 'italic', range, from));
+        target.fonts.dispatchEvent(new Event(FACES_ADDED));
+      })
+      .catch(() => {
+        /* Roboto remains: the stack has a real fallback */
+      });
   }
 }
 

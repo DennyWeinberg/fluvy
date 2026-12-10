@@ -50,8 +50,11 @@ const manifest = await readJson(join(FRONTEND, 'manifest.json')).catch(() => {
   console.error(`${FRONTEND}: no build (run pnpm build)`);
   process.exit(1);
 });
-/** A face's file in the build, by its name in `packages/fonts/files`. */
-const FONT = (file) => `fonts/${file}`;
+/** A face's file in the build, by its name in `packages/fonts/files` (the build names it by its content). */
+const FONT = (file) =>
+  Object.keys(manifest.files).find((name) =>
+    new RegExp(`^fonts/${file.replace('.woff2', '')}-[0-9a-f]{8}\\.woff2$`).test(name),
+  );
 /** A chunk's file by its name (`chunks/wall-<hash>.js`). */
 const chunk = (name) =>
   Object.keys(manifest.files).find((file) =>
@@ -72,23 +75,38 @@ const OTHER_THEME =
 /** The Fluvy theme, as Home Assistant applies it: its sentinel, its primary, its page and bar colours. */
 const FLUVY_THEME =
   '--fluvy-theme: 1; --primary-color: #856529; --primary-background-color: #f6f1e7; --app-theme-color: #fffaf0';
+/** Where the integration serves the build (`/fluvy-frontend/<version>-<build>/`) and its fonts, which no update moves. */
+const BUILD = `/fluvy-frontend/${manifest.version}-${manifest.build}/`;
+const FONTS = '/fluvy-frontend/fonts/';
+/** Whether the fonts' folder is served: Home Assistant serves it once it runs an integration that does. */
+let fontsServed = true;
 /**
  * A dashboard's page: Home Assistant's app element and the bundle, in the language asked for (`?lang=`), with Home
- * Assistant's theme colour, and another theme on it with `?theme=other`.
+ * Assistant's theme colour, and another theme on it with `?theme=other`; the bundle at the root, or where the
+ * integration serves it with `?integration`.
  */
-const page = (lang, other) =>
-  `<!doctype html><html lang="${lang}" style="${other ? OTHER_THEME : ''}"><head><meta charset="utf-8"><meta name="theme-color" content="#03a9f4"></head><body><home-assistant></home-assistant><script type="module" src="/fluvy.js"></script></body></html>`;
+const page = (lang, other, entry) =>
+  `<!doctype html><html lang="${lang}" style="${other ? OTHER_THEME : ''}"><head><meta charset="utf-8"><meta name="theme-color" content="#03a9f4"></head><body><home-assistant></home-assistant><script type="module" src="${entry}"></script></body></html>`;
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
   if (url.pathname.startsWith('/lovelace/')) {
     response.writeHead(200, { 'content-type': 'text/html' });
     response.end(
-      page(url.searchParams.get('lang') ?? 'en', url.searchParams.get('theme') === 'other'),
+      page(
+        url.searchParams.get('lang') ?? 'en',
+        url.searchParams.get('theme') === 'other',
+        url.searchParams.has('integration') ? `${BUILD}fluvy.js` : '/fluvy.js',
+      ),
     );
     return;
   }
-  const file = join(FRONTEND, normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
+  // the integration's two folders, the fonts' one only while it is served
+  const path = url.pathname.startsWith(FONTS)
+    ? url.pathname.replace(FONTS, '/fonts/')
+    : url.pathname.replace(BUILD, '/');
+  const file = join(FRONTEND, normalize(path).replace(/^(\.\.[/\\])+/, ''));
   try {
+    if (!fontsServed && url.pathname.startsWith(FONTS)) throw new Error('not served');
     const body = await readFile(file);
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     response.end(body);
@@ -938,6 +956,48 @@ function applyTheme([name, css]) {
   );
   await tab.close();
 }
+
+for (const served of [true, false]) {
+  // the integration's layout: the build in its own folder, the fonts in theirs, which no update changes and where a
+  // device keeps them; a server that does not serve the fonts' folder yet (Home Assistant until it restarts onto this
+  // version) still gives them from the build's own
+  fontsServed = served;
+  const tab = await browser.newPage();
+  await tab.addInitScript(standIn);
+  await tab.goto(`${BASE}/lovelace/home?lang=en&integration`);
+  await tab.waitForFunction(() => Boolean(window.__fluvy), null, { timeout: 15000 });
+  const latin = await tab.evaluate(async () => {
+    const style = document.documentElement.style;
+    style.setProperty('--fluvy-theme', '1');
+    style.setProperty('--ha-font-family-body', 'Inter, sans-serif');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await document.fonts.ready;
+    return {
+      upright: [...document.fonts].find(
+        (face) =>
+          face.family === 'Inter' &&
+          face.style === 'normal' &&
+          !face.unicodeRange.includes('U+400'),
+      )?.status,
+      files: performance
+        .getEntriesByType('resource')
+        .map((entry) => new URL(entry.name).pathname)
+        .filter((name) => name.endsWith('.woff2')),
+    };
+  });
+  const from = served ? '/fluvy-frontend/' : BUILD;
+  check(
+    served
+      ? 'the integration: Inter’s upright face comes from the fonts’ own folder, by the name its content gives it'
+      : 'the integration, before its restart onto this build: the face comes from the build’s own folder',
+    latin.upright === 'loaded' &&
+      latin.files.includes(`${from}${FONT('inter-variable.woff2')}`) &&
+      (!served || latin.files.length === 1),
+    `${latin.upright} · ${latin.files.join(', ')}`,
+  );
+  await tab.close();
+}
+fontsServed = true;
 
 await browser.close();
 server.close();

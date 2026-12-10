@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { GROUPS } from './groups.mjs';
+import { builtNames } from './scripts/fonts.mjs';
 
 // Fluvy's one version and licence: the root package.json's (tokens and theme read the same)
 const { version, license } = JSON.parse(
@@ -120,11 +121,15 @@ function coreHoldsWhatEveryPageRuns(): Plugin {
  * named after the build) and what it shares with the pages loaded on demand. The entry keeps only its own code and
  * imports the rest from `chunks/core-<hash>.js`; the pages fetched on demand (Activity, History, the settings panel)
  * import the same file, so they all reach one copy of everything. Chunk names carry their content hash: they never
- * go stale. Lit is bundled (pinned to Home Assistant's 3.3.3).
+ * go stale; so do the fonts' (`scripts/fonts.mjs`), which the entry is told. Lit is bundled (pinned to Home Assistant's
+ * 3.3.3).
  */
 export default defineConfig({
   plugins: [compactLiterals(), coreHoldsWhatEveryPageRuns()],
-  define: { __FLUVY_VERSION__: JSON.stringify(version) },
+  define: {
+    __FLUVY_VERSION__: JSON.stringify(version),
+    __FLUVY_FONT_FILES__: JSON.stringify(builtNames()),
+  },
   build: {
     target: 'es2022',
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'fluvy.js' },

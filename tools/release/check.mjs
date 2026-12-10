@@ -9,12 +9,14 @@
  * - one version: the root package.json, every workspace package.json and custom_components/fluvy/manifest.json;
  * - one set of metadata (license, author, homepage, repository, bugs, engines) on every workspace package;
  * - with --release: the build the integration ships is present (frontend/manifest.json with its build stamp,
- *   fluvy.js, loader.js, the theme, the icons), and every text file over 1 KB has its compressed sidecars, each
- *   holding exactly its file's bytes (`packages/bundle/scripts/sidecars.mjs`).
+ *   fluvy.js, loader.js, every face under the name its content gives it, the theme, the icons), and every text file
+ *   over 1 KB has its compressed sidecars, each holding exactly its file's bytes
+ *   (`packages/bundle/scripts/sidecars.mjs`).
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { builtNames, LICENCE } from '../../packages/bundle/scripts/fonts.mjs';
 import { holds, SIDECARS, travelsCompressed } from '../../packages/bundle/scripts/sidecars.mjs';
 import { readJson, workspaceManifests } from './lib.mjs';
 
@@ -499,12 +501,9 @@ if (release) {
     'frontend/fluvy.js',
     'frontend/loader.js',
     'frontend/manifest.json',
-    // every face the build ships (packages/bundle/scripts/finish.mjs) and the licence that goes with them
-    'frontend/fonts/inter-variable.woff2',
-    'frontend/fonts/inter-italic-variable.woff2',
-    'frontend/fonts/inter-cyrillic-variable.woff2',
-    'frontend/fonts/inter-italic-cyrillic-variable.woff2',
-    'frontend/fonts/OFL-Inter.txt',
+    // every face the build ships, under the name the entry asks for (`packages/bundle/scripts/fonts.mjs`), and the
+    // licence that goes with them
+    ...[...Object.values(builtNames()), LICENCE].map((file) => `frontend/fonts/${file}`),
     'themes/fluvy.yaml',
     'brand/icon.png',
     'brand/icon@2x.png',

@@ -1,4 +1,4 @@
-"""Serve the build and put it on every page: the static path, the module, the settings panel."""
+"""Serve the build and put it on every page: the static paths, the module, the settings panel."""
 
 # SPDX-License-Identifier: GPL-3.0-only
 
@@ -11,13 +11,22 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import time
 
+from aiohttp import hdrs, web
 from homeassistant.components import frontend, panel_custom
-from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.http import KEY_HASS, HomeAssistantView, StaticPathConfig
 from homeassistant.core import HomeAssistant, callback
 
-from .const import PANEL_ELEMENT, PANEL_ICON, PANEL_TITLE, PANEL_URL_PATH, FluvyRuntime
+from .const import (
+    FONTS_URL,
+    PANEL_ELEMENT,
+    PANEL_ICON,
+    PANEL_TITLE,
+    PANEL_URL_PATH,
+    FluvyRuntime,
+)
 
 try:
     import brotli
@@ -42,6 +51,12 @@ SIDECARS = (".br", ".gz")
 PROVED = ".sidecars"
 # How long a file's times may lag a change to it: a file changed more lately is proved again.
 SETTLED_NS = 2_000_000_000
+# A face's file as the build names it (`packages/bundle/scripts/fonts.mjs`): the face, then the
+# first eight hex digits of the file's SHA-256.
+FONT_FILE = re.compile(r"(?P<face>[a-z0-9]+(?:-[a-z0-9]+)*)-[0-9a-f]{8}\.woff2")
+# A year, never asked about again in that time: a face's name holds its content, a new face is a new
+# name.
+FONT_CACHE = "public, max-age=31536000, immutable"
 CODECS: dict[str, tuple[Callable[[bytes], bytes], Callable[[bytes], bytes]]] = {
     ".gz": (lambda data: gzip.compress(data, compresslevel=9, mtime=0), gzip.decompress),
 }
@@ -182,11 +197,63 @@ def sweep_sidecars(frontend_dir: Path) -> int:
     return count
 
 
+def held_face(fonts_dir: Path, face: str) -> str | None:
+    """Return the name of the file the folder holds of a face: the newest, where a copy left two.
+
+    Runs in the executor.
+    """
+    try:
+        held = [
+            path
+            for path in fonts_dir.glob(f"{face}-*.woff2")
+            if (match := FONT_FILE.fullmatch(path.name)) and match["face"] == face
+        ]
+        return max(held, key=lambda path: path.stat().st_mtime_ns).name if held else None
+    except OSError:  # the folder, or a file in it, gone in the middle of the look
+        return None
+
+
+class FontsView(HomeAssistantView):
+    """Inter's files by the names the build gives them, under a URL no update changes.
+
+    The folder they are read from is the build's own (`fonts/`), so the files are always the build's
+    on disk, a build installed before a restart included. A name the folder does not hold of a face
+    it does (a page still running another build asks for that build's) is sent to the one it holds.
+    """
+
+    url = f"{FONTS_URL}/{{name}}"
+    name = "fluvy:fonts"
+    requires_auth = False
+
+    def __init__(self, fonts_dir: Path) -> None:
+        """Serve the faces in `fonts_dir`."""
+        self._fonts_dir = fonts_dir
+
+    async def get(self, request: web.Request, name: str) -> web.StreamResponse:
+        """Return a face by its name, or send the page to the file the folder holds of that face."""
+        if (match := FONT_FILE.fullmatch(name)) is None:
+            raise web.HTTPNotFound
+        hass = request.app[KEY_HASS]
+        path = self._fonts_dir / name
+        if await hass.async_add_executor_job(path.is_file):
+            return web.FileResponse(path, headers={hdrs.CACHE_CONTROL: FONT_CACHE})
+        held = await hass.async_add_executor_job(held_face, self._fonts_dir, match["face"])
+        if held is None:
+            raise web.HTTPNotFound
+        # never kept: the face the folder holds changes with the next build
+        raise web.HTTPFound(f"{FONTS_URL}/{held}", headers={hdrs.CACHE_CONTROL: "no-cache"})
+
+
 async def async_register_static(hass: HomeAssistant, runtime: FluvyRuntime) -> None:
-    """Serve the build's folder under its own URL, cacheable for good (the URL changes with it)."""
+    """Serve the build's folder under its own URL, cacheable for good (the URL changes with it).
+
+    Its fonts are served under a URL of their own as well, which no update changes: each file is
+    named by its content, so a device fetches a face again only when it changed.
+    """
     await hass.http.async_register_static_paths(
         [StaticPathConfig(runtime.url_base, str(runtime.frontend_dir), cache_headers=True)]
     )
+    hass.http.register_view(FontsView(runtime.frontend_dir / "fonts"))
 
 
 @callback

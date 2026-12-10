@@ -48,7 +48,8 @@ directly inside `fluvy/`), restart Home Assistant and continue at step 4 above.
 Every start, the integration:
 
 - serves the build it ships under a URL named after the build, `/fluvy-frontend/<version>-<build>/…`, cacheable for a
-  month because a new build is a new URL;
+  month because a new build is a new URL, and its fonts under `/fluvy-frontend/fonts/`, each named by its content and
+  kept for a year, so an update downloads a font again only when the font itself changed;
 - loads the module on every page (Home Assistant's `extra_module_url`, set from code — no YAML);
 - registers the settings panel (`/fluvy`, **Fluvy** in the sidebar, for everyone, not only administrators);
 - keeps one dashboard resource pointing at the current build, so dashboards load the cards before they render;

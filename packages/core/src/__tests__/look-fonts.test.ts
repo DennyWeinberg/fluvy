@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterAll, describe, expect, it } from 'vitest';
 import { THEME_SENTINEL } from '@fluvy/tokens/config';
-import { addFonts, FACES_ADDED } from '../fonts.js';
+import { addFonts, FACES_ADDED, setFontFiles } from '../fonts.js';
 import { startLook } from '../look/start.js';
 
 /*
@@ -63,13 +63,14 @@ describe('the look registers Inter', () => {
   it('registers every face once Home Assistant applies the theme, and never twice', async () => {
     document.documentElement.style.setProperty(THEME_SENTINEL, '1');
     await settle();
+    // the upright Latin face first, to be loaded; its italic once it has
     expect(asked).toEqual([
       expect.stringMatching(/^Inter: url\(.*\/inter-variable\.woff2\) format\("woff2"\)$/),
-      expect.stringMatching(/^Inter: url\(.*\/inter-italic-variable\.woff2\) format\("woff2"\)$/),
       expect.stringMatching(/^Inter: url\(.*\/inter-cyrillic-variable\.woff2\) format\("woff2"\)$/),
       expect.stringMatching(
         /^Inter: url\(.*\/inter-italic-cyrillic-variable\.woff2\) format\("woff2"\)$/,
       ),
+      expect.stringMatching(/^Inter: url\(.*\/inter-italic-variable\.woff2\) format\("woff2"\)$/),
     ]);
     expect(added).toHaveLength(4);
     // the Cyrillic faces are the page's at once; the upright Latin face joins once loaded, its italic with it, and they
@@ -128,6 +129,91 @@ describe('the upright Latin face cannot be fetched', () => {
     expect(joined).toEqual([
       expect.stringMatching(/\/inter-cyrillic-variable\.woff2/),
       expect.stringMatching(/\/inter-italic-cyrillic-variable\.woff2/),
+    ]);
+  });
+});
+
+describe('where the build keeps the files', () => {
+  it('asks for each face by its name in the build, of the fonts’ own folder first and then of the build’s', async () => {
+    const sources: string[] = [];
+    class Face {
+      constructor(
+        _family: string,
+        readonly source: string,
+      ) {
+        sources.push(source);
+      }
+      load(): Promise<Face> {
+        return Promise.resolve(this);
+      }
+    }
+    const page = {
+      defaultView: { FontFace: Face },
+      fonts: { add: () => undefined, dispatchEvent: () => true },
+    } as unknown as Document;
+    const built = (file: string): string => file.replace('.woff2', '-0123abcd.woff2');
+    setFontFiles(
+      [
+        'https://ha.example/fluvy-frontend/fonts/',
+        'https://ha.example/fluvy-frontend/1.29.0-89abcdef/fonts/',
+      ],
+      Object.fromEntries(
+        [
+          'inter-variable.woff2',
+          'inter-italic-variable.woff2',
+          'inter-cyrillic-variable.woff2',
+          'inter-italic-cyrillic-variable.woff2',
+        ].map((file) => [file, built(file)]),
+      ),
+    );
+    addFonts(page);
+    await settle();
+    const source = (file: string): string =>
+      [
+        `url(https://ha.example/fluvy-frontend/fonts/${built(file)}) format("woff2")`,
+        `url(https://ha.example/fluvy-frontend/1.29.0-89abcdef/fonts/${built(file)}) format("woff2")`,
+      ].join(', ');
+    // the upright Latin face, loaded first, is asked of one folder at a time, the fonts' own first; its italic of the
+    // folder that answered and the ones after it; the faces on demand of both, in that order
+    expect(sources).toEqual([
+      source('inter-variable.woff2').split(', ')[0],
+      source('inter-cyrillic-variable.woff2'),
+      source('inter-italic-cyrillic-variable.woff2'),
+      source('inter-italic-variable.woff2'),
+    ]);
+  });
+
+  it('asks for the upright Latin face of the build’s folder where the fonts’ own does not answer, and its italic there', async () => {
+    const asked: string[] = [];
+    const joined: string[] = [];
+    class Face {
+      constructor(
+        _family: string,
+        readonly source: string,
+      ) {}
+      load(): Promise<Face> {
+        asked.push(this.source);
+        // a server that does not serve the fonts' own folder yet (Home Assistant until it restarts onto the build)
+        return this.source.includes('/fluvy-frontend/fonts/')
+          ? Promise.reject(new Error('404'))
+          : Promise.resolve(this);
+      }
+    }
+    const page = {
+      defaultView: { FontFace: Face },
+      fonts: { add: (face: Face) => joined.push(face.source), dispatchEvent: () => true },
+    } as unknown as Document;
+    addFonts(page);
+    await settle();
+    expect(asked).toEqual([
+      expect.stringMatching(
+        /^url\(https:\/\/ha\.example\/fluvy-frontend\/fonts\/inter-variable-0123abcd\.woff2\)/,
+      ),
+      'url(https://ha.example/fluvy-frontend/1.29.0-89abcdef/fonts/inter-variable-0123abcd.woff2) format("woff2")',
+    ]);
+    expect(joined.slice(2)).toEqual([
+      'url(https://ha.example/fluvy-frontend/1.29.0-89abcdef/fonts/inter-variable-0123abcd.woff2) format("woff2")',
+      'url(https://ha.example/fluvy-frontend/1.29.0-89abcdef/fonts/inter-italic-variable-0123abcd.woff2) format("woff2")',
     ]);
   });
 });

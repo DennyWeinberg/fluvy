@@ -16,6 +16,11 @@ DOMAIN = "fluvy"
 # resolves the longest prefix, so a static route there would answer for the panel's page.
 URL_BASE = "/fluvy-frontend"
 
+# Where Inter's files are served from: beside the builds' folders, never one of them, so no update
+# changes it (the entry asks for `../fonts/`). Each file is named by its content, so a device keeps
+# a face from one version to the next and fetches only one that changed.
+FONTS_URL = f"{URL_BASE}/fonts"
+
 PANEL_URL_PATH = "fluvy"
 PANEL_ELEMENT = "fluvy-panel"
 PANEL_TITLE = "Fluvy"

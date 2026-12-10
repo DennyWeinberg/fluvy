@@ -198,15 +198,22 @@ fifth smaller again) over HTTPS. `check.mjs --release` holds every sidecar to it
 ## How it reaches Home Assistant
 
 The integration (`custom_components/fluvy`) serves `frontend/` under `/fluvy-frontend/<version>-<build>/`: one URL per
-build, so the month-long cache Home Assistant puts on static files can never serve an old build. It loads
-`loader.js` on every page and registers the panel with it; the loader restores the last look before Home Assistant
-paints, registers the `fluvy:` icon set, waits for Home Assistant's connection and imports `fluvy.js` from the same
-folder — the same URL the dashboard resource names, so the browser evaluates the build once. At every start the
-integration keeps the compressed sidecars true to their files (`sweep_sidecars`): what it proved is recorded beside
-the folder (`.sidecars`, each file's size and times), so a start that finds every file as recorded only reads the
-folder; a sidecar whose file changed since (a deploy that copies files over the old ones) is unpacked and compared, and
-made again where it does not hold, and one without its file goes. The theme file is written into
-`<config>/themes/fluvy/` and reloaded. `docs/installation.md` lists the Repairs it raises.
+build, so the month-long cache Home Assistant puts on static files can never serve an old build. It loads `loader.js` on
+every page and registers the panel with it; the loader restores the last look before Home Assistant paints, registers
+the `fluvy:` icon set, waits for Home Assistant's connection and imports `fluvy.js` from the same folder — the same URL
+the dashboard resource names, so the browser evaluates the build once. Inter's files are the build's too
+(`frontend/fonts/`), each named by its content (`packages/bundle/scripts/fonts.mjs`: `inter-variable-<hash>.woff2`), and
+served under a URL of their own as well, `/fluvy-frontend/fonts/`, which no update changes, kept for a year as immutable
+(`FontsView`): a device downloads a face again only when its file changed, and a name the folder does not hold of a face
+it does (a page still running another build) is sent to the one it holds. The entry asks for them there first, then in
+the build's own `fonts/`, which a server that does not serve that URL yet (Home Assistant until it restarts onto the
+build) still answers. A page fetches the upright Latin face as Fluvy comes into use; the italic and Cyrillic faces only
+where it draws italic text or a Cyrillic letter (`packages/fonts/README.md`). At every start the integration keeps the
+compressed sidecars true to their files (`sweep_sidecars`): what it proved is recorded beside the folder (`.sidecars`,
+each file's size and times), so a start that finds every file as recorded only reads the folder; a sidecar whose file
+changed since (a deploy that copies files over the old ones) is unpacked and compared, and made again where it does not
+hold, and one without its file goes. The theme file is written into `<config>/themes/fluvy/` and reloaded.
+`docs/installation.md` lists the Repairs it raises.
 
 ## Version
 
@@ -598,5 +605,6 @@ commit them; change a guide, run `pnpm docs:cards`.
 ## The integration
 
 Python 3.13+, checked with `ruff check custom_components` and `ruff format custom_components` (`pyproject.toml`).
-`tools/dev/README.md` runs it in a throwaway Home Assistant; `pnpm ha:install --config <folder>` puts a build into
-any configuration folder.
+Its tests (`tests/`, `unittest`) run in Home Assistant's own image, as the Hassfest workflow runs them (the command is
+in each file's head). `tools/dev/README.md` runs it in a throwaway Home Assistant; `pnpm ha:install --config <folder>`
+puts a build into any configuration folder.

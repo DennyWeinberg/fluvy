@@ -23,8 +23,9 @@ and run the action `frontend.reload_themes` (Developer tools → Actions). No re
 
 ## The text is Roboto, not Inter
 
-The fonts are loaded from the same folder as the build; a content blocker or a proxy that rewrites `/fluvy-frontend/`
-stops them. The browser's network panel shows the request that failed.
+The fonts are loaded from `/fluvy-frontend/fonts/` (or, where that does not answer, from the build's own folder); a
+content blocker or a proxy that rewrites `/fluvy-frontend/` stops them. The browser's network panel shows the request
+that failed.
 
 ## "Fluvy is already running; this copy stands down"
 

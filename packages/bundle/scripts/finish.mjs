@@ -1,34 +1,30 @@
 #!/usr/bin/env node
 /**
- * After `vite build`: copy the fonts and the loader next to the bundle, and write a manifest with sizes and hashes —
- * the entry, its chunks (what every page loads, and what a page fetches on demand), the loader and the fonts. The
- * manifest's `build` stamp names the folder the integration serves the build from, so any changed byte changes the
- * URL. The budget holds for what every page loads: the entry and the chunks it imports statically. Last, every text
- * file gets the compressed sidecars Home Assistant sends in its place (`sidecars.mjs`).
+ * After `vite build`: copy the fonts (each named by its content, `fonts.mjs`) and the loader next to the bundle, and
+ * write a manifest with sizes and hashes — the entry, its chunks (what every page loads, and what a page fetches on
+ * demand), the loader and the fonts. The manifest's `build` stamp names the folder the integration serves the build
+ * from, so any changed byte changes the URL. The budget holds for what every page loads: the entry and the chunks it
+ * imports statically. Last, every text file gets the compressed sidecars Home Assistant sends in its place
+ * (`sidecars.mjs`).
  */
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { builtNames, FONT_FILES, LICENCE } from './fonts.mjs';
 import { isSidecar, pack, SIDECARS, travelsCompressed } from './sidecars.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // the build lives inside the integration, which serves it: custom_components/fluvy/frontend
 const dist = join(root, '..', '..', 'custom_components', 'fluvy', 'frontend');
-const fonts = join(root, '..', 'fonts', 'files');
 // Fluvy's one version: the root package.json's
 const { version } = JSON.parse(await readFile(join(root, '..', '..', 'package.json'), 'utf8'));
 
 await mkdir(join(dist, 'fonts'), { recursive: true });
-for (const file of [
-  'inter-variable.woff2',
-  'inter-italic-variable.woff2',
-  'inter-cyrillic-variable.woff2',
-  'inter-italic-cyrillic-variable.woff2',
-  'OFL-Inter.txt',
-])
-  await cp(join(fonts, file), join(dist, 'fonts', file));
+// the faces under the names the entry asks for (`vite.config.ts` told it the same), the licence beside them
+for (const [file, built] of [...Object.entries(builtNames()), [LICENCE, LICENCE]])
+  await cp(join(FONT_FILES, file), join(dist, 'fonts', built));
 // the module Home Assistant loads on every page: it imports the build beside it (see src/loader.js)
 await cp(join(root, 'src', 'loader.js'), join(dist, 'loader.js'));
 
