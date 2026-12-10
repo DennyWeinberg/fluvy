@@ -168,7 +168,8 @@ export const sidebarFlatCss = '.menu { border-bottom-color: transparent; }';
  * A line after each item the house chose (`paths`: url paths, any other word left out, as `parseChrome` leaves it), as
  * the hairline under the sidebar's head: the item's 4 below it grows to 21, the line in its middle from the icon's edge
  * to the text's end, in the collapsed sidebar under the icon alone. Home Assistant draws a selected item's pill as its
- * `::before`; the line is its `::after`.
+ * `::before`; the line is its `::after`, hung below the item: Home Assistant 2026.12 clips the item (its text never
+ * spills while its width moves), and the item lets out downward alone.
  */
 export const sidebarSeparatorsCss = (paths: readonly string[]): string => {
   const items = paths
@@ -176,7 +177,7 @@ export const sidebarSeparatorsCss = (paths: readonly string[]): string => {
     .map((path) => `#sidebar-panel-${path}`)
     .join(', ');
   return items
-    ? `:is(${items}) { margin-block-end: 21px; }
+    ? `:is(${items}) { margin-block-end: 21px; overflow-y: visible; }
 :is(${items})::after { content: ""; position: absolute; inset-inline: var(--ha-row-item-padding-inline, 12px); inset-block-start: calc(100% + 10px); height: 1px; background-color: var(--divider-color); pointer-events: none; }`
     : '';
 };

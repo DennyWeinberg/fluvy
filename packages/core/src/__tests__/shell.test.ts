@@ -459,6 +459,11 @@ describe('shell lifecycle', () => {
     expect(lines()).toBe('');
     mark('fluvy-sidebar-separators', true, 'fluvy-home');
     expect(lines()).toContain(':is(#sidebar-panel-fluvy-home)::after');
+    // the line hangs below its item, which Home Assistant 2026.12 clips (`overflow: clip`): let out downward alone
+    expect(lines()).toContain(
+      ':is(#sidebar-panel-fluvy-home) { margin-block-end: 21px; overflow-y: visible; }',
+    );
+    expect(lines()).not.toContain('overflow-x');
     // the same attribute, another list: the sheet follows its value
     mark('fluvy-sidebar-separators', true, 'fluvy-home lovelace');
     expect(lines()).toContain(':is(#sidebar-panel-fluvy-home, #sidebar-panel-lovelace)::after');
