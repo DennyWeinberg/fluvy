@@ -12,7 +12,8 @@ const QUIET =
 /**
  * The edit bar (`hui-root`): its icons in the bar's ink (not the accent on the accent fill), Done as the primary
  * action (36 tall, the one tappable radius), the open view as a tile on the card fill holding its arrows and pencil
- * (no Material underline), the add-view plus a plain glyph.
+ * in 36 rounds (no Material underline; from Home Assistant 2026.12 a drag grip in the first arrow's place, in the same
+ * 36), the add-view plus a plain glyph.
  */
 export const editBarCss = `.edit-mode .edit-icon { color: var(--app-header-edit-text-color); }
 .edit-mode .edit-icon[disabled] { opacity: 0.4; }
@@ -22,6 +23,7 @@ export const editBarCss = `.edit-mode .edit-icon { color: var(--app-header-edit-
 .tab-bar { padding-inline-start: 12px; }
 .edit-mode ha-tab-group-tab[aria-selected="true"]::part(base) { height: 40px; margin-top: 8px; padding: 0 2px; border-radius: var(--fluvy-radius-control); background-color: var(--fluvy-card); color: var(--fluvy-text); font-weight: 600; }
 .edit-mode ha-tab-group-tab[aria-selected="true"] .edit-icon { --ha-icon-button-size: 36px; padding: 0; color: var(--fluvy-text-secondary); }
+.edit-mode ha-tab-group-tab[aria-selected="true"] .edit-icon.handle { padding: 6px; }
 #add-view ha-svg-icon { background-color: transparent; }`;
 
 /** The view's header in edit mode: its frame a fine dashed hairline, Add title / Add badge as add pills, its actions quiet. */

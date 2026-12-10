@@ -10,6 +10,7 @@ import {
   energySettingsCss,
 } from '../shell/css/settings.js';
 import { automationRowCss } from '../shell/css/automation.js';
+import { editBarCss } from '../shell/css/dashboard.js';
 import { rowSupportingCss } from '../shell/css/lists.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
@@ -213,6 +214,16 @@ describe('shell registry', () => {
       'ha-alert { width: calc(100% - 32px); max-width: var(--ha-content-width-narrow, 600px); }',
     );
     expect(energyConfigCss).not.toContain('@media');
+  });
+
+  it('holds the open view’s drag grip (Home Assistant 2026.12) in the 36 its arrows and pencil take (#349)', () => {
+    expect(editBarCss).toContain(
+      '.edit-mode ha-tab-group-tab[aria-selected="true"] .edit-icon { --ha-icon-button-size: 36px; padding: 0;',
+    );
+    // a 24 icon, not a button: its padding makes its box
+    expect(editBarCss).toContain(
+      '.edit-mode ha-tab-group-tab[aria-selected="true"] .edit-icon.handle { padding: 6px; }',
+    );
   });
 
   it('never sets a dialog’s or a sheet’s height to zero: Home Assistant takes a dialog’s maximum from its minimum (#73)', () => {
