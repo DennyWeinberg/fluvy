@@ -1757,7 +1757,8 @@
     "view": "{name} 的实时画面",
     "offline": "摄像头无画面",
     "refresh": "刷新间隔（秒）",
-    "exit_fullscreen": "退出全屏"
+    "exit_fullscreen": "退出全屏",
+    "sound": "声音"
   },
   "cameras": {
     "title": "摄像头",
@@ -1779,7 +1780,8 @@
     "editor_show_status": "显示状态行",
     "editor_max_live": "同时实时路数",
     "editor_show_live": "显示“实时”",
-    "editor_show_fullscreen": "显示全屏按钮"
+    "editor_show_fullscreen": "显示全屏按钮",
+    "editor_show_audio": "显示声音按钮"
   },
   "editor": {
     "entity": "实体",

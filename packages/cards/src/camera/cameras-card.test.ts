@@ -6,6 +6,7 @@ import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { cameraColumns, FluvyCamerasCard, type CamerasCardConfig } from './cameras-card.js';
 import { cameraStatus, fitLines, statusWords, streamLine } from './status.js';
+import type { StreamHolder } from './stream.js';
 
 // the devices family lands with the index: the cards' tags are defined before a page needs them
 await familiesDefined;
@@ -517,6 +518,83 @@ describe('the Cameras card drawn', () => {
   });
 });
 
+describe('the Cameras card’s speaker round (#348)', () => {
+  /** The tiles that draw a speaker, those whose stream has sound being `audible`, with how it reads. */
+  const speakers = async (
+    config: Record<string, unknown>,
+    audible: readonly number[] = [0, 1, 2],
+  ) => {
+    const card = await draw({ cameras: FOUR, ...config }, 600);
+    // a frame has landed on each plate, every stream asked for plays, and those with sound say so
+    type Feed = { stamp: number; holder: { audio: boolean } };
+    (card.feeds as unknown as Feed[]).forEach((feed, i) => {
+      feed.stamp = Date.now();
+      Object.defineProperty(feed.holder, 'playing', { get: () => true, configurable: true });
+      feed.holder.audio = audible.includes(i);
+    });
+    card.requestUpdate();
+    await card.updateComplete;
+    return [...card.shadowRoot!.querySelectorAll('[data-cam]')].flatMap((tile) => {
+      const round = tile.querySelector('[data-sound]');
+      return round
+        ? [
+            `${tile.getAttribute('data-cam')} ${round.getAttribute('aria-label')} ${round.getAttribute('aria-pressed')}`,
+          ]
+        : [];
+    });
+  };
+
+  it('stands on a live tile whose stream has sound, muted, where the card or its camera asks for it', async () => {
+    expect(await speakers({ camera_view: 'live', show_audio: true })).toEqual([
+      '0 Sound false',
+      '1 Sound false',
+      '2 Sound false',
+    ]);
+    // a camera says no for itself, or yes on a card that does not
+    expect(
+      await speakers({
+        camera_view: 'live',
+        show_audio: true,
+        cameras: ['camera.driveway', { entity: 'camera.garden', audio: false }],
+      }),
+    ).toEqual(['0 Sound false']);
+    expect(
+      await speakers({
+        camera_view: 'live',
+        cameras: ['camera.driveway', { entity: 'camera.garden', audio: true }],
+      }),
+    ).toEqual(['1 Sound false']);
+  });
+
+  it('is nowhere unless asked for, nor on stills, the pictures alone or the list', async () => {
+    expect(await speakers({ camera_view: 'live' })).toEqual([]);
+    expect(await speakers({ show_audio: true })).toEqual([]);
+    expect(await speakers({ camera_view: 'live', show_audio: true }, [])).toEqual([]);
+    for (const variant of ['compact', 'list'])
+      expect(await speakers({ camera_view: 'live', show_audio: true, variant })).toEqual([]);
+  });
+
+  it('leaves its camera quiet when an edit takes the speaker away', async () => {
+    const config = { cameras: FOUR, camera_view: 'live', show_audio: true };
+    await speakers(config);
+    const card = document.body.lastElementChild as Inner;
+    const holder = (card.feeds[1] as unknown as { holder: StreamHolder }).holder;
+    card.shadowRoot!.querySelector<HTMLButtonElement>('[data-cam="1"] [data-sound]')!.click();
+    await card.updateComplete;
+    expect(holder.sounding).toBe(true);
+    expect(holder.element?.muted).toBe(false);
+    // the name edited: it sounds on
+    card.setConfig({ type: 'custom:fluvy-cameras-card', ...config, title: 'Outside' });
+    await card.updateComplete;
+    expect(holder.element?.muted).toBe(false);
+    // the pictures alone: no round, no sound
+    card.setConfig({ type: 'custom:fluvy-cameras-card', ...config, variant: 'compact' });
+    await card.updateComplete;
+    expect(holder.sounding).toBe(false);
+    expect(holder.element?.muted).toBe(true);
+  });
+});
+
 describe('the Cameras card’s editor', () => {
   const shown = async (config: Record<string, unknown>): Promise<string[]> =>
     shownNames(
@@ -542,5 +620,23 @@ describe('the Cameras card’s editor', () => {
     expect(await shown({ entities: [{ entity: 'camera.garden', camera_view: 'live' }] })).toContain(
       'max_live',
     );
+  });
+
+  it('offers the sound button on tiles that stream, and a camera its own say where it streams (#348)', async () => {
+    expect(await shown({ cameras: ['camera.driveway'] })).not.toContain('show_audio');
+    expect(await shown({ camera_view: 'live', cameras: ['camera.driveway'] })).toContain(
+      'show_audio',
+    );
+    expect(
+      await shown({ camera_view: 'live', variant: 'compact', cameras: ['camera.driveway'] }),
+    ).not.toContain('show_audio');
+    const item = (item: Record<string, unknown>, card: Record<string, unknown>) =>
+      shownNames(FluvyCamerasCard.lists[0]!.schemaOf!(item, card));
+    expect(item({ entity: 'camera.driveway' }, { camera_view: 'live' })).toContain('audio');
+    expect(item({ entity: 'camera.driveway', camera_view: 'live' }, {})).toContain('audio');
+    expect(item({ entity: 'camera.driveway' }, {})).not.toContain('audio');
+    expect(
+      item({ entity: 'camera.driveway' }, { camera_view: 'live', variant: 'list' }),
+    ).not.toContain('audio');
   });
 });

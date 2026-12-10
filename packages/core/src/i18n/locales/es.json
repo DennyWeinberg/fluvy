@@ -999,7 +999,8 @@
     "view": "Vista en directo de {name}",
     "offline": "La cámara no envía imagen",
     "refresh": "Segundos entre imágenes",
-    "exit_fullscreen": "Salir de pantalla completa"
+    "exit_fullscreen": "Salir de pantalla completa",
+    "sound": "Sonido"
   },
   "cameras": {
     "title": "Cámaras",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Mostrar la línea de estado",
     "editor_max_live": "En directo a la vez",
     "editor_show_live": "Mostrar «En directo»",
-    "editor_show_fullscreen": "Mostrar el botón de pantalla completa"
+    "editor_show_fullscreen": "Mostrar el botón de pantalla completa",
+    "editor_show_audio": "Mostrar el botón de sonido"
   },
   "chips": {
     "rooms": "Estancias",

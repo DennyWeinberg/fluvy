@@ -1,4 +1,4 @@
-import { glyph, round } from '@fluvy/ui';
+import { glyph, haptic, icon, round } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { CLOCK_PLATE, ROUNDS_PLATE } from '../devices-family.js';
@@ -10,7 +10,10 @@ export interface PlateLayout {
   readonly live: number;
   /** "Live" folds to its dot (32), the words its label: too narrow for the word beside the one round left, or at all. */
   readonly dot: boolean;
-  /** How many of its rounds the plate's bottom end keeps (a low plate gives the first ones up before "Live"). */
+  /**
+   * How many of its rounds the plate's bottom end keeps: a low plate gives the first ones up before "Live", a narrow one
+   * those its width cannot hold.
+   */
   readonly rounds: number;
   /** The clock has its room: a plate from 108 high, its pill 8 clear of "Live". */
   readonly clock: boolean;
@@ -18,12 +21,15 @@ export interface PlateLayout {
 
 /** What the bottom end's `n` rounds (44, 8 apart) take beside "Live": 8 before them, 12 after; 12 for none. */
 const besideLive = (n: number): number => (n ? 8 + n * 44 + (n - 1) * 8 + 12 : 12);
+/** What `n` rounds take across a taller plate's bottom row, 12 from either side. */
+const across = (n: number): number => 12 + n * 44 + (n - 1) * 8 + 12;
 
 /**
  * What fits a plate `width` × `height` whose "Live" word is `liveWord` wide and whose bottom end holds `rounds` rounds
- * (the camera's snapshot and full screen; a tile's full screen alone, or none). Under 100 high the rounds share "Live"'s rows
- * (12 + 24 + 8 + 44 + 12): the first ones go before they would come within 8 of it, the last one stays; then "Live"
- * folds to its dot where even that one would. On a taller plate the clock goes before it would come within 8 of
+ * (the camera's snapshot, its speaker and full screen; a tile's speaker and full screen, either, or none). Under 100
+ * high the rounds share "Live"'s rows (12 + 24 + 8 + 44 + 12): the first ones go before they would come within 8 of
+ * it, the last one stays; then "Live" folds to its dot where even that one would. On a taller plate the rounds keep
+ * 12 from its sides, the first ones going where they would not, and the clock goes before it would come within 8 of
  * "Live". The words never go under their pill: where the plate is too narrow for them at all, the dot.
  */
 export function plateLayout(
@@ -35,7 +41,7 @@ export function plateLayout(
   const live = Math.max(64, Math.ceil((26 + liveWord + 10) / 4) * 4);
   const low = height < ROUNDS_PLATE;
   let kept = rounds;
-  while (low && kept > 1 && live + 12 + besideLive(kept) > width) kept -= 1;
+  while (kept > 1 && (low ? live + 12 + besideLive(kept) : across(kept)) > width) kept -= 1;
   return {
     live,
     dot: (low && live + 12 + besideLive(kept) > width) || live + 24 > width,
@@ -76,6 +82,32 @@ export interface PlateOptions {
   /** The full-screen round: its words to enter and to leave, and what it does; none where it is not offered. */
   readonly screen?:
     { readonly enter: string; readonly leave: string; readonly run: () => void } | undefined;
+  /** The speaker round's word (#348), where the card offers it and the stream says it has sound (`feed.audible`). */
+  readonly sound?: string | undefined;
+}
+
+/**
+ * The speaker round (#348), beside full screen: the stream muted (the volume-off glyph on the rounds' glass) or
+ * sounding (the volume glyph on the accent's fill, so the camera the page listens to is seen at once). Its word stays
+ * one, the press says which.
+ */
+function speaker(feed: CameraFeed, label: string): TemplateResult {
+  const on = feed.holder.sounding;
+  return html`<button
+    class="fv-round ${on ? 'fv-round--accent' : 'fv-round--quiet'}"
+    data-control
+    data-target
+    data-sound
+    aria-label=${label}
+    title=${label}
+    aria-pressed=${on ? 'true' : 'false'}
+    @click=${(event: Event) => {
+      haptic(event.currentTarget as HTMLElement, 'light');
+      feed.holder.sound(!on);
+    }}
+  >
+    ${icon(on ? 'volume' : 'volumeOff')}
+  </button>`;
 }
 
 /**
@@ -91,6 +123,14 @@ export function renderPlate(o: PlateOptions): TemplateResult {
   // height, or in the room its card's row gives it (`stretch`, #276: the plate takes it, `data-grow`)
   const lines = o.off?.lines ?? 1;
   const offHeight = 44 + (lines ? 8 + 24 * lines : 0);
+  // the rounds a narrow plate gives way, in order (back in full screen): the snapshot, then full screen; the speaker
+  // stays, where a card offers it
+  const snapshot = o.snapshot !== undefined && o.open !== undefined;
+  const gone =
+    Number(snapshot) +
+    Number(o.screen !== undefined) +
+    Number(o.sound !== undefined) -
+    layout.rounds;
   return html`<div
     class="dv-cam fv-plate ${o.off ? 'is-off' : ''} ${o.contain ? 'is-contain' : ''} ${
       o.quick ? 'is-quick' : ''
@@ -142,18 +182,29 @@ export function renderPlate(o: PlateOptions): TemplateResult {
               }
               <div class="dv-cam__actions">
                 ${
-                  o.snapshot === undefined || !o.open
-                    ? nothing
-                    : html`<span class="dv-cam__snap ${layout.rounds > 1 ? '' : 'is-low'}"
-                        >${round('snapshot', 'quiet', o.snapshot, o.open)}</span
-                      >`
+                  o.snapshot !== undefined && o.open
+                    ? round(
+                        'snapshot',
+                        'quiet',
+                        o.snapshot,
+                        o.open,
+                        false,
+                        gone > 0 ? 'is-low' : '',
+                      )
+                    : nothing
                 }
+                ${o.sound === undefined ? nothing : speaker(feed, o.sound)}
                 ${
                   !o.screen
                     ? nothing
-                    : o.fullscreen
-                      ? round('close', 'quiet', o.screen.leave, o.screen.run)
-                      : round('expand', 'quiet', o.screen.enter, o.screen.run)
+                    : round(
+                        o.fullscreen ? 'close' : 'expand',
+                        'quiet',
+                        o.fullscreen ? o.screen.leave : o.screen.enter,
+                        o.screen.run,
+                        false,
+                        gone > Number(snapshot) ? 'is-low' : '',
+                      )
                 }
               </div>`
     }
@@ -207,6 +258,16 @@ export const plateStyles = css`
   }
   .dv-cam__actions {
     z-index: 4;
+  }
+  /* sounding (#348): the speaker round on the accent's fill in its ink, over the rounds' glass */
+  .dv-cam__actions .fv-round.fv-round--accent {
+    background: var(--fluvy-primary, var(--fluvy-accent));
+    color: var(--fluvy-on-primary, var(--fluvy-text-on-accent));
+  }
+  @media (hover: hover) {
+    .dv-cam__actions .fv-round.fv-round--accent:hover {
+      background: var(--fluvy-primary-hover, var(--fluvy-accent-hover));
+    }
   }
   /* error and unavailable: the unavailable skin — page fill, dashed hairline, one glyph, one line */
   .dv-cam.is-off {
@@ -269,15 +330,12 @@ export const plateStyles = css`
   .dv-cam:is(:fullscreen, :popover-open) .dv-cam__time.is-low {
     display: inline-flex;
   }
-  /* the snapshot round, left out of a low narrow plate, is back in full screen */
-  .dv-cam__snap {
-    display: contents;
-  }
-  .dv-cam__snap.is-low {
+  /* the rounds left out of a narrow plate (the snapshot, then full screen) are back in full screen */
+  .dv-cam__actions .is-low {
     display: none;
   }
-  .dv-cam:is(:fullscreen, :popover-open) .dv-cam__snap.is-low {
-    display: contents;
+  .dv-cam:is(:fullscreen, :popover-open) .dv-cam__actions .is-low {
+    display: inline-flex;
   }
   /* the whole picture: what the shape does not fill is the screen's dark, as a player's bands are */
   .dv-cam.is-contain:not(.is-off) {

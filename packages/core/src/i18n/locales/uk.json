@@ -1854,7 +1854,8 @@
     "view": "Трансляція: {name}",
     "offline": "Немає зображення з камери",
     "refresh": "Секунд між кадрами",
-    "exit_fullscreen": "Вийти з повноекранного режиму"
+    "exit_fullscreen": "Вийти з повноекранного режиму",
+    "sound": "Звук"
   },
   "cameras": {
     "title": "Камери",
@@ -1878,7 +1879,8 @@
     "editor_show_status": "Показувати рядок стану",
     "editor_max_live": "Одночасно наживо",
     "editor_show_live": "Показувати «Наживо»",
-    "editor_show_fullscreen": "Показувати кнопку «На весь екран»"
+    "editor_show_fullscreen": "Показувати кнопку «На весь екран»",
+    "editor_show_audio": "Показувати кнопку «Звук»"
   },
   "editor": {
     "entity": "Сутність",

@@ -1882,7 +1882,8 @@
     "view": "{name} 的即時影像",
     "offline": "攝影機沒有影像",
     "refresh": "影像更新間隔（秒）",
-    "exit_fullscreen": "退出全螢幕"
+    "exit_fullscreen": "退出全螢幕",
+    "sound": "聲音"
   },
   "cameras": {
     "title": "攝影機",
@@ -1904,7 +1905,8 @@
     "editor_show_status": "顯示狀態列",
     "editor_max_live": "同時即時顯示數",
     "editor_show_live": "顯示「即時」",
-    "editor_show_fullscreen": "顯示全螢幕按鈕"
+    "editor_show_fullscreen": "顯示全螢幕按鈕",
+    "editor_show_audio": "顯示聲音按鈕"
   },
   "editor": {
     "entity": "實體",

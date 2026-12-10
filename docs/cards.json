@@ -13616,6 +13616,13 @@
           "range": "0.5 to 300, in steps of 0.5"
         },
         {
+          "key": "show_audio",
+          "label": "Show the sound button",
+          "does": "Shows a speaker on a live picture whose stream has sound: muted until tapped, one camera heard at a time.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "aspect_ratio",
           "label": "Shape",
           "does": "The picture’s shape, so that the card keeps its height before the picture arrives.",
@@ -14131,6 +14138,13 @@
           "range": "0 to 12"
         },
         {
+          "key": "show_audio",
+          "label": "Show the sound button",
+          "does": "Shows a speaker on a live picture whose stream has sound: muted until tapped, one camera heard at a time.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "aspect_ratio",
           "label": "Shape",
           "does": "Every picture’s shape, so that a row of pictures is level.",
@@ -14416,6 +14430,17 @@
               "values": {
                 "cover": "Fill (crop)",
                 "contain": "Whole picture"
+              }
+            },
+            {
+              "key": "audio",
+              "label": "Show the sound button",
+              "does": "Shows this camera’s sound button, or leaves it out; empty, as the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
               }
             },
             {

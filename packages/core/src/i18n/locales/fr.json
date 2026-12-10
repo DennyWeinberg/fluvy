@@ -999,7 +999,8 @@
     "view": "Vue en direct de {name}",
     "offline": "Aucune image de la caméra",
     "refresh": "Secondes entre les images",
-    "exit_fullscreen": "Quitter le plein écran"
+    "exit_fullscreen": "Quitter le plein écran",
+    "sound": "Son"
   },
   "cameras": {
     "title": "Caméras",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Afficher la ligne d’état",
     "editor_max_live": "En direct en même temps",
     "editor_show_live": "Afficher « Direct »",
-    "editor_show_fullscreen": "Afficher le bouton plein écran"
+    "editor_show_fullscreen": "Afficher le bouton plein écran",
+    "editor_show_audio": "Afficher le bouton son"
   },
   "chips": {
     "rooms": "Pièces",

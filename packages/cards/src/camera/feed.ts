@@ -147,6 +147,11 @@ export class CameraFeed implements ReactiveController {
     return this.streams(this.want());
   }
 
+  /** The stream plays and its shown player says it has sound (#348): what a speaker round turns on. */
+  get audible(): boolean {
+    return this.streaming && this.holder.audio;
+  }
+
   /** A live picture whose stream could not play: the stills show meanwhile, and the stream is asked for again later. */
   get unplayable(): boolean {
     return this.want().live && this.holder.state === 'none';
@@ -183,6 +188,8 @@ export class CameraFeed implements ReactiveController {
     const streaming = this.streams(want);
     if (streaming !== this.shownStream) {
       this.shownStream = streaming;
+      // the stream out of the plate (off screen a while, the camera out of reach) ends its sound: back, it is muted
+      if (!streaming) this.holder.quiet();
       this.host.requestUpdate();
     }
     const picture = pictureOf(want);

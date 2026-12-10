@@ -999,7 +999,8 @@
     "view": "Livebild von {name}",
     "offline": "Kein Bild von der Kamera",
     "refresh": "Sekunden zwischen Bildern",
-    "exit_fullscreen": "Vollbild beenden"
+    "exit_fullscreen": "Vollbild beenden",
+    "sound": "Ton"
   },
   "cameras": {
     "title": "Kameras",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Statuszeile anzeigen",
     "editor_max_live": "Gleichzeitig live",
     "editor_show_live": "„Live“ anzeigen",
-    "editor_show_fullscreen": "Vollbild-Taste anzeigen"
+    "editor_show_fullscreen": "Vollbild-Taste anzeigen",
+    "editor_show_audio": "Ton-Taste anzeigen"
   },
   "chips": {
     "rooms": "Räume",

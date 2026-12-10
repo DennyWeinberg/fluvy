@@ -4,6 +4,7 @@ import { render, type ReactiveController, type ReactiveControllerHost } from 'li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CameraFeed, GIVE_UP, STALL_MS, type FeedWant } from './feed.js';
+import { DETACH_AFTER } from './stream.js';
 
 /*
  * One camera's picture in a card: stills only while they are worth fetching, one request at a time, a stalled one
@@ -282,6 +283,52 @@ describe('a camera feed', () => {
     c.update();
     expect(c.feed.holder.element).toBeUndefined();
     expect(c.el.querySelector('ha-camera-stream')).toBeNull();
+  });
+
+  it('ends a stream’s sound when it leaves the plate: off screen a while, or its camera out of reach (#348)', async () => {
+    const c = card({
+      entity: 'camera.porch',
+      live: true,
+      hass: house([], camera('camera.porch')),
+    });
+    c.connect();
+    c.feed.holder.report(true);
+    c.feed.holder.state = 'ready';
+    c.update();
+    const stream = c.feed.holder.element!;
+    stream.attachShadow({ mode: 'open' }).innerHTML = '<ha-web-rtc-player></ha-web-rtc-player>';
+    /** The stream's player says it plays with sound, and the speaker is tapped. */
+    const sounding = async (): Promise<void> => {
+      stream.shadowRoot!.querySelector('ha-web-rtc-player')!.dispatchEvent(
+        new CustomEvent('streams', {
+          detail: { hasAudio: true, hasVideo: true },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+      await vi.advanceTimersByTimeAsync(1);
+      expect(c.feed.audible).toBe(true);
+      c.feed.holder.sound(true);
+      expect(stream.muted).toBe(false);
+    };
+    await sounding();
+    // off screen: it plays on, sound and all, until the stream is taken out
+    c.feed.holder.report(false);
+    await vi.advanceTimersByTimeAsync(DETACH_AFTER - 1);
+    expect(stream.muted).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(stream.muted).toBe(true);
+    expect(c.feed.audible).toBe(false);
+    // back on screen: the same element, muted, its sound asked anew
+    c.feed.holder.report(true);
+    c.update();
+    expect(c.el.querySelector('ha-camera-stream')).toBe(stream);
+    await sounding();
+    // the camera out of reach: stills, and quiet
+    c.asks.hass = house([], camera('camera.porch', 'unavailable'));
+    c.update();
+    expect(stream.muted).toBe(true);
+    expect(c.feed.holder.sounding).toBe(false);
   });
 
   it('counts the place on screen of its plate, not of the card, where it has one', () => {

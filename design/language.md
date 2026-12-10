@@ -1416,14 +1416,31 @@ control the house already has, read.
   does. The plate gives way by the same rules at any width: under 100 high its rounds share "Live"'s rows and the first
   ones go before they would come within 8 of it, the last one stays, then "Live" folds to its dot; from 108 high the
   clock, where it is 8 clear of "Live". A tile holds one round (full screen), the camera card two (snapshot, full
-  screen).
+  screen); either a speaker too, where asked (1.29, below).
+- **Sound (1.29, #348):** `show_audio` (off by default; on the Cameras card a camera's own `audio` too) puts a speaker
+  round in the plate's corner beside full screen (the camera card's: snapshot, speaker, full screen), only while the
+  stream plays and its shown player says it has sound (`streams` with `hasAudio` and `hasVideo`, read from the player
+  Home Assistant shows, so a hidden one still connecting has no say). Every stream starts muted. A tap sets `muted` on
+  the same element (Home Assistant's players hand it to their `<video>`: no new session, no restart), and one camera
+  is heard at a time on the whole page, across cards (one registry in the camera chunk, no polling): the one heard
+  before goes quiet in its own card. The sound ends, and the round goes back to muted, when its stream leaves the
+  plate (45 s off screen, the camera out of reach, back to stills), when the card goes or an edit takes its round
+  away, when the tab is put away (back, it stays quiet), and when Home Assistant's details of a camera open from the
+  card (their player has its own sound). Muted, the round is the plate's light glass with the speaker crossed out
+  (`volumeOff`); heard, it is the accent with the on-accent glyph (`volume`), so the one camera heard reads at a
+  glance across a wall of tiles. Its label is "Sound" in every state, `aria-pressed` saying which (a toggle's label
+  never changes). Where the rounds do not all fit, the snapshot goes first, then full screen (both back in full
+  screen); the speaker stays last: hearing the camera is what the tile was asked for. A taller plate holds its rounds
+  12 from its sides (three need 172), giving them way in the same order. Full screen is the plate itself, so the
+  speaker goes with it, heard or not, beside "Exit full screen".
 
 ## Cameras (1.10)
 
 - **What it is (#60, the reader's mockup):** several cameras at a glance — the head (the security camera's circle,
   "Cameras", "Live overview", a round `…` at its end), then a tile a camera. A tile is the camera's plate (the camera
   card's own, `renderPlate`) in the card's shape — "Live" at its top start, one light glass round at its bottom end
-  (full screen, that tile's picture alone; on an iPhone, the camera's details) — and, 16 under it, a 44 row: its circle,
+  (full screen, that tile's picture alone; on an iPhone, the camera's details), a speaker before it where the card
+  asks for sound (1.29, the camera card's rules) — and, 16 under it, a 44 row: its circle,
   its name (15/600) over its line (13/500, a 16 glyph beside it). No clock and no snapshot round on a tile: the camera
   card keeps those.
 - **The circle:** the camera's own `icon`, else the one set for it in Home Assistant, else its area's icon, else

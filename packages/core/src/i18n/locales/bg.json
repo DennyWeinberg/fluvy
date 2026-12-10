@@ -1862,7 +1862,8 @@
     "view": "На живо: {name}",
     "offline": "Няма изображение от камерата",
     "refresh": "Секунди между кадрите",
-    "exit_fullscreen": "Изход от цял екран"
+    "exit_fullscreen": "Изход от цял екран",
+    "sound": "Звук"
   },
   "cameras": {
     "title": "Камери",
@@ -1884,7 +1885,8 @@
     "editor_show_status": "Показване на реда за състоянието",
     "editor_max_live": "Едновременно на живо",
     "editor_show_live": "Показване на „На живо“",
-    "editor_show_fullscreen": "Показване на бутона за цял екран"
+    "editor_show_fullscreen": "Показване на бутона за цял екран",
+    "editor_show_audio": "Показване на бутона за звук"
   },
   "editor": {
     "entity": "Обект",

@@ -1928,7 +1928,8 @@
     "view": "Imagine live de la {name}",
     "offline": "Nicio imagine de la cameră",
     "refresh": "Secunde între imagini",
-    "exit_fullscreen": "Ieși din ecran complet"
+    "exit_fullscreen": "Ieși din ecran complet",
+    "sound": "Sunet"
   },
   "cameras": {
     "title": "Camere video",
@@ -1951,7 +1952,8 @@
     "editor_max_live": "Live deodată",
     "editor_show_live": "Arată „Live”",
     "editor_show_fullscreen": "Arată butonul de ecran complet",
-    "count_few": "{n} camere"
+    "count_few": "{n} camere",
+    "editor_show_audio": "Arată butonul de sunet"
   },
   "editor": {
     "entity": "Entitate",

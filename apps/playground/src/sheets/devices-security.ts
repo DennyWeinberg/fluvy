@@ -107,15 +107,17 @@ const sessions = (): { connected: number; disconnected: number } =>
     });
 
 /**
- * Home Assistant's stream element, as the camera card sets it (`stateObj`, `fitMode`, `aspectRatio`): here, the
- * camera's still in the plate with a moving band, so a live frame reads as one. A camera marked `pg_stream: fails`
- * does what Home Assistant's players do when nothing plays: an alert where the video would be, and a `streams` event
- * with no video in it.
+ * Home Assistant's stream element, as the camera card sets it (`stateObj`, `fitMode`, `aspectRatio`, `muted`): here, the
+ * camera's still in the plate, in a player that says what it plays as Home Assistant's do (a `streams` event: video,
+ * and sound where the camera is marked `pg_audio`, #348). A camera marked `pg_stream: fails` does what Home Assistant's
+ * players do when nothing plays: an alert where the video would be, and a `streams` event with no video in it.
  */
 class MockCameraStream extends HTMLElement {
-  stateObj?: { attributes?: { entity_picture?: string; pg_stream?: string } };
+  stateObj?: { attributes?: { entity_picture?: string; pg_stream?: string; pg_audio?: boolean } };
   fitMode = 'cover';
   aspectRatio?: number;
+  /** Home Assistant's own default: unmuted until the card says otherwise. */
+  muted = false;
   connectedCallback(): void {
     sessions().connected += 1;
     const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
@@ -132,9 +134,17 @@ class MockCameraStream extends HTMLElement {
     }
     root.innerHTML = `<style>
         :host { display: block; overflow: hidden; }
+        ha-web-rtc-player { display: block; width: 100%; height: 100%; }
         img { width: 100%; height: 100%; object-fit: ${this.fitMode}; display: block; }
-      </style><img alt="" src="${this.stateObj?.attributes?.entity_picture ?? ''}">`;
+      </style><ha-web-rtc-player><img alt="" src="${this.stateObj?.attributes?.entity_picture ?? ''}"></ha-web-rtc-player>`;
     this.dataset['live'] = '1';
+    root.querySelector('ha-web-rtc-player')?.dispatchEvent(
+      new CustomEvent('streams', {
+        detail: { hasAudio: this.stateObj?.attributes?.pg_audio === true, hasVideo: true },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
   disconnectedCallback(): void {
     sessions().disconnected += 1;
@@ -230,10 +240,11 @@ export const sheet: SheetSpec = {
     ],
     ['alarm_control_panel.gone', 'unavailable', { friendly_name: 'Alarm' }],
     /* cameras */
+    // its stream has sound (the playground's stream marks it, #348)
     [
       'camera.driveway',
       'streaming',
-      { friendly_name: 'Driveway', entity_picture: STILL, supported_features: 2 },
+      { friendly_name: 'Driveway', entity_picture: STILL, supported_features: 2, pg_audio: true },
     ],
     ['binary_sensor.person', 'on', { friendly_name: 'Person detected', device_class: 'motion' }],
     ['binary_sensor.vehicle', 'off', { friendly_name: 'Vehicle', device_class: 'motion' }],
@@ -551,6 +562,18 @@ export const sheet: SheetSpec = {
     {
       title: 'Camera · live',
       cards: [{ type: 'custom:fluvy-camera-card', entity: 'camera.driveway', camera_view: 'live' }],
+    },
+    // its speaker round beside full screen, muted until tapped (#348)
+    {
+      title: 'Camera · live with sound',
+      cards: [
+        {
+          type: 'custom:fluvy-camera-card',
+          entity: 'camera.driveway',
+          camera_view: 'live',
+          show_audio: true,
+        },
+      ],
     },
     {
       title: 'Camera · live, no stream',

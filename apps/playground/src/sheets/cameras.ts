@@ -1,9 +1,32 @@
+import type { PropertyValues } from 'lit';
+import { FluvyCameraCard } from '../../../../packages/cards/src/camera/camera-card.js';
 import { FluvyCamerasCard } from '../../../../packages/cards/src/camera/cameras-card.js';
 import type { StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
 
+/**
+ * A Cameras card whose first camera's speaker round is pressed once it shows (#348): a camera sounding as a tap leaves
+ * it. Every stream starts muted, and one camera sounds on a page: a sheet holds one of these.
+ */
+class SoundingCameras extends FluvyCamerasCard {
+  private pressed = false;
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    const round = this.pressed
+      ? null
+      : this.renderRoot.querySelector<HTMLButtonElement>('[data-cam="0"] [data-sound]');
+    if (!round) return;
+    this.pressed = true;
+    round.click();
+  }
+}
+
 if (!customElements.get('fluvy-cameras-card'))
   customElements.define('fluvy-cameras-card', FluvyCamerasCard);
+if (!customElements.get('fluvy-camera-card'))
+  customElements.define('fluvy-camera-card', FluvyCameraCard);
+if (!customElements.get('pg-sounding-cameras'))
+  customElements.define('pg-sounding-cameras', SoundingCameras);
 
 /** A still that needs no network: a night scene drawn as an SVG data URI, 16:9. */
 const still = (body: string): string =>
@@ -69,6 +92,27 @@ const GARAGE = still(`
   <g stroke="#7a756c" stroke-width="2"><path d="M0 310 H640"/><path d="M0 340 H640"/><path d="M160 280 L120 360"/><path d="M320 280 L320 360"/><path d="M480 280 L520 360"/></g>
   <path d="M0 220 Q60 200 90 240 L90 300 L0 300 Z" fill="#1d1f22"/>`);
 
+/** The front door from its doorbell, at night: the path to the gate under the street lamp, the frame's edge bent. */
+const FRONT_DOOR = still(`
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141920"/><stop offset="1" stop-color="#2a2c29"/></linearGradient>
+    <radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe3a6" stop-opacity="0.85"/><stop offset="1" stop-color="#ffe3a6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#n)"/>
+  <path d="M0 150 Q160 118 320 140 T640 134 L640 232 L0 232 Z" fill="#203522"/>
+  <circle cx="470" cy="92" r="92" fill="url(#g)"/>
+  <rect x="466" y="92" width="8" height="122" fill="#2b2a27"/>
+  <circle cx="470" cy="90" r="7" fill="#fff4d6"/>
+  <rect x="270" y="150" width="100" height="72" rx="4" fill="#3b3a35"/>
+  <g stroke="#26251f" stroke-width="5"><path d="M290 150 V222"/><path d="M310 150 V222"/><path d="M330 150 V222"/><path d="M350 150 V222"/></g>
+  <path d="M0 232 L280 222 L120 360 L0 360 Z" fill="#2f4d2b"/>
+  <path d="M640 232 L360 222 L520 360 L640 360 Z" fill="#2f4d2b"/>
+  <path d="M280 222 L360 222 L520 360 L120 360 Z" fill="#8b8273"/>
+  <g stroke="#6f675a" stroke-width="3"><path d="M252 262 H388"/><path d="M215 300 H425"/><path d="M176 340 H464"/></g>
+  <rect x="560" y="272" width="54" height="60" rx="6" fill="#6b4e36"/>
+  <circle cx="587" cy="260" r="34" fill="#3e6b2f"/>
+  <path d="M0 0 H42 Q62 180 42 360 H0 Z" fill="#cfc6b4"/>`);
+
 const camera = (id: string, name: string, picture: string, extra: Record<string, unknown> = {}) =>
   [
     id,
@@ -105,13 +149,23 @@ const MOCKUP = [
 const FOUR = ['camera.cm_driveway', 'camera.cm_garden', 'camera.cm_terrace', 'camera.cm_garage'];
 const card = (extra: Record<string, unknown>) => ({ type: 'custom:fluvy-cameras-card', ...extra });
 
+/** A doorbell and three cameras streaming live, sound on the tiles whose streams have it (#348); the garage's left out. */
+const SOUND = [
+  { entity: 'camera.cm_door', icon: 'mdi:door' },
+  'camera.cm_driveway',
+  'camera.cm_garden',
+  { entity: 'camera.cm_garage', audio: false },
+];
+
 export const sheet: SheetSpec = {
   states: [
-    camera('camera.cm_driveway', 'Driveway', DRIVEWAY),
+    // the doorbell, the driveway, the garage and the porch stream their sound too (the playground's stream marks it)
+    camera('camera.cm_driveway', 'Driveway', DRIVEWAY, { pg_audio: true }),
     camera('camera.cm_garden', 'Garden', GARDEN),
     camera('camera.cm_terrace', 'Terrace', TERRACE),
-    camera('camera.cm_garage', 'Garage', GARAGE, { brand: 'Reolink' }),
-    camera('camera.cm_porch', 'Front porch', DRIVEWAY),
+    camera('camera.cm_garage', 'Garage', GARAGE, { brand: 'Reolink', pg_audio: true }),
+    camera('camera.cm_porch', 'Front porch', DRIVEWAY, { pg_audio: true }),
+    camera('camera.cm_door', 'Front door', FRONT_DOOR, { pg_audio: true }),
     ['camera.cm_shed', 'recording', { friendly_name: 'Shed', entity_picture: GARDEN }],
     ['camera.cm_back', 'unavailable', { friendly_name: 'Back gate' }],
     // a camera whose stream never plays (the playground's stream marks it): stills again, tried again later
@@ -186,6 +240,31 @@ export const sheet: SheetSpec = {
         card({
           cameras: ['camera.cm_driveway', 'camera.cm_back', 'camera.cm_cellar', 'camera.cm_garage'],
         }),
+      ],
+    },
+    // a speaker round on each live tile whose stream has sound, muted until tapped (#348): the garage's asked away
+    {
+      title: 'Cameras · live with sound',
+      cards: [card({ cameras: SOUND, camera_view: 'live', show_audio: true })],
+    },
+    // the doorbell tapped: its round in the accent; the driveway beside it and the porch's camera card stay muted, one
+    // camera sounding on the page
+    {
+      title: 'Cameras · one sounding',
+      cards: [
+        {
+          type: 'custom:pg-sounding-cameras',
+          title: 'Front of house',
+          cameras: SOUND.slice(0, 2),
+          camera_view: 'live',
+          show_audio: true,
+        },
+        {
+          type: 'custom:fluvy-camera-card',
+          entity: 'camera.cm_porch',
+          camera_view: 'live',
+          show_audio: true,
+        },
       ],
     },
     {

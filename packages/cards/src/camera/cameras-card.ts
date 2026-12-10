@@ -9,6 +9,7 @@ import {
   type EntityName,
   type EntityView,
   type FluvyCardConfig,
+  type HaFormSchemaItem,
   type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
@@ -54,6 +55,7 @@ import {
   fieldRow,
   holdsDevice,
   iconField,
+  itemToggleField,
   listed,
   nameIconFields,
   namesField,
@@ -103,6 +105,8 @@ export interface CameraItem {
   readonly refresh?: number;
   /** The whole picture (`contain`) in the card's shape, or the shape filled (`cover`, the card's default). */
   readonly fit_mode?: 'cover' | 'contain';
+  /** Its speaker round, where its live stream has sound (#348): the card's `show_audio` where it says neither. */
+  readonly audio?: boolean;
   /** The circle's tone and colour while it sees someone (neutral where it asks neither). */
   readonly tone?: Tone;
   readonly color?: string;
@@ -137,6 +141,11 @@ export interface CamerasCardConfig extends FluvyCardConfig, HeadConfig, EmptyLis
   show_status?: boolean;
   show_live?: boolean;
   show_fullscreen?: boolean;
+  /**
+   * A speaker round on each live tile whose stream has sound (#348): muted until tapped, one camera sounding at a time
+   * on the page. Default false; a camera's own `audio` over it.
+   */
+  show_audio?: boolean;
   /** Test hook: the cameras' sheet docked in the card's place (the playground). Undocumented. */
   _sheet?: boolean;
 }
@@ -167,6 +176,28 @@ export function cameraColumns(config: CamerasCardConfig, n: number, width: numbe
 /** Seconds between two stills, half a second to five minutes (one request at a time all the same). */
 const seconds = (value: unknown, fallback: number): number =>
   Math.min(300, Math.max(0.5, Number(value) || fallback));
+
+/**
+ * A camera's fields in the rows editor; with its speaker round's (#348) where its tile can stream, its own say over the
+ * card's.
+ */
+const cameraFields = (sound: boolean): HaFormSchemaItem[] => [
+  entityField(['camera']),
+  nameIconFields(),
+  fieldRow(
+    entityField(['binary_sensor'], 'motion', false),
+    selectField('status', ['auto', 'motion', 'state', 'none']),
+  ),
+  fieldRow(selectField('camera_view', ['auto', 'live']), numberField('refresh', 0.5, 300, 0.5)),
+  sound
+    ? fieldRow(selectField('fit_mode', ['cover', 'contain']), itemToggleField('audio'))
+    : selectField('fit_mode', ['cover', 'contain']),
+  fieldRow(toneField(), accentField('color', { item: 'own' })),
+  // its hold the card's where it names none
+  actionFields({ hold: null }),
+];
+const CAMERA_ITEM = cameraFields(false);
+const CAMERA_SOUND = cameraFields(true);
 
 /** A camera tile's least name beside its circle, as a row's (96, or the name itself when shorter). */
 const NAME_MIN = 96;
@@ -345,6 +376,7 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     'show_status',
     'show_live',
     'show_fullscreen',
+    'show_audio',
     ...EMPTY_KEYS,
   ]);
   static override lists: readonly RowsListSpec[] = [
@@ -364,28 +396,20 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
         'camera_view',
         'refresh',
         'fit_mode',
+        'audio',
         'tone',
         'color',
         'tap_action',
         'hold_action',
         'double_tap_action',
       ],
-      schema: [
-        entityField(['camera']),
-        nameIconFields(),
-        fieldRow(
-          entityField(['binary_sensor'], 'motion', false),
-          selectField('status', ['auto', 'motion', 'state', 'none']),
-        ),
-        fieldRow(
-          selectField('camera_view', ['auto', 'live']),
-          numberField('refresh', 0.5, 300, 0.5),
-        ),
-        selectField('fit_mode', ['cover', 'contain']),
-        fieldRow(toneField(), accentField('color', { item: 'own' })),
-        // its hold the card's where it names none
-        actionFields({ hold: null }),
-      ],
+      schema: CAMERA_SOUND,
+      // its speaker round where its tile can stream (a grid's, the card's or its own live view)
+      schemaOf: (item, card = {}) =>
+        (card['variant'] ?? 'grid') === 'grid' &&
+        (item['camera_view'] ?? card['camera_view']) === 'live'
+          ? CAMERA_SOUND
+          : CAMERA_ITEM,
     },
   ];
   static override aliases: AliasSpec = { items: { cameras: ITEM_ALIASES } };
@@ -402,9 +426,16 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     show_status: true,
     show_live: true,
     show_fullscreen: true,
+    show_audio: false,
   });
   static override getConfigForm(): LovelaceConfigForm {
     const variant = (data: Readonly<Record<string, unknown>>): unknown => data['variant'];
+    // some picture streams: the card's, or a camera's
+    const live = (data: Readonly<Record<string, unknown>>): boolean =>
+      data['camera_view'] === 'live' ||
+      listed(data, 'cameras', 'entities').some(
+        (entry) => (entry as CameraItem | null)?.camera_view === 'live',
+      );
     return {
       schema: [
         // the cameras it lists, else its area's
@@ -427,14 +458,13 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
             selectField('camera_view', ['auto', 'live']),
             numberField('refresh', 0.5, 300, 0.5),
           ),
-          // how many stream at once, only where some do: the card's own, or a camera's
+          // how many stream at once, only where some do, and their tiles' sound
           onlyWhen(
-            (data) =>
-              data['camera_view'] === 'live' ||
-              listed(data, 'cameras', 'entities').some(
-                (entry) => (entry as CameraItem | null)?.camera_view === 'live',
-              ),
-            numberField('max_live', 0, 12),
+            live,
+            fieldRow(
+              numberField('max_live', 0, 12),
+              onlyWhen((data) => (variant(data) ?? 'grid') === 'grid', boolField('show_audio')),
+            ),
           ),
           onlyWhen(
             (data) => variant(data) !== 'list',
@@ -476,6 +506,8 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
           max_live: 'editor_max_live',
           show_live: 'editor_show_live',
           show_fullscreen: 'editor_show_fullscreen',
+          show_audio: 'editor_show_audio',
+          audio: 'editor_show_audio',
         },
         { refresh: 'camera.refresh' },
       ),
@@ -590,8 +622,21 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
     // a feed for every camera the card shows, before it is drawn
-    const n = this.items().length;
-    for (let i = this.feeds.length; i < n; i++) this.feed(i);
+    const items = this.items();
+    for (let i = this.feeds.length; i < items.length; i++) this.feed(i);
+    // a camera whose speaker the card no longer offers (an edit) goes quiet: no sound without its round (#348)
+    if (changed.has('config'))
+      items.forEach((item, i) => {
+        if (!this.asksSound(item)) this.feeds[i]?.holder.hush();
+      });
+  }
+
+  /** Whether a camera's tile offers its speaker (#348): a grid's tile whose camera, or else the card, asks for it. */
+  private asksSound(item: CameraItem): boolean {
+    return (
+      (this.config?.variant ?? 'grid') === 'grid' &&
+      (item.audio ?? this.config?.show_audio) === true
+    );
   }
 
   /* ---------- full screen ---------- */
@@ -817,7 +862,10 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     });
   }
 
-  /** A camera's plate at a tile's width in its row's shape: its feed's picture, "Live", its round. */
+  /**
+   * A camera's plate at a tile's width in its row's shape: its feed's picture, "Live", and on a grid's tile (`rounds`)
+   * its speaker where it is offered and its stream has sound, and full screen.
+   */
   private plate(
     i: number,
     shown: Shown,
@@ -839,6 +887,8 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     const offLines = this.headFit.ruler.width('dv-cam__off p', offText) > width - 32 ? 2 : 1;
     const liveText = c(this.hass, feed.unplayable ? 'stream_failed' : 'live');
     const showLive = config?.show_live !== false;
+    const screen = rounds && config?.show_fullscreen !== false;
+    const sound = rounds && this.asksSound(item) && feed.audible;
     return renderPlate({
       feed,
       height,
@@ -847,20 +897,21 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
         width,
         height,
         showLive ? this.headFit.ruler.width('dv-cam__pill dv-cam__live', liveText) : 0,
-        rounds ? 1 : 0,
+        Number(screen) + Number(sound),
       ),
       live: showLive ? liveText : undefined,
       off: off ? { text: offText, lines: height >= 52 + 24 * offLines ? offLines : 0 } : undefined,
       contain: (item.fit_mode ?? config?.fit_mode) === 'contain',
       quick: seconds(item.refresh, config?.refresh ?? 10) < 1,
       fullscreen: this.fullscreen_ === i,
-      screen: rounds
+      screen: screen
         ? {
             enter: c(this.hass, 'fullscreen'),
             leave: c(this.hass, 'exit_fullscreen'),
             run: () => this.fullscreen(i, item),
           }
         : undefined,
+      sound: sound ? c(this.hass, 'sound') : undefined,
     });
   }
 
@@ -872,7 +923,6 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
    * would not hold says its glyph alone.
    */
   private renderGrid(shown: readonly Shown[], columns: number, width: number): TemplateResult {
-    const rounds = this.config?.show_fullscreen !== false;
     const ruler = this.headFit.ruler;
     const keep = shown.every(
       ({ name, words }) =>
@@ -885,7 +935,7 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
       ${shown.map(
         (one, i) =>
           html`<div class="cm-tile" data-cam=${i}>
-            <div data-feed=${i} data-grow>${this.plate(i, one, width, shapes[i]!, rounds)}</div>
+            <div data-feed=${i} data-grow>${this.plate(i, one, width, shapes[i]!, true)}</div>
             <div class="cm-under">
               ${keep ? this.circle(one) : nothing}
               <span class="fv-row__text"

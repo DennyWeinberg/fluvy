@@ -1862,7 +1862,8 @@
     "view": "Livebild från {name}",
     "offline": "Ingen bild från kameran",
     "refresh": "Sekunder mellan bilder",
-    "exit_fullscreen": "Avsluta helskärm"
+    "exit_fullscreen": "Avsluta helskärm",
+    "sound": "Ljud"
   },
   "cameras": {
     "title": "Kameror",
@@ -1884,7 +1885,8 @@
     "editor_show_status": "Visa statusraden",
     "editor_max_live": "Live samtidigt",
     "editor_show_live": "Visa ”Live”",
-    "editor_show_fullscreen": "Visa helskärmsknappen"
+    "editor_show_fullscreen": "Visa helskärmsknappen",
+    "editor_show_audio": "Visa ljudknappen"
   },
   "editor": {
     "entity": "Entitet",

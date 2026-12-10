@@ -2132,7 +2132,8 @@
     "view": "Živý pohled na {name}",
     "offline": "Z kamery nepřichází obraz",
     "refresh": "Sekund mezi snímky",
-    "exit_fullscreen": "Ukončit celou obrazovku"
+    "exit_fullscreen": "Ukončit celou obrazovku",
+    "sound": "Zvuk"
   },
   "cameras": {
     "title": "Kamery",
@@ -2155,7 +2156,8 @@
     "editor_show_status": "Zobrazit stavový řádek",
     "editor_max_live": "Živě najednou",
     "editor_show_live": "Zobrazit „Živě“",
-    "editor_show_fullscreen": "Zobrazit tlačítko celé obrazovky"
+    "editor_show_fullscreen": "Zobrazit tlačítko celé obrazovky",
+    "editor_show_audio": "Zobrazit tlačítko zvuku"
   },
   "energy-period-card": {
     "name": "Období energií",

@@ -4,7 +4,8 @@
  * stream is one element for its life (the same after a scroll away and back) and goes, its session with it, when the
  * card goes back to stills; `max_live` streams that many and no more; full screen is a tile's own; "Live" folds to its
  * dot on a half section's tiles and keeps its word from 211, on one line in every language; the head's round opens the
- * sheet, whose switch shows every camera live and back; a tile and a sheet's row open their camera's details.
+ * sheet, whose switch shows every camera live and back; a tile and a sheet's row open their camera's details; a live
+ * tile's speaker (#348) sounds its camera alone on the page, muted on the same element when another sounds.
  * Real cards on the playground's simulated hass. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-cameras.mjs
  */
@@ -298,6 +299,102 @@ const stills = (card) =>
     (await moreInfo(page)).join() === 'camera.cm_garden' &&
       (await card.locator('fluvy-cameras-sheet dialog').count()) === 0,
     JSON.stringify(await moreInfo(page)),
+  );
+  await page.close();
+}
+
+/* ---------- the speaker (#348): muted at first, one camera sounding on the page, the same element ---------- */
+{
+  const page = await suite.sheet('cameras');
+  const grid = cardOf(page, 'Cameras · live with sound');
+  const sounding = frame(page, 'Cameras · one sounding').locator('pg-sounding-cameras');
+  const single = frame(page, 'Cameras · one sounding').locator('fluvy-camera-card');
+  await grid.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  /** Every live picture on the page, by its card's frame and its place: muted or not, its speaker pressed or not. */
+  const voices = () =>
+    page.evaluate(() => {
+      const out = {};
+      const walk = (root) => {
+        for (const el of root.querySelectorAll('*')) {
+          if (el.localName === 'ha-camera-stream') {
+            if (!el.dataset.pg) el.dataset.pg = String(Math.random());
+            const host = el.getRootNode().host;
+            const frame = host.closest('[data-frame]')?.dataset.frame.split('/').pop();
+            const place = el.closest('[data-cam]')?.dataset.cam ?? '-';
+            const round = el.closest('.dv-cam')?.querySelector('[data-sound]');
+            out[`${frame} ${host.localName} ${place}`] = {
+              id: el.dataset.pg,
+              muted: el.muted,
+              pressed: round?.getAttribute('aria-pressed') ?? null,
+            };
+          }
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      walk(document);
+      return out;
+    });
+  const sounding_ = (all) =>
+    Object.entries(all)
+      .filter(([, v]) => !v.muted)
+      .map(([k]) => k);
+  const first = await voices();
+  const rounds = await grid.evaluate((el) =>
+    [...el.shadowRoot.querySelectorAll('[data-cam]')].map((tile) =>
+      Boolean(tile.querySelector('[data-sound]')),
+    ),
+  );
+  check(
+    'cameras: a speaker on each live tile whose stream has sound, none on the one without nor on the camera left out',
+    JSON.stringify(rounds) === JSON.stringify([true, true, false, false]),
+    JSON.stringify(rounds),
+  );
+  check(
+    'cameras: every stream starts muted but the one the sheet tapped, its speaker pressed',
+    JSON.stringify(sounding_(first)) ===
+      JSON.stringify(['Cameras · one sounding pg-sounding-cameras 0']) &&
+      first['Cameras · one sounding pg-sounding-cameras 0'].pressed === 'true' &&
+      first['Cameras · live with sound fluvy-cameras-card 1'].pressed === 'false',
+    JSON.stringify(first),
+  );
+  await grid.locator('[data-cam="1"] [data-sound]').click();
+  await page.waitForTimeout(200);
+  const second = await voices();
+  check(
+    'cameras: a tap sounds its camera on the same element, and the one sounding in another card goes quiet',
+    JSON.stringify(sounding_(second)) ===
+      JSON.stringify(['Cameras · live with sound fluvy-cameras-card 1']) &&
+      second['Cameras · live with sound fluvy-cameras-card 1'].pressed === 'true' &&
+      second['Cameras · one sounding pg-sounding-cameras 0'].pressed === 'false' &&
+      Object.keys(first).every((k) => second[k]?.id === first[k].id),
+    JSON.stringify(second),
+  );
+  await single.scrollIntoViewIfNeeded();
+  await single.locator('[data-sound]').click();
+  await page.waitForTimeout(200);
+  const third = await voices();
+  await single.locator('[data-sound]').click();
+  await page.waitForTimeout(200);
+  const fourth = await voices();
+  check(
+    'cameras: the Camera card’s speaker takes the voice from the grid’s, and a second tap leaves the page quiet',
+    JSON.stringify(sounding_(third)) ===
+      JSON.stringify(['Cameras · one sounding fluvy-camera-card -']) &&
+      sounding_(fourth).length === 0 &&
+      fourth['Cameras · one sounding fluvy-camera-card -'].pressed === 'false' &&
+      Object.keys(first).every((k) => fourth[k]?.id === first[k].id),
+    JSON.stringify({ third: sounding_(third), fourth }),
+  );
+  await sounding.scrollIntoViewIfNeeded();
+  await sounding.locator('[data-cam="0"] [data-sound]').click();
+  await page.waitForTimeout(200);
+  await sounding.evaluate((el) => el.setConfig({ ...el.config, camera_view: 'auto' }));
+  await page.waitForTimeout(400);
+  check(
+    'cameras: the sounding camera’s card back to stills: its stream goes, and nothing on the page sounds',
+    sounding_(await voices()).length === 0,
+    JSON.stringify(await voices()),
   );
   await page.close();
 }

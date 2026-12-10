@@ -2170,7 +2170,8 @@
     "view": "{name} élő képe",
     "offline": "Nincs kép a kamerától",
     "refresh": "Másodperc a képek között",
-    "exit_fullscreen": "Kilépés a teljes képernyőből"
+    "exit_fullscreen": "Kilépés a teljes képernyőből",
+    "sound": "Hang"
   },
   "cameras": {
     "title": "Kamerák",
@@ -2192,7 +2193,8 @@
     "editor_show_status": "Az állapotsor megjelenítése",
     "editor_max_live": "Egyszerre élőben",
     "editor_show_live": "Az „Élő” felirat megjelenítése",
-    "editor_show_fullscreen": "A teljes képernyő gomb megjelenítése"
+    "editor_show_fullscreen": "A teljes képernyő gomb megjelenítése",
+    "editor_show_audio": "A hanggomb megjelenítése"
   },
   "energy-period-card": {
     "name": "Energia-időszak",

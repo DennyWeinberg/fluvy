@@ -265,6 +265,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   show_actions: 'Shows the start, pause and cancel buttons.',
   show_add: 'Shows the + button that adds one.',
   show_arrow: 'Shows the arrows that say the room opens.',
+  show_audio:
+    'Shows a speaker on a live picture whose stream has sound: muted until tapped, one camera heard at a time.',
   show_avatar: 'Shows the person’s picture.',
   show_axis: 'Shows the scale’s labels beside the chart.',
   show_badge: 'Shows the badge at the end of the head, such as the card’s state or a count.',
@@ -998,6 +1000,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].arrows': 'Draws arrows along the source’s lane as power arrives, or none.',
   '[].attribute': 'The attribute that is compared, in place of the state.',
   '[].attributes': 'Attributes each entity must have, with the values they may hold.',
+  '[].audio': 'Shows this camera’s sound button, or leaves it out; empty, as the card says.',
   '[].battery': 'The person’s phone battery sensor.',
   '[].below': 'Counts an entity whose state, or the attribute named, is below this number.',
   '[].camera_view': 'Shows this camera’s stills, or its live stream.',

@@ -20,6 +20,9 @@ max_live: 2       # the first two stream, the others keep to stills
   the camera's device; else the camera's state ("Recording", "Offline"). `status` chooses `motion`, `state` or `none`.
 - **Pictures**: a still refreshes every `refresh` seconds while it is on screen. `camera_view: live` streams the first
   `max_live` (four by default). A stream that cannot play falls back to stills and says "Stream unavailable".
+- **Sound**: `show_audio: true` puts a speaker on each live tile whose stream has sound. Every stream starts muted; a
+  tap lets that camera be heard, and only one camera on the page is heard at a time. A camera's own `audio: false`
+  leaves its speaker out (or `audio: true` gives it one on a card without). The Camera card has the same `show_audio`.
 - **Layout**: `columns: auto` is one in a narrow column, two from 320 px, up to four across a wide band. `variant: list`
   is a row per camera with its thumbnail; `compact` the pictures alone with their names.
 - **The head's round** opens a sheet of every camera, with a switch to show them all live while the dashboard stays

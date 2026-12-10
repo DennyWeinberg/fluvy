@@ -999,7 +999,8 @@
     "view": "Livebeeld van {name}",
     "offline": "Geen beeld van de camera",
     "refresh": "Seconden tussen beelden",
-    "exit_fullscreen": "Volledig scherm sluiten"
+    "exit_fullscreen": "Volledig scherm sluiten",
+    "sound": "Geluid"
   },
   "cameras": {
     "title": "Camera’s",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Statusregel tonen",
     "editor_max_live": "Tegelijk live",
     "editor_show_live": "‘Live’ tonen",
-    "editor_show_fullscreen": "Knop volledig scherm tonen"
+    "editor_show_fullscreen": "Knop volledig scherm tonen",
+    "editor_show_audio": "Geluidsknop tonen"
   },
   "chips": {
     "rooms": "Kamers",

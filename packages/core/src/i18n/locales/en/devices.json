@@ -99,7 +99,8 @@
     "view": "Live view of {name}",
     "offline": "No image from the camera",
     "refresh": "Seconds between images",
-    "exit_fullscreen": "Exit full screen"
+    "exit_fullscreen": "Exit full screen",
+    "sound": "Sound"
   },
   "cameras": {
     "title": "Cameras",
@@ -121,6 +122,7 @@
     "editor_show_status": "Show the status line",
     "editor_max_live": "Live at once",
     "editor_show_live": "Show “Live”",
-    "editor_show_fullscreen": "Show the full-screen button"
+    "editor_show_fullscreen": "Show the full-screen button",
+    "editor_show_audio": "Show the sound button"
   }
 }

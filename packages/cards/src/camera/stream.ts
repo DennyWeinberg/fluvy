@@ -10,6 +10,10 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
  * on every scroll and put it back on the way up would open a session each time, which some cameras answer by going
  * away (issue #28). So the element stays put for `DETACH_AFTER` off screen, the tab is left to the players, and the
  * card itself never makes a second one.
+ *
+ * Every stream starts muted, so a page never makes a sound by itself (and the browsers let it play). Where the card
+ * offers its speaker round (#348), a tap turns one camera's sound on: Home Assistant's element only unmutes its video,
+ * the stream playing on. One camera sounds at a time on the page (`page.voice`).
  */
 
 /** How long Home Assistant has to define its stream element before the card keeps to stills. */
@@ -29,6 +33,12 @@ export type StreamElement = HTMLElement & {
   fitMode?: string;
   aspectRatio?: number;
 };
+
+/** What one of Home Assistant's players says its stream holds (its `streams` event). */
+interface Tracks {
+  readonly hasAudio?: boolean;
+  readonly hasVideo?: boolean;
+}
 
 /**
  * Home Assistant's `ha-camera-stream`, which it defines with its picture cards: asked for once a page through the
@@ -52,16 +62,31 @@ export function cameraStream(entity: string): Promise<boolean> {
   return streamDefined;
 }
 
+/** The players Home Assistant shows in its element: a hidden one is still connecting behind the shown one. */
+const shownPlayers = (root: ShadowRoot): Element[] =>
+  [...root.querySelectorAll('ha-hls-player, ha-web-rtc-player')].filter(
+    (player) => !player.classList.contains('hidden'),
+  );
+
 /** Whether every player Home Assistant shows in the element has given up (its alert where its video would be). */
 function playersFailed(element: StreamElement): boolean {
   const root = element.shadowRoot;
   if (!root) return false;
-  const players = [...root.querySelectorAll('ha-hls-player, ha-web-rtc-player')].filter(
-    (player) => !player.classList.contains('hidden'),
-  );
+  const players = shownPlayers(root);
   if (!players.length) return root.querySelector('ha-alert') !== null;
   return players.every((player) => player.shadowRoot?.querySelector('ha-alert'));
 }
+
+/**
+ * The one Fluvy camera sounding on the page (#348): a camera turned up quiets the one that was, in its card or in any
+ * other, so two streams never talk over each other. The page put away (another tab, the app in the background, a
+ * screen asleep) quiets it: Home Assistant's players end their session a while later and start a new one on the way
+ * back, which must not come back with sound by itself.
+ */
+const page: { voice?: StreamHolder | undefined } = {};
+const putAway = (): void => {
+  if (document.visibilityState === 'hidden') page.voice?.hush();
+};
 
 export type StreamState = '' | 'asking' | 'ready' | 'none';
 
@@ -74,6 +99,8 @@ export class StreamHolder implements ReactiveController {
   attached = false;
   /** The element, once the host has drawn it. */
   element: StreamElement | undefined;
+  /** The player Home Assistant shows says its stream has sound (#348): a speaker round may turn it on. */
+  audio = false;
 
   private observer: IntersectionObserver | undefined;
   /** The element the viewport is watched for: the host, or the part of it the stream plays in. */
@@ -81,7 +108,10 @@ export class StreamHolder implements ReactiveController {
   private detachTimer = 0;
   private retryAt = 0;
   private backoff = RETRY_AFTER;
-  private failing = 0;
+  /** The players' word, read once Home Assistant has drawn what it made of it. */
+  private reading = 0;
+  /** What each player of the element last said its stream holds, by the player. */
+  private tracks = new WeakMap<EventTarget, Tracks>();
 
   constructor(
     private readonly host: ReactiveControllerHost & HTMLElement,
@@ -97,6 +127,7 @@ export class StreamHolder implements ReactiveController {
   }
 
   hostConnected(): void {
+    this.host.addEventListener('hass-more-info', this.onDetails);
     if (typeof IntersectionObserver === 'function') {
       // the observer's first report, a frame from now, says otherwise: until then the element stays out — a card put
       // back off screen (another view, a scroll away) would otherwise play on from `teardown`'s last word, with no
@@ -119,6 +150,7 @@ export class StreamHolder implements ReactiveController {
   }
 
   hostDisconnected(): void {
+    this.host.removeEventListener('hass-more-info', this.onDetails);
     this.observer?.disconnect();
     this.observer = undefined;
     this.observed = undefined;
@@ -194,14 +226,17 @@ export class StreamHolder implements ReactiveController {
       element.muted = true;
       element.controls = false;
       // the players say what they got: video, and the next failure waits a minute again, not the last wait twice;
-      // nothing to show in any of them, and the stills come back
+      // nothing to show in any of them, and the stills come back; sound in the one shown, and its round may show
       element.addEventListener('streams', (event) => {
-        if ((event as CustomEvent<{ hasVideo?: boolean }>).detail?.hasVideo === true)
-          this.backoff = RETRY_AFTER;
-        window.clearTimeout(this.failing);
-        this.failing = window.setTimeout(() => {
-          this.failing = 0;
-          if (this.element && playersFailed(this.element)) this.failed();
+        const said = (event as CustomEvent<Tracks | undefined>).detail ?? {};
+        if (said.hasVideo === true) this.backoff = RETRY_AFTER;
+        this.tracks.set(event.composedPath()[0] ?? element, said);
+        window.clearTimeout(this.reading);
+        this.reading = window.setTimeout(() => {
+          this.reading = 0;
+          if (!this.element) return;
+          if (playersFailed(this.element)) this.failed();
+          else this.heard(this.element);
         }, 0);
       });
       this.element = element;
@@ -212,6 +247,71 @@ export class StreamHolder implements ReactiveController {
     this.element.aspectRatio = props.aspectRatio;
     return this.element;
   }
+
+  /**
+   * Whether the player Home Assistant shows has sound, as it said: a hidden one still connecting behind it has no say
+   * (Home Assistant 2026.11 and before chose another player for an unmuted stream; this never unmutes one it hides).
+   */
+  private heard(element: StreamElement): void {
+    const root = element.shadowRoot;
+    const audio =
+      root !== null &&
+      shownPlayers(root).some((player) => {
+        const said = this.tracks.get(player);
+        return said?.hasAudio === true && said.hasVideo === true;
+      });
+    if (audio === this.audio) return;
+    this.audio = audio;
+    if (!audio) this.hush();
+    this.host.requestUpdate();
+  }
+
+  /** This camera is the page's voice: its sound is on. */
+  get sounding(): boolean {
+    return page.voice === this;
+  }
+
+  /**
+   * Turns the stream's sound on, the camera that was sounding going quiet, or off; at once either way, and the stream
+   * plays on: Home Assistant's element only unmutes its players' video. A stream with no sound stays muted.
+   */
+  sound(on: boolean): void {
+    if (!on) {
+      this.hush();
+      return;
+    }
+    if (!this.element || !this.audio || page.voice === this) return;
+    page.voice?.hush();
+    page.voice = this;
+    document.addEventListener('visibilitychange', putAway);
+    this.element.muted = false;
+    this.host.requestUpdate();
+  }
+
+  /** Muted again at once, and no longer the page's voice. Nothing happens to a camera that was not sounding. */
+  hush(): void {
+    if (page.voice !== this) return;
+    page.voice = undefined;
+    document.removeEventListener('visibilitychange', putAway);
+    if (this.element) this.element.muted = true;
+    this.host.requestUpdate();
+  }
+
+  /**
+   * The stream out of the page (off screen a while, the camera out of reach, the card gone): its sound ends with it,
+   * and what its players said (back, they start muted and say it anew).
+   */
+  quiet(): void {
+    this.hush();
+    this.audio = false;
+    this.tracks = new WeakMap();
+  }
+
+  /** Home Assistant's details of a camera, opened from the card, play it with sound of their own: this one goes quiet. */
+  private readonly onDetails = (event: Event): void => {
+    const asked = (event as CustomEvent<{ entityId?: unknown } | undefined>).detail?.entityId;
+    if (typeof asked === 'string' && asked.startsWith('camera.')) this.hush();
+  };
 
   /** The stream could not play: out with it, stills meanwhile, and another try after a wait. */
   private failed(): void {
@@ -230,8 +330,9 @@ export class StreamHolder implements ReactiveController {
   teardown(): void {
     window.clearTimeout(this.detachTimer);
     this.detachTimer = 0;
-    window.clearTimeout(this.failing);
-    this.failing = 0;
+    window.clearTimeout(this.reading);
+    this.reading = 0;
+    this.quiet();
     this.element?.remove();
     this.element = undefined;
     this.attached = this.onScreen;

@@ -999,7 +999,8 @@
     "view": "Visão ao vivo de {name}",
     "offline": "Sem imagem da câmera",
     "refresh": "Segundos entre imagens",
-    "exit_fullscreen": "Sair da tela cheia"
+    "exit_fullscreen": "Sair da tela cheia",
+    "sound": "Som"
   },
   "cameras": {
     "title": "Câmeras",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Mostrar a linha de status",
     "editor_max_live": "Ao vivo ao mesmo tempo",
     "editor_show_live": "Mostrar “Ao vivo”",
-    "editor_show_fullscreen": "Mostrar o botão de tela cheia"
+    "editor_show_fullscreen": "Mostrar o botão de tela cheia",
+    "editor_show_audio": "Mostrar o botão de som"
   },
   "chips": {
     "rooms": "Cômodos",

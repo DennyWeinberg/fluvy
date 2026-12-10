@@ -894,7 +894,8 @@
     "view": "Podgląd na żywo: {name}",
     "offline": "Brak obrazu z kamery",
     "refresh": "Sekundy między obrazami",
-    "exit_fullscreen": "Zamknij pełny ekran"
+    "exit_fullscreen": "Zamknij pełny ekran",
+    "sound": "Dźwięk"
   },
   "cameras": {
     "title": "Kamery",
@@ -918,7 +919,8 @@
     "editor_show_status": "Pokaż wiersz stanu",
     "editor_max_live": "Naraz na żywo",
     "editor_show_live": "Pokaż „Na żywo”",
-    "editor_show_fullscreen": "Pokaż przycisk pełnego ekranu"
+    "editor_show_fullscreen": "Pokaż przycisk pełnego ekranu",
+    "editor_show_audio": "Pokaż przycisk dźwięku"
   },
   "chart": {
     "gauge.cold": "Zimno",

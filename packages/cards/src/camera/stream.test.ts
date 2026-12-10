@@ -2,7 +2,14 @@
 import type { ReactiveControllerHost } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DETACH_AFTER, RETRY_AFTER, STREAM_WAIT, StreamHolder, cameraStream } from './stream.js';
+import {
+  DETACH_AFTER,
+  RETRY_AFTER,
+  STREAM_WAIT,
+  StreamHolder,
+  cameraStream,
+  type StreamElement,
+} from './stream.js';
 
 /** A card as the holder sees it: a connected element that takes controllers. */
 function host(): ReactiveControllerHost & HTMLElement {
@@ -275,5 +282,160 @@ describe('the holder across a reconnect and a recovered stream (1.9)', () => {
     await vi.advanceTimersByTimeAsync(1001);
     holder.ask('camera.one');
     expect(holder.state).toBe('asking');
+  });
+});
+
+describe('the stream’s sound (1.29, #348)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.useRealTimers();
+  });
+
+  /** A card's holder whose element is drawn, in the page, with the players Home Assistant shows in it. */
+  function playing(players = '<ha-web-rtc-player></ha-web-rtc-player>'): {
+    holder: StreamHolder;
+    card: HTMLElement;
+    element: StreamElement;
+    draws: () => number;
+  } {
+    const card = host();
+    let draws = 0;
+    card.requestUpdate = () => {
+      draws += 1;
+    };
+    const holder = new StreamHolder(card, () => undefined);
+    holder.hostConnected();
+    holder.state = 'ready';
+    holder.report(true);
+    const element = holder.draw({
+      hass: {},
+      stateObj: { entity_id: 'camera.front_door' },
+      fitMode: 'cover',
+      aspectRatio: 16 / 9,
+      className: 'x',
+    });
+    document.body.append(element);
+    element.attachShadow({ mode: 'open' }).innerHTML = players;
+    return { holder, card, element, draws: () => draws };
+  }
+
+  /** A player of the element says what its stream holds, and Home Assistant has drawn what it made of it. */
+  async function says(
+    element: StreamElement,
+    player: string,
+    tracks: { hasAudio: boolean; hasVideo: boolean },
+  ): Promise<void> {
+    element.shadowRoot
+      ?.querySelector(player)
+      ?.dispatchEvent(
+        new CustomEvent('streams', { detail: tracks, bubbles: true, composed: true }),
+      );
+    await vi.advanceTimersByTimeAsync(1);
+  }
+
+  it('starts muted, and has sound only where the player shown says so', async () => {
+    const { holder, element } = playing(
+      '<ha-hls-player></ha-hls-player><ha-web-rtc-player class="hidden"></ha-web-rtc-player>',
+    );
+    expect(element.muted).toBe(true);
+    expect(holder.audio).toBe(false);
+    // the hidden player, still connecting behind the shown one, has no say
+    await says(element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    expect(holder.audio).toBe(false);
+    await says(element, 'ha-hls-player', { hasAudio: false, hasVideo: true });
+    expect(holder.audio).toBe(false);
+    // Home Assistant shows it once it plays: its word stands now
+    element.shadowRoot!.querySelector('ha-hls-player')!.remove();
+    element.shadowRoot!.querySelector('ha-web-rtc-player')!.classList.remove('hidden');
+    await says(element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    expect(holder.audio).toBe(true);
+    // sound without a picture is no stream to listen to
+    await says(element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: false });
+    expect(holder.audio).toBe(false);
+  });
+
+  it('turns the sound on and off at once on the same element, never made anew', async () => {
+    const { holder, element, draws } = playing();
+    // no sound said yet: nothing to turn on
+    holder.sound(true);
+    expect(element.muted).toBe(true);
+    expect(holder.sounding).toBe(false);
+    await says(element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    const before = draws();
+    holder.sound(true);
+    expect(element.muted).toBe(false);
+    expect(holder.sounding).toBe(true);
+    expect(draws()).toBe(before + 1);
+    expect(holder.element).toBe(element);
+    holder.sound(false);
+    expect(element.muted).toBe(true);
+    expect(holder.sounding).toBe(false);
+    // drawn again: the same element, muted
+    expect(
+      holder.draw({ hass: {}, stateObj: {}, fitMode: 'cover', aspectRatio: 1, className: 'x' }),
+    ).toBe(element);
+    expect(element.muted).toBe(true);
+  });
+
+  it('lets one camera sound at a time on the page, the one that was going quiet in its own card', async () => {
+    const a = playing();
+    const b = playing();
+    await says(a.element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    await says(b.element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    a.holder.sound(true);
+    const drawn = a.draws();
+    b.holder.sound(true);
+    expect([a.element.muted, b.element.muted]).toEqual([true, false]);
+    expect([a.holder.sounding, b.holder.sounding]).toEqual([false, true]);
+    // the first card draws its round again, muted
+    expect(a.draws()).toBe(drawn + 1);
+    b.holder.sound(false);
+    expect([a.element.muted, b.element.muted]).toEqual([true, true]);
+  });
+
+  it('goes quiet when its stream loses its sound, leaves the page, or the card goes', async () => {
+    const one = playing();
+    await says(one.element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    one.holder.sound(true);
+    await says(one.element, 'ha-web-rtc-player', { hasAudio: false, hasVideo: true });
+    expect(one.element.muted).toBe(true);
+    expect(one.holder.sounding).toBe(false);
+    // out of the page (off screen a while, out of reach): quiet, its players' word forgotten until they say it anew
+    await says(one.element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    one.holder.sound(true);
+    one.holder.quiet();
+    expect(one.element.muted).toBe(true);
+    expect(one.holder.audio).toBe(false);
+    // the card leaves: quiet before the element goes
+    await says(one.element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    one.holder.sound(true);
+    one.holder.hostDisconnected();
+    expect(one.element.muted).toBe(true);
+    expect(one.element.isConnected).toBe(false);
+    expect(one.holder.sounding).toBe(false);
+  });
+
+  it('goes quiet when the page is put away, and when Home Assistant’s details of a camera open from its card', async () => {
+    const { holder, card, element } = playing();
+    await says(element, 'ha-web-rtc-player', { hasAudio: true, hasVideo: true });
+    holder.sound(true);
+    // another tab, the app in the background
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(element.muted).toBe(true);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(element.muted).toBe(true); // back, it stays quiet
+    // a sensor's details: the camera sounds on; a camera's (Home Assistant's player plays its own sound): quiet
+    holder.sound(true);
+    card.dispatchEvent(
+      new CustomEvent('hass-more-info', { detail: { entityId: 'binary_sensor.person' } }),
+    );
+    expect(element.muted).toBe(false);
+    card.dispatchEvent(
+      new CustomEvent('hass-more-info', { detail: { entityId: 'camera.front_door' } }),
+    );
+    expect(element.muted).toBe(true);
   });
 });

@@ -999,7 +999,8 @@
     "view": "{name} canlı görüntüsü",
     "offline": "Kameradan görüntü yok",
     "refresh": "Görüntüler arası saniye",
-    "exit_fullscreen": "Tam ekrandan çık"
+    "exit_fullscreen": "Tam ekrandan çık",
+    "sound": "Ses"
   },
   "cameras": {
     "title": "Kameralar",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Durum satırını göster",
     "editor_max_live": "Aynı anda canlı",
     "editor_show_live": "“Canlı” göster",
-    "editor_show_fullscreen": "Tam ekran düğmesini göster"
+    "editor_show_fullscreen": "Tam ekran düğmesini göster",
+    "editor_show_audio": "Ses düğmesini göster"
   },
   "chips": {
     "rooms": "Odalar",

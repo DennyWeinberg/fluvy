@@ -1862,7 +1862,8 @@
     "view": "Livevisning af {name}",
     "offline": "Intet billede fra kameraet",
     "refresh": "Sekunder mellem billeder",
-    "exit_fullscreen": "Afslut fuld skærm"
+    "exit_fullscreen": "Afslut fuld skærm",
+    "sound": "Lyd"
   },
   "cameras": {
     "title": "Kameraer",
@@ -1884,7 +1885,8 @@
     "editor_show_status": "Vis statuslinjen",
     "editor_max_live": "Live på én gang",
     "editor_show_live": "Vis »Live«",
-    "editor_show_fullscreen": "Vis knappen til fuld skærm"
+    "editor_show_fullscreen": "Vis knappen til fuld skærm",
+    "editor_show_audio": "Vis lydknappen"
   },
   "editor": {
     "entity": "Entitet",

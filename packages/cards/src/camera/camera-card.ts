@@ -10,7 +10,7 @@ import {
 
 import { head, round, sheetStyles } from '@fluvy/ui';
 
-import { css, html, type CSSResultGroup, type TemplateResult } from 'lit';
+import { css, html, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 
 import { RowsCard, type RowsCardConfig } from '../lock/rows.js';
 
@@ -21,12 +21,14 @@ import { iconOf } from '../shared/domain.js';
 import {
   actionFields,
   appearanceSection,
+  boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
   nameIconFields,
   numberField,
+  onlyWhen,
   ownTextField,
   rowsFields,
   rowsList,
@@ -63,6 +65,8 @@ export interface CameraCardConfig extends RowsCardConfig {
   fit_mode?: 'cover' | 'contain';
   /** Second line of the head ("Front of house · 1080p"). Default: area and state. */
   subtitle?: string;
+  /** The speaker round on the live picture, where its stream has sound (#348): muted until tapped. Default false. */
+  show_audio?: boolean;
 }
 
 /**
@@ -118,6 +122,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
     'camera_view',
     'aspect_ratio',
     'fit_mode',
+    'show_audio',
   ]);
   static override lists: readonly RowsListSpec[] = [rowsList()];
   static override aliases: AliasSpec = {
@@ -129,6 +134,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
     camera_view: 'auto',
     aspect_ratio: '16:9',
     fit_mode: 'cover',
+    show_audio: false,
     show_rows: true,
   });
   static override getConfigForm(): LovelaceConfigForm {
@@ -143,6 +149,8 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
             selectField('camera_view', ['auto', 'live']),
             numberField('refresh', 0.5, 300, 0.5),
           ),
+          // its sound, where its stream plays
+          onlyWhen((data) => data['camera_view'] === 'live', boolField('show_audio')),
           fieldRow(
             selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
             selectField('fit_mode', ['cover', 'contain']),
@@ -152,7 +160,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
         appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
-      ...editorLabels(s, { refresh: 'refresh' }, {}),
+      ...editorLabels(s, { refresh: 'refresh' }, { show_audio: 'cameras.editor_show_audio' }),
     };
   }
 
@@ -177,6 +185,12 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
   }
   override getGridOptions(): LovelaceGridOptions {
     return { columns: 12, rows: 'auto', min_columns: 6 };
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    // a card no longer asked for its speaker (an edit) leaves its camera quiet: no sound without its round (#348)
+    if (changed.has('config') && this.config?.show_audio !== true) this.feed.holder.hush();
   }
 
   /* ---------- full screen ---------- */
@@ -294,6 +308,8 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
     // meanwhile and the stream asked for again after its wait
     const liveText = s(this.hass, this.feed.unplayable ? 'stream_failed' : 'live');
     const liveWord = this.headFit.ruler.width('dv-cam__pill dv-cam__live', liveText);
+    // the speaker round, where the card offers it and its stream has sound (#348)
+    const sound = this.config?.show_audio === true && this.feed.audible;
 
     return html`<article
       class="fv-card dv-card ${isUsable(view) ? '' : 'is-unavailable'}"
@@ -314,7 +330,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
         feed: this.feed,
         height,
         ratio,
-        layout: plateLayout(this.contentWidth, height, liveWord, 2),
+        layout: plateLayout(this.contentWidth, height, liveWord, sound ? 3 : 2),
         live: liveText,
         off: off ? { text: offText, lines: offLines } : undefined,
         contain: this.config?.fit_mode === 'contain',
@@ -329,6 +345,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
           leave: s(this.hass, 'exit_fullscreen'),
           run: () => this.fullscreen(),
         },
+        sound: sound ? s(this.hass, 'sound') : undefined,
       })}
       ${this.renderRows(true)}
     </article>`;

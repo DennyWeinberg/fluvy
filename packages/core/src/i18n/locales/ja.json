@@ -2108,7 +2108,8 @@
     "view": "{name}のライブ映像",
     "offline": "カメラの画像がありません",
     "refresh": "画像の更新間隔（秒）",
-    "exit_fullscreen": "全画面を終了"
+    "exit_fullscreen": "全画面を終了",
+    "sound": "音声"
   },
   "cameras": {
     "title": "カメラ",
@@ -2130,7 +2131,8 @@
     "editor_show_status": "状態行を表示",
     "editor_max_live": "同時ライブ数",
     "editor_show_live": "「ライブ」を表示",
-    "editor_show_fullscreen": "全画面ボタンを表示"
+    "editor_show_fullscreen": "全画面ボタンを表示",
+    "editor_show_audio": "音声ボタンを表示"
   },
   "energy-devices": {
     "title": "家電",

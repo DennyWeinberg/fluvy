@@ -999,7 +999,8 @@
     "view": "Vista dal vivo di {name}",
     "offline": "Nessuna immagine dalla telecamera",
     "refresh": "Secondi tra un’immagine e l’altra",
-    "exit_fullscreen": "Esci da schermo intero"
+    "exit_fullscreen": "Esci da schermo intero",
+    "sound": "Audio"
   },
   "cameras": {
     "title": "Telecamere",
@@ -1021,7 +1022,8 @@
     "editor_show_status": "Mostra la riga di stato",
     "editor_max_live": "In diretta contemporaneamente",
     "editor_show_live": "Mostra «Dal vivo»",
-    "editor_show_fullscreen": "Mostra il pulsante a schermo intero"
+    "editor_show_fullscreen": "Mostra il pulsante a schermo intero",
+    "editor_show_audio": "Mostra il pulsante audio"
   },
   "chips": {
     "rooms": "Stanze",

@@ -105,6 +105,22 @@ describe('a camera’s plate', () => {
     for (let w = 60; w <= 720; w += 3)
       for (let height = 68; height <= 200; height += 4)
         for (const word of [0, 24, LIVE, 52, 77, FAILED])
-          expect(plateLayout(w, height, word, 2)).toEqual(before(w, height, word));
+          // a tall plate narrower than its two rounds (no card is): they give way now (1.29, below)
+          if (height < 100 || w >= 120)
+            expect(plateLayout(w, height, word, 2)).toEqual(before(w, height, word));
+  });
+
+  it('holds a third round, the speaker (#348), giving the first ones up where they would not fit', () => {
+    // the camera card's snapshot, speaker and full screen: all three on a tall plate, one on a low narrow one
+    expect(plateLayout(320, 180, LIVE, 3).rounds).toBe(3);
+    expect(plateLayout(300, 96, LIVE, 3).rounds).toBe(3);
+    expect(plateLayout(240, 96, LIVE, 3).rounds).toBe(2);
+    expect(plateLayout(171, 96, LIVE, 3).rounds).toBe(1);
+    // a tile's speaker and full screen: both from a tall tile, one on a phone's half (152 × 84)
+    expect(plateLayout(256, 144, LIVE, 2).rounds).toBe(2);
+    expect(plateLayout(152, 84, LIVE, 2).rounds).toBe(1);
+    // a tall plate keeps its rounds 12 from its sides: three need 172
+    expect([171, 172].map((w) => plateLayout(w, 160, LIVE, 3).rounds)).toEqual([2, 3]);
+    expect(plateLayout(100, 160, LIVE, 2).rounds).toBe(1);
   });
 });

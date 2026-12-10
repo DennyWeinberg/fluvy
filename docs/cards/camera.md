@@ -79,6 +79,7 @@ rows:
 | **What it shows** |  |  |
 | `camera_view` | `auto` | Shows still pictures that refresh by themselves, or Home Assistant’s live stream. `auto` · `live`. |
 | `refresh` |  | How often a still picture is taken again, in seconds. 0.5 to 300, in steps of 0.5. |
+| `show_audio` | `false` | Shows a speaker on a live picture whose stream has sound: muted until tapped, one camera heard at a time. |
 | `aspect_ratio` | `16:9` | The picture’s shape, so that the card keeps its height before the picture arrives. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `native` (The camera’s own), or your own. |
 | `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
 | `show_rows` | `true` | Shows the rows under the main control. |
