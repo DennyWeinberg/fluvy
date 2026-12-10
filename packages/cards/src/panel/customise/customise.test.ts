@@ -192,6 +192,7 @@ afterEach(() => {
 });
 
 describe('Customise (#170)', () => {
+  // the first to mount the panel, so it waits for the panel's modules to load: on a busy machine that is seconds
   it('opens from a dashboard’s card and lists its views and the open view’s cards', async () => {
     const { root, row, open, parts } = await mount();
     expect(row('Customise')?.querySelector('.fv-row__sub')?.textContent?.trim()).toBe(
@@ -214,7 +215,7 @@ describe('Customise (#170)', () => {
     expect(text('home/lights', 'fv-row__sub')).toMatch(/^\d+ of \d+ shown$/);
     expect(text('home/clock', 'fv-row__title')).toBe('Clock');
     expect(text('home/thermostat', 'fv-row__sub')).toBe('Thermostat');
-  });
+  }, 20_000);
 
   it('is an administrator’s: anyone else reads why, and has no way in', async () => {
     const { panel, root, row, settle } = await mount(false);
