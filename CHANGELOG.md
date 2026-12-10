@@ -10,7 +10,48 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - Settings' icon circles are readable again on Home Assistant 2026.12: its lists (Settings, System, About, the
   restart dialog) now draw the icon as its own circle, so the icon kept Home Assistant's white on the accent's wash
   (white on a pale circle in the light theme) and lost Fluvy's glyph. The icon takes the accent again, with our glyph,
-  on 2026.12 as on the releases before it (#349).
+  on 2026.12 as on the releases before it (#349; #350, by @jasperchan).
+- On Home Assistant 2026.12 an entity ID's fixed prefix ("light.") in the entity settings sits on the value's line
+  again: the field now draws it itself, where Fluvy's rule did not reach, so it sat 4 px above the value (#349).
+- The sidebar's separator lines show again on Home Assistant 2026.12, which clips each item and so cut away the line
+  drawn just below it (#349).
+- On Home Assistant 2026.12 the switch rows (your profile, the person and user dialogs, backups, analytics, the network
+  address, the entity and voice settings) wrap their description again, where it was cut to one line with an
+  ellipsis (#349).
+- Energy settings on Home Assistant 2026.12: the water and gas devices card has the same heads as the others, the add
+  buttons sit 8 under their sources, a source's icon sits beside its name rather than above it, and the notice keeps
+  to the cards' column where it ran edge to edge (#349).
+- On Home Assistant 2026.12 the open view's drag grip in the dashboard's edit bar takes the same 36 round as its
+  pencil, where it was a bare icon at the tab's edge (#349).
+- The to-do card's "You have no to-do items" sits 8 under the add field again on Home Assistant 2026.12, where it
+  touched it (#349).
+- The system log keeps each row's time, level and integration on one line on Home Assistant 2026.12, where they ran to
+  two or three (#349).
+
+### Added
+
+- The People card can stand everyone in one short row of faces across the card (`variant: compact`), as many to a row
+  as a phone holds and the rest in even rows under it, each with where they are, their own line in its place, and
+  their phone's battery as a badge on the face (#351, thanks @meauxt).
+- The People card can go without its head (`show_head: false`) in any layout, its map button with it, so a phone shows
+  only the faces (#351, thanks @meauxt).
+- The Cameras and Camera cards let you hear a live camera (#348, thanks @stipe76): `show_audio: true` puts a speaker
+  beside full screen on each live picture whose stream has sound. Every stream starts muted; a tap lets that camera be
+  heard, and one camera on the page is heard at a time, the one before going quiet in its own card. The sound stops
+  when its picture leaves the screen, the tab is put away or the camera's details open. On the Cameras card a camera's
+  own `audio` leaves its speaker out (`false`) or gives it one on a card without (`true`). Off by default.
+
+### Development
+
+- The shell's report (`__fluvy.shell.report()`) finds Settings' icon circles in each shape Fluvy's rules draw, inside a
+  circle (to 2026.11) or as the circle (2026.12), and says `probe: false` for a list drawn any other way, where it
+  looked only for the circle's class, which 2026.12 kept while the rules missed (#349).
+- The shell was checked against Home Assistant 2026.11 and 2026.12; the report and the console now say it was checked
+  from 2026.9 to 2026.12 (#349).
+- The People card's compact row loads in a chunk of its own (`people-compact`), fetched by the first card that asks
+  for it (#351).
+- Every page's budget rises to 252 KB (measured at 251.1 KB: the shell on Home Assistant 2026.12's reshaped pages and
+  the People card's compact switch and head taken away).
 
 ## [1.28.2] — 2026-12-09
 
