@@ -36,10 +36,13 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - The People card can go without its head (`show_head: false`) in any layout, its map button with it, so a phone shows
   only the faces (#351, thanks @meauxt).
 - The Cameras and Camera cards let you hear a live camera (#348, thanks @stipe76): `show_audio: true` puts a speaker
-  beside full screen on each live picture whose stream has sound. Every stream starts muted; a tap lets that camera be
-  heard, and one camera on the page is heard at a time, the one before going quiet in its own card. The sound stops
-  when its picture leaves the screen, the tab is put away or the camera's details open. On the Cameras card a camera's
-  own `audio` leaves its speaker out (`false`) or gives it one on a card without (`true`). Off by default.
+  on each live picture whose stream has sound, beside full screen (in full screen's place where a phone's tile has
+  room for one round). Every stream starts muted; a tap lets that camera be heard, and one camera on the page is heard
+  at a time, the one before going quiet in its own card. The sound stops a while after its picture leaves the screen
+  (when its stream is put away), and at once when the tab is put away or the camera's details open from the card. A
+  WebRTC stream offers its sound from Home Assistant 2026.12; earlier releases leave a muted WebRTC stream's sound out,
+  so there only HLS streams get the speaker. On the Cameras card a camera's own `audio` leaves its speaker out
+  (`false`) or gives it one on a card without (`true`). Off by default.
 
 ### Development
 
