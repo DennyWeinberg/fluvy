@@ -165,14 +165,16 @@ export const filterPaneCss = 'ha-input-search { padding: 8px 16px 4px; }';
  * The log cards (condensed and full): the title on a card head's line with its buttons hanging over it
  * (it sat 7 px above their centre), without the extra 8 HA puts above the head; the log rows' text on the
  * card's 16 content column (padded 12: the two-line Material row draws a 4 px space before its text, the
- * template's whitespace after its baseline strut).
+ * template's whitespace after its baseline strut; Home Assistant 2026.12's rows are on it already). A row's
+ * sub-line keeps to one line, as the log's always has (our rows' sheet lets a sub-line wrap).
  */
 export const logCardCss = `ha-card { padding-top: 0; }
 ${headRow('.header', '.header-buttons, .action-buttons')}
 .header { padding-inline-end: 8px; }
 .header .card-header { padding: 0; margin: 0; line-height: 34px; }
 .header-buttons, .action-buttons { align-items: center; height: auto; }
-ha-list-item { padding-inline: 12px 16px; }`;
+ha-list-item { padding-inline: 12px 16px; }
+ha-list-item-button .secondary { white-space: nowrap; }`;
 
 /** Hardware: the Processor / Memory cards' heads as card heads (the title 20/600 on the head line, the reading beside it in figures), the loading veil inside the card's corners. */
 export const hardwareCss = `.header { align-items: center; padding: 12px 16px 16px; line-height: 34px; }

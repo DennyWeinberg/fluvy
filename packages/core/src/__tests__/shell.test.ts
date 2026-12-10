@@ -8,6 +8,7 @@ import {
   configListCss,
   energyConfigCss,
   energySettingsCss,
+  logCardCss,
 } from '../shell/css/settings.js';
 import { automationRowCss } from '../shell/css/automation.js';
 import { editBarCss } from '../shell/css/dashboard.js';
@@ -232,6 +233,12 @@ describe('shell registry', () => {
     expect(todoListCardCss).toContain(
       'ha-list-selectable { --fluvy-empty-margin: 8px 16px 16px; }',
     );
+  });
+
+  it('keeps a log row’s sub-line on one line where Home Assistant 2026.12 draws the log in our rows (#349)', () => {
+    expect(logCardCss).toContain('ha-list-item-button .secondary { white-space: nowrap; }');
+    // our rows let a sub-line wrap: the log is the list that keeps one
+    expect(rowSupportingCss).toContain('.supporting { white-space: normal;');
   });
 
   it('never sets a dialog’s or a sheet’s height to zero: Home Assistant takes a dialog’s maximum from its minimum (#73)', () => {
