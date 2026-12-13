@@ -177,9 +177,10 @@ export class FluvyTemplateCard extends FluvyTileCard {
           calc(var(--fv-held-bleed-end, var(--fv-held-bleed, 0)) * 20px);
       }
       /* its line under the name in two or three lines (#352): it wraps there, a line of its own where its words break,
-         and the last allowed ends in an ellipsis; the tile is the height its config declares, whatever the line says */
+         and the last allowed ends in an ellipsis; the tile is at least the height its config declares, whatever the
+         line says, and as tall as a Stack's row where the Stack fills it */
       :host([secondary-lines]) .fv-tile[data-card] {
-        height: var(--fv-tile-height);
+        min-height: var(--fv-tile-height);
       }
       :host([secondary-lines]) .fv-tile__state {
         display: -webkit-box;
