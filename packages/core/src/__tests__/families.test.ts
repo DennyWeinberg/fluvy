@@ -112,6 +112,21 @@ describe('a family asked for', () => {
     void families.ensureCard('fluvy-hello-card');
     expect(fetched).toEqual({ a: 0, b: 1 });
   });
+
+  it('is fetched again where its fetch failed (a network that dropped), and every family settles either way', async () => {
+    localStorage.setItem(KEPT, '{}');
+    vi.resetModules();
+    const families = await import('../families.js');
+    let tries = 0;
+    families.announceFamily([['fluvy-test-c-card']], () =>
+      ++tries === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(),
+    );
+    await families.startFamilies(registry());
+    await expect(families.everyFamily()).resolves.toBeUndefined();
+    void families.ensureCard('fluvy-test-c-card');
+    await Promise.resolve();
+    expect(tries).toBe(2);
+  });
 });
 
 describe('a part of ours that throws', () => {

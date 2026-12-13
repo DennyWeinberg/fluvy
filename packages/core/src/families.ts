@@ -1,3 +1,4 @@
+import { pagesWords } from './i18n/index.js';
 import type { LayoutHeight } from './layout-heights.js';
 import { announceCard } from './register.js';
 import { guard, stepAside } from './shell/patches.js';
@@ -20,10 +21,10 @@ import { readStored, writeStored } from './storage.js';
  * (on a slow network, sooner than every family fetched at once, as every page did before 1.29).
  */
 
-/** A family of cards: what fetches its chunk (which defines its cards as it lands), and the fetch once started. */
+/** A family of cards: what fetches its chunk (which defines its cards as it lands), and the fetch while it stands. */
 interface Family {
   readonly fetch: () => Promise<unknown>;
-  landed?: Promise<unknown>;
+  landed?: Promise<unknown> | undefined;
 }
 
 const families: Family[] = [];
@@ -40,8 +41,12 @@ const KEEP_DAYS = 30;
 
 const today = (): number => Math.floor(Date.now() / 86_400_000);
 
-/** Fetches a family, once. */
-const land = (family: Family): Promise<unknown> => (family.landed ??= family.fetch());
+/** Fetches a family, once: one whose fetch failed (a network that dropped) is fetched again the next time it is asked. */
+const land = (family: Family): Promise<unknown> =>
+  (family.landed ??= family.fetch().catch((error: unknown) => {
+    family.landed = undefined;
+    throw error;
+  }));
 
 /** Fetches families, once each: what they fetched, landed (a fetch that throws is one that failed, never a throw). */
 const landAll = (list: readonly Family[]): Promise<unknown> =>
@@ -66,8 +71,14 @@ export function announceFamily(
 
 let every: Promise<unknown> | undefined;
 
-/** Every family fetched and defined. */
-export const everyFamily = (): Promise<unknown> => (every ??= landAll(families));
+/**
+ * Every family fetched and defined: settled either way, so what waits on it draws with what landed; asked again after
+ * one failed, those not landed are fetched again.
+ */
+export const everyFamily = (): Promise<unknown> =>
+  (every ??= landAll(families).catch(() => {
+    every = undefined;
+  }));
 
 /** `customElements.whenDefined` for a card, its family fetched first where it is one of ours. */
 export function ensureCard(tag: string): Promise<CustomElementConstructor> {
@@ -146,7 +157,8 @@ const read = new WeakSet<object>();
  * family while it is edited (its card picker and editors may ask for any card).
  */
 export function dashboardShown(config: object, editing: boolean): void {
-  if (editing) void everyFamily();
+  // a dashboard edited: every card for the picker, and the words its search reads under each name
+  if (editing) void Promise.all([everyFamily(), pagesWords()]);
   if (editing || read.has(config)) return;
   read.add(config);
   const tags = [...tagsIn(config)];
