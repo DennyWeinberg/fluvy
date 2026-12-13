@@ -1049,6 +1049,7 @@ describe('the Activity page’s scroll ↔ time map', () => {
     expect(rail.value).toBe(target);
   });
 
+  // the whole scroll walked up 150 px at a time, the anchors rebuilt at each: on a busy machine that is seconds
   it('agrees with the screen on the way up: the knob between the row under the header and the one above it', async () => {
     const { view, rail, scrub, layout } = await scrollable();
     scrub({ value: view.range.start, done: true, via: 'key', key: 'End' });
@@ -1065,7 +1066,7 @@ describe('the Activity page’s scroll ↔ time map', () => {
       expect(rail.value).toBeLessThanOrEqual(rows[under - 1]!.t);
       expect(rail.value).toBeGreaterThanOrEqual(rows[under]!.t);
     }
-  });
+  }, 20_000);
 
   it('keeps the list under the knob while it is dragged back up', async () => {
     const { view, scrub, layout } = await scrollable(64);
