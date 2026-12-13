@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -12,7 +12,7 @@ import {
 import type { FluvyExpanderEditor } from './expander-editor.js';
 
 // the Expander card's chunk lands before its editor is asked for
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The expander's editor where Home Assistant's stack editor is to be had (the page of this file defines it the way

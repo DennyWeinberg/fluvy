@@ -43,7 +43,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons-rest,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,doing,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons-rest,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -55,11 +55,15 @@ counts with the house (what an entity's capabilities draw, what a room holds; ev
 from their configs alone), wall mode (on a device that is a wall), the chart engine (fetched as the bundle starts: the
 sensor card in core reaches it through `src/shared/chart-load.ts`, the energy family, the History page and the Chart
 card import it from their own chunks), a room's quick actions (fetched as the bundle starts too: the room card in
-core reaches them through `loadQuickActions`; and what says what a thermostat is doing, which a tile and a room's row
-asked to say it reach through `doingReading`, in the Thermostat card's chunk), the weather, calendar, template, Energy period and usage, web page, Rounds, Expander, Swipe, Slider, Cover, Vacuum, Thermostat, remote, Vehicle, Heating schedule, items and
-chart cards and the media, energy, devices, appliances, automations and alerts families (fetched as the bundle starts:
-their cards are announced in core — `src/energy-family.ts` and its siblings, their tags and heights — and defined as
-`src/energy-cards.ts` and its siblings land; Home Assistant builds a card again the moment its tag is defined), the
+core reaches them through `loadQuickActions`), what says what a thermostat is doing (fetched as the bundle starts as
+well, in a chunk of its own since 1.29: a tile and a room's row asked to say it reach it through `doingReading`), the weather, calendar, template, Energy period and usage, web page, Rounds, Expander, Swipe, Slider, Cover, Vacuum, Thermostat, remote, Vehicle, Heating schedule, items and
+chart cards and the media, energy, devices, appliances, automations and alerts families (their cards are announced in
+core — `src/energy-family.ts` and its siblings, their tags and heights — and since 1.29 a family's chunk,
+`src/energy-cards.ts` and its siblings, is fetched the first time one of its cards is wanted: a dashboard on screen
+whose config names one, Home Assistant asking the registry for one of its tags, one of our cards or sheets building
+one (`ensureCard`), or a dashboard edited, which fetches every family for its card picker and editors; a page fetches
+as it starts the families this device's dashboards named in the last 30 days, kept in `fluvy:families`, and Home
+Assistant builds a card again the moment its tag is defined: `packages/core/src/families.ts`), the
 history bars' readings (the first card that reads a counter by them), the appliances' pictures (the first card that
 draws one), the drive pad (the first Vacuum card that draws a Drive command; its ring is the remote's, a chunk both
 fetch), the schedule sheet, the heating sheet, the alerts' sheet, the cameras' sheet and an item's sheet (when one is opened), Fluvy's
@@ -118,7 +122,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `thermostats` | 8 KB | the Thermostats card (1.23, #230, #219), what it reads of the house and its English; its model and what a thermostat is doing are the Thermostat card's, its rows the quick actions' |
 | `rooms` | 8 KB | the Rooms card (1.23, #225): its card, what finds the dashboard the house's rooms open on, its English; its rounds are the quick actions', the rooms' glyphs their set's |
 | `waste` | 9 KB | the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste and their glyphs, its English; the calendars' events are the calendar card's |
-| `about` | 5 KB | what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name, in English; fetched as the bundle starts, with the families |
+| `about` | 5 KB | what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name, in English; fetched as the bundle starts |
 | `expander` | 8 KB | the Expander card, what holds the cards it folds, what remembers how it was left, its English |
 | `expander-editor` | 5 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's and the Stack card's, built on it |
 | `swipe` | 9 KB | the Swipe card (1.22, #206): what remembers where it was left, what a finger's drag is theirs on, its English; it holds its cards with the Expander's chunk |
@@ -130,7 +134,8 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `vacuum-drive` | 8 KB | the drive pad (1.20, #178): the ring with Stop in its middle, a robot's remote control from its start to its stop, its sheet; fetched by the first Vacuum card that draws a Drive command |
 | `vacuum-map` | 15 KB | the robot's map and the Vacuum card's presets (1.26, #265): the map's element with its picture moved and enlarged, cropped to the map and turned (1.29, #355), what reads a map's calibration and rooms, each integration's calls for a room, a zone and a point, the presets' chips and their runs, the map's English; fetched by the first Vacuum card whose configuration names a map or presets |
 | `ring` | 4 KB | the ring (1.20): the disc of four arrows round a middle key the TV remote's D-pad and the drive pad both draw |
-| `climate` | 10 KB | the Thermostat card: the climate's, the water heater's and the humidifier's (1.21: it left core), its rules, and what says what a thermostat is doing (#185: its action, its valve, its window, its battery), which a tile and a room's climate row asked to say it reach here |
+| `climate` | 10 KB | the Thermostat card: the climate's, the water heater's and the humidifier's (1.21: it left core) and its rules |
+| `doing` | 2 KB | what says what a thermostat is doing (#185: its action, its valve, its window, its battery) and the tones of its modes and actions, which a tile and a room's climate row asked to say it reach here (1.29: it left the Thermostat card's chunk, fetched as the bundle starts) |
 | `remote` | 16 KB | the TV remote card: its keys and the integrations' commands for them, the platforms it knows by name, its English |
 | `app-logos` | 24 KB | the platforms' logos (Simple Icons, Material Design Icons, Fluvy's monograms), fetched by the first remote card that draws an app |
 | `vehicle` | 26 KB | the Vehicle card: what finds a car's entities and folds its integration's words, its glyphs, its English |

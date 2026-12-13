@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { resolveEntity, type HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { readSky } from '../clock/sky.js';
 import { FluvyClockCard } from '../clock/clock-card.js';
 import { FluvyHelloCard } from '../hello/hello-card.js';
@@ -15,7 +15,7 @@ import { outside } from './weather.js';
  * cannot be read.
  */
 
-await familiesDefined;
+await cardsDefined();
 afterEach(() => document.body.replaceChildren());
 
 const NOW = '2026-12-08T09:00:00.000Z';

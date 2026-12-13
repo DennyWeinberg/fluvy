@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, nextConfig, shownFields } from '../shared/fixtures/editor.js';
 import * as calendarEditor from './calendar-editor.js';
 
 // the index defines the cards' tags before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * #111: `first_weekday: today` makes the week view a rolling week — today and the six days after it — named "Next 7

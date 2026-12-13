@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { HOUSE_DEFAULTS, setCardDefaults, type HomeAssistant } from '@fluvy/core';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -12,8 +12,8 @@ import {
 import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { FluvyTilesCard } from './tiles-card.js';
 
-// the index fetches the media and energy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 const hass = {
   language: 'en',

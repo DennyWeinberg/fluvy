@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chartHeight } from '../chart-family.js';
 import type { EnergyCollectionLike, EnergyDataLike } from '../energy-model/collection.js';
 import { rangeWords } from '../energy-model/range-words.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
 import { FluvyChartCard, legendColumns, type ChartCardConfig } from './chart-card.js';
 import * as chartEditor from './chart-editor.js';
@@ -21,7 +21,7 @@ import { historyReadings, sourceOf, stateReadings } from './data/sources.js';
 import { evenEdges, gains, slotted, spanOf, stepOf, windowOf } from './data/span.js';
 
 // the chart family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 const { SERIES_LIST } = chartEditor;
 

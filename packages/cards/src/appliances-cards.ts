@@ -6,7 +6,7 @@ import { FluvyAppliancesCard } from './appliance/appliances-card.js';
 import { APPLIANCES_FAMILY } from './appliances-family.js';
 
 /**
- * The appliances family's elements: this module is its own chunk, fetched at start (`index.ts`) and defined as it
+ * The appliances family's elements: this module is its own chunk, fetched on demand (`index.ts`) and defined as it
  * lands. The heights live in `appliances-family.ts`, which every page carries; the job's times
  * and their words come with the devices family, which the printer shares.
  */

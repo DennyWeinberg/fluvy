@@ -6,7 +6,7 @@ import { coverHeight } from '../cover-family.js';
 import { FluvyCoverCard } from '../cover/cover-card.js';
 import { fanHeight, FluvyFanCard } from '../fan/fan-card.js';
 import { FluvyHumidityCard } from '../humidity/humidity-card.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyLightCard, lightHeight } from '../light/light-card.js';
 import { mediaHeight } from '../media-family.js';
 import { FluvyMediaCard } from '../media/media-card.js';
@@ -16,7 +16,7 @@ import { cardForm, drawEditor, listTitles, nextConfig, shownNames } from './fixt
 import type { RowsListSpec } from './rows-editor.js';
 
 // the cover's, the thermostat's and the player's families land with the index
-await familiesDefined;
+await cardsDefined();
 
 /*
  * Discussion #262: the cards of one device take a lock's rows (`rows`, `show_rows`) under their own controls — the

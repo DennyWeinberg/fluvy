@@ -3,7 +3,7 @@ import { setRoomOrder, type HomeAssistant } from '@fluvy/core';
 import { DEMO_ROOMS, demoHass, type DemoEntity } from '@fluvy/demo-home';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 // Home Assistant's form, as a test's page stands it in
 import type { FormStub } from '../shared/fixtures/editor.js';
 import '../shared/fixtures/editor.js';
@@ -13,8 +13,8 @@ import { generate, generateWith } from './generate.js';
 import { strategyOptions, templateById, TEMPLATES } from './templates.js';
 import type { Card, FluvyStrategyConfig, MoreHost, TemplateId, View } from './types.js';
 
-// the families' chunks are fetched as the module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * A room as a tab (1.22, #202): the Rooms dashboard's rooms as tabs where it is asked (`rooms_as: tabs`), each at its

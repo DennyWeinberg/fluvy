@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { PRINTER_HOUSE } from './fixtures.js';
 
 // the printer lands with its own chunk, defined as the index starts
-await familiesDefined;
+await cardsDefined();
 
 /*
  * A printer's camera stills refresh themselves while the card is on screen (every five seconds while it prints);

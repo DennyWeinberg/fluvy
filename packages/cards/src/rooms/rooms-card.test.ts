@@ -2,7 +2,7 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { roomsHeight } from '../rooms-family.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
@@ -10,8 +10,8 @@ import { entryOf, itemOf } from '../shared/rows-editor.js';
 import { FluvyRoomsCard } from './rooms-card.js';
 import * as roomsEditor from './rooms-editor.js';
 
-// the index fetches the lazy families, the rooms among them: the card's tag is defined before a page needs it
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, the rooms among them: the card's tag is defined before a page needs it
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 /*

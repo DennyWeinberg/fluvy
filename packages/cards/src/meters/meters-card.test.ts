@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { clearMeterCache } from './today.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 const LITRES = { unit_of_measurement: 'L', device_class: 'water', state_class: 'total_increasing' };
 const GAS = { unit_of_measurement: 'm³', device_class: 'gas', state_class: 'total_increasing' };

@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { preloadLanguages, type HomeAssistant } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the energy family lands with the index: the cards' tags are defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The price row of a price that cannot be read says so where its sensor's name stood, in the state's word, never cut:

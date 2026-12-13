@@ -32,14 +32,14 @@ import {
  */
 
 /**
- * What says what a thermostat is doing (`thermostat/doing.ts`, 1.21, #185), once it has landed: it travels with the
- * card's chunk, fetched as the bundle starts; `null` where it cannot be fetched.
+ * What says what a thermostat is doing (`thermostat/doing.ts`, 1.21, #185), once it has landed: a chunk of its own
+ * (`doing`, 1.29), fetched as the bundle starts without the card's; `null` where it cannot be fetched.
  */
 type Reading = typeof import('./thermostat/doing.js');
 let reading: Reading | null | undefined;
 let fetching: Promise<unknown> | undefined;
 
-/** Fetches the reading, once: with the families, so a tile asked to say it does from its first render. */
+/** Fetches the reading, once: as the bundle starts, so a tile asked to say it does from its first render. */
 export const loadDoing = (): Promise<unknown> =>
   (fetching ??= import('./thermostat/doing.js').then(
     (module) => (reading = module),

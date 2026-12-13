@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { scheduleHeight } from '../schedule-family.js';
 import { TextRuler } from '../shared/fit.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
@@ -11,7 +11,7 @@ import { FluvyScheduleCard, type ScheduleCardConfig } from './schedule-card.js';
 import type { FluvyHeatingSheet } from './sheet/heating-sheet.js';
 
 // the card's chunk lands with the index (its English first)
-await familiesDefined;
+await cardsDefined();
 
 /** Thursday 17 September 2026, 21:47 in Madrid: Comfort until 22:30 on the start week. */
 const NOW = '2026-09-17T19:47:00Z';

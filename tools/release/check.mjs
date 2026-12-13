@@ -242,6 +242,9 @@ const BUDGETS = {
   // 10 KB since 2026-12-09 (1.28: a room's temperature from another sensor, #306, the compact card's value row stacked
   // under half a column, and temperatures in each person's unit, #316): measured at 9.1 KB
   climate: 10_240,
+  // what says what a thermostat is doing (1.29: its action, its valve, its window, its battery, and the tones of its
+  // modes and actions, which left the Thermostat card's chunk), fetched as the bundle starts: measured at 1.4 KB
+  doing: 2048,
   // the TV remote card (1.18, #143): the card, its keys and the integrations' commands for them, the platforms it
   // knows by name, its English; its editor goes with the forms. Measured at 11.2 KB
   remote: 16_384,

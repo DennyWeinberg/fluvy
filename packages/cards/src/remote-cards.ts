@@ -5,7 +5,7 @@ import { REMOTE_FAMILY } from './remote-family.js';
 import { FluvyRemoteCard } from './remote/remote-card.js';
 
 /**
- * The TV remote card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The TV remote card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its heights live in `remote-family.ts`, which every page carries.
  */
 export const CARDS = REMOTE_FAMILY.map(

@@ -2,7 +2,7 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -14,8 +14,8 @@ import { stylesOf } from '../shared/fixtures/styles.js';
 import { FluvyLightCard, lightHeight, type BulbDoes, type LightCardConfig } from './light-card.js';
 import * as lightEditor from './light-editor.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 const list = lightEditor.lists[0]!;
 const names = (schema: ReadonlyArray<{ name: string; schema?: readonly unknown[] }>): string[] =>

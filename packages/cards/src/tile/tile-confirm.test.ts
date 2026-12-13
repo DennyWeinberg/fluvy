@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyTileCard } from './tile-card.js';
 
@@ -12,7 +12,7 @@ import { FluvyTileCard } from './tile-card.js';
  * room's, its details and its slider never.
  */
 
-await familiesDefined;
+await cardsDefined();
 
 const state = (id: string, value: string, attributes: Record<string, unknown> = {}) => ({
   entity_id: id,

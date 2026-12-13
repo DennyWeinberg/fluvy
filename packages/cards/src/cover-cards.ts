@@ -5,7 +5,7 @@ import { COVER_FAMILY } from './cover-family.js';
 import { FluvyCoverCard } from './cover/cover-card.js';
 
 /**
- * The Cover card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The Cover card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its height lives in `cover-family.ts`, which every page carries; its words are core's.
  */
 export const CARDS = COVER_FAMILY.map(

@@ -2,14 +2,14 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { glyphBody } from '@fluvy/ui';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { COMMON_ALIASES, normaliseConfig } from '../shared/config.js';
 import { templateHeight } from '../template-family.js';
 import { FluvyTemplateCard } from './template-card.js';
 
 // the template card's chunk lands before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 const STAMP = '2026-10-22T19:00:00+00:00';
 const state = (id: string, value: string, attributes: Record<string, unknown> = {}) => ({

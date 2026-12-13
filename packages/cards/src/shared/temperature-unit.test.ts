@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { catalogue, familiesDefined } from '../index.js';
+import { catalogue, cardsDefined } from '../index.js';
 import type { Card } from './base.js';
 import { cardForm, drawEditor, nextConfig, shownNames } from './fixtures/editor.js';
 import { drawsTemperature, visibleFields } from './form.js';
@@ -12,7 +12,7 @@ import { automatic, editorDefaults } from './rows-editor.js';
  * every card that can draw one, shown only where it can act; the person's (unset) shown and never written.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 const state = (entity_id: string, attributes: Record<string, unknown>): HassEntity => ({

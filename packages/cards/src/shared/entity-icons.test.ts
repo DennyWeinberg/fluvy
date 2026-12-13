@@ -3,10 +3,10 @@ import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { glyph, type GlyphName } from '@fluvy/ui';
 import { render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the camera and the lock land with the devices family, defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * Every card draws an entity's circle by one order (`iconOf`, 1.10): the card's own icon; the one the person set in

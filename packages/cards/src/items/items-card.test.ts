@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { itemsHeight, itemsList } from '../items-family.js';
 import { TextRuler } from '../shared/fit.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
@@ -10,7 +10,7 @@ import { FluvyItemsCard, type ItemsCardConfig } from './items-card.js';
 import * as itemsEditor from './items-editor.js';
 
 // the items family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Items card (#66): the height it declares (its rows, never the list's length), its stub, the list cut to its

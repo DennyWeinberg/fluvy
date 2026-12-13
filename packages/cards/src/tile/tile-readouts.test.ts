@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyRoomCard } from '../room/room-card.js';
 import {
   cardForm,
@@ -16,8 +16,8 @@ import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { FluvyTilesCard } from '../tiles/tiles-card.js';
 import { FluvyTileCard } from './tile-card.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /**
  * A small tile's readouts (#197): its line says the first after its state, as it always did, or every one that can be

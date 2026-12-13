@@ -2,13 +2,13 @@
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { outOfReachStates, type OutOfReach } from '@fluvy/demo-home/out-of-reach';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { PRINTER_HOUSE } from '../printer/fixtures.js';
 import { carHouse, TESLA } from '../vehicle/fixtures.js';
 import { serveFrames } from '../web/fixtures.js';
 
 // the lazy families (the players, the cameras, the printers, the cars, the automations) are defined before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 /*
  * An unavailable card keeps its configured size (the owner's rule, 1.9), family by family: what `unavailable.test.ts`

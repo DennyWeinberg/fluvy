@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { roundsGrid, roundsHeight } from '../rounds-family.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import { saidWidths } from '../shared/fixtures/widths.js';
@@ -9,8 +9,8 @@ import { visibleFields } from '../shared/form.js';
 import { FluvyRoundsCard } from './rounds-card.js';
 import * as roundsEditor from './rounds-editor.js';
 
-// the index fetches the lazy families, the rounds among them: the card's tag is defined before a page needs it
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, the rounds among them: the card's tag is defined before a page needs it
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 /*

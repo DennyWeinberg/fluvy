@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { resolveEntity, type HomeAssistant, type LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { currentEntityFields } from '../shared/form.js';
 import { FluvyThermostatCard, thermostatModel, type ThermostatHost } from './thermostat-card.js';
@@ -13,7 +13,7 @@ import { currentOf, type ReadingsAsk } from './readings.js';
  * details agree; the thermostat's own is said while the sensor cannot be read.
  */
 
-await familiesDefined;
+await cardsDefined();
 afterEach(() => document.body.replaceChildren());
 
 const state = (id: string, value: string, attributes: Record<string, unknown> = {}) => ({

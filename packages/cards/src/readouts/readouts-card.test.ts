@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import type { TextRuler } from '../shared/fit.js';
 
 /*
@@ -10,7 +10,7 @@ import type { TextRuler } from '../shared/fit.js';
  * the names' tracking, the figures' size, their arrows, their unit — before a column goes.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 /**

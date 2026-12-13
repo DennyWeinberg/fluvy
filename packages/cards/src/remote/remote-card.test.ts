@@ -3,7 +3,7 @@ import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { appsBlock, appsLayout, remoteHeight } from '../remote-family.js';
 import {
   cardForm,
@@ -14,8 +14,8 @@ import {
 } from '../shared/fixtures/editor.js';
 import { FluvyRemoteCard } from './remote-card.js';
 
-// the index fetches the lazy families, this card's among them: they land before this file's page goes
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, this card's among them: they land before this file's page goes
+beforeAll(() => cardsDefined());
 
 const STAMP = '2026-11-09T20:00:00+00:00';
 type Seed = readonly [id: string, state: string, attributes?: Record<string, unknown>];

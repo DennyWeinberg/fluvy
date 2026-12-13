@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
-import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cardsDefined } from '../index.js';
 import { FluvyRoomCard } from '../room/room-card.js';
 import {
   cardForm,
@@ -20,8 +20,8 @@ import { FluvyTemplateCard } from '../template/template-card.js';
 import { FluvyTilesCard } from '../tiles/tiles-card.js';
 import { FluvyTileCard } from './tile-card.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined before the tests run: the template card's tile is drawn from its family's chunk
+beforeAll(() => cardsDefined());
 
 /**
  * A tile's switch as a wall rocker (`switch_style: rocker`, 1.20, #177): the tile keeps its size and its switch's

@@ -6,12 +6,12 @@ import type { EnergyCollectionLike, EnergyDataLike } from '../energy-model/colle
 import type { HeadFit } from '../energy/head.js';
 import { allocatePeriod, clearPeriodCache } from '../energy-model/period.js';
 import { readPrefs } from '../energy-model/prefs.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyEnergyUsageCard, type EnergyUsageCardConfig } from './energy-usage-card.js';
 import * as usageEditor from './energy-usage-editor.js';
 
 // the card's chunk lands with the index, the energy family's words with it
-await familiesDefined;
+await cardsDefined();
 
 const HOUR = 3_600_000;
 /** Thursday 17 September 2026, 21:47 in Madrid: today from its midnight, the day before from the one before. */

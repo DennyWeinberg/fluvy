@@ -2,14 +2,14 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { stateLineWidths } from '../shared/fixtures/widths.js';
 import { sliderHeight } from '../slider-family.js';
 import { FluvySliderCard } from './slider-card.js';
 
-// the index fetches the lazy families, this card's among them: they land before this file's page goes
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, this card's among them: they land before this file's page goes
+beforeAll(() => cardsDefined());
 
 const STAMP = '2026-10-28T08:00:00+00:00';
 type Seed = readonly [id: string, state: string, attributes?: Record<string, unknown>];

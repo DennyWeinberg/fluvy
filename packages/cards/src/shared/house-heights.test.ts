@@ -13,11 +13,11 @@ import { devicesHeight, labelName, legendFold, legendRows } from '../energy-fami
 import { appliancesHeight } from '../appliances-family.js';
 import { alertsHeight } from '../alerts-family.js';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { chipBlock, chipRows, optionRows, statsRows, textWidth } from './heights.js';
 
 // the cards declare their heights from their configs as they register; the families' chunks land before the tests go
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 
 /*
  * Every height the automatic dashboard plans counts what the house draws (`houseHeightOf`): the capabilities and

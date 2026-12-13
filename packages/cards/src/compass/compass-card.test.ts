@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { ensureLanguage, resolveEntity, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { TextRuler } from '../shared/fit.js';
 import { visibleFields } from '../shared/form.js';
 import { compassHeight } from '../weather-family.js';
@@ -19,7 +19,7 @@ import {
 } from './compass-card.js';
 import * as compassEditor from './compass-editor.js';
 
-await familiesDefined;
+await cardsDefined();
 
 type Attributes = Record<string, unknown>;
 

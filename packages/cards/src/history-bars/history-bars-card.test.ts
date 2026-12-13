@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { clearBarsCache } from './buckets.js';
@@ -10,7 +10,7 @@ import * as form from './history-bars-editor.js';
 import { clearLiveCache } from './live.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 // the readings land with their own chunk on the first card that reads that way: here once, before the cards
 await Promise.all([import('./readings.js'), import('./history.js')]);
 

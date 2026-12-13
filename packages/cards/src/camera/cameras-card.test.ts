@@ -2,7 +2,7 @@
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cameraRatio, camerasHeight, plateHeight } from '../devices-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { cameraColumns, FluvyCamerasCard, type CamerasCardConfig } from './cameras-card.js';
 import * as camerasEditor from './cameras-editor.js';
@@ -10,7 +10,7 @@ import { cameraStatus, fitLines, statusWords, streamLine } from './status.js';
 import type { StreamHolder } from './stream.js';
 
 // the devices family lands with the index: the cards' tags are defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Cameras card (#60): its cameras (listed, handed over as `entities`, or its area's), how many tiles a row, the

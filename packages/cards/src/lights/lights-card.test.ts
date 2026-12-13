@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import type { HeadFit } from '../energy/head.js';
 import { FluvyEntitiesCard } from '../entities/entities-card.js';
 import { FluvyLockCard } from '../lock/lock-card.js';
@@ -18,8 +18,8 @@ import type { FormLabeler } from '../shared/form.js';
 import { FluvyTilesCard } from '../tiles/tiles-card.js';
 import { FluvyLightsCard, lightsHeight, type LightsCardConfig } from './lights-card.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 /**

@@ -3,7 +3,7 @@ import { setRoomOrder, type HomeAssistant, type RoomOrder } from '@fluvy/core';
 import { DEMO_ROOMS, demoHass, type DemoEntity } from '@fluvy/demo-home';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { buildContext } from './context.js';
 import { generate } from './generate.js';
 import { HomeRegistry } from './home-registry.js';
@@ -11,8 +11,8 @@ import { lightRows } from './layout.js';
 import { strategyOptions, templateById } from './templates.js';
 import type { Card, FluvyStrategyConfig, View } from './types.js';
 
-// the families' chunks are fetched as the module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * Which room a light or a scene belongs to (#189), on the automatic dashboards: the house's order of its rooms, read

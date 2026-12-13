@@ -5,7 +5,7 @@ import { SCHEDULE_FAMILY } from './schedule-family.js';
 import { FluvyScheduleCard } from './schedule/schedule-card.js';
 
 /**
- * The Heating schedule card's element (#229): this module is its own chunk, fetched at start (`index.ts`) and defined
+ * The Heating schedule card's element (#229): this module is its own chunk, fetched on demand (`index.ts`) and defined
  * as it lands. Its height lives in `schedule-family.ts`, which every page carries; its sheet is a chunk of its own,
  * fetched the first time it is opened.
  */

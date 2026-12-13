@@ -3,10 +3,10 @@ import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { rowsKeepIcon as calendarRowsKeepIcon } from '../calendar/views/shared.js';
 import type { ViewContext } from '../calendar/views/context.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the energy family lands with the index: the cards' tags are defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The rows' rule (`HeadFit.rowsKeepIcon`), wired into every list: a column too narrow for a row's name beside what

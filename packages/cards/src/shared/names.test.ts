@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { catalogue, familiesDefined } from '../index.js';
+import { catalogue, cardsDefined } from '../index.js';
 
 // the lazy families (the players, the cameras, the printers, the cars, the automations) are defined before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 /*
  * A name as Home Assistant's own editor writes it since 2025.11 (#125): `name: { type: entity }`, its parts read with

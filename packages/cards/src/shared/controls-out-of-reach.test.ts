@@ -3,10 +3,10 @@ import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core'
 import { outOfReachStates, type OutOfReach } from '@fluvy/demo-home/out-of-reach';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the lock and the alarm are a lazy family's: they are defined before a test draws them
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 
 /*
  * The controls out of reach (1.9, the owner's rule): a thermostat, a fan, a cover, a robot, a lock, an alarm, a list of

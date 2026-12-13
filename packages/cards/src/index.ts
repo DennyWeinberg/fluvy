@@ -1,4 +1,12 @@
-import { announceCard, lookHandle, registerCard, setDetailsSheets, setSidebar } from '@fluvy/core';
+import {
+  announceFamily,
+  everyFamily,
+  lookHandle,
+  registerCard,
+  setDetailsSheets,
+  setSidebar,
+  startFamilies,
+} from '@fluvy/core';
 import '@fluvy/ui';
 import { FluvyActionsCard } from './actions/actions-card.js';
 import { FluvyBarsCard } from './bars/bars-card.js';
@@ -100,8 +108,9 @@ const CATALOGUE: readonly CatalogueEntry[] = [
 for (const [tag, element] of CATALOGUE) registerCard(tag, element);
 
 /**
- * A family: its tags and heights, which every page carries, and its chunk — fetched at once, defined as it lands
- * (its English first), its cards with their elements.
+ * A family: its tags and heights, which every page carries, and its chunk — fetched the first time one of its cards is
+ * wanted, or as the bundle starts on a device whose dashboards named one lately (`families.ts` in core), and defined
+ * as it lands (its English first), its cards with their elements.
  */
 type Family = readonly [
   entries: readonly FamilyEntry[],
@@ -143,22 +152,28 @@ const FAMILIES: readonly Family[] = [
   [WASTE_FAMILY, () => import('./waste-cards.js')],
 ];
 
-// the families: listed and measured now, their elements fetched at once and defined as they land
-for (const [entries] of FAMILIES) for (const [tag, height] of entries) announceCard(tag, height);
+// the families: listed and measured now, their elements fetched when asked for and defined as they land
+for (const [entries, chunk] of FAMILIES) announceFamily(entries, chunk);
 /**
- * The families defined, the chart engine, the room's quick actions, what says what a thermostat is doing and what
- * says what each card is landed (what a test waits on before its page goes; the bundle never waits): they are fetched
- * with the families, so a core card's chart is drawn before its history answers, a room's quick actions with its first
+ * What the bundle fetches as it starts: the families this device's dashboards named lately, the chart engine, the
+ * room's quick actions, what says what a thermostat is doing and what says what each card is — so a card shown again
+ * is drawn as soon as before, a core card's chart before its history answers, a room's quick actions with its first
  * render, a tile asked what its thermostat is doing says so from its first, and the card picker describes every card
  * by the time it is opened.
  */
-export const familiesDefined: Promise<unknown> = Promise.all([
-  ...FAMILIES.map(([, chunk]) => chunk()),
+const started: Promise<unknown> = Promise.all([
+  startFamilies(),
   loadChartEngine(),
   loadQuickActions(),
   loadDoing(),
   import('./about.js'),
 ]);
+
+/**
+ * Every card defined and what the bundle fetched as it started landed: what a test waits on before its page goes (the
+ * bundle never waits, and never asks for every family but while a dashboard is edited).
+ */
+export const cardsDefined = (): Promise<unknown> => Promise.all([started, everyFamily()]);
 
 /** Every card with its element: the eager ones, then each family's (docs, tests), the chart engine landed. */
 export async function catalogue(): Promise<readonly CatalogueEntry[]> {

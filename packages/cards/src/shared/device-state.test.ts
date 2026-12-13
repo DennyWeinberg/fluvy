@@ -7,7 +7,7 @@ import {
 } from '@fluvy/core';
 import { LIT_FLOOR } from '@fluvy/tokens/runtime';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 /*
  * A device's state is always said, and may colour the card (1.22, #196): Lock, Cover, Alarm and Vacuum say their
@@ -16,7 +16,7 @@ import { familiesDefined } from '../index.js';
  * control, each state in the config's colour where it names one (`state_colors`), their Tone and Colour acting.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 afterEach(() => {
   document.body.replaceChildren();
   setTintDefaults({ tint: 'off', style: 'wash' });

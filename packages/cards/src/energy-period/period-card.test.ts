@@ -7,12 +7,12 @@ import type {
   EnergyCollectionLike,
   EnergyDataLike,
 } from '../energy-model/collection.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyEnergyPeriodCard } from './energy-period-card.js';
 import { presetSpan, shiftSpan, type Preset, type Span } from './picker.js';
 
 // the card's chunk lands with the index, the energy family's words with it
-await familiesDefined;
+await cardsDefined();
 
 /** Thursday 17 September 2026, 21:47 in Madrid. */
 const NOW = '2026-09-17T19:47:12Z';

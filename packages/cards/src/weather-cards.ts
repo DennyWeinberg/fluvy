@@ -4,7 +4,7 @@ import { WEATHER_FAMILY } from './weather-family.js';
 import { FluvyWeatherCard } from './weather/weather-card.js';
 
 /**
- * The weather and compass cards' elements: this module is their chunk, fetched at start (`index.ts`) and defined as
+ * The weather and compass cards' elements: this module is their chunk, fetched on demand (`index.ts`) and defined as
  * it lands. Their heights live in `weather-family.ts`, which every page carries.
  */
 const ELEMENTS: Readonly<Record<string, CustomElementConstructor>> = {

@@ -7,7 +7,7 @@ import type {
 } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { coverHeight as heightOf, presetsOf, usualFor as usualOf } from '../cover-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import * as coverEditor from './cover-editor.js';
@@ -20,7 +20,7 @@ import { openness } from './slats.js';
  * ends in the person's own words; and a tilt that a card under about 200 could no longer set, under the commands.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 const callService = vi.fn(() => Promise.resolve());
 afterEach(() => {
   document.body.replaceChildren();

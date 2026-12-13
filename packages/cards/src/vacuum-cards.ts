@@ -5,7 +5,7 @@ import { VACUUM_FAMILY } from './vacuum-family.js';
 import { FluvyVacuumCard } from './vacuum/vacuum-card.js';
 
 /**
- * The Vacuum card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The Vacuum card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its height lives in `vacuum-family.ts`, which every page carries.
  */
 export const CARDS = VACUUM_FAMILY.map(

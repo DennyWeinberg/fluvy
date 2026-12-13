@@ -5,7 +5,7 @@ import { ITEMS_FAMILY } from './items-family.js';
 import { FluvyItemsCard } from './items/items-card.js';
 
 /**
- * The Items card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands. Its
+ * The Items card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands. Its
  * height lives in `items-family.ts`, which every page carries.
  */
 export const CARDS = ITEMS_FAMILY.map(

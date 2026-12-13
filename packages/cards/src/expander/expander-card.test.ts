@@ -2,7 +2,7 @@
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expanderHeight } from '../expander-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -17,7 +17,7 @@ import { getConfigForm } from './expander-editor.js';
 import { DEVICE_KEY, expanderKey, USER_KEY } from './memory.js';
 
 // the Expander card's chunk lands before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 const TYPE = 'custom:fluvy-expander-card';
 /** The fold's motion, which the cards wait out before they leave the page. */

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it, vi, type Mock } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import '../details/climate.js';
 
-// the index fetches the lazy families, these cards among them: they land before this file's page goes
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, these cards among them: they land before this file's page goes
+beforeAll(() => cardsDefined());
 
 /*
  * #202: the value in force always shows. A hall air conditioner ran at `middle` while its firmware offered Low and High

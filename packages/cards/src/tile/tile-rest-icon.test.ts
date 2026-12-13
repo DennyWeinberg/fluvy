@@ -7,7 +7,7 @@ import {
   type LovelaceCardConfig,
 } from '@fluvy/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import * as sliderEditor from '../slider/slider-editor.js';
@@ -17,8 +17,8 @@ import { FluvyTilesCard } from '../tiles/tiles-card.js';
 import { FluvyTileCard } from './tile-card.js';
 import * as tileEditor from './tile-editor.js';
 
-// the index fetches the lazy families, the template card and the Slider card among them
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, the template card and the Slider card among them
+beforeAll(() => cardsDefined());
 afterEach(() => {
   document.body.replaceChildren();
   setCardDefaults(HOUSE_DEFAULTS.cards);

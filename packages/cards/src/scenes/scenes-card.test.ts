@@ -2,12 +2,12 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyScenesCard, scenesHeight, type ScenesCardConfig } from './scenes-card.js';
 
-// the index fetches the families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * The Scenes card in groups and as chips (#189): its own sections or the house's rooms under quiet labels, the scenes

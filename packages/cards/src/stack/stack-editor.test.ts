@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HaFormSchemaItem, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -14,7 +14,7 @@ import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { defaults, getConfigForm } from './stack-editor.js';
 
 // the Stack card's chunk lands before its editor is asked for
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The stack card's editor: Fluvy's form, and its cards in Home Assistant's stack editor under it, one list (the

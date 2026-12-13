@@ -2,11 +2,11 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HeadFit } from '../energy/head.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { mapHead } from './map-head.js';
 
 // the people and map cards land with the index
-await familiesDefined;
+await cardsDefined();
 
 /*
  * A head whose round opens the map (the people card, the map card): the card's own title where it fits beside the

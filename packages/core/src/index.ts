@@ -15,6 +15,7 @@ export * from './history/series.js';
 export * from './i18n/index.js';
 export * from './fonts.js';
 export * from './register.js';
+export * from './families.js';
 export * from './card.js';
 export {
   convertTemperature,

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { PRINTER_HOUSE } from './fixtures.js';
 import { printerTrays } from './roles.js';
 
 // the printer lands with its own chunk, defined as the index starts
-await familiesDefined;
+await cardsDefined();
 
 afterEach(() => document.body.replaceChildren());
 

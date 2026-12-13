@@ -2,13 +2,13 @@
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { stylesOf } from '../shared/fixtures/styles.js';
 import { stackGap, stackHeight, stackRow, stackWeights } from '../stack-family.js';
 import type { FluvyStackCard } from './stack-card.js';
 
 // the Stack card's chunk lands before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 const TYPE = 'custom:fluvy-stack-card';
 

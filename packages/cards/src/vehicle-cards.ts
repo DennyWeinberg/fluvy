@@ -5,7 +5,7 @@ import { VEHICLE_FAMILY } from './vehicle-family.js';
 import { FluvyVehicleCard } from './vehicle/vehicle-card.js';
 
 /**
- * The Vehicle card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The Vehicle card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its height lives in `vehicle-family.ts`, which every page carries.
  */
 export const CARDS = VEHICLE_FAMILY.map(

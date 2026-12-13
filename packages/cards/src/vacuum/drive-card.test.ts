@@ -2,14 +2,14 @@
 import type { HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
 import { glyphNames } from '@fluvy/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
 import type { FormHelper } from '../shared/rows-editor.js';
 import { IDLE_MS } from './drive/session.js';
 import { getConfigForm } from './vacuum-editor.js';
 
 // the Vacuum card's family lands with the index: its tag is defined before a card is made
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Vacuum card's drive pad (#178) on the card itself: where its Drive command is drawn, what the mode does to the

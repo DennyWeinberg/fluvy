@@ -95,14 +95,14 @@ const WALL = /\/packages\/(core\/src\/wall\/(?!start\.ts)|cards\/src\/wall\/)/;
 
 /**
  * The weather card (its forecast strips and rows) and the Compass card (#209, its English; its editor goes with the
- * forms): fetched as the bundle starts and defined as they land.
+ * forms): fetched when first wanted and defined as they land.
  */
 const WEATHER =
   /\/packages\/(cards\/src\/(weather-cards\.ts|weather\/|compass\/)|core\/src\/i18n\/locales\/en\/compass\.json)/;
 
 /**
- * The calendar card (its views, what reads its events and its sheet; its editor goes with the forms): fetched as the
- * bundle starts and defined as it lands, as the weather card is (`calendar-family.ts` stays in core: the tag, the
+ * The calendar card (its views, what reads its events and its sheet; its editor goes with the forms): fetched when
+ * first wanted and defined as it lands, as the weather card is (`calendar-family.ts` stays in core: the tag, the
  * height).
  */
 const CALENDAR =
@@ -110,7 +110,7 @@ const CALENDAR =
 
 /**
  * The media family (the player and the now-playing strip, what only they share, the player's sheet and their
- * English): fetched as the bundle starts and defined as it lands, as the energy family is (`media-family.ts` stays in
+ * English): fetched when first wanted and defined as it lands, as the energy family is (`media-family.ts` stays in
  * core: the tags, the heights).
  */
 const MEDIA =
@@ -122,17 +122,17 @@ const HISTORY_BARS_READINGS = /\/packages\/cards\/src\/history-bars\/(readings|h
 /**
  * The chart engine (its scales, paths, bars, axes, rings, styles and sheet, the gauges that move and their English,
  * the tokens' fitting of a house's set of series colours, and a thing's states as stretches, `@fluvy/core/spans`, which
- * the History page, the details dialog and the Chart card lay theirs from): fetched as the bundle starts, with the
- * families. A core card reaches it through `shared/chart-load.ts` (a dynamic import: the sensor's chart waits on it
- * behind the skeleton it shows while its history loads), a card in a lazy chunk (energy, history bars, the History
- * page, the Chart card) by a static import from its own chunk.
+ * the History page, the details dialog and the Chart card lay theirs from): fetched as the bundle starts. A core card
+ * reaches it through `shared/chart-load.ts` (a dynamic import: the sensor's chart waits on it behind the skeleton it
+ * shows while its history loads), a card in a lazy chunk (energy, history bars, the History page, the Chart card) by a
+ * static import from its own chunk.
  */
 const CHART =
   /\/packages\/(cards\/src\/chart\/(engine\/|english\.ts)|tokens\/src\/build\/series\.ts|core\/src\/history\/spans\.ts|core\/src\/i18n\/locales\/en\/chart\.json)/;
 
 /**
  * The Chart card (the card, what reads its series — history, statistics, a list in an attribute, a forecast — its
- * editor and its English, a part of its own): fetched as the bundle starts and defined as it lands, as the items card
+ * editor and its English, a part of its own): fetched when first wanted and defined as it lands, as the items card
  * is (`chart-family.ts` stays in core: the tag, the height). A chunk of its own beside the engine's: the sensor's
  * chart waits on that one, which stays as small as it can. Named after the engine: the engine's English is its own.
  */
@@ -142,16 +142,17 @@ const CHART_CARD =
 /**
  * The Energy period card (the strip that drives an Energy date picker's collection, its picker, its sheet and its
  * English; the period's words its followers share are the energy family's, which it imports first) and the Energy
- * usage card (its series and its English): fetched as the bundle starts, as the energy family is, and named before it.
+ * usage card (its series and its English): fetched when first wanted, as the energy family is, and named before it.
  */
 const ENERGY_PERIOD =
   /\/packages\/(cards\/src\/(energy-period-cards\.ts|energy-(period|usage)\/)|core\/src\/i18n\/locales\/en\/energy-(period|usage)\.json)/;
 
 /**
  * The energy family (its cards, the flow's drawing and motion, the model they share, every `energy/` helper but the
- * head's fitting, which the other cards use, its sheet and the family's English): fetched as the bundle starts —
- * `index.ts` announces the cards and imports this without waiting — and defined as it lands. Home Assistant builds a
- * card again the moment its tag is defined, so a dashboard with energy on it shows it; one without never waits.
+ * head's fitting, which the other cards use, its sheet and the family's English): fetched when first wanted —
+ * `index.ts` announces the cards, `core/src/families.ts` fetches this — and defined as it lands. Home Assistant
+ * builds a card again the moment its tag is defined, so a dashboard with energy on it shows it; one without never
+ * fetches it.
  */
 const ENERGY =
   /\/packages\/(cards\/src\/(energy-cards\.ts|energy\/(?!head\.ts)|energy-flow\/|energy-model\/|energy-devices\/|production\/|history-bars\/|balance\/|grid\/|batteries\/|ev-charger\/|sankey\/|score\/|meters\/)|ui\/src\/styles\/(generated\/)?energy\.ts|core\/src\/i18n\/locales\/en\/energy\.json)/;
@@ -162,7 +163,7 @@ const CAMERAS_SHEET = /\/packages\/cards\/src\/camera\/sheet\//;
 /**
  * The devices family (the lock, the alarm and its keypad, the camera and the cameras, the 3D printer, the rows the
  * lock, the alarm and the camera are built on, the job's times the appliances share, the motion sensor a camera's
- * device carries, and their English): fetched as the bundle starts and defined as it lands, as the energy family is
+ * device carries, and their English): fetched when first wanted and defined as it lands, as the energy family is
  * (`devices-family.ts` stays in core: the tags, the heights). The Entities card reads only a row's type of
  * `lock/rows.ts`, by an `import type` the build erases: an `import { type … }` it keeps, and every page would load
  * this chunk.
@@ -176,7 +177,7 @@ const APPLIANCE_ART = /\/packages\/cards\/src\/appliance\/art\//;
 /**
  * The appliances family (the washer, the dryer, the dishwasher and their kin, the matcher that reads a name among
  * classes of words — the strategy reads its switches through it too, as it reads the kinds — and their English):
- * fetched as the bundle starts and defined as it lands.
+ * fetched when first wanted and defined as it lands.
  */
 const APPLIANCES =
   /\/packages\/(cards\/src\/(appliances-cards\.ts|appliance\/|shared\/words\.ts)|core\/src\/i18n\/locales\/en\/appliances\.json)/;
@@ -189,7 +190,7 @@ const AUTOMATIONS_SHEET = /\/packages\/cards\/src\/automations\/sheet\//;
 
 /**
  * The automations family (the card, its words' layout, the schedule model, the store and the family's English):
- * fetched as the bundle starts and defined as it lands, as the devices family is (`automations-family.ts` stays in
+ * fetched when first wanted and defined as it lands, as the devices family is (`automations-family.ts` stays in
  * core: the tag, the height).
  */
 const AUTOMATIONS =
@@ -198,12 +199,12 @@ const AUTOMATIONS =
 /** The alerts' sheet: fetched the first time it is opened, never by a dashboard that only lists. */
 const ALERTS_SHEET = /\/packages\/cards\/src\/alerts\/sheet(\.ts|\/)/;
 
-/** The alerts family (the card, what it watches, and its English): fetched as the bundle starts and defined as it lands. */
+/** The alerts family (the card, what it watches, and its English): fetched when first wanted, defined as it lands. */
 const ALERTS =
   /\/packages\/(cards\/src\/(alerts-cards\.ts|alerts\/)|core\/src\/i18n\/locales\/en\/alerts\.json)/;
 
 /**
- * The template card (its card, the parsers of its templates' answers, and its English): fetched as the bundle starts
+ * The template card (its card, the parsers of its templates' answers, and its English): fetched when first wanted
  * and defined as it lands, as the weather card is (`template-family.ts` stays in core: the tag, the height).
  */
 const TEMPLATE =
@@ -211,7 +212,7 @@ const TEMPLATE =
 
 /**
  * The Rounds card (1.23, #224: its card and its English; its editor goes with the forms, the rounds it draws with the
- * quick actions): fetched as the bundle starts and defined as it lands, as the template card is (`rounds-family.ts`
+ * quick actions): fetched when first wanted and defined as it lands, as the template card is (`rounds-family.ts`
  * stays in core: the tag, the height, the lines its rounds stand in).
  */
 const ROUNDS =
@@ -219,7 +220,7 @@ const ROUNDS =
 
 /**
  * The Thermostats card (1.23, #230, #219: its card, what it reads of the house and its English; its editor goes with
- * the forms, what a thermostat is doing and its model with the Thermostat card): fetched as the bundle starts and
+ * the forms, what a thermostat is doing and its model with the Thermostat card): fetched when first wanted and
  * defined as it lands, as the template card is (`thermostats-family.ts` stays in core: the tag, the height).
  */
 const THERMOSTATS =
@@ -237,23 +238,23 @@ const ROOMS =
 /**
  * The Waste collection card (1.27, #282: its card, what it reads of a type's sensor or calendar, the kinds of waste
  * and their glyphs, and its English; its editor goes with the forms, the calendars' events with the calendar card):
- * fetched as the bundle starts and defined as it lands, as the Rounds card is (`waste-family.ts` stays in core: the
+ * fetched when first wanted and defined as it lands, as the Rounds card is (`waste-family.ts` stays in core: the
  * tag, the height).
  */
 const WASTE =
   /\/packages\/(cards\/src\/(waste-cards\.ts|waste\/)|core\/src\/i18n\/locales\/en\/waste\.json)/;
 
 /**
- * The web page card (its card, what it decides of an address and a plate's rounds, and its English): fetched as the
- * bundle starts and defined as it lands, as the template card is (`web-family.ts` stays in core: the tag, the height).
+ * The web page card (its card, what it decides of an address and a plate's rounds, and its English): fetched when first
+ * wanted and defined as it lands, as the template card is (`web-family.ts` stays in core: the tag, the height).
  */
 const WEB =
   /\/packages\/(cards\/src\/(web-cards\.ts|web\/)|core\/src\/i18n\/locales\/en\/web\.json)/;
 
 /**
  * What each card is (1.22, #193: the line the card picker's search reads and Customise's list says under each name, in
- * English, and what hands it to the picker's list): fetched as the bundle starts, with the families. The cards' names
- * are core's (`cards`), so the list names them from the first.
+ * English, and what hands it to the picker's list): fetched as the bundle starts. The cards' names are core's
+ * (`cards`), so the list names them from the first.
  */
 const ABOUT = /\/packages\/(cards\/src\/about\.ts|core\/src\/i18n\/locales\/en\/cards-about\.json)/;
 
@@ -298,7 +299,7 @@ const FAMILY_FORMS = {
 
 /**
  * The Expander card (1.20, #180: its card, what holds the cards it folds, what remembers how it was left, and its
- * English): fetched as the bundle starts and defined as it lands, as the web page card is (`expander-family.ts` stays
+ * English): fetched when first wanted and defined as it lands, as the web page card is (`expander-family.ts` stays
  * in core: the tag, the height).
  */
 const EXPANDER =
@@ -306,7 +307,7 @@ const EXPANDER =
 
 /**
  * The Swipe card (1.22, #206: its card, what remembers where it was left, what a finger's drag is theirs on, and its
- * English; its editor goes with the Expander's): fetched as the bundle starts and defined as it lands, as the Expander
+ * English; its editor goes with the Expander's): fetched when first wanted and defined as it lands, as the Expander
  * is (`swipe-family.ts` stays in core: the name, the height). It holds its cards as the Expander does, with the
  * Expander's chunk.
  */
@@ -330,7 +331,7 @@ const SIDEBAR = /\/packages\/(cards\/src\/sidebar\/|core\/src\/i18n\/locales\/en
 
 /**
  * The Slider card (its card on the tile's and its English; its editor goes with the forms; the ruler, the head, the
- * value row and the scales it reads with are core's, the light card's and the tile's): fetched as the bundle starts and
+ * value row and the scales it reads with are core's, the light card's and the tile's): fetched when first wanted and
  * defined as it lands, as the web page card is (`slider-family.ts` stays in core: the tag, the height).
  */
 const SLIDER =
@@ -360,8 +361,8 @@ const VACUUM_MAP =
 /**
  * The Cover card (the blind's, the garage door's, the gate's and the valve's card, its sheet and its own English; its
  * editor goes with the forms, what the details sheet and a tile say of a cover too is core's, and so is
- * `cover/common.ts`, what the fan, the vacuum, the details sheets and four more cards share with it): fetched as the
- * bundle starts and defined as it lands, as the Vacuum card is (`cover-family.ts` stays in core: the tag, the
+ * `cover/common.ts`, what the fan, the vacuum, the details sheets and four more cards share with it): fetched when
+ * first wanted and defined as it lands, as the Vacuum card is (`cover-family.ts` stays in core: the tag, the
  * height). It left core in 1.22.
  */
 const COVER =
@@ -369,19 +370,27 @@ const COVER =
 
 /**
  * The Vacuum card (the robot's and the mower's card, which robots a hand can drive and how, and the drive pad's
- * English; its editor goes with the forms, its own words are core's: the alerts say one of them): fetched as the
- * bundle starts and defined as it lands, as the Slider card is (`vacuum-family.ts` stays in core: the tag, the
+ * English; its editor goes with the forms, its own words are core's: the alerts say one of them): fetched when first
+ * wanted and defined as it lands, as the Slider card is (`vacuum-family.ts` stays in core: the tag, the
  * height). It left core in 1.20.
  */
 const VACUUM =
   /\/packages\/(cards\/src\/(vacuum-cards\.ts|vacuum\/)|core\/src\/i18n\/locales\/en\/vacuum\.json)/;
 
 /**
- * The Thermostat card (the climate's, the water heater's and the humidifier's card and its rules, what says what a
- * thermostat is doing and what it reads of its valve, its window and its battery, #185; its editor goes with the
- * forms, its words are core's — the gauge and the schedules say some of them — but for its own, #215's room): fetched
- * as the bundle starts and defined as it lands, as the Vacuum card is (`climate-family.ts` stays in core: the tag,
- * the height, and the way to that reading for a tile and a room's row asked to say it). It left core in 1.21.
+ * What says what a thermostat is doing (1.21, #185: its action, and what it reads of its valve, its window and its
+ * battery) and the tones of its modes and actions, which the Thermostat card and the appliances draw too: fetched as
+ * the bundle starts, so a tile and a room's climate row asked to say it do from their first render, without the
+ * Thermostat card's chunk (1.29). Named before it.
+ */
+const DOING = /\/packages\/cards\/src\/thermostat\/(doing|tones)\.ts/;
+
+/**
+ * The Thermostat card (the climate's, the water heater's and the humidifier's card and its rules; its editor goes with
+ * the forms, what says what a thermostat is doing with its own chunk, its words are core's — the gauge and the
+ * schedules say some of them — but for its own, #215's room): fetched when first wanted and defined
+ * as it lands, as the Vacuum card is (`climate-family.ts` stays in core: the tag, the height, and the way to that
+ * reading for a tile and a room's row asked to say it). It left core in 1.21.
  */
 const CLIMATE =
   /\/packages\/(cards\/src\/(climate-cards\.ts|thermostat\/)|ui\/src\/styles\/(generated\/)?climate\.ts|core\/src\/i18n\/locales\/en\/thermostat\.json)/;
@@ -395,7 +404,7 @@ const APP_LOGOS = /\/packages\/cards\/src\/app-logos\//;
 
 /**
  * The TV remote card (1.18, #143: its card, its keys and the integrations' commands for them, the platforms it
- * knows by name, and its English; its editor goes with the forms): fetched as the bundle starts and defined as it
+ * knows by name, and its English; its editor goes with the forms): fetched when first wanted and defined as it
  * lands, as the Slider card is (`remote-family.ts` stays in core: the tag, the heights).
  */
 const REMOTE =
@@ -403,7 +412,7 @@ const REMOTE =
 
 /**
  * The Vehicle card (its card, what finds a car's entities and folds its integration's words, its glyphs and its
- * English): fetched as the bundle starts and defined as it lands, as the Slider card is (`vehicle-family.ts` stays in
+ * English): fetched when first wanted and defined as it lands, as the Slider card is (`vehicle-family.ts` stays in
  * core: the tag, the height). It reads its charge on the car charger's marked ruler, with the energy family.
  */
 const VEHICLE =
@@ -418,7 +427,7 @@ const SCHEDULE_SHEET = /\/packages\/cards\/src\/schedule\/sheet\//;
 
 /**
  * The Heating schedule card (1.23, #229: its card, the week and the automation it reads and writes, its store and its
- * English; its editor goes with the forms): fetched as the bundle starts and defined as it lands, as the Vehicle card
+ * English; its editor goes with the forms): fetched when first wanted and defined as it lands, as the Vehicle card
  * is (`schedule-family.ts` stays in core: the tag, the height).
  */
 const SCHEDULE =
@@ -434,7 +443,7 @@ const DETAILS = /\/packages\/(cards\/src\/details\/|core\/src\/i18n\/locales\/en
 /**
  * A device's details sheet (1.27, #289: the sheet that holds a robot's, a lock's, an alarm's, a camera's, a printer's,
  * an appliance's or a car's own card, and what finds that card for an entity): fetched the first time one opens, after
- * the sheets' own chunk; the cards it holds are their families', which every dashboard fetched as it started.
+ * the sheets' own chunk; the cards it holds are their families', fetched first where they have not landed.
  */
 const DETAILS_DEVICES = /\/packages\/cards\/src\/details-devices\//;
 
@@ -442,7 +451,7 @@ const DETAILS_DEVICES = /\/packages\/cards\/src\/details-devices\//;
 const ITEMS_SHEET = /\/packages\/cards\/src\/items\/sheet\//;
 
 /**
- * The Items card (the card, its fields and presets, and its English): fetched as the bundle starts and defined as it
+ * The Items card (the card, its fields and presets, and its English): fetched when first wanted and defined as it
  * lands, as the template card is (`items-family.ts` stays in core: the tag, the height).
  */
 const ITEMS =
@@ -528,7 +537,7 @@ const READINGS =
  * The rounds (their sets, levels, taps, holds and states, #113, #205) and the list row that ends in them (1.23): a
  * room's quick actions, the Rounds card's and a row's; and a card's keys and its line of rounds (#284: the Vehicle
  * card's controls, the keys of the person's own and the quick actions on a card of one device, `shared/buttons.ts`).
- * Fetched as the bundle starts, with the families, so a room card draws them from its first render (`room-card.ts`
+ * Fetched as the bundle starts, so a room card draws them from its first render (`room-card.ts`
  * asks for them itself where it is drawn first).
  */
 const QUICK_ACTIONS =
@@ -679,13 +688,13 @@ const GLYPH_SETS = /\/packages\/ui\/src\/glyph-sets\/([\w-]+)\.ts/;
  * 1.21), a name's plain letters (the appliances, the strategy, the view icons) and, since the Thermostat card left
  * core (1.21), a person's own picture in a head's circle (the thermostat, the player, the appliances, the Vehicle
  * card), and the width a sheet's pair of buttons share (`pair`, 1.23). Nothing every page runs reaches them: in core
- * every page waited on them, here they come with the first chunk that needs them — as the bundle starts, or with the
- * first editor that needs them. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the
- * settings panel both draw, what checks a config's own icon (1.26), which the sidebar and the remote card both read,
- * and a level across with its sheet (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover
- * card and the details sheets both draw. And a colour said in words (`colour-word`, 1.27, #272), which the template
- * card's answers and the Items card's values both give, and names said as a list (`names-list`, 1.27, #282), which
- * the light colour sheet and the Waste collection card both say.
+ * every page waited on them, here they come with the first chunk that needs them, or with the first editor that needs
+ * them. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the settings panel both draw, what checks
+ * a config's own icon (1.26), which the sidebar and the remote card both read, and a level across with its sheet
+ * (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover card and the details sheets both
+ * draw. And a colour said in words (`colour-word`, 1.27, #272), which the template card's answers and the Items card's
+ * values both give, and names said as a list (`names-list`, 1.27, #282), which the light colour sheet and the Waste
+ * collection card both say.
  */
 const SHARED =
   /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|names-list|across|colour-word)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
@@ -727,7 +736,7 @@ const FORMS =
  * bars' readings on their own), devices (the cameras' sheet on its own), appliances (their pictures on their own),
  * automations and alerts families (each sheet on its own), the template card, the web page card, the Rounds card, the Thermostats card, the Rooms card, the Waste collection card, what each card is, the
  * Expander card (its editor on its own, before the forms, with the Swipe card's and the Stack card's), the Swipe card,
- * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
+ * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, what says what a thermostat is doing, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
  * the Room lights card's rows, the Room card's rows of the person's own, what the greeting draws beyond its words, a list's fold, the readings beside what a card
  * says, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
@@ -789,6 +798,7 @@ export const GROUPS = [
   { name: 'vacuum-drive', test: VACUUM_DRIVE },
   { name: 'vacuum-map', test: VACUUM_MAP },
   { name: 'vacuum', test: VACUUM },
+  { name: 'doing', test: DOING },
   { name: 'climate', test: CLIMATE },
   { name: 'app-logos', test: APP_LOGOS },
   { name: 'remote', test: REMOTE },

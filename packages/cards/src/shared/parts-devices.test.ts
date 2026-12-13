@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { thermostatHeight, thermostatSections } from '../climate-family.js';
 import { coverHeight, coverSections } from '../cover-family.js';
 import { mediaHeight, mediaSections } from '../media-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { fanHeight, fanSections } from '../fan/fan-card.js';
 import { FluvyHumidityCard, humiditySections } from '../humidity/humidity-card.js';
 import { lightHeight, lightSections } from '../light/light-card.js';
@@ -13,7 +13,7 @@ import { choices as coverChoices } from '../cover/cover-editor.js';
 import { choices as lightChoices } from '../light/light-editor.js';
 
 // the lazy families land with the index: their tags are defined before a card is made
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Thermostat, Cover, Fan, Light, Media and Humidity cards' parts in an order of the person's own, their own keys

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyEntitiesCard } from '../entities/entities-card.js';
 import { FluvyTemplateCard } from '../template/template-card.js';
 import { FluvyTileCard } from '../tile/tile-card.js';
@@ -16,7 +16,7 @@ import { resolveEntity } from '@fluvy/core';
  * drawn in the circle, round and filling it, never at their own size; where one will not load, the icon it stands for.
  */
 
-await familiesDefined;
+await cardsDefined();
 
 const state = (id: string, value: string, attributes: Record<string, unknown> = {}) => ({
   entity_id: id,

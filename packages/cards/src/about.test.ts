@@ -9,7 +9,7 @@ import {
 } from '@fluvy/core';
 import about from '@fluvy/core/locales/en/cards-about.json';
 import { describe, expect, it } from 'vitest';
-import { catalogue, familiesDefined } from './index.js';
+import { catalogue, cardsDefined } from './index.js';
 
 /**
  * #193 (@waphbs): every card's name and what it is are the catalogue's words (`cards` in core's English, `cards-about`
@@ -17,7 +17,7 @@ import { catalogue, familiesDefined } from './index.js';
  * dashboard's language; the Chinese are his.
  */
 const CATALOGUE = await catalogue();
-await Promise.all([familiesDefined, preloadLanguages()]);
+await Promise.all([cardsDefined(), preloadLanguages()]);
 const tags = CATALOGUE.map(([tag]) => tag);
 const ours = (): CustomCardEntry[] =>
   (window.customCards ?? []).filter((card) => tags.includes(card.type));

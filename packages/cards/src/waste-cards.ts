@@ -5,7 +5,7 @@ import { WASTE_FAMILY } from './waste-family.js';
 import { FluvyWasteCard } from './waste/waste-card.js';
 
 /**
- * The Waste collection card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it
+ * The Waste collection card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it
  * lands. Its height lives in `waste-family.ts`, which every page carries.
  */
 export const CARDS = WASTE_FAMILY.map(

@@ -8,12 +8,12 @@ import {
 } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixtures from '../chart/engine/__fixtures__/classic-1.10.json' with { type: 'json' };
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvyEnergyCard, type EnergyCardConfig } from './energy-card.js';
 import { getConfigForm, lists } from './energy-editor.js';
 
 // the family is defined as its chunk lands
-await familiesDefined;
+await cardsDefined();
 
 const { TEMP } = fixtures.inputs;
 /** A house's power over the window (W): the fixtures' day, a thousand times over, ending on its reading. */

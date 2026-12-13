@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the devices family lands with the index: the cards' tags are defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The rows a device card ends in (`RowsCard`): the camera's as history — a chevron, the time of day unless the row asks

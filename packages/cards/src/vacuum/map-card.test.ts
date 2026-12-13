@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
 import { vacuumHeight } from '../vacuum-family.js';
 import type { FluvyVacuumMap } from './map/map-view.js';
 import { getConfigForm, lists } from './vacuum-editor.js';
 
 // the Vacuum card's family lands with the index: its tag is defined before a card is made
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Vacuum card's map and presets (#265) on the card itself: what they add to its height, where each stands, that

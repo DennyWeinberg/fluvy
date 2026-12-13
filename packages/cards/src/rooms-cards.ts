@@ -5,7 +5,7 @@ import { ROOMS_FAMILY } from './rooms-family.js';
 import { FluvyRoomsCard } from './rooms/rooms-card.js';
 
 /**
- * The Rooms card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands. Its
+ * The Rooms card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands. Its
  * height lives in `rooms-family.ts`, which every page carries.
  */
 export const CARDS = ROOMS_FAMILY.map(

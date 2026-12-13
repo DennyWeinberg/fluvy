@@ -9,7 +9,7 @@ import {
 import { demoHass } from '@fluvy/demo-home';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { applianceHeight, APPLIANCE_VARIANTS } from '../appliances-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { isLampSwitch } from '../shared/lamps.js';
 import { says } from '../shared/words.js';
 import { FluvyHomeStrategy } from '../strategy/home-strategy.js';
@@ -40,8 +40,8 @@ if (!customElements.get('fluvy-appliance-card'))
 if (!customElements.get('fluvy-appliances-card'))
   customElements.define('fluvy-appliances-card', FluvyAppliancesCard);
 
-// the families' chunks are fetched as the strategy's module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 const NOW = Date.parse('2026-07-14T15:00:00Z');
 const AT = new Date(NOW).toISOString();

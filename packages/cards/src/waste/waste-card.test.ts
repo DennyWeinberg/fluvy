@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { stylesOf } from '../shared/fixtures/styles.js';
 import { editorWord, visibleFields } from '../shared/form.js';
@@ -9,8 +9,8 @@ import { wasteHeaded, wasteHeight } from '../waste-family.js';
 import { FluvyWasteCard } from './waste-card.js';
 import { getConfigForm, lists as typeLists } from './waste-editor.js';
 
-// the index fetches the lazy families, the waste card among them: its tag is defined before a page needs it
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, the waste card among them: its tag is defined before a page needs it
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 /*

@@ -17,14 +17,14 @@ import {
   tuyaKettle,
 } from '../appliance/fixtures/index.js';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { editOf, partOf, pinned } from './edit.js';
 import { generateWith } from './generate.js';
 import { TEMPLATES, templateById } from './templates.js';
 import type { Card, FluvyStrategyConfig, MoreHost, TemplateId, View } from './types.js';
 
-// the families' chunks are fetched as the module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 const entity = (
   id: string,

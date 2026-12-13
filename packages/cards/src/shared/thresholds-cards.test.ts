@@ -9,7 +9,7 @@ import {
 } from '@fluvy/core';
 import { LIT_FLOOR } from '@fluvy/tokens/runtime';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { catalogue, familiesDefined } from '../index.js';
+import { catalogue, cardsDefined } from '../index.js';
 import type { Card } from './base.js';
 import { visibleFields } from './form.js';
 import { itemHelper } from './rows-editor.js';
@@ -21,7 +21,7 @@ import type { ThresholdItem } from './thresholds.js';
  * none draws as 1.21 did. A value may be a figure, an entity or a template; one that cannot be read is left out.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 afterEach(() => {
   document.body.replaceChildren();
   setTintDefaults({ tint: 'off', style: 'wash' });

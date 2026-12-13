@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { COMMON_ALIASES, normaliseConfig } from '../shared/config.js';
 import { MINUTE } from '../shared/ticker.js';
@@ -10,7 +10,7 @@ import { serveFrames, untilLoaded } from './fixtures.js';
 import { FluvyWebCard, webPlate } from './web-card.js';
 
 // the web page card's chunk lands before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 const TYPE = 'custom:fluvy-web-card';
 const URL_ = 'https://www.lightningmaps.org/';

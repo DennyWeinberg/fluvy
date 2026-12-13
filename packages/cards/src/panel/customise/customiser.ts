@@ -1,6 +1,14 @@
 // Customise's words first: they are here before anything in its chunk says them
 import './english.js';
-import { domainOf, type HomeAssistant, localize, plain, strings } from '@fluvy/core';
+import {
+  domainOf,
+  ensureCard,
+  everyFamily,
+  type HomeAssistant,
+  localize,
+  plain,
+  strings,
+} from '@fluvy/core';
 import {
   actions,
   type ActionItem,
@@ -369,7 +377,13 @@ export class Customiser {
   /** The button a move was made with (its row's id, an entity's where it is one's, and its place among the row's buttons): the focus goes back to it once the row has moved. */
   private moved: { readonly part: string; readonly item?: string; readonly at: number } | undefined;
 
-  constructor(private readonly host: CustomiseHost) {}
+  /**
+   * Customise edits a dashboard, as Home Assistant's edit mode does: every family is fetched, so the cards it draws,
+   * their forms and Fluvy's cards it offers to add are there as they are asked for.
+   */
+  constructor(private readonly host: CustomiseHost) {
+    void everyFamily().then(() => host.requestUpdate());
+  }
 
   /** The panel is gone: nothing armed, nothing leaving. */
   dispose(): void {
@@ -594,8 +608,7 @@ export class Customiser {
     const sheet = this.open<FormSheet>({ ...spec, kind: 'form', leaving: false });
     const { card, omit } = sheet;
     const tag = card.type.replace(/^custom:/, '');
-    void customElements
-      .whenDefined(tag)
+    void ensureCard(tag)
       .then(async () => {
         const element = customElements.get(tag) as unknown as typeof CardClass;
         const [{ editorDefaults, listsEditor, withoutLists }, editor] = await Promise.all([
@@ -1174,7 +1187,7 @@ export class Customiser {
     // half a section wide (`grid_options.columns: 6`): two stand side by side
     element.toggleAttribute('data-half', card.grid_options?.columns === 6);
     if (tag)
-      void customElements.whenDefined(tag).then(() => {
+      void ensureCard(tag).then(() => {
         try {
           (element as unknown as { setConfig(config: Card): void }).setConfig(card);
         } catch {

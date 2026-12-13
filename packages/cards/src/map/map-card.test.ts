@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the map card lands with the index
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The map card's `map` (#220): Home Assistant's own map card on a plate, made through its card helpers once the plate

@@ -5,7 +5,7 @@ import { SLIDER_FAMILY } from './slider-family.js';
 import { FluvySliderCard } from './slider/slider-card.js';
 
 /**
- * The Slider card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The Slider card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its height lives in `slider-family.ts`, which every page carries.
  */
 export const CARDS = SLIDER_FAMILY.map(

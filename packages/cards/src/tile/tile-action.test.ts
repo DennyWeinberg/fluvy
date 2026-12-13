@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { roomHeight, type RoomCardConfig } from '../room/room-card.js';
 import * as roomEditor from '../room/room-editor.js';
 import { shownNames } from '../shared/fixtures/editor.js';
@@ -12,9 +12,9 @@ import * as tilesEditor from '../tiles/tiles-editor.js';
 import { FluvyTileCard } from './tile-card.js';
 import * as tileEditor from './tile-editor.js';
 
-// the index fetches the lazy families, and with them what says what a thermostat is doing: a tile says it once it
-// has landed
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, and with them what says what a thermostat is doing: a tile says it
+// once it has landed
+beforeAll(() => cardsDefined());
 
 /*
  * A thermostat's tile says what it is doing where it is asked (`show_action`, #185): a climate's or a humidifier's, a

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig, LovelaceConfigForm } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import * as roomEditor from '../room/room-editor.js';
 import { shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
@@ -11,8 +11,8 @@ import * as tilesEditor from '../tiles/tiles-editor.js';
 import { FluvyTileCard, type TileCardConfig } from './tile-card.js';
 import * as tileEditor from './tile-editor.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * A number's − and + on its tile (`show_stepper`, 1.27, #297): asked of a tile of a number or a helper and nothing

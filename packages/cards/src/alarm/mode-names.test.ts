@@ -2,7 +2,7 @@
 import type { HaFormSchemaItem, HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { alarmHeight } from '../devices-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { normaliseConfig } from '../shared/config.js';
 import { visibleFields } from '../shared/form.js';
 import type { FluvyRowsEditor } from '../shared/rows-editor.js';
@@ -14,7 +14,7 @@ import { defaults, getConfigForm, keys } from './alarm-editor.js';
  * force, the lines under them or none, and the editor's section of them, for the modes the card draws.
  */
 
-beforeAll(() => familiesDefined);
+beforeAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 const mode = (key: string): Mode => MODES.find((m) => m.key === key)!;

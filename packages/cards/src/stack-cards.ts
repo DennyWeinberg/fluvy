@@ -5,7 +5,7 @@ import { STACK_FAMILY } from './stack-family.js';
 import { FluvyStackCard } from './stack/stack-card.js';
 
 /**
- * The Stack card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands. Its
+ * The Stack card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands. Its
  * height lives in `stack-family.ts`, which every page carries.
  */
 export const CARDS = STACK_FAMILY.map(

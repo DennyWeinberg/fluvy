@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -11,8 +11,8 @@ import {
 } from '../shared/fixtures/editor.js';
 import { FluvyLockCard } from './lock-card.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 afterEach(() => document.body.replaceChildren());
 
 describe('the lock card’s editor', () => {

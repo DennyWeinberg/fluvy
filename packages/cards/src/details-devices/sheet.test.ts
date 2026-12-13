@@ -8,7 +8,7 @@ import {
 } from '@fluvy/core';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { detailsSheets } from '../details-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { PRINTER_HOUSE } from '../printer/fixtures.js';
 import { carHouse, TESLA } from '../vehicle/fixtures.js';
 import { cardFor, deviceSheet, type FluvyDetailsDevice } from './sheet.js';
@@ -20,8 +20,8 @@ import { cardFor, deviceSheet, type FluvyDetailsDevice } from './sheet.js';
  * what the card asks of Home Assistant handed on through the sheet; and the buttons of one's own under its card (#299).
  */
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 afterEach(() => {
   document.body.replaceChildren();
   setDetailsSheets(undefined);
@@ -190,7 +190,7 @@ type Sheet = FluvyDetailsDevice & { updateComplete: Promise<boolean> };
 
 /** A device's sheet docked for `entity`, its card found as `details/open.ts` finds it. */
 async function docked(entity: string, hass: House = house()): Promise<Sheet> {
-  await familiesDefined;
+  await cardsDefined();
   const sheet = document.createElement('fluvy-details-device') as Sheet;
   sheet.setConfig({
     type: 'custom:fluvy-details-device',
@@ -259,7 +259,7 @@ describe('a device’s details sheet (#289)', () => {
   });
 
   it('stands the buttons of one’s own under its card, over its day, each running its action (#299)', async () => {
-    await familiesDefined;
+    await cardsDefined();
     const hass = house();
     const sheet = document.createElement('fluvy-details-device') as Sheet;
     sheet.setConfig({
@@ -351,7 +351,7 @@ describe('who opens a device’s sheet', () => {
   });
 
   it('opens the car’s sheet from any of its entities, and Home Assistant’s dialog where no device of the kinds chosen has it', async () => {
-    await familiesDefined;
+    await cardsDefined();
     setDetailsSheets(
       detailsSheets(
         () => 'fluvy',

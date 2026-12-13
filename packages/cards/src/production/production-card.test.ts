@@ -8,13 +8,13 @@ import {
 import { afterEach, describe, expect, it } from 'vitest';
 import { fitSet } from '../chart/engine/index.js';
 import type { HeadFit } from '../energy/head.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyProductionCard, type ProductionCardConfig } from './production-card.js';
 import * as productionEditor from './production-editor.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 /** The house's moment, in UTC (the house's zone): 14:30, the day's fourteenth hour in progress. */
 const NOW = '2026-09-17T14:30:00Z';

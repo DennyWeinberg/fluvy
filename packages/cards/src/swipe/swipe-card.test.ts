@@ -2,7 +2,7 @@
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { stylesOf } from '../shared/fixtures/styles.js';
 import { swipeColumns, swipeGap, swipeHeight, swipeStops } from '../swipe-family.js';
 import { keep, recall, swipeKey } from './memory.js';
@@ -10,7 +10,7 @@ import type { FluvySwipeCard } from './swipe-card.js';
 import { theirs } from './theirs.js';
 
 // the Swipe card's chunk lands before a card is drawn
-await familiesDefined;
+await cardsDefined();
 
 const TYPE = 'custom:fluvy-swipe-card';
 

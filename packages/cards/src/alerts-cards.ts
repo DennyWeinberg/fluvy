@@ -5,7 +5,7 @@ import { ALERTS_FAMILY } from './alerts-family.js';
 import { FluvyAlertsCard } from './alerts/alerts-card.js';
 
 /**
- * The alerts family's elements: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The alerts family's elements: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * The height lives in `alerts-family.ts`, which every page carries; the alerts' sheet is a chunk
  * of its own, fetched the first time an alert is opened.
  */

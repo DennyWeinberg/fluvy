@@ -2,11 +2,11 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { HomeAssistant, LovelaceCard } from '@fluvy/core';
 import type { LitElement } from 'lit';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { PreviewHouse } from './preview.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 const NAMES = {
   living: 'Living room',

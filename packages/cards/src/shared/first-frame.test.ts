@@ -9,10 +9,10 @@ import {
 } from '@fluvy/tokens/runtime';
 import { setFallbackTokens } from '@fluvy/ui';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { catalogue, familiesDefined } from '../index.js';
+import { catalogue, cardsDefined } from '../index.js';
 
-// the index fetches the families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /**
  * Issue #40, over the whole catalogue: where no look reaches a card (any dashboard not named fluvy-*, and its card

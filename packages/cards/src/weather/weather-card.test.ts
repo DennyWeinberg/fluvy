@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { weatherHeight } from '../weather-family.js';
 import type { FluvyWeatherCard } from './weather-card.js';
 
 // the weather card lands with its own chunk, defined as the index starts
-await familiesDefined;
+await cardsDefined();
 
 const FluvyWeatherCardClass = customElements.get(
   'fluvy-weather-card',

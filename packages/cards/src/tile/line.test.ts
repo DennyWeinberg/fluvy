@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant, LovelaceCardConfig, LovelaceConfigForm } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import * as roomEditor from '../room/room-editor.js';
 import { shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
@@ -10,8 +10,8 @@ import * as templateEditor from '../template/template-editor.js';
 import * as tilesEditor from '../tiles/tiles-editor.js';
 import * as tileEditor from './tile-editor.js';
 
-// the index defines the cards and fetches the lazy families (a player's words among them)
-beforeAll(() => familiesDefined);
+// every card is defined before the tests run, its family fetched (a player's words among them)
+beforeAll(() => cardsDefined());
 
 /*
  * A compact tile's line of its own (1.27, Discussion #262): its own slider (`slider`) and rounds at its end

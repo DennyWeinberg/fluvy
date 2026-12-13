@@ -8,12 +8,12 @@ import {
 } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import fixtures from '../chart/engine/__fixtures__/classic-1.10.json' with { type: 'json' };
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { FluvySensorCard, type SensorCardConfig } from './sensor-card.js';
 import * as sensorEditor from './sensor-editor.js';
 
 // the chart engine lands with the families: the card draws its chart from its first render after the history
-await familiesDefined;
+await cardsDefined();
 
 const { TEMP, HUM } = fixtures.inputs;
 /** A day of an energy meter (kWh, counting up): what it gained each half hour, added up. */

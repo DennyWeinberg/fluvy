@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 const W = { unit_of_measurement: 'W', device_class: 'power', state_class: 'measurement' };
 const PERCENT = { unit_of_measurement: '%', device_class: 'battery' };

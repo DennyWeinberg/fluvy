@@ -640,8 +640,8 @@ export const ENERGY_FAMILY: readonly FamilyEntry[] = [
 ];
 
 /**
- * The Energy period and Energy usage cards: their own chunk (`energy-period-cards.ts`), fetched at start as the energy
- * family's is.
+ * The Energy period and Energy usage cards: their own chunk (`energy-period-cards.ts`), fetched when first wanted as
+ * the energy family's is.
  */
 export const ENERGY_PERIOD_FAMILY: readonly FamilyEntry[] = [
   ['fluvy-energy-period-card', periodHeight],

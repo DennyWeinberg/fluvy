@@ -3,7 +3,7 @@ import { ensureLanguage, localize, type HassEntity, type HomeAssistant } from '@
 import { glyph, type GlyphName } from '@fluvy/ui';
 import { render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyAutomationsCard, type AutomationsCardConfig } from './automations-card.js';
 import * as automationsEditor from './automations-editor.js';
@@ -11,7 +11,7 @@ import { buildAutomation, type AutomationConfig, type Schedule } from './schedul
 import { FluvyScheduleSheet, type ScheduleRequest } from './sheet/schedule-sheet.js';
 
 // the automations family lands with the index (its English first): the card's tag is defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 const KITCHEN: Schedule = {
   id: 'fluvy_a1b2c3d4e5f6',

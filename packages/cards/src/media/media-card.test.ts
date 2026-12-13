@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the media family is lazy: its cards are defined before one is drawn
-await familiesDefined;
+await cardsDefined();
 
 /*
  * #101: a player that is on and plays nothing Home Assistant can name — a television on a tuner's channel, or in an app

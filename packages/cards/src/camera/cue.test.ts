@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { RETRY_AFTER, type StreamHolder } from './stream.js';
 
 // the camera lands with the devices family, defined before a page needs it
-await familiesDefined;
+await cardsDefined();
 
 /*
  * A live card whose stream could not play says so where "Live" stood ("Stream unavailable"), the stills showing

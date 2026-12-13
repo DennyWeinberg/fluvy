@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { CAPS } from './caps.js';
 import { findEnergyRoles } from './energy-roles.js';
 import { generate } from './generate.js';
@@ -38,8 +38,8 @@ import {
   type DemoEntity,
 } from '@fluvy/demo-home';
 
-// the families' chunks are fetched as the module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /** The demo home as a strategy sees it, with what a test adds on top. */
 function house(more: readonly DemoEntity[] = [], consumption?: readonly string[]) {

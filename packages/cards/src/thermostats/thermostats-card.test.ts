@@ -3,7 +3,7 @@ import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { ROOM_GLYPHS } from '@fluvy/ui/glyph-sets/rooms';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import { thermostatsHeight } from '../thermostats-family.js';
@@ -11,8 +11,9 @@ import { houseThermostats, presetsOffered } from './house.js';
 import { FluvyThermostatsCard } from './thermostats-card.js';
 import * as thermostatsEditor from './thermostats-editor.js';
 
-// the index fetches the lazy families, the thermostats among them: the card's tag is defined before a page needs it
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, the thermostats among them: the card's tag is defined before a page
+// needs it
+beforeAll(() => cardsDefined());
 afterEach(() => {
   document.body.replaceChildren();
   vi.useRealTimers();

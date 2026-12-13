@@ -2,13 +2,13 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { alarmHeight, alarmSections, lockHeight, lockSections } from '../devices-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyAlarmCard } from '../alarm/alarm-card.js';
 import { FluvyLockCard } from './lock-card.js';
 
 // the devices' family lands with the index: its tags are defined before a card is made
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The Lock and Alarm cards' parts in an order of the person's own, their own keys and their small icons (#284): left

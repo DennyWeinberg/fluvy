@@ -1,5 +1,6 @@
 import {
   domainOf,
+  ensureCard,
   isUsable,
   stateText,
   strings,
@@ -170,10 +171,7 @@ export async function deviceSheet(
     return undefined;
   const tag = CARDS[found.kind];
   if (!customElements.get(tag))
-    await Promise.race([
-      customElements.whenDefined(tag),
-      new Promise((done) => setTimeout(done, DEFINED_MS)),
-    ]);
+    await Promise.race([ensureCard(tag), new Promise((done) => setTimeout(done, DEFINED_MS))]);
   if (!customElements.get(tag)) return undefined;
   const day = typeof history === 'boolean' ? history : history.includes(found.kind);
   return {
@@ -317,7 +315,7 @@ export class FluvyDetailsDevice extends DetailsSheet {
     if (this.heldFor === card) return this.heldCard;
     const tag = String(card['type']).slice('custom:'.length);
     if (!customElements.get(tag)) {
-      void customElements.whenDefined(tag).then(() => this.requestUpdate());
+      void ensureCard(tag).then(() => this.requestUpdate());
       return undefined;
     }
     const element = document.createElement(tag) as Held;

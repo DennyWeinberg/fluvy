@@ -1,4 +1,5 @@
 import {
+  ensureCard,
   VISIBILITY_EVENT,
   type HomeAssistant,
   type LovelaceCard,
@@ -139,12 +140,16 @@ export const heldStyles = (holder: CSSResult): CSSResult => css`
   }
 `;
 
-/** A card of `config`, built and handed the house: not in the page yet. */
+/**
+ * A card of `config`, built and handed the house: not in the page yet. A card of Fluvy's asks for its family first
+ * (fetched once, the first time one of its cards is asked for); Home Assistant builds it again once it has landed.
+ */
 export function hold(
   config: LovelaceCardConfig,
   hass: HomeAssistant | undefined,
   preview: boolean,
 ): Held {
+  if (ours(config)) void ensureCard(config.type.slice('custom:'.length));
   if (customElements.get('hui-card')) {
     const wrapper: Wrapper = document.createElement('hui-card');
     mark(wrapper, config);

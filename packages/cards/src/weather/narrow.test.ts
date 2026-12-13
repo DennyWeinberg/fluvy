@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 
 // the weather card lands with its own chunk, defined as the index starts
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The weather card in a narrow column (211, 171 of content) and in half a section (152, 112): the hero's figure

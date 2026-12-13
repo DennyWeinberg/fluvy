@@ -7,7 +7,7 @@ import {
 } from '@fluvy/core';
 import { baseStyles, setFallbackTokens } from '@fluvy/ui';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyEntitiesCard } from '../entities/entities-card.js';
 import { FluvyTileCard } from '../tile/tile-card.js';
@@ -15,8 +15,8 @@ import { FluvyTilesCard } from '../tiles/tiles-card.js';
 import { FluvyLightCard } from './light-card.js';
 import * as lightEditor from './light-editor.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /**
  * #41: a lit light shows its colour. The light card's surface (`tint`, `tint_strength`) and what decides its colour

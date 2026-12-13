@@ -5,7 +5,7 @@ import { EXPANDER_FAMILY } from './expander-family.js';
 import { FluvyExpanderCard } from './expander/expander-card.js';
 
 /**
- * The Expander card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands.
+ * The Expander card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands.
  * Its height lives in `expander-family.ts`, which every page carries.
  */
 export const CARDS = EXPANDER_FAMILY.map(

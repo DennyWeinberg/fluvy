@@ -1,3 +1,4 @@
+import { dashboardShown } from '../families.js';
 import { walkShadow } from '../shell/dom.js';
 import { always, guard, inUse, stepAside, wrap } from '../shell/patches.js';
 import { markView, SUBVIEW_ATTRIBUTE } from './view.js';
@@ -398,7 +399,8 @@ function lendNarrow(root: NarrowRoot): boolean {
  * once, lent `narrow` before it only on our mark (`lendNarrow`, caught too). False if Home Assistant reshaped the
  * element: its header then stays its own (the sheet only styles marked roots). `paint` puts the page's background on
  * the root as its view or its dashboard changes (`background.ts`); a dashboard that asks for a sidebar of its own is
- * handed to who draws it (`setSidebar`).
+ * handed to who draws it (`setSidebar`); and the cards' families hear first of a dashboard shown or edited, and of
+ * one drawn before the bundle arrived (`dashboardShown`).
  */
 export async function patchViewRoots(
   registry: CustomElementRegistry,
@@ -412,6 +414,7 @@ export async function patchViewRoots(
     'updated',
     'viewRoots',
     (root: RootElement) => {
+      cardsOf(root);
       markRoot(root, marksFor(root, tabsFor));
       paint?.(root);
       // whether it shows a subview, wherever Fluvy is in use: a wall draws its way back from it
@@ -435,7 +438,19 @@ export async function patchViewRoots(
     };
     proto.__fluvyTabs = true;
   }
+  // a dashboard drawn before the bundle arrived: its cards' families are fetched now, not at its next update
+  if (done)
+    guard('viewRoots', () =>
+      walkShadow(document, (element) => {
+        if (element.localName === 'hui-root') cardsOf(element as RootElement);
+      }),
+    );
   return done;
+}
+
+/** The cards' families hear of a dashboard on screen (`families.ts`): the cards its config names, or every card. */
+function cardsOf(root: RootElement): void {
+  if (root.lovelace?.config) dashboardShown(root.lovelace.config, root.lovelace.editMode === true);
 }
 
 /** Re-marks every dashboard header on the page now (the settings or the preview changed), and its background. */

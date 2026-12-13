@@ -6,7 +6,7 @@ import { CHART_FAMILY } from './chart-family.js';
 import { FluvyChartCard } from './chart/chart-card.js';
 
 /**
- * The Chart card's element: this module is its own chunk (`chart-card`, beside the engine's), fetched at start
+ * The Chart card's element: this module is its own chunk (`chart-card`, beside the engine's), fetched on demand
  * (`index.ts`) and defined as it lands. Its height lives in `chart-family.ts`, which every page
  * carries.
  */

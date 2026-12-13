@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { cardForm, drawEditor, shownFields, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyOpeningsCard } from './openings-card.js';
 import * as openingsEditor from './openings-editor.js';
 
 // the index defines the cards' tags before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /*
  * The real last change (#67): a row's `since` — a timestamp sensor, or `attribute:<name>` of its own — and the card's

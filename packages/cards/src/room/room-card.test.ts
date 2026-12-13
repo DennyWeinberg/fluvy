@@ -9,7 +9,7 @@ import {
   type HomeAssistant,
 } from '@fluvy/core';
 import { loadDoing } from '../climate-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import {
   cardForm,
   drawEditor,
@@ -31,8 +31,8 @@ import {
 import * as roomEditor from './room-editor.js';
 import { heldRows } from './rows.js';
 
-// the index fetches the lazy families: they land before this file's page goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * #39: a room finds what is in it. The reporter's four areas, each one temperature and one humidity sensor and nothing

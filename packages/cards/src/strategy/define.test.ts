@@ -2,14 +2,14 @@
 import { demoHass } from '@fluvy/demo-home';
 import { afterAll, describe, expect, it } from 'vitest';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { defineStrategies, TEMPLATE_IDS } from './define.js';
 import { generate } from './generate.js';
 import { TEMPLATES } from './templates.js';
 
 describe('the strategies defined for Home Assistant', () => {
-  // the families' chunks are fetched as the module loads: they land before the file's environment goes
-  afterAll(() => familiesDefined);
+  // every card defined and what the index fetched as it started landed before this file's page goes
+  afterAll(() => cardsDefined());
 
   it('defines one element per template, and names the same five the templates do', () => {
     defineStrategies();

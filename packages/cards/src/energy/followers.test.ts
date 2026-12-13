@@ -5,13 +5,13 @@ import { balanceHeight, flowHeight, sankeyHeight, scoreHeight } from '../energy-
 import type { EnergyCollectionLike, EnergyDataLike } from '../energy-model/collection.js';
 import { allocatePeriod, houseMidnight } from '../energy-model/period.js';
 import { readPrefs, type EnergyPrefs } from '../energy-model/prefs.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { clearMeterCache } from '../meters/today.js';
 import type { CardEditor } from '../shared/base.js';
 import type { EditorChoices } from '../shared/rows-editor.js';
 
 // the energy family lands with the index: the cards' tags are defined before a page needs them
-await familiesDefined;
+await cardsDefined();
 
 /** The flow sheet's Energy dashboard: a grid with import and export, an array, a battery. */
 const PREFS: EnergyPrefs = {

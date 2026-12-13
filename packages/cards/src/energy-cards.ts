@@ -16,7 +16,7 @@ import { FluvyEnergySankeyCard } from './sankey/sankey-card.js';
 import { FluvyEnergyScoreCard } from './score/score-card.js';
 
 /**
- * The energy family's elements: this module is its own chunk, fetched at start (`index.ts`) and defined as it
+ * The energy family's elements: this module is its own chunk, fetched on demand (`index.ts`) and defined as it
  * lands. The heights live in `energy-family.ts`, which every page carries.
  */
 const ELEMENTS: Readonly<Record<string, CustomElementConstructor>> = {

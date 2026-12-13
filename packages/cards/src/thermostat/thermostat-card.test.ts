@@ -9,7 +9,7 @@ import {
 } from '@fluvy/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { thermostatHeight } from '../climate-family.js';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { shownFields, shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import { iconColumns } from '../shared/heights.js';
@@ -23,8 +23,8 @@ import {
 } from './thermostat-card.js';
 import * as thermostatEditor from './thermostat-editor.js';
 
-// the index fetches the lazy families, this card's among them: they land before this file's page goes
-beforeAll(() => familiesDefined);
+// every family is fetched before the tests run, this card's among them: they land before this file's page goes
+beforeAll(() => cardsDefined());
 
 const entity = (
   entity_id: string,

@@ -3,13 +3,13 @@ import type { HomeAssistant } from '@fluvy/core';
 import { demoHass, type DemoEntity } from '@fluvy/demo-home';
 import { afterAll, describe, expect, it } from 'vitest';
 // the cards register their heights with core: the strategy lays columns out with them
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { generate } from './generate.js';
 import { HomeRegistry } from './home-registry.js';
 import type { FluvyStrategyConfig, View } from './types.js';
 
-// the families' chunks are fetched as the module loads: they land before the file's environment goes
-afterAll(() => familiesDefined);
+// every card defined and what the index fetched as it started landed before this file's page goes
+afterAll(() => cardsDefined());
 
 /*
  * How a dashboard names what it names by entity (`names`, 1.22, #200). The reporter's house is Dutch: a motion sensor

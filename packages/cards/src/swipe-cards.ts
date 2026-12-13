@@ -5,7 +5,7 @@ import { SWIPE_FAMILY } from './swipe-family.js';
 import { FluvySwipeCard } from './swipe/swipe-card.js';
 
 /**
- * The Swipe card's element: this module is its own chunk, fetched at start (`index.ts`) and defined as it lands. Its
+ * The Swipe card's element: this module is its own chunk, fetched on demand (`index.ts`) and defined as it lands. Its
  * height lives in `swipe-family.ts`, which every page carries.
  */
 export const CARDS = SWIPE_FAMILY.map(

@@ -68,9 +68,9 @@ export function registerCard(tag: string, element: CustomElementConstructor): vo
 }
 
 /**
- * A card whose element arrives with a chunk fetched at start (the energy family): its place in the card picker and
- * its height now, its element when the chunk lands. Home Assistant keeps a card of a tag not yet defined hidden and
- * builds it again the moment the tag is defined (`customElements.whenDefined`), so nothing is lost on the way.
+ * A card whose element arrives with a chunk fetched later (a family's, `announceFamily`): its place in the card picker
+ * and its height now, its element when the chunk lands. Home Assistant keeps a card of a tag not yet defined hidden
+ * and builds it again the moment the tag is defined (`customElements.whenDefined`), so nothing is lost on the way.
  */
 export function announceCard(tag: string, layoutHeight?: LayoutHeight): void {
   if (layoutHeight) declareHeight(tag, layoutHeight);

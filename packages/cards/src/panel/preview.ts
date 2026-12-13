@@ -1,4 +1,10 @@
-import { remember, type HassEntity, type HomeAssistant, type LovelaceCard } from '@fluvy/core';
+import {
+  ensureCard,
+  remember,
+  type HassEntity,
+  type HomeAssistant,
+  type LovelaceCard,
+} from '@fluvy/core';
 import { simulate } from '@fluvy/demo-home/simulate';
 import { tileSwitch } from '../strategy/layout.js';
 import type { RoomLook } from '../strategy/types.js';
@@ -245,10 +251,10 @@ export class PreviewHouse {
       const tag = String(config['type']).replace(/^custom:/, '');
       const made = document.createElement(tag) as LovelaceCard;
       card = made;
-      // the energy family arrives with its own chunk: its cards are configured once their element is defined
+      // a family's card is configured once its family has landed (fetched the first time it is asked for)
       if (customElements.get(tag)) made.setConfig(config as never);
       else
-        void customElements.whenDefined(tag).then(() => {
+        void ensureCard(tag).then(() => {
           // made before its element existed: it becomes one now, then takes its config
           customElements.upgrade(made);
           if (typeof made.setConfig === 'function') made.setConfig(config as never);

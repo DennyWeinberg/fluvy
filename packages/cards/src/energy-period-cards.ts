@@ -8,7 +8,7 @@ import { FluvyEnergyPeriodCard } from './energy-period/energy-period-card.js';
 import { FluvyEnergyUsageCard } from './energy-usage/energy-usage-card.js';
 
 /**
- * The Energy period and Energy usage cards' elements: this module is their own chunk, fetched at start (`index.ts`)
+ * The Energy period and Energy usage cards' elements: this module is their own chunk, fetched on demand (`index.ts`)
  * and defined as it lands. Their heights live in `energy-family.ts`, which every page carries.
  */
 const ELEMENTS: Readonly<Record<string, CustomElementConstructor>> = {

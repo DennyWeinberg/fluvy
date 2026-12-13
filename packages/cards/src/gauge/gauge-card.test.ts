@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { ensureLanguage, type HaFormSchemaItem, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it, vi } from 'vitest';
-import { familiesDefined } from '../index.js';
+import { cardsDefined } from '../index.js';
 import { TextRuler } from '../shared/fit.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
@@ -16,7 +16,7 @@ import {
 } from './gauge-card.js';
 import * as gaugeEditor from './gauge-editor.js';
 
-await familiesDefined;
+await cardsDefined();
 
 /** A house with one power sensor reading 2 308 W (or `state`), its registry precision when given. */
 const house = (precision?: number, state = '2308'): HomeAssistant =>
