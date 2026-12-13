@@ -287,7 +287,8 @@ const BUDGETS = {
   // ladder its words go down, rounds across a line, a round's gauge asked for, #257): measured at 5.4 KB
   // 8 KB since 2026-11-28 (1.27: the person's own keys under a device card's commands and its rounds' line, drawn by
   // every card of one device, #284: measured at 7.4 KB)
-  'quick-actions': 8192,
+  // 9 KB since 2026-12-13 (1.29: a round's colour, icon and name by template, live, #356): measured at 8.1 KB
+  'quick-actions': 9216,
   // the weather card, and the Compass card since 1.23 (#209: the card and its English; its editor goes with the forms)
   // 14 KB since 2026-11-23 (1.25: the Compass card's classic face, its letters' fit and its chevron, #247: measured at
   // 13.0 KB)

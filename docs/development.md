@@ -147,7 +147,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `items-sheet` | 8 KB | an item's sheet |
 | `lights-colour` | 8 KB | the Room lights card's colour sheet and its hue wheel (#137), opened by the card's colour round |
 | `light-colour` | 8 KB | the light card's quick colours and hue ruler, and the quick colours' grammar its editor shares |
-| `quick-actions` | 8 KB | the rounds: a room's quick actions, the engine every card draws rounds with (their sets, levels, taps, holds and states) and the list row that ends in them (5 KB since 1.23: a card's control at its end, its chevrons, its rounds in columns; 6 KB since 1.26: the key a state stands in, rounds across a line, a round's gauge asked for) |
+| `quick-actions` | 9 KB | the rounds: a room's quick actions, the engine every card draws rounds with (their sets, levels, taps, holds and states) and the list row that ends in them (5 KB since 1.23: a card's control at its end, its chevrons, its rounds in columns; 6 KB since 1.26: the key a state stands in, rounds across a line, a round's gauge asked for) |
 | `weather` | 14 KB | the weather card |
 | `calendar` | 16 KB | the calendar card: its views, what reads its events, its sheet |
 | `editor` | 8 KB | the cards' visual editor |
