@@ -45,6 +45,13 @@ const due = new Map<FontsSettled, boolean>();
 const netted = new Set<FontsSettled>();
 
 /**
+ * How many cards are still to measure again on the faces: their safety net waiting, or the frame a face's landing
+ * asked for. None once every card in the page has measured on the faces it draws with. The playground's word to its
+ * tools that a page is at rest (`fluvyResting`) reads it; no card does.
+ */
+export const refitsPending = (): number => netted.size + due.size;
+
+/**
  * Re-runs a card's text fitting when a web font may have changed its layout. A card measures laid-out
  * text (a greeting's size tier, a readout's label, a head's pills), so it measures again when a font
  * finishes loading — one frame later, because a face becomes usable for layout a frame after the event

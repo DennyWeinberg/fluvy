@@ -1,6 +1,7 @@
 import type { HassEntity, HomeAssistant, UnsubscribeFunc } from '@fluvy/core';
 import { simulate } from '@fluvy/demo-home/simulate';
 import { mockCollection, presetRange, stubCardHelpers, type MockPeriod } from './collection.js';
+import { later } from './rest.js';
 import { renderTemplate, type AreaOf } from './template.js';
 import {
   ADMIN_ONLY,
@@ -635,10 +636,10 @@ export function createHass(seeds: readonly StateSeed[], options: MockOptions = {
       );
     };
     if (after)
-      setTimeout(() => {
+      later(after, () => {
         register();
         notify();
-      }, after);
+      });
     else register();
   }
   // Home Assistant's card helpers: the date card the Energy period card makes where no picker holds its key

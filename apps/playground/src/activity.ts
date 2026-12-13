@@ -1,6 +1,7 @@
 import '@fluvy/cards/activity';
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import type { ActivityEvent } from '@fluvy/core/activity';
+import { later } from './rest.js';
 
 /**
  * `?activity=1`: Fluvy's Activity page outside Home Assistant, on a house made up for it — rooms, people, a morning
@@ -652,6 +653,5 @@ export function mountActivity(
     view.narrow = window.innerWidth < 870;
   });
   // once the day has arrived (the stream answers within half a second)
-  if (moment && moment !== 'loading' && moment !== 'empty')
-    setTimeout(() => void reach(view, moment), 700);
+  if (moment && moment !== 'loading' && moment !== 'empty') later(700, () => reach(view, moment));
 }

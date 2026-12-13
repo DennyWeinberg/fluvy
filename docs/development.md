@@ -320,6 +320,7 @@ one, and no older name is shown.
 
 ```sh
 pnpm --filter @fluvy/playground dev      # http://127.0.0.1:5183/ (the sheets' index)
+pnpm --filter @fluvy/playground build && pnpm --filter @fluvy/playground preview   # the built one, on :5183 too
 ```
 
 `?sheet=home` mounts one sheet (without it, `/` is the sheets' index, a link to each; `sheet=all` every sheet at once,
@@ -352,6 +353,20 @@ first and joined with the house's by `mergeWs` (an answer of `undefined` passes)
 Home Assistant's are, so a card that caches on them behaves as it would at home. A frame's `cols` is held to the
 card's own `getGridOptions()` minimum and maximum, as Home Assistant holds it: a 4 asked of a card whose minimum is 6
 draws at 6. A frame may set `gap: 8`, Home Assistant's own gap (Fluvy's theme sets 16).
+
+The dev server is the playground to work on a card with: a file saved is drawn on the next load. The long passes (the
+measurer at every probe and in every language, heights, the interaction suites: CI and the gate) read the built one
+(`vite build`, then `vite preview` on the same port; build it again after a change): a page loads its few hundred files
+instead of the dev server's every module (about 270 against 950), so a dozen browsers at once never wait on the server,
+and a file edited during a run changes nothing under it. It is read as the dev server's is: its CSS as written (a
+token's `#ffffff` stays `#ffffff`) and each chunk named after the module it stands for, its path kept
+(`packages/cards/src/panel/customise/index-….js`), so a request is known by its module in either. Either says when a
+page is at rest (`apps/playground/src/rest.ts`): `fluvyResting()` whether it is now, `fluvyAtRest()` its first frame at
+rest. Its faces are loaded, every card has measured again on them (their safety net 1.2 s after the first came in
+included, `refitsPending` in `packages/cards/src/shared/fonts.ts`), and the moments its address asks for are reached (a
+panel's list unfolded, a collection that lands late: `later`, `underWay`). The measurer and the suites wait on that,
+never on a fixed time (a suite may name a `wait` of its own). A tool reads a module in a page by its name,
+`fluvyModule('house-heights')` (`row-end`, `hass`): the built playground has no source path to import one from.
 
 ## The demo
 
@@ -427,12 +442,13 @@ is a word), a head that keeps a free 44 × 44 to tap (`head-target`) — **0 vio
 Every tool reads the playground from `PLAYGROUND` (default `http://127.0.0.1:5183/`): a worktree runs its own on a
 port of its own.
 
-The measurer reads a page at rest: it lets the page settle first (no request in flight for half a second, every
-update Lit has pending done, two frames drawn, asked again until nothing moves), and ends every finite animation in
-the task that reads, so a card a late chunk draws (the Chart card's thresholds) is read whole and at its last
-keyframe, never at an entrance's first (every box at 0.985). `MEASURE_CPU=20` slows the CPU twenty times and
-`MEASURE_LATE=shared/thresholds.ts:4000` answers the requests whose URL holds that 4 s late, to reproduce what a slow
-runner does.
+The measurer reads a page at rest: it lets the page settle first (no request in flight for half a second, the page at
+rest by its own word, `fluvyResting`, every update Lit has pending done, two frames drawn, asked again until nothing
+moves), and ends every finite animation in the task that reads, so a card a late chunk draws (the Chart card's
+thresholds) is read whole and at its last keyframe, never at an entrance's first (every box at 0.985). A page that
+cannot say when it rests is given 1.5 s. `MEASURE_CPU=20` slows the CPU twenty times and
+`MEASURE_LATE=shared/thresholds.ts:4000` answers the requests whose URL holds that 4 s late (`/thresholds-:4000` on the
+built playground, whose chunks are named by their module), to reproduce what a slow runner does.
 
 An ellipsis is a name's, nothing else's (design/language.md, § Narrow columns). The measurer reads every text cut by
 one, or by a line clamp, where the cut falls: a figure, a unit or a percentage is `cut-figure` wherever it is ("Schauer

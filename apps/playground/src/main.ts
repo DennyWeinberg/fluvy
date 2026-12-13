@@ -56,7 +56,9 @@ import { mountPencil } from './pencil.js';
 import { cardsFor, mountWall, wallSettingsFor, type WallMoment } from './wall.js';
 import { mountViewTheme } from './themes.js';
 import { outOfReachView } from './out-of-reach.js';
+import { atRest, resting, underWay } from './rest.js';
 import { loadFixture, SHEETS, type FrameSpec, type SheetSpec } from './scenes.js';
+import * as mockHass from './hass.js';
 
 /**
  * ?sheet=home            which design sheet to mount (`all` every one, slow to draw; `measurer` the measurer's
@@ -349,7 +351,7 @@ mock.subscribe((hass: HomeAssistant) => {
 const stage = document.getElementById('stage') as HTMLElement;
 // the pencil's dialog stands alone: what Home Assistant opens on the dashboard, never inside the panel
 if (panelTab && panelStates.includes('pencil'))
-  void mountPencil(stage, mock.hass(), panelStates.includes('written'));
+  underWay(mountPencil(stage, mock.hass(), panelStates.includes('written')));
 else if (panelTab) mountPanel(stage, mock.hass(), panelTab, dark, panelStates);
 if (history)
   mountHistory(
@@ -372,12 +374,8 @@ if (activity)
 const wallMoment =
   params.get('wall') === '1' ? ((params.get('moment') ?? 'awake') as WallMoment) : undefined;
 if (wallMoment)
-  void mountWall(
-    document,
-    () => mock.hass(),
-    dark,
-    wallMoment,
-    wallSettingsFor(params, wallMoment),
+  underWay(
+    mountWall(document, () => mock.hass(), dark, wallMoment, wallSettingsFor(params, wallMoment)),
   );
 const compare = (params.get('compare') ?? '').split(',').filter(isPaletteName);
 const shape = params.get('shape');
@@ -548,8 +546,20 @@ if (automatic) {
   });
 }
 
+/**
+ * The modules a tool reads in a page, by name (`fluvyModule`): the built playground (`vite build`, what the long passes
+ * load) has no source path to import one from. The cards' heights as the automatic dashboard plans them, a row's value
+ * cap, the playground's own house.
+ */
+const MODULES: Record<string, () => Promise<unknown>> = {
+  'house-heights': () => import('@fluvy/cards/house-heights'),
+  'row-end': () => import('@fluvy/cards/row-end'),
+  hass: () => Promise.resolve(mockHass),
+};
+
 // the mock and the shared text measurer, for the interaction tests; the cards, the sheets and a house with entities out
-// of reach, for a suite that mounts its own; the automatic dashboard's views
+// of reach, for a suite that mounts its own; the automatic dashboard's views; the page at rest and the modules a tool
+// reads in it
 Object.assign(window, {
   fluvyMock: mock,
   fluvyTextWidth: textWidth,
@@ -562,6 +572,10 @@ Object.assign(window, {
   fluvyOutOfReach: outOfReachView,
   fluvyAutomaticView: showAutomatic,
   fluvyAutomaticViews: () => automaticViews(automaticHouse(mock.hass()), strategy),
+  fluvyResting: resting,
+  fluvyAtRest: atRest,
+  fluvyModule: (name: string) =>
+    MODULES[name]?.() ?? Promise.reject(new Error(`the playground lends no module "${name}"`)),
 });
 
 defineIconStubs();

@@ -47,7 +47,7 @@ const distinct = (values) => new Set(values.map((v) => Math.round(v))).size;
 async function sameHeight(name, card) {
   const declared = await card.evaluate(
     async (el, module) =>
-      (await import(module)).houseHeightOf(
+      (await window.fluvyModule(module)).houseHeightOf(
         { ...el.config, type: `custom:${el.localName}` },
         -1,
         el.hass,

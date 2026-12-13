@@ -108,7 +108,7 @@ const pointer = mousePointer(page);
   for (const [title] of titles)
     heights.push(
       await cardOf(page, title).evaluate(async (el, module) => {
-        const { houseHeightOf } = await import(module);
+        const { houseHeightOf } = await window.fluvyModule(module);
         return {
           declared: houseHeightOf({ ...el.config, type: `custom:${el.localName}` }, -1, el.hass),
           drawn: el.shadowRoot.querySelector('article').getBoundingClientRect().height,
@@ -457,7 +457,7 @@ const acrossPointer = mousePointer(across);
   for (const [title] of titles)
     heights.push(
       await cardOf(across, title).evaluate(async (el, module) => {
-        const { houseHeightOf } = await import(module);
+        const { houseHeightOf } = await window.fluvyModule(module);
         return {
           declared: houseHeightOf({ ...el.config, type: `custom:${el.localName}` }, -1, el.hass),
           drawn: el.shadowRoot.querySelector('article').getBoundingClientRect().height,

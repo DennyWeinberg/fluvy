@@ -29,7 +29,10 @@
     "./panel": "./src/panel/define.ts",
     "./panel/model": "./src/panel/model.ts",
     "./clipboard": "./src/panel/clipboard.ts",
-    "./wall": "./src/wall/index.ts"
+    "./wall": "./src/wall/index.ts",
+    "./fonts": "./src/shared/fonts.ts",
+    "./house-heights": "./src/house-heights.ts",
+    "./row-end": "./src/shared/row-end.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

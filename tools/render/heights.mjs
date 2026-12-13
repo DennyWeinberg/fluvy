@@ -70,7 +70,7 @@ const knownBy = new Map(known.map((entry) => [keyOf(entry), entry]));
 const sample = (page, width, narrow = false) =>
   page.evaluate(
     async ({ module, width, narrow }) => {
-      const { houseHeightOf } = await import(module);
+      const { houseHeightOf } = await window.fluvyModule(module);
       const out = [];
       for (const frame of document.querySelectorAll('[data-frame]')) {
         if (frame.getAttribute('data-measure') === 'false') continue;

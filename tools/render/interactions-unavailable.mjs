@@ -289,7 +289,7 @@ const plan = (page, tag, source) =>
 const measure = (page, tag, source, cases) =>
   page.evaluate(
     async ({ tag, source, cases, found, module }) => {
-      const { houseHeightOf } = await import(module);
+      const { houseHeightOf } = await window.fluvyModule(module);
       /** A card's declared height as the automatic dashboard plans it, with the house it is shown. */
       const planned = (el) =>
         typeof el.constructor.layoutHeight === 'function'

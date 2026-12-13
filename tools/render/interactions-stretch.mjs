@@ -365,7 +365,7 @@ const page = await suite.sheet('stretch', { extra: '&at=2026-09-17T19:50:00Z' })
     );
     // what the editor offers rows by: each card's height counted with the house, as the automatic dashboard counts it
     const counted = await frame(page, title).evaluate(async (el, module) => {
-      const { houseHeightOf } = await import(module);
+      const { houseHeightOf } = await window.fluvyModule(module);
       return [...el.querySelectorAll('hui-card > *')].map((card) =>
         houseHeightOf(card.config, 0, card.hass),
       );

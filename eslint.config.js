@@ -72,6 +72,7 @@ export default tseslint.config(
         ...nodeGlobals,
         ...browserGlobals,
         localStorage: 'readonly',
+        fetch: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         setInterval: 'readonly',

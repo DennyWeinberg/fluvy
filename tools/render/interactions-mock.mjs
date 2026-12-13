@@ -13,7 +13,7 @@ const { check } = suite;
 const page = await suite.sheet('rooms');
 
 const results = await page.evaluate(async () => {
-  const { createHass } = await import('/src/hass.ts');
+  const { createHass } = await window.fluvyModule('hass');
   const HOUR = 3_600_000;
   const out = {};
   const tick = (ms = 60) => new Promise((done) => setTimeout(done, ms));

@@ -9,11 +9,8 @@
  * hour timer are released on disconnect, and so are the weather forecast and to-do subscriptions; a tab
  * row tracks the open view; a double tap on an action is one run.
  */
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { BASE, calls, frame, reset, startSuite } from './lib/suite.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
 const suite = await startSuite();
 const { browser, check } = suite;
 
@@ -1072,14 +1069,13 @@ for (const lang of ['de', 'fr', 'nl', 'pt-BR', 'es']) {
 // once the row gave it to the name, on the 4 grid), under the name it has the row; a date takes its figures where its
 // month's name would not hold ("10 de nov." in Portuguese at 211), and nothing in a pill is ever cut
 {
-  const ROWS = `/@fs${join(here, '..', '..', 'packages', 'cards', 'src', 'shared', 'row-end.ts')}`;
   const schedules = (page) => frame(page, 'Schedules').locator('fluvy-helpers-card').first();
   // the cap: the button forced wide takes exactly its max-width, which the function must say
   const off = [];
   for (const width of [211, 266, 320]) {
     const page = await open('inputs', width);
-    const caps = await schedules(page).evaluate(async (card, rows) => {
-      const { valueCap } = await import(rows);
+    const caps = await schedules(page).evaluate(async (card) => {
+      const { valueCap } = await window.fluvyModule('row-end');
       const out = [];
       for (const row of card.shadowRoot.querySelectorAll('.fv-row:not(.fv-row--stack)')) {
         const button = row.querySelector('.in-value:not(.in-value--action)');
@@ -1092,7 +1088,7 @@ for (const lang of ['de', 'fr', 'nl', 'pt-BR', 'es']) {
         out.push({ drawn, said: valueCap(row.getBoundingClientRect().width, bare), bare });
       }
       return out;
-    }, ROWS);
+    });
     if (!caps.length) off.push(`${width}: no capped button on one line`);
     for (const cap of caps)
       if (cap.drawn !== cap.said)

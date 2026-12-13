@@ -16,10 +16,9 @@
  * every N, from the k-th). Without the variable a suite is one part and every unit is its own.
  *
  * A page waits up to a minute to load, for a cold playground on a slow runner (CI's four cores, a playground serving
- * every module on first request).
+ * every module on first request), then for the page to say it is at rest (`fluvyAtRest`, apps/playground/src/rest.ts)
+ * unless the suite names a wait of its own.
  */
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import { launchOptions, PLAYGROUND } from '../lib.mjs';
 
@@ -35,18 +34,10 @@ const LOAD = 60_000;
 
 /**
  * The cards' heights as the automatic dashboard plans them (`houseHeightOf`: declared from the config, counted with
- * the house), the module as the playground serves it: a page imports it to read a card's height as the dashboard does.
+ * the house), the module by the name the playground lends it under: a page reads it (`window.fluvyModule(name)`) to
+ * read a card's height as the dashboard does, in the dev server's playground and in the built one alike.
  */
-export const HOUSE_HEIGHTS = `/@fs${join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-  'packages',
-  'cards',
-  'src',
-  'house-heights.ts',
-)}`;
+export const HOUSE_HEIGHTS = 'house-heights';
 
 /** The engine `ENGINE` names, launched as every tool launches it (Chromium's flags are Chromium's alone). */
 export function launch() {
@@ -80,13 +71,15 @@ export async function startSuite() {
    * page read after its wait is never read mid-entrance, however loaded the machine. `touch`: a phone in the hand (a
    * finger, nothing that hovers), where the page is a mouse's otherwise. `timezoneId`: the zone the page's clock
    * reads, for a suite whose sheet draws the house's day (the house's own, `Europe/Madrid`, whatever `TZ` the run has).
+   * `wait`: a time of the suite's own, in ms, in place of the page's word that it is at rest (its cards fitted again
+   * on their faces, the moments its address asks for reached).
    */
   const page = async (
     query,
     {
       viewport = { width: 1400, height: 1000 },
       clock = false,
-      wait = 900,
+      wait,
       reducedMotion = 'no-preference',
       touch = false,
       timezoneId,
@@ -102,7 +95,8 @@ export async function startSuite() {
     if (clock) await p.clock.install(clock === true ? undefined : clock);
     await p.goto(`${BASE}?${query}`, { timeout: LOAD });
     await p.waitForSelector('html[data-ready="1"]', { timeout: LOAD });
-    await p.waitForTimeout(wait);
+    if (wait === undefined) await p.evaluate(() => window.fluvyAtRest());
+    else await p.waitForTimeout(wait);
     return p;
   };
   /** A design sheet's real cards, at a frame width (the sheets' 360 by default). */
@@ -172,5 +166,14 @@ export async function taps(half, n = 3) {
   }
 }
 
-/** The dev server's own client keeps one interval alive on every page; a card must leave no more than that. */
-export const PAGE_INTERVALS = 1;
+/**
+ * The intervals a page keeps alive with no card: the dev server's client keeps one, the built playground none. A card
+ * must leave no more than that.
+ */
+export const PAGE_INTERVALS = (
+  await fetch(BASE)
+    .then((answer) => answer.text())
+    .catch(() => '')
+).includes('/@vite/client')
+  ? 1
+  : 0;

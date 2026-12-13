@@ -29,7 +29,7 @@ const EMPTY = [
 /** The cards of a frame, each with what it draws and how tall it says it is at this column. */
 const cardsOf = (page, title) =>
   frame(page, title).evaluate(async (root, module) => {
-    const { houseHeightOf } = await import(module);
+    const { houseHeightOf } = await window.fluvyModule(module);
     return [...root.querySelectorAll('*')]
       .filter((el) => el.localName.startsWith('fluvy-') && el.localName.endsWith('-card'))
       .map((el) => {

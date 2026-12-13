@@ -1627,7 +1627,8 @@ if (slower > 1) {
   await devtools.send('Emulation.setCPUThrottlingRate', { rate: slower });
 }
 // a chunk that lands late on demand (`MEASURE_LATE=shared/thresholds.ts:4000`: every request whose URL holds
-// `shared/thresholds.ts` answered 4 s late), to reproduce a card drawn after the page looked settled
+// `shared/thresholds.ts` answered 4 s late; `/thresholds-:4000` its chunk in the built playground), to reproduce a card
+// drawn after the page looked settled
 const late = /^(.+):(\d+)$/.exec(process.env.MEASURE_LATE ?? '');
 if (late)
   await page.route(
@@ -1650,12 +1651,16 @@ page.on('requestfinished', (request) => track(request, false));
 page.on('requestfailed', (request) => track(request, false));
 
 /**
- * One round of `settle`, in the page: every finite animation ended (its end heard as it would be: a sheet that leaves,
- * a menu that closes), every update Lit has pending done (a card's first frame waits for what it wears or reads, its
- * thresholds), two frames drawn. Says whether it found anything to end or wait for. Each shadow root keeps its own
+ * One round of `settle`, in the page: the page at rest where it says so (the playground's word, `fluvyResting`: its
+ * cards fitted again on their faces, the safety net 1.2 s after the first came in included, and the moments its
+ * address asks for reached), every finite animation ended (its end heard as it would be: a sheet that leaves, a menu
+ * that closes), every update Lit has pending done (a card's first frame waits for what it wears or reads, its
+ * thresholds), two frames drawn. Says whether it found anything to wait for or end. Each shadow root keeps its own
  * animations.
  */
 async function settleRound(left) {
+  const restless = window.fluvyResting?.() === false;
+  if (restless) await window.fluvyAtRest(left);
   const elements = [];
   const roots = [document];
   for (let i = 0; i < roots.length; i += 1)
@@ -1677,7 +1682,7 @@ async function settleRound(left) {
     new Promise((resolve) => setTimeout(resolve, left)),
   ]);
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  return moving.length + updating.length > 0;
+  return restless || moving.length + updating.length > 0;
 }
 
 /**
@@ -1712,16 +1717,19 @@ await page
   )
   .catch(() => {});
 await page.evaluate(() => document.fonts.ready);
-if (isHttp) await page.waitForTimeout(1500); // cards fit their pills after the font arrives, and once more at 1.2 s (the safety re-fit)
+// cards fit their pills again once the font arrives and once more 1.2 s after they came in (the safety net): the
+// playground says when that is done (`settle`), and a page that cannot say is given the time it takes
+if (isHttp && !(await page.evaluate(() => typeof window.fluvyResting === 'function')))
+  await page.waitForTimeout(1500);
 // A card drawn late is read whole and at rest. On CI the gallery's examples had a scenes and a chart card read at the
 // first keyframe of their entrance (`fv-enter`, 1 ms under reduced motion but `both` filled), every box at 0.985 of its
 // size, in languages that wandered from run to run: the Chart card's first frame waits for its thresholds' chunk,
 // asked for after load, and a chunk landing after the measurer's last look drew its card in the moment before the
 // audit, whose first reads created the entrance. A wait for the animations there are, however often asked again,
 // cannot see one that starts after it looked; and one that ends before a late chunk lands reads its card not drawn.
-// So the page settles first (`settle`: no request in flight, every update done, two frames) and the audit ends every
-// finite animation in its own task before it reads. `MEASURE_LATE` holds a chunk back and `MEASURE_CPU` slows the
-// runner, to reproduce what CI does.
+// So the page settles first (`settle`: no request in flight, the page at rest by its own word, every update done, two
+// frames) and the audit ends every finite animation in its own task before it reads. `MEASURE_LATE` holds a chunk back
+// and `MEASURE_CPU` slows the runner, to reproduce what CI does.
 if (isHttp) await settle();
 
 const frames = await page.evaluate(audit, {

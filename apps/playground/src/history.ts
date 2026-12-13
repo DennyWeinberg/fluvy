@@ -1,5 +1,6 @@
 import '@fluvy/cards/history';
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
+import { later } from './rest.js';
 
 /**
  * `?history=1`: Fluvy's History page outside Home Assistant, on a house made up for it — three thermometers, the
@@ -519,5 +520,5 @@ export function mountHistory(
     (t) => t.id,
   );
   view.setTarget?.({ entity_id: moment === 'states' ? things : [...ids, ...things] });
-  if (moment) setTimeout(() => void reach(view, moment), 500);
+  if (moment) later(500, () => reach(view, moment));
 }

@@ -321,7 +321,7 @@ for (const title of [
 ]) {
   const cards = frame(page, title).locator('fluvy-tile-card');
   const heights = await cards.evaluateAll(async (els, module) => {
-    const { houseHeightOf } = await import(module);
+    const { houseHeightOf } = await window.fluvyModule(module);
     return els.map((el) => ({
       declared: houseHeightOf({ ...el.config, type: `custom:${el.localName}` }, -1, el.hass),
       drawn: el.shadowRoot.querySelector('article').getBoundingClientRect().height,

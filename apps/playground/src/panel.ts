@@ -23,6 +23,7 @@ import {
 import { defineFormStub } from './ha-form.js';
 import { defineSelectorStub } from './ha-selector.js';
 import { createMemoryLook, type MemoryLook } from './look-memory.js';
+import { later, underWay } from './rest.js';
 
 /**
  * A moment of the panel to look at, `?state=`: a look chosen but not applied (`pending`), a custom palette
@@ -346,8 +347,11 @@ export function mountPanel(
   defineSelectorStub();
   if (has('customise')) defineFormStub();
   stage.append(panel);
+  // the panel fits its words again 1.2 s after its first draw, its own safety net for a face usable late (`fontTimer`
+  // in the panel): the page rests once it has
+  underWay(panel.updateComplete.then(() => new Promise((done) => setTimeout(done, 1200))));
   // the moment asked for, once the panel has its settings
-  setTimeout(() => {
+  later(50, () => {
     if (has('pending')) panel.draft = { palette: 'volt', shape: 'round', pills: 'round' };
     if (has('custom'))
       panel.draft = {
@@ -383,18 +387,20 @@ export function mountPanel(
       panel.strategyEdits = {
         'fluvy-auto': { edit: { ...(has('customised') ? SAVED_EDIT : {}), ...PENDING_EDIT } },
       };
-    if (has('list') || has('sheet')) setTimeout(() => void unfold(panel, has('sheet')), 400);
+    if (has('list') || has('sheet')) later(400, () => unfold(panel, has('sheet')));
     const moment = (
       ['tabs', 'drag', 'add', 'cards', 'new', 'named', 'garage', 'addview'] as const
     ).find(has);
-    if (moment) setTimeout(() => void MOMENTS[moment](panel), 400);
+    if (moment) later(400, () => MOMENTS[moment](panel));
     if (has('saved')) panel.notice = hass.language === 'es' ? 'Guardado' : 'Saved';
     if (has('menu'))
-      void panel.updateComplete.then(() => {
-        const select = panel.shadowRoot?.querySelector('fluvy-select');
-        if (select) select.open = true;
-      });
-  }, 50);
+      underWay(
+        panel.updateComplete.then(() => {
+          const select = panel.shadowRoot?.querySelector('fluvy-select');
+          if (select) select.open = true;
+        }),
+      );
+  });
   return { panel, look };
 }
 
