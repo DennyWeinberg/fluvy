@@ -55,7 +55,8 @@
     "temperature": "Farvetemperatur",
     "temperature_short": "Temperatur",
     "warm": "Varm",
-    "cool": "Kold"
+    "cool": "Kold",
+    "effect": "Effekt"
   },
   "lights": {
     "title": "Lys",
@@ -2225,7 +2226,10 @@
     "order_alpha_asc": "A til Å",
     "order_alpha_desc": "Å til A",
     "order_due_asc": "Tidligste forfald først",
-    "order_due_desc": "Seneste forfald først"
+    "order_due_desc": "Seneste forfald først",
+    "show_effects": "Vis effekterne",
+    "effects": "Effekter",
+    "effects_style": "Effekter som"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3472,7 +3476,6 @@
   "sheets": {
     "more": "Mere i Home Assistant",
     "power": "Tænd/sluk",
-    "effect": "Effekt",
     "swing": "Sving",
     "swing_horizontal": "Vandret sving",
     "sound_mode": "Lydtilstand",

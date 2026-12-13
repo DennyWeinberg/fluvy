@@ -101,7 +101,7 @@ const namesIn =
 
 /**
  * What the bulb does: a colour bulb draws its ruler and swatches, a white one its temperature ruler, a dimmer (or one
- * the house has not described) neither; one that only switches is its head alone.
+ * the house has not described) neither; one that only switches is its head alone; and the effects it lists.
  */
 function light(config: LightCardConfig, hass: HomeAssistant): number {
   const modes = listAttr(hass, config.entity, 'supported_color_modes');
@@ -110,6 +110,9 @@ function light(config: LightCardConfig, hass: HomeAssistant): number {
     colour,
     temperature: colour || modes.includes('color_temp'),
     dimmable: dims(modes),
+    // its effects (D#312), where it says it takes them
+    effects:
+      featuresOf(hass, config.entity) & 4 ? listAttr(hass, config.entity, 'effect_list') : [],
   });
 }
 

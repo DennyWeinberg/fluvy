@@ -55,7 +55,8 @@
     "temperature": "Kleurtemperatuur",
     "temperature_short": "Temperatuur",
     "warm": "Warm",
-    "cool": "Koel"
+    "cool": "Koel",
+    "effect": "Effect"
   },
   "lights": {
     "title": "Lampen",
@@ -743,7 +744,10 @@
     "order_alpha_asc": "A tot Z",
     "order_alpha_desc": "Z tot A",
     "order_due_asc": "Vroegste vervaldatum eerst",
-    "order_due_desc": "Laatste vervaldatum eerst"
+    "order_due_desc": "Laatste vervaldatum eerst",
+    "show_effects": "Effecten tonen",
+    "effects": "Effecten",
+    "effects_style": "Effecten als"
   },
   "strategy": {
     "home": "Thuis",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Meer in Home Assistant",
     "power": "Aan/uit",
-    "effect": "Effect",
     "swing": "Zwenken",
     "swing_horizontal": "Horizontaal zwenken",
     "sound_mode": "Geluidsmodus",

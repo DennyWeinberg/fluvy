@@ -33,6 +33,7 @@ import {
   tintField,
 } from '../shared/form.js';
 import { COLOURED, dims } from '../shared/light.js';
+import { haWord, pretty } from '../shared/mode-words.js';
 import {
   PART_WORDS,
   PARTS_LABELS,
@@ -68,6 +69,7 @@ const parts = partsEditor(LIGHT_SECTIONS, lightSections, {
   brightness: 'light.brightness',
   color: 'light.color',
   colors: 'editor.colors',
+  effects: 'editor.effects',
   rows: PART_WORDS.rows,
   buttons: PART_WORDS.buttons,
   quick_actions: PART_WORDS.quick_actions,
@@ -183,6 +185,26 @@ const bulbColours: BulbWhen = (config, hass) => {
   return !modes.length || modes.some((mode) => COLOURED.has(mode));
 };
 
+/** The effects a config's light lists (D#312), as the house reports them; none for one without effects, or no house. */
+const effectsOf = (
+  config: Readonly<Record<string, unknown>>,
+  hass: HomeAssistant | undefined,
+): readonly string[] => {
+  const state = hass?.states[String(config['entity'])];
+  const listed: unknown = state?.attributes['effect_list'];
+  return Number(state?.attributes['supported_features'] ?? 0) & 4 && Array.isArray(listed)
+    ? listed.filter((effect): effect is string => typeof effect === 'string')
+    : [];
+};
+
+/** Whether the light has effects to offer: some it lists, or a light the house has not described. */
+const bulbEffects: BulbWhen = (config, hass) =>
+  !hass?.states[String(config['entity'])] || effectsOf(config, hass).length > 0;
+
+/** Whether the card shows its effects: asked for, or named among its parts (#284), and the light has some. */
+const showsEffects: BulbWhen = (config, hass) =>
+  bulbEffects(config, hass) && lightSections({ type: '', ...config }).includes('effects');
+
 /**
  * Whether the bulb has something to draw in a part of the card (#284): its brightness a dimmer, its colour a white or a
  * colour bulb, its quick colours a colour bulb; the rest are the card's own.
@@ -196,7 +218,9 @@ const bulbDraws = (
     ? bulbDims(config, hass)
     : part === 'color'
       ? bulbWarms(config, hass) || bulbColours(config, hass)
-      : part !== 'colors' || bulbColours(config, hass);
+      : part === 'effects'
+        ? bulbEffects(config, hass)
+        : part !== 'colors' || bulbColours(config, hass);
 
 /**
  * What the card shows of the bulb under its head, where it shows it at all (`show_brightness` other than never, #124):
@@ -233,6 +257,9 @@ export const keys = configKeys<LightCardConfig>()([
   'show_rows',
   'max_rows',
   'sheet_dial',
+  'show_effects',
+  'effects',
+  'effects_style',
   'sections',
   'buttons',
   'quick_actions',
@@ -278,12 +305,41 @@ export const swatchList = (when: BulbWhen): RowsListSpec => ({
           : undefined,
 });
 
+/** An effect's row (D#312): the light's own effect, picked from those it lists or typed, and a name of the person's own. */
+const EFFECT_FIELD: HaFormSchemaItem = {
+  name: 'effect',
+  selector: { select: { mode: 'dropdown', custom_value: true, options: [] } },
+};
+
+/**
+ * The effects the card offers (D#312), edited row by row in their order while it shows them: none listed, every one
+ * the light has. A row of an effect alone goes back to its name, as the config writes it.
+ */
+const effectsList: RowsListSpec = {
+  key: 'effects',
+  title: 'editor.effects',
+  idKey: 'effect',
+  when: showsEffects,
+  picker: EFFECT_FIELD,
+  keys: ['effect', 'name'],
+  schema: [fieldRow(EFFECT_FIELD, textField('name'))],
+  write: (item) =>
+    typeof item['effect'] === 'string' && item['effect']
+      ? typeof item['name'] === 'string' && item['name']
+        ? { effect: item['effect'], name: item['name'] }
+        : item['effect']
+      : null,
+  computeLabel: (schema) => (schema.name === 'effect' ? editorWord('light.effect') : undefined),
+};
+
 /**
  * The quick colours are a colour bulb's: the list is edited while the bulb has a colour to take, on a card that shows
- * them; the rows (#262) on every card but the compact one; the keys and the quick actions (#284) on every card.
+ * them; the effects while it shows them; the rows (#262) on every card but the compact one; the keys and the quick
+ * actions (#284) on every card.
  */
 export const lists: readonly RowsListSpec[] = [
   swatchList(shown(bulbColours)),
+  effectsList,
   rowsList(notCompact),
   buttonsList(),
   quickList(),
@@ -304,15 +360,30 @@ export const defaults: EditorDefaults = (config, hass) => ({
   light_whites: 'temperature',
   show_rows: true,
   sheet_dial: sheetDialDefault('light'),
+  show_effects: false,
+  effects_style: 'auto',
   sections: parts.standing(config).filter((part) => bulbDraws(part, config, hass)),
   show_quick_states: false,
   quick_state_position: 'under',
 });
 
-/** The list of parts holds the ones the card can draw for its config and its bulb. */
-export const choices: EditorChoices = (config, hass) => ({
-  sections: parts.choices(config).filter(({ value }) => bulbDraws(value, config, hass)),
-});
+/**
+ * The list of parts holds the ones the card can draw for its config and its bulb; an effect's row offers those the
+ * light lists, in Home Assistant's words where it has them.
+ */
+export const choices: EditorChoices = (config, hass) => {
+  const state = hass?.states[String(config['entity'])];
+  return {
+    sections: parts.choices(config).filter(({ value }) => bulbDraws(value, config, hass)),
+    effect: effectsOf(config, hass).map((value) => ({
+      value,
+      label:
+        (state &&
+          haWord(hass, value, (h) => h.formatEntityAttributeValue?.(state, 'effect', value))) ||
+        pretty(value),
+    })),
+  };
+};
 
 export function getConfigForm(): LovelaceConfigForm {
   return {
@@ -336,6 +407,19 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         // the list is edited row by row (the rows editor takes the field out of the form)
         { name: 'colors', selector: { object: {} } },
+        // the effects (D#312), where the light has some: shown, and how (by the list's length unless chosen); their list
+        // is edited row by row
+        onlyWhen(
+          bulbEffects,
+          fieldRow(
+            parts.partSwitch('show_effects', true),
+            onlyWhen(
+              showsEffects,
+              selectField('effects_style', ['auto', 'full', 'chips', 'dropdown']),
+            ),
+          ),
+        ),
+        { name: 'effects', selector: { object: {} } },
         ...rowsFields(notCompact, parts.partSwitch('show_rows')),
         // what the quick actions say of their state, and where (#284, as a room's)
         ...quickFields(),

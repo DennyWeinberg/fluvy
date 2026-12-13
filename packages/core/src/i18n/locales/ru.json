@@ -59,7 +59,8 @@
     "temperature": "Цветовая температура",
     "temperature_short": "Температура",
     "warm": "Тёплый",
-    "cool": "Холодный"
+    "cool": "Холодный",
+    "effect": "Эффект"
   },
   "lights": {
     "title": "Свет",
@@ -2221,7 +2222,10 @@
     "order_alpha_asc": "От А до Я",
     "order_alpha_desc": "От Я до А",
     "order_due_asc": "Сначала ближайший срок",
-    "order_due_desc": "Сначала дальний срок"
+    "order_due_desc": "Сначала дальний срок",
+    "show_effects": "Показывать эффекты",
+    "effects": "Эффекты",
+    "effects_style": "Вид эффектов"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -3905,7 +3909,6 @@
   "sheets": {
     "more": "Ещё в Home Assistant",
     "power": "Питание",
-    "effect": "Эффект",
     "swing": "Качание",
     "swing_horizontal": "Горизонтальное качание",
     "sound_mode": "Режим звука",

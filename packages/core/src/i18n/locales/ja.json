@@ -55,7 +55,8 @@
     "temperature": "色温度",
     "temperature_short": "色温度",
     "warm": "暖色",
-    "cool": "寒色"
+    "cool": "寒色",
+    "effect": "エフェクト"
   },
   "lights": {
     "title": "照明",
@@ -693,7 +694,10 @@
     "order_alpha_asc": "名前の昇順",
     "order_alpha_desc": "名前の降順",
     "order_due_asc": "期日の近い順",
-    "order_due_desc": "期日の遠い順"
+    "order_due_desc": "期日の遠い順",
+    "show_effects": "エフェクトを表示",
+    "effects": "エフェクト",
+    "effects_style": "エフェクトの形式"
   },
   "strategy": {
     "home": "ホーム",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Home Assistantで詳細を見る",
     "power": "電源",
-    "effect": "エフェクト",
     "swing": "スイング",
     "swing_horizontal": "左右スイング",
     "sound_mode": "サウンドモード",

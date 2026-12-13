@@ -55,7 +55,8 @@
     "temperature": "Renk sıcaklığı",
     "temperature_short": "Sıcaklık",
     "warm": "Sıcak",
-    "cool": "Soğuk"
+    "cool": "Soğuk",
+    "effect": "Efekt"
   },
   "lights": {
     "title": "Işıklar",
@@ -743,7 +744,10 @@
     "order_alpha_asc": "A’dan Z’ye",
     "order_alpha_desc": "Z’den A’ya",
     "order_due_asc": "En yakın son tarih önce",
-    "order_due_desc": "En uzak son tarih önce"
+    "order_due_desc": "En uzak son tarih önce",
+    "show_effects": "Efektleri göster",
+    "effects": "Efektler",
+    "effects_style": "Efektler şöyle"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Home Assistant’ta daha fazlası",
     "power": "Güç",
-    "effect": "Efekt",
     "swing": "Salınım",
     "swing_horizontal": "Yatay salınım",
     "sound_mode": "Ses modu",

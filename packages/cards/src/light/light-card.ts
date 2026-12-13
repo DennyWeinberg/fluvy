@@ -7,6 +7,7 @@ import {
   sliderStyleOf,
   sliderWordsOf,
   stateText,
+  wornFrom,
   type LightTint,
   type LovelaceGridOptions,
 } from '@fluvy/core';
@@ -29,12 +30,21 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 
 import { iconOf, stateWord } from '../shared/domain.js';
-import { columnOf, HALF_COLUMN, listedRows, rowsOf } from '../shared/heights.js';
+import {
+  chipBlock,
+  chipRows,
+  columnOf,
+  HALF_COLUMN,
+  listedRows,
+  rowsOf,
+} from '../shared/heights.js';
+import { pretty } from '../shared/mode-words.js';
 import {
   deviceHeights,
   deviceParts,
   deviceSections,
   joinedRows,
+  ordersParts,
   partsHeight,
   partsOf,
 } from '../shared/parts.js';
@@ -65,6 +75,15 @@ export type TintStrength = 'soft' | 'brightness' | 'full' | 'full_brightness';
 
 /** When the card shows its light's brightness: always (`true`), never (`false`), or while the light is on (#124). */
 export type ShowBrightness = boolean | 'when_on';
+
+/** An effect the card offers (D#312): the light's own name for it, alone or with a name of the person's own. */
+export type EffectEntry = string | { readonly effect: string; readonly name?: string };
+
+/**
+ * How the effects are drawn: by their list's length (`auto`), chips that fill their row, content-sized chips, or the
+ * one running opening the list.
+ */
+export type EffectsStyle = 'auto' | 'full' | 'chips' | 'dropdown';
 
 export interface LightCardConfig extends RowsCardConfig, PartsConfig {
   variant?: LightVariant;
@@ -111,7 +130,26 @@ export interface LightCardConfig extends RowsCardConfig, PartsConfig {
    * across the sheet; unset, as the house's sheets are.
    */
   sheet_dial?: boolean;
+  /** The light's effects under its colours (D#312), the one running marked: off unless asked for. */
+  show_effects?: boolean;
+  /** The effects offered, in this order, each with a name of the person's own where given; none: every one the light lists. */
+  effects?: readonly EffectEntry[];
+  /**
+   * How they are drawn: chips that fill their row (`full`), content-sized chips (`chips`), or the one running, which
+   * opens the list (`dropdown`); by the list's length (`auto`, the default): chips for a list of six or fewer the config
+   * names, the dropdown for the rest and in half a section.
+   */
+  effects_style?: EffectsStyle;
 }
+
+/** The effects (`effects.ts`, a chunk of its own, D#312), once the first card that shows them has fetched it. */
+let effects: typeof import('./effects.js') | undefined;
+const effectsChunk = wornFrom(
+  () => import('./effects.js'),
+  (module) => {
+    effects = module;
+  },
+);
 
 /** The colour controls' module: fetched the first time a colour bulb is drawn, once for every light card. */
 type ColourModule = typeof import('./colour.js');
@@ -125,6 +163,8 @@ export interface BulbDoes {
   readonly colour: boolean;
   readonly temperature: boolean;
   readonly dimmable: boolean;
+  /** The effects it lists, as the house describes it; none known where it is not there to say. */
+  readonly effects?: readonly string[];
 }
 /** Where the house is not there to say: a colour bulb. */
 const COLOUR_BULB: BulbDoes = { colour: true, temperature: true, dimmable: true };
@@ -134,7 +174,7 @@ const COLOUR_BULB: BulbDoes = { colour: true, temperature: true, dimmable: true 
  * head, its brightness (the level and its stepper over the ruler), its colour (the temperature's ruler or the hue's),
  * its quick colours, the person's own keys, its extra rows, the quick actions.
  */
-export const LIGHT_SECTIONS = deviceSections('brightness', 'color', 'colors');
+export const LIGHT_SECTIONS = deviceSections('brightness', 'color', 'colors', 'effects');
 export type LightSection = (typeof LIGHT_SECTIONS)[number];
 
 /** The parts the card's brightness is drawn in, which fold under its head while the light is off (`when_on`, #124). */
@@ -154,7 +194,57 @@ export function lightSections(config: LightCardConfig): LightSection[] {
     brightness: shown,
     color: full && shown && (config.show_temperature !== false || config.show_color !== false),
     colors: full && shown && config.show_color !== false,
+    // the effects where asked for (D#312), or named among parts of the person's own order
+    effects:
+      full && (ordersParts(config) ? config.show_effects !== false : config.show_effects === true),
   });
+}
+
+/** The effects a config names (D#312), each `{ effect, name }`: an entry without an effect's name is none. */
+export const effectsListed = (
+  config: LightCardConfig,
+): { readonly effect: string; readonly name?: string }[] =>
+  (Array.isArray(config.effects) ? config.effects : []).flatMap((entry: unknown) => {
+    const own = (typeof entry === 'string' ? { effect: entry } : entry) as {
+      effect?: unknown;
+      name?: unknown;
+    } | null;
+    return typeof own?.effect === 'string' && own.effect
+      ? [
+          {
+            effect: own.effect,
+            ...(typeof own.name === 'string' && own.name ? { name: own.name } : {}),
+          },
+        ]
+      : [];
+  });
+
+/**
+ * How a config draws its effects: as it says, else chips for a list of six or fewer it names on a card wider than half
+ * a section, else the dropdown (a card compact by its width keeps them to one row, as its quick colours).
+ */
+export function effectsStyle(config: LightCardConfig): Exclude<EffectsStyle, 'auto'> {
+  const own = config.effects_style;
+  if (own === 'full' || own === 'chips' || own === 'dropdown') return own;
+  const count = effectsListed(config).length;
+  return count && count <= 6 && columnOf(config) >= HALF_COLUMN ? 'full' : 'dropdown';
+}
+
+/**
+ * The effects' part (D#312): their label (20) and, 8 under it, their rows of chips (44 each, content-sized ones 8
+ * apart) at the card's column, laid out from the names the config gives them (else their own, tidied) or those the
+ * house describes, one row where neither says; the dropdown is one such row. None for a light the house describes
+ * without effects.
+ */
+function effectsHeight(config: LightCardConfig, house?: readonly string[]): number | null {
+  if (house && !house.length) return null;
+  const style = effectsStyle(config);
+  const listed = effectsListed(config);
+  const names = listed.length
+    ? listed.map((entry) => entry.name ?? pretty(entry.effect))
+    : (house ?? []).map(pretty);
+  const rows = style === 'dropdown' ? 1 : chipRows(names, style, columnOf(config)) || 1;
+  return chipBlock(rows, style) - 16;
 }
 
 /**
@@ -193,6 +283,7 @@ export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BUL
           ? 84
           : null,
       colors: body && bulb.colour && rows ? (compact ? 44 : 52 * rows - 8) : null,
+      effects: effectsHeight(config, bulb.effects),
     },
     { brightness: compact ? 0 : 16 },
   );
@@ -295,6 +386,16 @@ export class FluvyLightCard extends Card<LightCardConfig> {
 
   static override editor(): Promise<CardEditor> {
     return import('./light-editor.js');
+  }
+
+  /** A card that shows its light's effects (D#312) draws its first frame once what draws them is here. */
+  protected override wearing(): Promise<void> | undefined {
+    return (
+      super.wearing() ??
+      (this.config && lightSections(this.config).includes('effects') && !effectsChunk.settled
+        ? effectsChunk.fetch()
+        : undefined)
+    );
   }
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): LightCardConfig {
@@ -680,6 +781,23 @@ export class FluvyLightCard extends Card<LightCardConfig> {
             ? colourControls('slot')
             : (temperature?.() ?? nothing),
       colors: () => (colours ? colourControls('swatches') : nothing),
+      // its effects (D#312), a choice waking the lamp in it
+      effects: () =>
+        effects && this.config
+          ? effects.effectsPart({
+              host: this,
+              view,
+              config: this.config,
+              hass: this.rawHass,
+              width: w,
+              ruler: this.head.ruler,
+              label: this.t('light.effect'),
+              choose: (effect) => {
+                this.expect(view.id, 'on');
+                this.call('light', 'turn_on', { effect });
+              },
+            })
+          : nothing,
       ...this.sharedParts(this.head, variant !== 'compact'),
     };
     const order = this.config ? lightSections(this.config) : [];

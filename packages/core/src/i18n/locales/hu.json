@@ -55,7 +55,8 @@
     "temperature": "Színhőmérséklet",
     "temperature_short": "Hőmérséklet",
     "warm": "Meleg",
-    "cool": "Hideg"
+    "cool": "Hideg",
+    "effect": "Effektus"
   },
   "lights": {
     "title": "Világítás",
@@ -693,7 +694,10 @@
     "order_alpha_asc": "A-tól Z-ig",
     "order_alpha_desc": "Z-től A-ig",
     "order_due_asc": "A legközelebbi határidő elöl",
-    "order_due_desc": "A legtávolabbi határidő elöl"
+    "order_due_desc": "A legtávolabbi határidő elöl",
+    "show_effects": "Az effektusok megjelenítése",
+    "effects": "Effektusok",
+    "effects_style": "Effektusok megjelenése"
   },
   "strategy": {
     "home": "Otthon",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Több a Home Assistantben",
     "power": "Főkapcsoló",
-    "effect": "Effektus",
     "swing": "Legyezés",
     "swing_horizontal": "Vízszintes legyezés",
     "sound_mode": "Hangmód",

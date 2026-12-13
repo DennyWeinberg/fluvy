@@ -1458,7 +1458,10 @@
     "order_alpha_asc": "Od A do Z",
     "order_alpha_desc": "Od Z do A",
     "order_due_asc": "Najbliższy termin najpierw",
-    "order_due_desc": "Najdalszy termin najpierw"
+    "order_due_desc": "Najdalszy termin najpierw",
+    "show_effects": "Pokaż efekty",
+    "effects": "Efekty",
+    "effects_style": "Efekty jako"
   },
   "energy": {
     "solar": "PV",
@@ -2034,7 +2037,8 @@
     "temperature": "Temperatura barwowa",
     "temperature_short": "Temperatura",
     "warm": "Ciepła",
-    "cool": "Zimna"
+    "cool": "Zimna",
+    "effect": "Efekt"
   },
   "lights": {
     "title": "Światła",
@@ -3904,7 +3908,6 @@
   "sheets": {
     "more": "Więcej w Home Assistant",
     "power": "Zasilanie",
-    "effect": "Efekt",
     "swing": "Ruch łopatek",
     "swing_horizontal": "Ruch łopatek w poziomie",
     "sound_mode": "Tryb dźwięku",

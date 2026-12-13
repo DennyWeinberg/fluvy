@@ -2155,6 +2155,7 @@
             "brightness": "Brightness",
             "color": "Colour",
             "colors": "Quick colours",
+            "effects": "Effects",
             "buttons": "Buttons",
             "rows": "Rows",
             "quick_actions": "Quick actions"
@@ -2199,6 +2200,26 @@
           "does": "Shows the colour controls.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "show_effects",
+          "label": "Show the effects",
+          "does": "Shows the light’s effects under its colours, the one running marked; a choice turns the light on in it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "effects_style",
+          "label": "Effects as",
+          "does": "How the effects are drawn: chips that fill their row, content-sized chips, or the one running, whose list opens from it. Left out, chips for six or fewer listed on a whole card, the dropdown for the rest.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "full": "Full",
+            "chips": "Chips",
+            "dropdown": "Dropdown"
+          }
         },
         {
           "key": "show_rows",
@@ -2498,6 +2519,26 @@
               "label": "Temperature",
               "does": "A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.",
               "type": "color_temp"
+            }
+          ]
+        },
+        {
+          "key": "effects",
+          "label": "Effects",
+          "does": "The effects offered, in this order, by the light’s own name for each or with a name of yours; left out, every one the light lists.",
+          "id": "effect",
+          "item": [
+            {
+              "key": "effect",
+              "label": "Effect",
+              "does": "The effect, by the light’s own name for it (`candle`, `fire`).",
+              "type": "choice or text"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "What its chip, or its line in the list, says.",
+              "type": "text"
             }
           ]
         },

@@ -10,17 +10,9 @@ import {
 import { html, nothing, type TemplateResult } from 'lit';
 import { actionGap } from '../cover/common.js';
 import { SWITCH_SLOT } from '../energy/head.js';
-import type { FluvySelect, SelectChangeDetail } from '@fluvy/ui/select';
-import { dropdownEnd } from '../shared/dropdown.js';
+import { dropdownEnd, menuValue } from '../shared/dropdown.js';
 import type { TextRuler } from '../shared/fit.js';
-import {
-  buttonWidth,
-  rowButton,
-  rowsKeepIcon,
-  rowStacks,
-  valueCap,
-  type RowEnd,
-} from '../shared/row-end.js';
+import { buttonWidth, rowsKeepIcon, rowStacks, valueCap, type RowEnd } from '../shared/row-end.js';
 import { STEPPER } from '../shared/value-row.js';
 
 /*
@@ -191,27 +183,19 @@ function labelHolds(ruler: TextRuler, width: number, bare: boolean, row: SheetRo
   return width - (bare ? BARE_SIDE : ROW_SIDES) - pill >= ruler.width('fv-row__title', row.title);
 }
 
-/**
- * A row's value in the link-button shape, which opens Fluvy's dropdown on the options given (the select's own row
- * chooses a select's option, `shared/dropdown.ts`): fetched with the pages' controls the first time one opens.
- */
-function menu(row: ChoiceRow, value: string, chevron: boolean): TemplateResult {
-  const open = (event: Event): void => {
-    const button = event.currentTarget as HTMLElement;
-    void import('@fluvy/ui/select').then(() => {
-      const list = button.nextElementSibling as FluvySelect | null;
-      if (list) list.open = !list.open;
-    });
-  };
-  return html`${rowButton('link', value, `${row.title} · ${value}`, open, row.disabled, true, true, chevron)}<fluvy-select
-      anchored
-      .label=${row.title}
-      .value=${row.chosen ?? ''}
-      .options=${row.options.map((option) => ({ value: option, label: row.word(option) }))}
-      ?disabled=${row.disabled}
-      @fluvy-change=${(event: CustomEvent<SelectChangeDetail>) => row.choose(event.detail.value)}
-    ></fluvy-select>`;
-}
+/** A row's value, which opens Fluvy's dropdown on the options given (`menuValue`, as a select's own row does). */
+const menu = (row: ChoiceRow, value: string, chevron: boolean): TemplateResult =>
+  menuValue(
+    value,
+    {
+      name: row.title,
+      chosen: row.chosen ?? '',
+      options: row.options.map((option) => ({ value: option, label: row.word(option) })),
+      disabled: row.disabled,
+      choose: row.choose,
+    },
+    chevron,
+  );
 
 /**
  * The rows under a sheet's keys, laid out by the lists' own rule: what ends a row is never cut, so in a column too

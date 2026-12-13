@@ -349,7 +349,7 @@ export class FluvyDetailsLight extends DetailsSheet {
             {
               kind: 'choice',
               icon: 'sparkle',
-              title: this.t('sheets.effect'),
+              title: this.t('light.effect'),
               chosen: effect,
               options: effects,
               word: (option) => modeWord(this.rawHass, view, 'effect', option),

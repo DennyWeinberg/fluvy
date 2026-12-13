@@ -55,7 +55,8 @@
     "temperature": "Température de couleur",
     "temperature_short": "Température",
     "warm": "Chaud",
-    "cool": "Froid"
+    "cool": "Froid",
+    "effect": "Effet"
   },
   "lights": {
     "title": "Lumières",
@@ -743,7 +744,10 @@
     "order_alpha_asc": "De A à Z",
     "order_alpha_desc": "De Z à A",
     "order_due_asc": "Échéance la plus proche d’abord",
-    "order_due_desc": "Échéance la plus lointaine d’abord"
+    "order_due_desc": "Échéance la plus lointaine d’abord",
+    "show_effects": "Afficher les effets",
+    "effects": "Effets",
+    "effects_style": "Effets en"
   },
   "strategy": {
     "home": "Accueil",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Plus dans Home Assistant",
     "power": "Marche/arrêt",
-    "effect": "Effet",
     "swing": "Balayage",
     "swing_horizontal": "Balayage horizontal",
     "sound_mode": "Mode sonore",

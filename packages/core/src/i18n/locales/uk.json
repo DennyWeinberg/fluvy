@@ -59,7 +59,8 @@
     "temperature": "Колірна температура",
     "temperature_short": "Температура",
     "warm": "Теплий",
-    "cool": "Холодний"
+    "cool": "Холодний",
+    "effect": "Ефект"
   },
   "lights": {
     "title": "Світло",
@@ -2221,7 +2222,10 @@
     "order_alpha_asc": "Від А до Я",
     "order_alpha_desc": "Від Я до А",
     "order_due_asc": "Спершу найближчий термін",
-    "order_due_desc": "Спершу найдальший термін"
+    "order_due_desc": "Спершу найдальший термін",
+    "show_effects": "Показувати ефекти",
+    "effects": "Ефекти",
+    "effects_style": "Показ ефектів"
   },
   "energy-period-card": {
     "name": "Період енергії",
@@ -3905,7 +3909,6 @@
   "sheets": {
     "more": "Більше в Home Assistant",
     "power": "Живлення",
-    "effect": "Ефект",
     "swing": "Гойдання",
     "swing_horizontal": "Горизонтальне гойдання",
     "sound_mode": "Режим звуку",

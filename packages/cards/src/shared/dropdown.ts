@@ -114,34 +114,64 @@ export interface DropdownRow {
   readonly width: number;
 }
 
+/** A choice's list as Fluvy's dropdown offers it: its name, the option chosen, every option in its words, its answer. */
+export interface Menu {
+  readonly name: string;
+  readonly chosen: string;
+  readonly options: readonly { readonly value: string; readonly label: string }[];
+  readonly disabled: boolean;
+  readonly choose: (option: string) => void;
+}
+
 /**
- * How a select's row ends (#96): its value in the link-button shape, which opens Fluvy's dropdown — laid out as
- * nothing after the button and fetched with the pages' controls the first time one opens, so a dashboard that never
- * opens one never pays for it. The value is held to its cap as a date's is (the row stacks where it would not hold),
- * and under the name its chevron gives way before its words would be cut. Out of reach, the value is "—" and the
- * button does nothing.
+ * Opens (or closes) the dropdown laid out right after the button tapped (`menuOf`), its module fetched with the pages'
+ * controls the first time one opens, so a dashboard that never opens one never pays for it.
+ */
+export function openMenu(event: Event): void {
+  const button = event.currentTarget as HTMLElement;
+  void import('@fluvy/ui/select').then(() => {
+    const menu = button.nextElementSibling as FluvySelect | null;
+    if (menu) menu.open = !menu.open;
+  });
+}
+
+/** Fluvy's dropdown, anchored on the button before it (which `openMenu` opens it from), laid out as nothing. */
+export const menuOf = (o: Menu): TemplateResult =>
+  html`<fluvy-select
+    anchored
+    .label=${o.name}
+    .value=${o.chosen}
+    .options=${o.options}
+    ?disabled=${o.disabled}
+    @fluvy-change=${(event: CustomEvent<SelectChangeDetail>) => o.choose(event.detail.value)}
+  ></fluvy-select>`;
+
+/**
+ * What ends a row that chooses (a select's, a sheet's): its value in the link-button shape, a name's (its words may end
+ * in an ellipsis), which opens the dropdown on the choice's list.
+ */
+export const menuValue = (value: string, o: Menu, chevron: boolean): TemplateResult =>
+  html`${rowButton('link', value, `${o.name} · ${value}`, openMenu, o.disabled, true, true, chevron)}${menuOf(o)}`;
+
+/**
+ * How a select's row ends (#96): its value, which opens Fluvy's dropdown (`menuValue`). The value is held to its cap as
+ * a date's is (the row stacks where it would not hold), and under the name its chevron gives way before its words
+ * would be cut. Out of reach, the value is "—" and the button does nothing.
  */
 export function dropdown(o: DropdownRow): TemplateResult {
   const { view, name, value } = o;
-  const disabled = !isUsable(view);
-  const chevron = !o.stack || buttonWidth(o.ruler, value, true) <= o.width;
-  const open = (event: Event): void => {
-    const button = event.currentTarget as HTMLElement;
-    void import('@fluvy/ui/select').then(() => {
-      const menu = button.nextElementSibling as FluvySelect | null;
-      if (menu) menu.open = !menu.open;
-    });
-  };
-  return html`${rowButton('link', value, `${name} · ${value}`, open, disabled, true, true, chevron)}<fluvy-select
-      anchored
-      .label=${name}
-      .value=${o.host.state(view)}
-      .options=${optionsOf(view, o.row).map((option) => ({
+  return menuValue(
+    value,
+    {
+      name,
+      chosen: o.host.state(view),
+      options: optionsOf(view, o.row).map((option) => ({
         value: option,
         label: optionLabel(o.hass, view, o.row, option),
-      }))}
-      ?disabled=${disabled}
-      @fluvy-change=${(event: CustomEvent<SelectChangeDetail>) =>
-        chooseOption(o.host, view, event.detail.value)}
-    ></fluvy-select>`;
+      })),
+      disabled: !isUsable(view),
+      choose: (option) => chooseOption(o.host, view, option),
+    },
+    !o.stack || buttonWidth(o.ruler, value, true) <= o.width,
+  );
 }

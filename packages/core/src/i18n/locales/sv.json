@@ -55,7 +55,8 @@
     "temperature": "Färgtemperatur",
     "temperature_short": "Temperatur",
     "warm": "Varm",
-    "cool": "Kall"
+    "cool": "Kall",
+    "effect": "Effekt"
   },
   "lights": {
     "title": "Lampor",
@@ -2225,7 +2226,10 @@
     "order_alpha_asc": "A till Ö",
     "order_alpha_desc": "Ö till A",
     "order_due_asc": "Tidigast förfallodatum först",
-    "order_due_desc": "Senast förfallodatum först"
+    "order_due_desc": "Senast förfallodatum först",
+    "show_effects": "Visa effekterna",
+    "effects": "Effekter",
+    "effects_style": "Effekter som"
   },
   "energy-period-card": {
     "name": "Energiperiod",
@@ -3472,7 +3476,6 @@
   "sheets": {
     "more": "Mer i Home Assistant",
     "power": "Ström",
-    "effect": "Effekt",
     "swing": "Svängning",
     "swing_horizontal": "Horisontell svängning",
     "sound_mode": "Ljudläge",

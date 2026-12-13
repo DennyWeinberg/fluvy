@@ -3351,6 +3351,25 @@ automatic dashboards, no thermostat leaves the Thermostats card and no switch na
   only switches and cannot be read keeps its on/off anatomy (the attributes Home Assistant keeps), its switch
   disabled.
 
+## Light effects (1.29, Discussion #312)
+
+- **Asked for** (`show_effects`, or `effects` named among the card's parts, #284), under the quick colours or where
+  the parts put it: the label (Effect) and, 8 under it, the light's effects as **chips** that fill their row (`full`)
+  or content-sized ones (`chips`), the house's chip rows; or as **the one running** in the link-button shape across
+  the column (44, its 16 chevron 4 after its words; its words a name's, the ellipsis their last resort), which opens
+  Fluvy's dropdown on the list, anchored, as a select's row does (#96). Left to the card (`auto`): chips for a list of
+  six or fewer the config names on a whole card, the dropdown for every effect the light lists (a Hue lamp's ten, a
+  strip's hundred) and in half a section, which keeps to one row as its quick colours do.
+- **The list** is the light's `effect_list` (a light that takes no effects, or lists none, draws none), or the
+  config's own in its order (`effects: [candle, { effect: fire, name: Fireplace }]`), each by its own name, else Home
+  Assistant's word for the effect, else the effect tidied. The one running is the active chip (Home Assistant's
+  `off`, an older integration's `None`, marks nothing); one the list leaves out stands first, marked and still
+  (#202). A choice sends `light.turn_on` with `effect`, waking a lamp that is off, held as chosen until the light
+  says it.
+- **Out of reach** the part keeps its place, still: the chips in an unavailable chip's dashed ring, the dropdown "—"
+  in the same ring. Its height is the config's (the label's 20, 8, rows of 44, content-sized chips 8 apart; the
+  dropdown one such row); its code is a chunk of its own, the card's first frame waiting for it.
+
 ## Automations (1.8)
 
 **The card lists, Home Assistant automates.** `fluvy-automations-card` is every automation of the house as a row: a

@@ -868,7 +868,8 @@
     "temperature": "Teplota barvy",
     "temperature_short": "Teplota",
     "warm": "Teplá",
-    "cool": "Studená"
+    "cool": "Studená",
+    "effect": "Efekt"
   },
   "lights": {
     "title": "Světla",
@@ -1520,7 +1521,10 @@
     "order_alpha_asc": "Od A do Z",
     "order_alpha_desc": "Od Z do A",
     "order_due_asc": "Nejbližší termín první",
-    "order_due_desc": "Nejvzdálenější termín první"
+    "order_due_desc": "Nejvzdálenější termín první",
+    "show_effects": "Zobrazit efekty",
+    "effects": "Efekty",
+    "effects_style": "Efekty jako"
   },
   "page": {
     "menu": "Otevřít nabídku",
@@ -3837,7 +3841,6 @@
   "sheets": {
     "more": "Více v Home Assistantovi",
     "power": "Napájení",
-    "effect": "Efekt",
     "swing": "Natáčení",
     "swing_horizontal": "Vodorovné natáčení",
     "sound_mode": "Zvukový režim",

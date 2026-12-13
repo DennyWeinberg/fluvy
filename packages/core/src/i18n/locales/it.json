@@ -55,7 +55,8 @@
     "temperature": "Temperatura colore",
     "temperature_short": "Temperatura",
     "warm": "Calda",
-    "cool": "Fredda"
+    "cool": "Fredda",
+    "effect": "Effetto"
   },
   "lights": {
     "title": "Luci",
@@ -743,7 +744,10 @@
     "order_alpha_asc": "Dalla A alla Z",
     "order_alpha_desc": "Dalla Z alla A",
     "order_due_asc": "Prima le scadenze più vicine",
-    "order_due_desc": "Prima le scadenze più lontane"
+    "order_due_desc": "Prima le scadenze più lontane",
+    "show_effects": "Mostra gli effetti",
+    "effects": "Effetti",
+    "effects_style": "Effetti come"
   },
   "strategy": {
     "home": "Casa",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Altro in Home Assistant",
     "power": "Accensione",
-    "effect": "Effetto",
     "swing": "Oscillazione",
     "swing_horizontal": "Oscillazione orizzontale",
     "sound_mode": "Modalità audio",

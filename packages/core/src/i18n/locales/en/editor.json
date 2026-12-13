@@ -332,6 +332,9 @@
     "order_alpha_asc": "A to Z",
     "order_alpha_desc": "Z to A",
     "order_due_asc": "Soonest due first",
-    "order_due_desc": "Latest due first"
+    "order_due_desc": "Latest due first",
+    "show_effects": "Show the effects",
+    "effects": "Effects",
+    "effects_style": "Effects as"
   }
 }

@@ -55,7 +55,8 @@
     "temperature": "Цветова температура",
     "temperature_short": "Температура",
     "warm": "Топла",
-    "cool": "Студена"
+    "cool": "Студена",
+    "effect": "Ефект"
   },
   "lights": {
     "title": "Светлини",
@@ -2225,7 +2226,10 @@
     "order_alpha_asc": "От А до Я",
     "order_alpha_desc": "От Я до А",
     "order_due_asc": "Първо най-близкият срок",
-    "order_due_desc": "Първо най-далечният срок"
+    "order_due_desc": "Първо най-далечният срок",
+    "show_effects": "Показване на ефектите",
+    "effects": "Ефекти",
+    "effects_style": "Ефекти като"
   },
   "energy-period-card": {
     "name": "Енергиен период",
@@ -3499,7 +3503,6 @@
   "sheets": {
     "more": "Още в Home Assistant",
     "power": "Захранване",
-    "effect": "Ефект",
     "swing": "Люлеене",
     "swing_horizontal": "Хоризонтално люлеене",
     "sound_mode": "Режим на звука",

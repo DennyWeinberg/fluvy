@@ -580,6 +580,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.',
   'items.sort': 'Sorts the items by one of their fields.',
   'items.subtitle': 'The line under the title.',
+  'light.effects_style':
+    'How the effects are drawn: chips that fill their row, content-sized chips, or the one running, whose list opens from it. Left out, chips for six or fewer listed on a whole card, the dropdown for the rest.',
+  'light.show_effects':
+    'Shows the light’s effects under its colours, the one running marked; a choice turns the light on in it.',
   'lights.control':
     'What ends the head over chips, tiles and rows: the room’s switch, a badge that says how many are on, or nothing. Left out, the switch, and the badge over rows.',
   'lights.name_lines':
@@ -924,6 +928,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'history-bars.head[]': 'The figures in the head, in this order.',
   'items.item_values[]':
     'The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read.',
+  'light.effects[]':
+    'The effects offered, in this order, by the light’s own name for each or with a name of yours; left out, every one the light lists.',
   'lights.lights[]': 'The lights, in the order they are drawn; left out, the area’s.',
   'lock.rows[]':
     'Rows of other entities under the lock, such as the door’s sensor or an auto-lock switch.',
@@ -1199,6 +1205,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'light.colors[].kelvin':
     'A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.',
   'light.colors[].name': 'What the round says.',
+  'light.effects[].effect': 'The effect, by the light’s own name for it (`candle`, `fire`).',
+  'light.effects[].name': 'What its chip, or its line in the list, says.',
   'lights.colors[].color': 'The quick colour: a named one, or any colour of your own.',
   'lights.colors[].kelvin':
     'A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.',

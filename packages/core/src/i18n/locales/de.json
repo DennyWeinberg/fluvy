@@ -55,7 +55,8 @@
     "temperature": "Farbtemperatur",
     "temperature_short": "Temperatur",
     "warm": "Warm",
-    "cool": "Kalt"
+    "cool": "Kalt",
+    "effect": "Effekt"
   },
   "lights": {
     "title": "Lichter",
@@ -743,7 +744,10 @@
     "order_alpha_asc": "A bis Z",
     "order_alpha_desc": "Z bis A",
     "order_due_asc": "Früheste Fälligkeit zuerst",
-    "order_due_desc": "Späteste Fälligkeit zuerst"
+    "order_due_desc": "Späteste Fälligkeit zuerst",
+    "show_effects": "Effekte anzeigen",
+    "effects": "Effekte",
+    "effects_style": "Effekte als"
   },
   "strategy": {
     "home": "Zuhause",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "Mehr in Home Assistant",
     "power": "Ein/Aus",
-    "effect": "Effekt",
     "swing": "Schwenken",
     "swing_horizontal": "Horizontal schwenken",
     "sound_mode": "Klangmodus",

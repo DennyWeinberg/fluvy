@@ -59,6 +59,7 @@ colors:
   - blue
   - purple
   - pink
+show_effects: false
 show_rows: true
 # max_rows:
 rows:
@@ -102,16 +103,19 @@ slider_style: house
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `auto` | The card’s layout. `auto` · `full` · `compact`. |
 | [`colors`](#colors) |  | Quick colours offered as rounds, in this order. A list: [its items](#colors). |
+| [`effects`](#effects) |  | The effects offered, in this order, by the light’s own name for each or with a name of yours; left out, every one the light lists. A list: [its items](#effects). |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
 | [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
 | [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 | **What it shows** |  |  |
-| `sections` | `head`, `brightness`, `color`, `colors` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `brightness` · `color` (Colour) · `colors` (Quick colours) · `buttons` · `rows` · `quick_actions`. |
+| `sections` | `head`, `brightness`, `color`, `colors` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `brightness` · `color` (Colour) · `colors` (Quick colours) · `effects` · `buttons` · `rows` · `quick_actions`. |
 | `show_brightness` | `true` | Shows the brightness ruler. `true` (Always) · `when_on` · `false` (Never). |
 | `show_stepper` | `true` | Shows the − and + buttons. |
 | `live_update` | `false` | Sends the value while the slider is dragged, not only when it is let go. |
 | `show_temperature` | `true` | Shows the colour temperature ruler. |
 | `show_color` | `true` | Shows the colour controls. |
+| `show_effects` | `false` | Shows the light’s effects under its colours, the one running marked; a choice turns the light on in it. |
+| `effects_style` | `auto` | How the effects are drawn: chips that fill their row, content-sized chips, or the one running, whose list opens from it. Left out, chips for six or fewer listed on a whole card, the dropdown for the rest. `auto` · `full` · `chips` · `dropdown`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
@@ -168,6 +172,15 @@ An item is a map with `color` and any of these fields.
 | `name` | What the round says. |
 | `rgb` | Any colour, picked in the colour well. |
 | `kelvin` | A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks. |
+
+### `effects`
+
+An item is a map with `effect` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `effect` | The effect, by the light’s own name for it (`candle`, `fire`). |
+| `name` | What its chip, or its line in the list, says. |
 
 ### `rows`
 

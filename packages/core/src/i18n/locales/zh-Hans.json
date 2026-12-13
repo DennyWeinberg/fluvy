@@ -847,7 +847,8 @@
     "temperature": "色温",
     "temperature_short": "色温",
     "warm": "暖",
-    "cool": "冷"
+    "cool": "冷",
+    "effect": "灯效"
   },
   "lights": {
     "title": "灯光",
@@ -2120,7 +2121,10 @@
     "order_alpha_asc": "按名称升序",
     "order_alpha_desc": "按名称降序",
     "order_due_asc": "到期日最近的在前",
-    "order_due_desc": "到期日最远的在前"
+    "order_due_desc": "到期日最远的在前",
+    "show_effects": "显示灯效",
+    "effects": "灯效",
+    "effects_style": "灯效显示为"
   },
   "energy-period-card": {
     "name": "能源周期",
@@ -3773,7 +3777,6 @@
   "sheets": {
     "more": "在 Home Assistant 中查看更多",
     "power": "电源",
-    "effect": "灯效",
     "swing": "摆风",
     "swing_horizontal": "水平摆风",
     "sound_mode": "声音模式",

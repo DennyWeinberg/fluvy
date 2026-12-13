@@ -55,7 +55,8 @@
     "temperature": "Colour temperature",
     "temperature_short": "Temperature",
     "warm": "Warm",
-    "cool": "Cool"
+    "cool": "Cool",
+    "effect": "Effect"
   },
   "lights": {
     "title": "Lights",
