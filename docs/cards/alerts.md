@@ -194,6 +194,7 @@ An item is a map with `preset` and any of these fields.
 | `label` | Counts only the entities with this label. |
 | `device` | Counts only the entities of these devices. |
 | `exclude` | Never counts these entities. A list of entities. |
+| `exclude_device` | Never counts the entities of these devices, by id or by name, those they gain later too. |
 | `for` | Counts an entity only once it has matched for this long. |
 | `unchanged_for` | Counts an entity whose state has not changed for this long. |
 | `since` | Where the time the alert began is read from. |
@@ -254,6 +255,9 @@ alerts:
 - **Your own matcher** (`preset: custom`, or no `preset`): ids, `entity_id` patterns, `domain`, `device_class`,
   `integration`, `area`, `floor`, `label`, `device`, `state`, `above`, `below`, `attribute`, `for` …; `conditions` take
   Home Assistant's visibility shapes.
+- **Leaving things out**: `exclude` never counts these entities (ids, patterns or clauses); `exclude_device` never
+  counts any entity of these devices, by id or by name, those a device gains later too. Both win over what the alert
+  counts, in its count, its list and its buttons.
 - **A slip**: an alert written wrong shows as a "Configuration error" saying why; the other alerts keep working.
 
 ![An alert written wrong, in light and dark: in light the Alerts card keeps its Hazards, Left open and Low batteries tiles and shows the slip in its own place as a Configuration error tile; in dark that tile's sheet says the whole of it, the unknown preset "doors" and the presets the card knows](../images/1.28/alerts-slip.webp)

@@ -1497,7 +1497,8 @@
     "notifications": "{n}件の通知",
     "dismiss": "消去",
     "dismiss_all": "すべて消去",
-    "editor.notification_id": "通知ID（例：backup_*）"
+    "editor.notification_id": "通知ID（例：backup_*）",
+    "editor.exclude_device": "除外するデバイス"
   },
   "appliance": {
     "kind_washer": "洗濯機",

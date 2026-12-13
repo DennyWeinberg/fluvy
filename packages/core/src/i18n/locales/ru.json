@@ -1156,7 +1156,8 @@
     "notifications": "{n} уведомлений",
     "dismiss": "Отклонить",
     "dismiss_all": "Отклонить все",
-    "editor.notification_id": "ID уведомлений (backup_*)"
+    "editor.notification_id": "ID уведомлений (backup_*)",
+    "editor.exclude_device": "Кроме этих устройств"
   },
   "appliance": {
     "kind_washer": "Стиральная машина",

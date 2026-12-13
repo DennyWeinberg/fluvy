@@ -210,7 +210,8 @@
     "notifications": "{n} oznámení",
     "dismiss": "Zrušiť",
     "dismiss_all": "Zrušiť všetko",
-    "editor.notification_id": "ID oznámení (backup_*)"
+    "editor.notification_id": "ID oznámení (backup_*)",
+    "editor.exclude_device": "Vždy vylúčiť zariadenia"
   },
   "appliance": {
     "kind_washer": "Práčka",

@@ -8,6 +8,7 @@ import {
 } from '@fluvy/core';
 import { onOff } from '../shared/config.js';
 import {
+  exclusionsOf,
   many,
   namedIds,
   type AlertDefinition,
@@ -319,7 +320,7 @@ function partTests(part: MatchConfig): { tests: Test[]; domains: ReadonlySet<str
       );
     });
   }
-  const exclusions = many(part.exclude);
+  const exclusions = exclusionsOf(part);
   if (exclusions.length) {
     const excluded = exclusionOf(exclusions);
     tests.push((id, state, hass) => !excluded(id, state, hass));

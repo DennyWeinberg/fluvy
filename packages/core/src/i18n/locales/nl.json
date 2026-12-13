@@ -3230,7 +3230,8 @@
     "notifications": "{n} notificaties",
     "dismiss": "Verwijderen",
     "dismiss_all": "Alles verwijderen",
-    "editor.notification_id": "Notificatie-ID’s (backup_*)"
+    "editor.notification_id": "Notificatie-ID’s (backup_*)",
+    "editor.exclude_device": "Nooit deze apparaten"
   },
   "job": {
     "progress": "Voortgang",

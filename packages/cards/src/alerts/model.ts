@@ -56,6 +56,8 @@ export interface MatchConfig {
   readonly device?: OneOrMany<string>;
   /** Never these: ids, patterns, or clauses. */
   readonly exclude?: OneOrMany<string | MatchConfig>;
+  /** Never the entities of these devices, by id or by name (with `*` and `?`): every one, those added later too. */
+  readonly exclude_device?: OneOrMany<string>;
   /**
    * Hidden entities too (skipped otherwise). A config entity is always skipped; one named by its id never is. An
    * update, which Home Assistant files as config or diagnostic, is kept by a clause that asks for the update domain.
@@ -320,6 +322,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const many = <T>(value: OneOrMany<T> | undefined): readonly T[] =>
   value === undefined ? [] : Array.isArray(value) ? (value as readonly T[]) : [value as T];
 
+/**
+ * What a clause or an alert never counts (#359): its `exclude`, and every entity of the devices its `exclude_device`
+ * names, by id or by name, those a device gains later too; it wins over whatever includes them.
+ */
+export const exclusionsOf = (part: MatchConfig): readonly (string | MatchConfig)[] => {
+  const devices = many(part.exclude_device);
+  return [...many(part.exclude), ...(devices.length ? [{ device: devices }] : [])];
+};
+
 /** JSON with every object's keys in order: two configs compare by what they say, not how they were typed. */
 const canonical = (value: unknown): string =>
   JSON.stringify(value, (_key, item: unknown) =>
@@ -355,6 +366,7 @@ export function alertKey(config: AlertConfig): string {
     ...MODIFIER_KEYS,
     'match',
     'exclude',
+    'exclude_device',
     ...(preset ? (PRESETS[preset].params ?? []) : []),
   ]);
   const matcher = Object.fromEntries(
@@ -453,6 +465,8 @@ function checkClause(clause: MatchConfig, problem: (text: string) => AlertProble
     if (isRecord(excluded)) checkClause(excluded as MatchConfig, problem);
     else if (typeof excluded !== 'string')
       throw problem('"exclude" takes ids, patterns or clauses');
+  if (many(clause.exclude_device).some((device) => typeof device !== 'string'))
+    throw problem('"exclude_device" takes devices by id or by name');
 }
 
 const oneOf = <T extends string>(
@@ -519,7 +533,12 @@ const ALERT_KEYS: Readonly<Record<Exclude<keyof AlertConfig, keyof MatchConfig>,
   acknowledged: 1,
   notification_id: 1,
 };
-const CLAUSE_KEYS: ReadonlySet<string> = new Set([...MATCH_KEYS, ...MODIFIER_KEYS, 'exclude']);
+const CLAUSE_KEYS: ReadonlySet<string> = new Set([
+  ...MATCH_KEYS,
+  ...MODIFIER_KEYS,
+  'exclude',
+  'exclude_device',
+]);
 
 /** What the console was told already: each once, however often its config is read (an editor reads it at every keystroke). */
 const told = new Set<string>();
@@ -634,7 +653,7 @@ export function definitionOf(raw: unknown, index: number, card: string): AlertDe
     tone: config.tone,
     color: config.color,
     clauses: preset?.source ? [] : clauses,
-    exclude: [...many(config.exclude), ...(preset?.exclude?.(config) ?? [])],
+    exclude: [...exclusionsOf(config), ...(preset?.exclude?.(config) ?? [])],
     check: preset?.check,
     countBy: oneOf(config.count_by, COUNT_BY, 'count_by', problem) ?? defaults.count_by ?? 'entity',
     minCount,

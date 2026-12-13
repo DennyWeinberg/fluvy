@@ -21350,6 +21350,12 @@
               "type": "entities"
             },
             {
+              "key": "exclude_device",
+              "label": "Never these devices",
+              "does": "Never counts the entities of these devices, by id or by name, those they gain later too.",
+              "type": "device"
+            },
+            {
               "key": "for",
               "label": "For at least",
               "does": "Counts an entity only once it has matched for this long.",

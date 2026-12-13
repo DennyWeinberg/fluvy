@@ -259,7 +259,8 @@
     "notifications": "{n} powiadomień",
     "dismiss": "Odrzuć",
     "dismiss_all": "Odrzuć wszystkie",
-    "editor.notification_id": "Identyfikatory powiadomień (np. backup_*)"
+    "editor.notification_id": "Identyfikatory powiadomień (np. backup_*)",
+    "editor.exclude_device": "Nigdy te urządzenia"
   },
   "appliance": {
     "kind_washer": "Pralka",

@@ -1064,7 +1064,8 @@
     "notifications": "{n} notifikationer",
     "dismiss": "Afvis",
     "dismiss_all": "Afvis alle",
-    "editor.notification_id": "Notifikations-id'er (backup_*)"
+    "editor.notification_id": "Notifikations-id'er (backup_*)",
+    "editor.exclude_device": "Aldrig disse enheder"
   },
   "appliance": {
     "kind_washer": "Vaskemaskine",

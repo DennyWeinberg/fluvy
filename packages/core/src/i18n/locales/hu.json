@@ -1497,7 +1497,8 @@
     "notifications": "{n} értesítés",
     "dismiss": "Elvetés",
     "dismiss_all": "Összes elvetése",
-    "editor.notification_id": "Értesítésazonosítók (backup_*)"
+    "editor.notification_id": "Értesítésazonosítók (backup_*)",
+    "editor.exclude_device": "Ezek az eszközök soha"
   },
   "appliance": {
     "kind_washer": "Mosógép",

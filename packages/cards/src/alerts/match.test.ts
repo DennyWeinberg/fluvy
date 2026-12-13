@@ -253,6 +253,29 @@ describe('the matcher', () => {
     ]);
   });
 
+  it('excludes every entity of a device, by id or by name, over what the alert counts (#359)', () => {
+    const batteries: AlertConfig = { device_class: 'battery' };
+    // the thermostat's battery and its temperature, the device named by its id; the hall's by its name
+    expect(matched({ ...batteries, exclude_device: 'thermo' }, HOUSE)).toEqual([
+      'sensor.hall_battery',
+      'sensor.phone_battery',
+      'sensor.porch_battery',
+    ]);
+    expect(matched({ ...batteries, exclude_device: ['thermo', 'hall *'] }, HOUSE)).toEqual([
+      'sensor.phone_battery',
+      'sensor.porch_battery',
+    ]);
+    // it wins over the device the alert asks for, and joins `exclude`
+    expect(matched({ device: 'thermo', exclude_device: 'thermo' }, HOUSE)).toEqual([]);
+    expect(
+      matched({ ...batteries, exclude: 'sensor.porch_battery', exclude_device: 'thermo' }, HOUSE),
+    ).toEqual(['sensor.hall_battery', 'sensor.phone_battery']);
+    // a clause's own, inside `match`
+    expect(
+      matched({ match: [{ device_class: 'battery', exclude_device: 'hall *' }] }, HOUSE),
+    ).toEqual(['sensor.kitchen_battery', 'sensor.phone_battery', 'sensor.porch_battery']);
+  });
+
   it('skips hidden entities unless asked, config entities unless named, diagnostic ones when asked', () => {
     expect(matched({ domain: 'light', state: 'on' }, HOUSE)).toEqual(['light.kitchen']);
     expect(matched({ domain: 'light', state: 'on', hidden: true }, HOUSE)).toEqual([

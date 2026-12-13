@@ -1156,7 +1156,8 @@
     "notifications_many": "{n} повідомлень",
     "dismiss": "Відхилити",
     "dismiss_all": "Відхилити всі",
-    "editor.notification_id": "ID повідомлень (backup_*)"
+    "editor.notification_id": "ID повідомлень (backup_*)",
+    "editor.exclude_device": "Крім цих пристроїв"
   },
   "appliance": {
     "kind_washer": "Пральна машина",

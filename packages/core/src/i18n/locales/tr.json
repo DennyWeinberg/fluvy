@@ -3230,7 +3230,8 @@
     "notifications": "{n} bildirim",
     "dismiss": "Yoksay",
     "dismiss_all": "Tümünü yoksay",
-    "editor.notification_id": "Bildirim kimlikleri (backup_*)"
+    "editor.notification_id": "Bildirim kimlikleri (backup_*)",
+    "editor.exclude_device": "Bu cihazlar asla"
   },
   "job": {
     "progress": "İlerleme",

@@ -1064,7 +1064,8 @@
     "notifications": "{n} aviseringar",
     "dismiss": "Avfärda",
     "dismiss_all": "Avfärda alla",
-    "editor.notification_id": "Aviserings-id:n (backup_*)"
+    "editor.notification_id": "Aviserings-id:n (backup_*)",
+    "editor.exclude_device": "Aldrig dessa enheter"
   },
   "appliance": {
     "kind_washer": "Tvättmaskin",

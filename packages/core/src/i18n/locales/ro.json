@@ -1104,7 +1104,8 @@
     "repairs_few": "{n} reparații",
     "need_few": "{n} necesită atenție",
     "snoozed_few": "{n} amânate",
-    "notifications_few": "{n} notificări"
+    "notifications_few": "{n} notificări",
+    "editor.exclude_device": "Niciodată aceste dispozitive"
   },
   "appliance": {
     "kind_washer": "Mașină de spălat",

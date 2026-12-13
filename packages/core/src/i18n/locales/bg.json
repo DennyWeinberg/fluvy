@@ -1146,7 +1146,8 @@
     "notifications": "{n} известия",
     "dismiss": "Отхвърли",
     "dismiss_all": "Отхвърли всички",
-    "editor.notification_id": "ID на известия (backup_*)"
+    "editor.notification_id": "ID на известия (backup_*)",
+    "editor.exclude_device": "Без тези устройства"
   },
   "appliance": {
     "kind_washer": "Пералня",

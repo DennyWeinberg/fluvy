@@ -1041,6 +1041,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].escalate':
     'Raises the alert to a graver severity once it has held for a while, or matched enough.',
   '[].exclude': 'Never counts these entities.',
+  '[].exclude_device':
+    'Never counts the entities of these devices, by id or by name, those they gain later too.',
   '[].export': 'A sensor of the power going out of it, positive.',
   '[].factor': 'The factor the figure is worked out with.',
   '[].fill': 'What lies under this series’ line.',

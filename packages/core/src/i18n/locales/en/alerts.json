@@ -120,6 +120,7 @@
     "notifications": "{n} notifications",
     "dismiss": "Dismiss",
     "dismiss_all": "Dismiss all",
-    "editor.notification_id": "Notification ids (backup_*)"
+    "editor.notification_id": "Notification ids (backup_*)",
+    "editor.exclude_device": "Never these devices"
   }
 }

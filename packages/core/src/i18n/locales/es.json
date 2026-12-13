@@ -3230,7 +3230,8 @@
     "notifications": "{n} notificaciones",
     "dismiss": "Descartar",
     "dismiss_all": "Descartar todo",
-    "editor.notification_id": "ID de notificaciones (backup_*)"
+    "editor.notification_id": "ID de notificaciones (backup_*)",
+    "editor.exclude_device": "Nunca estos dispositivos"
   },
   "job": {
     "progress": "Progreso",

@@ -106,6 +106,9 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - The Light card shows its light's effects where asked (`show_effects`), as chips for a short list of your own or as the
   effect running whose list of every effect opens from it (`effects`, `effects_style`), the one running marked and a
   choice turning the lamp on in it (Discussion #312, thanks @txomindeep).
+- The Alerts card leaves whole devices out of an alert (`exclude_device`), by id or by name, every entity they have and
+  those they gain later, out of its count, its list and its buttons, over whatever the alert counts; the editor picks
+  them beside Never these (#359, thanks @Gnomi2).
 
 ### Development
 

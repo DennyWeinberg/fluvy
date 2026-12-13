@@ -197,7 +197,8 @@
     "notifications": "{n} 条通知",
     "dismiss": "忽略",
     "dismiss_all": "全部忽略",
-    "editor.notification_id": "通知 ID（形如 backup_*）"
+    "editor.notification_id": "通知 ID（形如 backup_*）",
+    "editor.exclude_device": "排除这些设备"
   },
   "appliance": {
     "kind_washer": "洗衣机",

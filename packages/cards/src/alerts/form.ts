@@ -96,7 +96,7 @@ const FIELDS: readonly HaFormSchemaItem[] = [
   // the scope that narrows it
   fieldRow(pickerField('area', 'area'), pickerField('floor', 'floor')),
   fieldRow(pickerField('label', 'label'), pickerField('device', 'device')),
-  pickerField('exclude', 'entity'),
+  fieldRow(pickerField('exclude', 'entity'), pickerField('exclude_device', 'device')),
   // time
   fieldRow(durationField('for'), durationField('unchanged_for')),
   { ...textField('since'), helper: 'alerts.editor.since_help' },
@@ -175,6 +175,7 @@ const STATES = [
   'label',
   'device',
   'exclude',
+  'exclude_device',
   'for',
   'since',
   'hidden',
@@ -265,6 +266,7 @@ const ITEM_WORDS: Readonly<Record<string, MessageKey>> = {
   floor: 'alerts.editor.floor',
   device: 'alerts.editor.device',
   exclude: 'alerts.editor.exclude',
+  exclude_device: 'alerts.editor.exclude_device',
   for: 'alerts.editor.for',
   unchanged_for: 'alerts.editor.unchanged_for',
   since: 'alerts.editor.since',

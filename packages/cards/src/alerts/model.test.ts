@@ -215,6 +215,7 @@ describe('an alert definition', () => {
       label: 'doors',
       device: 'Patio door',
       exclude: ['binary_sensor.garage_door', { area: 'garage' }],
+      exclude_device: ['Garage door opener'],
       hidden: true,
       diagnostic: false,
       state: 'on',
