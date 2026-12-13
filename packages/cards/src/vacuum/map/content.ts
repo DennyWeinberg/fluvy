@@ -17,6 +17,8 @@ const CLEAR = 16;
 const NEAR = 24;
 /** A line of the picture with fewer pixels than this standing out holds a speck, not the map. */
 const LEAST = 2;
+/** A picture under this many pixels across or down draws its map in blocks of a pixel each: no pixel is a speck. */
+const SMALL = 64;
 
 /** One canvas for every map on the page: its pixels are read, never shown. */
 let canvas: HTMLCanvasElement | undefined;
@@ -53,8 +55,9 @@ export function filledOf(
         columns[x] = (columns[x] ?? 0) + 1;
       }
   // the first and the last line that hold more than a speck, each way
+  const least = Math.min(width, height) < SMALL ? 1 : LEAST;
   const ends = (counts: Uint32Array): readonly [number, number] => {
-    const held = [...counts.keys()].filter((line) => (counts[line] ?? 0) >= LEAST);
+    const held = [...counts.keys()].filter((line) => (counts[line] ?? 0) >= least);
     return [held[0] ?? -1, held[held.length - 1] ?? -1];
   };
   const [[top, bottom], [left, right]] = [ends(rows), ends(columns)];

@@ -57,6 +57,11 @@ describe('the part a map fills', () => {
     expect(filledOf(pixels, 64, 64)).toEqual({ x: 20, y: 20, w: 10, h: 10 });
   });
 
+  it('keeps a lone pixel of a small picture, a block of its map', () => {
+    const pixels = picture(8, 6, CLEAR, [2, 2, 4, 3, FLOOR], [3, 1, 1, 1, WALL]);
+    expect(filledOf(pixels, 8, 6)).toEqual({ x: 2, y: 1, w: 4, h: 4 });
+  });
+
   it('keeps an edge it reaches', () => {
     const pixels = picture(32, 32, CLEAR, [0, 4, 32, 10, FLOOR]);
     expect(filledOf(pixels, 32, 32)).toEqual({ x: 0, y: 4, w: 32, h: 10 });
