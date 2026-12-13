@@ -56,6 +56,7 @@ export const base: readonly BaseKey[] = [
 
 export const keys = configKeys<TemplateCardConfig>()([
   'secondary',
+  'secondary_lines',
   'since',
   'active',
   'tint',
@@ -79,6 +80,7 @@ export const defaults: EditorDefaults = (config) => ({
   slider: false,
   confirm: false,
   secondary: config['entity'] ? 'state' : 'none',
+  secondary_lines: '1',
   since: '',
   active: 'auto',
   tint: 'on',
@@ -87,6 +89,10 @@ export const defaults: EditorDefaults = (config) => ({
 
 /** `since` offers the house's timestamp sensors, as the tile's does. */
 export const choices: EditorChoices = sinceChoices;
+
+/** Whether it has a line under its name: one asked for, else its entity's state (a tile of nothing has none). */
+const saysLine = (data: Readonly<Record<string, unknown>>): boolean =>
+  (data['secondary'] ?? (data['entity'] ? 'state' : 'none')) !== 'none';
 
 /** Whether it draws the compact tile: its own variant, or the card look. */
 const compact = (data: Readonly<Record<string, unknown>>): boolean =>
@@ -116,7 +122,11 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
       ),
       showsSection(
-        selectField('secondary', KEYWORDS, { custom: true }),
+        // its line, and the lines it may take where it has one (#352)
+        fieldRow(
+          selectField('secondary', KEYWORDS, { custom: true }),
+          onlyWhen(saysLine, selectField('secondary_lines', ['1', '2', '3'])),
+        ),
         // where the last change is read from: an entity's
         onlyWhen((data) => Boolean(data['entity']), sinceField()),
         // a compact tile its own slider where its entity is set to a level and it has no rocker, and rounds at its
@@ -159,7 +169,7 @@ export function getConfigForm(): LovelaceConfigForm {
     ],
     ...editorLabels(
       s,
-      { active: 'editor.active' },
+      { active: 'editor.active', secondary_lines: 'editor.secondary_lines' },
       {
         readouts: 'editor.readouts',
         slider: 'cards.slider',

@@ -3813,7 +3813,8 @@
     "editor.active_helper": "Automat urmează entitatea. Un șablon e pornit dacă nu dă off, false, no sau 0",
     "editor.icon_helper": "O pictogramă precum mdi:lightbulb sau un șablon care dă una",
     "editor.color_helper": "În YAML, un șablon poate da o culoare sau o nuanță",
-    "editor.picture_helper": "O adresă sau o entitate cu imagine, sau un șablon care dă una: ia locul pictogramei"
+    "editor.picture_helper": "O adresă sau o entitate cu imagine, sau un șablon care dă una: ia locul pictogramei",
+    "editor.secondary_lines": "Rânduri pentru textul secundar"
   },
   "thermostat": {
     "room": "Cameră",

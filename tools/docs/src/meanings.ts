@@ -728,6 +728,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'What each page mark is: a bar, the page’s icon, or its icon with its name under it.',
   'swipe.remember': 'Where the page it was left on is kept: this tab while it is open, or nowhere.',
   'template.secondary': 'The line under the name: a keyword, your own words, or a template.',
+  'template.secondary_lines':
+    'Lets the line under the name take two or three lines, a break in its words a line of its own, the tile a line taller for each.',
   'thermostat.focus':
     'The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it.',
   'thermostat.image':

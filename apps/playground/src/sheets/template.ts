@@ -7,6 +7,16 @@ if (!customElements.get('fluvy-template-card'))
 
 const TEMPLATE = 'custom:fluvy-template-card';
 
+/** #352: a car's state, its range and where it is, on two lines. */
+const CAR =
+  "{{ states('sensor.tp_car_state') }} · {{ states('sensor.tp_car_range') }} km\n{{ states('sensor.tp_car_place') }}";
+/** #352: where Amelia is and since when, and its address, on three lines. */
+const AMELIA =
+  "{{ 'At the office' if is_state('person.tp_amelia', 'Office') else states('person.tp_amelia') }} · since 09:12\n14 Clerkenwell Green\nLondon EC1R 0DP";
+/** #352: what the washer draws, and when it ends. */
+const WASHER =
+  "{{ states('sensor.tp_power') | round }} W\nEnds {{ states('sensor.tp_washer_end') }}";
+
 /**
  * The template card (#59): a tile whose name, line, icon, colour and fill are templates, rendered by the playground's
  * corner of Jinja as Home Assistant renders them. `?template_delay=3000` holds every answer for three seconds: the
@@ -45,6 +55,21 @@ export const sheet: SheetSpec = {
     ['binary_sensor.tp_door', 'on', { friendly_name: 'Front door', device_class: 'door' }],
     ['switch.tp_pump', 'unavailable', { friendly_name: 'Garden pump' }],
     ['button.tp_dishwasher_start', 'unknown', { friendly_name: 'Dishwasher start' }],
+    // #352: what lines under a name read — a car's state and place, where Amelia is, when the wash ends
+    ['sensor.tp_car_state', 'Parked', { friendly_name: 'Car' }],
+    ['sensor.tp_car_place', 'Marylebone Road, London', { friendly_name: 'Car location' }],
+    [
+      'sensor.tp_car_range',
+      '212',
+      { friendly_name: 'Car range', unit_of_measurement: 'km', device_class: 'distance' },
+    ],
+    [
+      'sensor.tp_car_battery',
+      '68',
+      { friendly_name: 'Car battery', unit_of_measurement: '%', device_class: 'battery' },
+    ],
+    ['person.tp_amelia', 'Office', { friendly_name: 'Amelia' }],
+    ['sensor.tp_washer_end', '21:40', { friendly_name: 'Washer finishes' }],
   ],
   frames: [
     // its icon by the lamp's state, its line a reading; the washer's colour the warning's while it draws a lot
@@ -392,5 +417,154 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // #352: the line under the name in two or three lines — a line of its own where the words break, wrapping where one
+    // is long, the last allowed ending in an ellipsis; each tile a line taller for each past the first, whatever it says
+    {
+      title: 'Lines under the name (#352)',
+      heights: [152, 172, 211, 266],
+      cards: [
+        {
+          type: TEMPLATE,
+          entity: 'sensor.tp_car_range',
+          name: 'Car',
+          icon: 'fluvy:car',
+          secondary: CAR,
+          secondary_lines: 2,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'person.tp_amelia',
+          icon: 'fluvy:person',
+          secondary: AMELIA,
+          secondary_lines: 3,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'switch.tp_washer',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          secondary: WASHER,
+          secondary_lines: 2,
+          cols: 6,
+        },
+        {
+          type: TEMPLATE,
+          name: 'Post',
+          icon: 'fluvy:parcel',
+          secondary: 'A parcel\nsince 14:05',
+          secondary_lines: 2,
+          cols: 6,
+        },
+      ],
+    },
+    // the card look, a mini and a large tile, each a line taller for each line it asks
+    {
+      title: 'Lines under the name · every tile (#352)',
+      heights: [152, 172, 211, 266],
+      cards: [
+        {
+          type: TEMPLATE,
+          entity: 'sensor.tp_car_range',
+          name: 'Car',
+          icon: 'fluvy:car',
+          variant: 'card',
+          secondary: CAR,
+          secondary_lines: 2,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'switch.tp_washer',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          variant: 'mini',
+          secondary: WASHER,
+          secondary_lines: 2,
+          cols: 4,
+        },
+        {
+          type: TEMPLATE,
+          name: 'Bins',
+          icon: 'fluvy:recycle',
+          variant: 'mini',
+          secondary: 'Recycling\ntomorrow',
+          secondary_lines: 2,
+          cols: 4,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'light.tp_desk',
+          variant: 'mini',
+          secondary: 'Warm white\nOff at 23:00',
+          secondary_lines: 2,
+          cols: 4,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'sensor.tp_car_range',
+          name: 'Car',
+          icon: 'fluvy:car',
+          variant: 'large',
+          secondary: CAR,
+          secondary_lines: 3,
+          readouts: ['sensor.tp_car_range', 'sensor.tp_car_battery'],
+          cols: 6,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'light.tp_desk',
+          variant: 'large',
+          secondary:
+            "Reading · {{ (state_attr(entity, 'brightness') / 2.55) | round(0) }} %\nWarm white\nOff at 23:00",
+          secondary_lines: 3,
+          cols: 6,
+        },
+      ],
+    },
+    // Mushroom's template card as the issue pastes it (`multiline_secondary: true`): its three lines whole
+    {
+      title: 'Mushroom’s multiline_secondary (#352)',
+      cards: [
+        {
+          type: TEMPLATE,
+          primary: 'Mushroom',
+          secondary: 'String 1\nString 2\nString 3',
+          icon: 'mdi:mushroom',
+          features_position: 'bottom',
+          multiline_secondary: true,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'person.tp_amelia',
+          primary: 'Amelia',
+          secondary: AMELIA,
+          icon: 'fluvy:person',
+          multiline_secondary: true,
+          fill_container: true,
+        },
+      ],
+    },
+    // at a narrow column's card widths: the words wrap in less room, the tile keeps its height
+    ...([211, 266] as const).map((width) => ({
+      title: `Lines under the name · ${width} (#352)`,
+      width,
+      cards: [
+        {
+          type: TEMPLATE,
+          entity: 'sensor.tp_car_range',
+          name: 'Car',
+          icon: 'fluvy:car',
+          secondary: CAR,
+          secondary_lines: 2,
+        },
+        {
+          type: TEMPLATE,
+          entity: 'person.tp_amelia',
+          icon: 'fluvy:person',
+          variant: 'card',
+          secondary: AMELIA,
+          secondary_lines: 3,
+        },
+      ],
+    })),
   ],
 };

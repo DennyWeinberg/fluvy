@@ -17,6 +17,20 @@ active: "{{ states(entity) | float > 10 }}" # when the tile looks on
 - `variant: card`: the compact tile at a card's padding, as tall as a card's head (84), so it lines up with the cards
   beside it; in an [Expander](expander.md)'s column, or for its head, it stands in the column as the other cards do,
   where a compact tile keeps its own surface.
+- `secondary_lines` (1.29): `2` or `3` lets the line under the name take that many lines, wrapping where one is long
+  and ending the last in an ellipsis; a line break in its words starts a line of its own. The tile is a line taller for
+  each line past the first, whatever the line says (16 a small tile, 20 a large one).
+
+```yaml
+type: custom:fluvy-template-card
+entity: device_tracker.car
+name: Car
+icon: mdi:car
+secondary: |-
+  {{ states('sensor.car_state') }} · {{ states('sensor.car_range') }} km
+  {{ states('sensor.car_location') }}
+secondary_lines: 2
+```
 
 ### From Mushroom
 
@@ -33,4 +47,5 @@ tap_action: { action: none } # as Mushroom: no tap until you give one
 hold_action: { action: none }
 ```
 
-`fill_container`, `multiline_secondary`, `double_tap_action` and `entity_id` are dropped when the editor saves.
+`multiline_secondary: true` is read as `secondary_lines: 3`. `fill_container`, `multiline_secondary: false`,
+`double_tap_action` and `entity_id` are dropped when the editor saves.

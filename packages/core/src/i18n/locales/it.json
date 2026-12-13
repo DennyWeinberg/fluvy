@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Automatico segue l’entità. Un template è acceso a meno che non dia off, false, no o 0",
     "editor.icon_helper": "Un’icona come mdi:lightbulb, o un template che ne dia una",
     "editor.color_helper": "In YAML, un template può dare un colore o un tono",
-    "editor.picture_helper": "Un indirizzo o un’entità con un’immagine, o un template che ne dia uno: prende il posto dell’icona"
+    "editor.picture_helper": "Un indirizzo o un’entità con un’immagine, o un template che ne dia uno: prende il posto dell’icona",
+    "editor.secondary_lines": "Righe del testo secondario"
   },
   "expander": {
     "card": "Sezione espandibile",

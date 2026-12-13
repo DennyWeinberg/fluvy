@@ -3622,7 +3622,8 @@
     "editor.active_helper": "Automatisk følger entiteten. En skabelon er tændt, medmindre den giver off, false, no eller 0",
     "editor.icon_helper": "Et ikon som mdi:lightbulb eller en skabelon, der giver et",
     "editor.color_helper": "I YAML kan en skabelon give en farve eller en tone",
-    "editor.picture_helper": "En adresse eller en entitet med et billede, eller en skabelon, der giver en: den træder i ikonets sted"
+    "editor.picture_helper": "En adresse eller en entitet med et billede, eller en skabelon, der giver en: den træder i ikonets sted",
+    "editor.secondary_lines": "Linjer til sekundær tekst"
   },
   "drive": {
     "start": "Styr",

@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Automatique suit l’entité. Un modèle est allumé sauf s’il donne off, false, no ou 0",
     "editor.icon_helper": "Une icône comme mdi:lightbulb, ou un modèle qui en donne une",
     "editor.color_helper": "En YAML, un modèle peut donner une couleur ou une tonalité",
-    "editor.picture_helper": "Une adresse ou une entité avec une image, ou un modèle qui en donne une : elle remplace l’icône"
+    "editor.picture_helper": "Une adresse ou une entité avec une image, ou un modèle qui en donne une : elle remplace l’icône",
+    "editor.secondary_lines": "Lignes du texte secondaire"
   },
   "expander": {
     "card": "Section repliable",

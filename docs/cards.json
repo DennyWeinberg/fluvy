@@ -1555,6 +1555,18 @@
           }
         },
         {
+          "key": "secondary_lines",
+          "label": "Lines for the secondary text",
+          "does": "Lets the line under the name take two or three lines, a break in its words a line of its own, the tile a line taller for each.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2",
+            "3": "3"
+          }
+        },
+        {
           "key": "since",
           "label": "Last change from",
           "does": "Where the time of the last change is read from, in place of Home Assistant’s own.",
@@ -2002,6 +2014,11 @@
         {
           "from": "vertical",
           "to": "variant",
+          "some_values_only": true
+        },
+        {
+          "from": "multiline_secondary",
+          "to": "secondary_lines",
           "some_values_only": true
         },
         {

@@ -185,6 +185,8 @@ describe('a Mushroom template card pastes in', () => {
       icon: 'mdi:lamp',
       color: 'amber',
       variant: 'mini',
+      // its line as many lines as it writes, in the most it may take (#352)
+      secondary_lines: 3,
       // its double tap is the tile's own since 1.20 (#179)
       double_tap_action: { action: 'toggle' },
       // not drawn this cycle, and kept for when they are
@@ -212,6 +214,11 @@ describe('a Mushroom template card pastes in', () => {
     expect(read({ vertical: true, variant: 'large' })['variant']).toBe('large');
   });
 
+  it('`multiline_secondary: false` says its line is one, ours by default, and is let go; ours wins over it', () => {
+    expect(read({ multiline_secondary: false })).toEqual({ type: 'custom:fluvy-template-card' });
+    expect(read({ multiline_secondary: true, secondary_lines: 2 })['secondary_lines']).toBe(2);
+  });
+
   it('YAML’s `active: true` and `false` are always and never', () => {
     expect(read({ active: true })['active']).toBe('always');
     expect(read({ active: false })['active']).toBe('never');
@@ -236,6 +243,22 @@ describe('heights: a tile as the tile card draws it', () => {
     // the card look (#220): a card's 20 round the compact tile's 44
     [{ variant: 'card' }, 84],
     [{ variant: 'card', name_lines: 2 }, 96],
+    // its line under the name in two or three lines (#352): a line taller each, its own: 16 small, 20 large
+    [{ secondary_lines: 2 }, 92],
+    [{ secondary_lines: '3' }, 108],
+    [{ secondary_lines: 2, name_lines: 2 }, 104],
+    [{ variant: 'card', secondary_lines: 2 }, 100],
+    [{ variant: 'card', secondary_lines: 3, name_lines: 2 }, 128],
+    [{ variant: 'mini', secondary_lines: 2 }, 124],
+    [{ variant: 'mini', secondary_lines: 3, name_lines: 2 }, 156],
+    [{ variant: 'large', secondary_lines: 2 }, 188],
+    [{ variant: 'large', secondary_lines: 3 }, 208],
+    // Mushroom's, pasted as it is: the most; nonsense is one
+    [{ multiline_secondary: true }, 108],
+    [{ layout: 'vertical', multiline_secondary: true }, 140],
+    [{ multiline_secondary: false }, 76],
+    [{ secondary_lines: 4 }, 76],
+    [{ secondary_lines: 'two' }, 76],
   ])('%j: %i', (config, height) => {
     const full = { type: 'custom:fluvy-template-card', ...config };
     expect(templateHeight(full)).toBe(height);
@@ -532,6 +555,125 @@ describe('the line under the name', () => {
   ])('a button never pressed, %j, says %j', async (config, line) => {
     const { tile } = await drawn({ entity: 'button.dishwasher_start', ...config }, NEVER_PRESSED);
     expect(text(tile(), '.fv-tile__state') ?? '').toBe(line);
+  });
+});
+
+describe('its line under the name in more lines than one (#352)', () => {
+  const host = (card: CardElement) => [
+    card.getAttribute('secondary-lines'),
+    card.style.getPropertyValue('--fv-tile-height'),
+  ];
+
+  it('marks its host with the lines and the height its config declares, and nothing at one line', async () => {
+    const { card } = await drawn({ entity: 'switch.washer', secondary_lines: '2' });
+    expect(host(card)).toEqual(['2', '92px']);
+    card.setConfig({
+      type: 'custom:fluvy-template-card',
+      entity: 'switch.washer',
+      variant: 'card',
+      secondary_lines: 3,
+    });
+    await card.updateComplete;
+    expect(host(card)).toEqual(['3', '116px']);
+    card.setConfig({ type: 'custom:fluvy-template-card', entity: 'switch.washer' });
+    await card.updateComplete;
+    expect(host(card)).toEqual([null, '']);
+    document.body.replaceChildren();
+    // a card that never asked wears neither
+    const plain = await drawn({ entity: 'switch.washer', secondary_lines: 1 });
+    expect(host(plain.card)).toEqual([null, '']);
+  });
+
+  it('draws the same tile as one line does: its sheet alone lets the line wrap', async () => {
+    const config = { entity: 'switch.washer', secondary: 'By the back door' };
+    const one = (await drawn(config)).tile().outerHTML;
+    document.body.replaceChildren();
+    expect((await drawn({ ...config, secondary_lines: 2 })).tile().outerHTML).toBe(one);
+    const sheet = (FluvyTemplateCard.styles as unknown[]).flat(Infinity).join('');
+    expect(sheet).toContain('-webkit-line-clamp: 3');
+    expect(sheet).toContain('height: var(--fv-tile-height)');
+  });
+
+  it('a `\n` of its words is a line of its own, a blank one never; Mushroom’s pastes in', async () => {
+    const wire = socket();
+    const template = "{{ states('sensor.car_state') }}\n\n{{ states('sensor.car_place') }}";
+    const { card, tile } = await drawn(
+      { entity: 'switch.washer', secondary: template, multiline_secondary: true },
+      LIVE,
+      wire.connection,
+    );
+    await settled(card);
+    // a blank line while Home Assistant works it out, so nothing moves when the words land
+    expect(raw(tile(), '.fv-tile__state')).toBe(' ');
+    wire.say(template, { result: '  Parked\n\n  221B Baker Street, London  ' });
+    await settled(card);
+    expect(raw(tile(), '.fv-tile__state')).toBe('Parked\n221B Baker Street, London');
+    expect(card.getAttribute('secondary-lines')).toBe('3');
+  });
+
+  it('keeps each `·` to the part before it, so no line starts with one, and never leaves a part out', async () => {
+    const { tile } = await drawn({
+      entity: 'switch.washer',
+      secondary: 'Parked · 221B Baker Street, London NW1 6XE · for 2 hours',
+      secondary_lines: 2,
+    });
+    expect(raw(tile(), '.fv-tile__state')).toBe(
+      'Parked · 221B Baker Street, London NW1 6XE · for 2 hours',
+    );
+  });
+
+  it('a state takes its lines too, whole; out of reach the tile keeps its size and says so', async () => {
+    const config = { entity: 'switch.washer', secondary_lines: 2 };
+    const live = await drawn(config);
+    expect(text(live.tile(), '.fv-tile__state')).toBe('On');
+    document.body.replaceChildren();
+    const dead = await drawn(config, DEAD);
+    expect(text(dead.tile(), '.fv-tile__state')).toBe('Unavailable');
+    expect(host(dead.card)).toEqual(['2', '92px']);
+  });
+
+  it('a large tile’s fill and a compact tile’s own slider cover the taller tile', async () => {
+    const large = await drawn({
+      entity: 'light.desk',
+      variant: 'large',
+      slider_style: 'fill',
+      secondary_lines: 2,
+    });
+    const fill = large.tile().querySelector('fluvy-ruler') as HTMLElement & { band: number };
+    expect(fill.getAttribute('look') ?? (fill as unknown as { look: string }).look).toBe('fill');
+    expect(fill.band).toBe(188);
+    document.body.replaceChildren();
+    const card = document.createElement('fluvy-template-card') as CardElement;
+    card.setConfig({
+      type: 'custom:fluvy-template-card',
+      entity: 'light.desk',
+      slider: true,
+      secondary_lines: 3,
+      name_lines: 2,
+    });
+    card.hass = house(LIVE);
+    (card as unknown as { width: number }).width = 360;
+    document.body.append(card);
+    await card.updateComplete;
+    await import('../tile/line.js');
+    await settled(card);
+    const band = card.shadowRoot!.querySelector('fluvy-ruler') as HTMLElement & { band: number };
+    expect(band.band).toBe(templateHeight({ type: 'x', name_lines: 2, secondary_lines: 3 }));
+    expect(band.band).toBe(120);
+  });
+
+  it('its editor offers the lines where it has a line under its name', async () => {
+    const offers = async (config: Record<string, unknown>): Promise<boolean> => {
+      const editor = await FluvyTemplateCard.getConfigElement();
+      (editor as HTMLElement & { hass: HomeAssistant }).hass = house(LIVE);
+      const form = await drawEditor(editor, { type: 'custom:fluvy-template-card', ...config });
+      return shownNames(cardForm(form).schema).includes('secondary_lines');
+    };
+    expect(await offers({ entity: 'light.desk' })).toBe(true);
+    expect(await offers({ entity: 'light.desk', secondary: '{{ user }}' })).toBe(true);
+    expect(await offers({ secondary: 'Three lights on' })).toBe(true);
+    expect(await offers({ entity: 'light.desk', secondary: 'none' })).toBe(false);
+    expect(await offers({})).toBe(false);
   });
 });
 

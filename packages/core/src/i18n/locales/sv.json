@@ -3622,7 +3622,8 @@
     "editor.active_helper": "Automatisk följer entiteten. En mall är på om den inte ger off, false, no eller 0",
     "editor.icon_helper": "En ikon som mdi:lightbulb, eller en mall som ger en",
     "editor.color_helper": "I YAML kan en mall ge en färg eller en ton",
-    "editor.picture_helper": "En adress eller en entitet med en bild, eller en mall som ger en: den tar ikonens plats"
+    "editor.picture_helper": "En adress eller en entitet med en bild, eller en mall som ger en: den tar ikonens plats",
+    "editor.secondary_lines": "Rader för sekundär text"
   },
   "drive": {
     "start": "Styr",

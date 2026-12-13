@@ -3444,7 +3444,8 @@
     "editor.active_helper": "Automaticky sleduje entitu. Šablóna je zapnutá, ak nevráti off, false, no alebo 0",
     "editor.icon_helper": "Ikona, napr. mdi:lightbulb, alebo šablóna, ktorá ju vráti",
     "editor.color_helper": "V YAML môže šablóna vrátiť farbu alebo farebný tón",
-    "editor.picture_helper": "Adresa alebo entita s obrázkom, prípadne šablóna, ktorá jednu z nich vráti: nahradí ikonu"
+    "editor.picture_helper": "Adresa alebo entita s obrázkom, prípadne šablóna, ktorá jednu z nich vráti: nahradí ikonu",
+    "editor.secondary_lines": "Počet riadkov vedľajšieho textu"
   },
   "vehicle": {
     "title": "Auto",

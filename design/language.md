@@ -4039,9 +4039,18 @@ the tile card's tile of the same entity, byte for byte.
   `last-changed`, `none` (the default without one), or the person's words — written or a template's: they lose their
   last ` · ` parts first, as a state line does, then what is left ends in an ellipsis as a name does (`data-name`),
   never left out. An entity that cannot be read says so on its line, whatever was asked.
+- **The line in two or three lines (1.29, #352): `secondary_lines`.** The line wraps between words over the lines asked,
+  each break of its words (`\n`) a line of its own (a blank one never), and the last allowed ends in an ellipsis (a
+  word too long for a line breaks inside it, never cut against an edge); nothing is left out of it as a line of one
+  leaves its last parts, and each ` · ` is kept to the part before it, so no line starts with a dot. The tile is a line
+  of the line taller for each past the first, whatever the line says, so a row of them stays level: a small tile 16
+  (compact 92 and 108, the card look 100 and 116, mini 124 and 140; with the name in two lines too, both added), a
+  large one 20 (188, 208; its fill covers the whole of it). Its words stand centred in a compact tile as one line does.
+  A state, an area, a time take the lines too. The editor offers it beside the line wherever the tile has one.
 - **Mushroom pastes in:** `primary` → `name`, `icon_color` → `color`, `layout: vertical` and its later `vertical: true`
-  → mini (`horizontal`, `default` → compact), its `double_tap_action` the tile's own (1.20); `fill_container`,
-  `multiline_secondary`, `entity_id` let go when the editor saves; `picture` and `badge_*` kept, not drawn (a follow-up). Its actions are the tile's, not
+  → mini (`horizontal`, `default` → compact), its `double_tap_action` the tile's own (1.20), `multiline_secondary: true`
+  its line in three lines (1.29, #352); `fill_container`, `multiline_secondary: false`, `entity_id` let go when the
+  editor saves; `picture` and `badge_*` kept, not drawn (a follow-up). Its actions are the tile's, not
   Mushroom's: Mushroom's do nothing unless given one, the tile toggles what toggles on a tap and opens its details on a
   hold; `tap_action: { action: none }` keeps a pasted card still (the docs' paste paragraph says so).
 - **Editor:** entity (not required), name and icon, the line (a keyword or a template), style and *Shows as on* on one

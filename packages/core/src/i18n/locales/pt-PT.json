@@ -3250,7 +3250,8 @@
     "editor.active_helper": "O modo automático segue a entidade. Um modelo permanece ativo, a menos que devolva off, false, no ou 0",
     "editor.icon_helper": "Um ícone como mdi:lightbulb, ou um modelo que dê um",
     "editor.color_helper": "Em YAML, um modelo pode dar uma cor ou um tom",
-    "editor.picture_helper": "Um endereço ou uma entidade com imagem, ou um modelo que dê um deles: ocupa o lugar do ícone"
+    "editor.picture_helper": "Um endereço ou uma entidade com imagem, ou um modelo que dê um deles: ocupa o lugar do ícone",
+    "editor.secondary_lines": "Linhas do texto secundário"
   },
   "expander": {
     "card": "Secção expansível",

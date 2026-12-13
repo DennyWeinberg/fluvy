@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Automatisch volgt de entiteit. Een sjabloon is aan, tenzij het off, false, no of 0 geeft",
     "editor.icon_helper": "Een icoon zoals mdi:lightbulb, of een sjabloon dat er een geeft",
     "editor.color_helper": "In YAML kan een sjabloon een kleur of een toon geven",
-    "editor.picture_helper": "Een adres of een entiteit met een afbeelding, of een sjabloon dat er een geeft: die komt in de plaats van het pictogram"
+    "editor.picture_helper": "Een adres of een entiteit met een afbeelding, of een sjabloon dat er een geeft: die komt in de plaats van het pictogram",
+    "editor.secondary_lines": "Regels voor de tweede tekst"
   },
   "expander": {
     "card": "Uitklapgedeelte",

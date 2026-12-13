@@ -3298,7 +3298,8 @@
     "editor.active_helper": "Automatycznie: według encji. Szablon oznacza włączenie, chyba że zwróci off, false, no lub 0",
     "editor.icon_helper": "Ikona, np. mdi:lightbulb, albo szablon, który ją zwraca",
     "editor.color_helper": "W YAML szablon może zwrócić kolor lub odcień",
-    "editor.picture_helper": "Adres lub encja z obrazem albo szablon, który zwraca jedno z nich: zastępuje ikonę"
+    "editor.picture_helper": "Adres lub encja z obrazem albo szablon, który zwraca jedno z nich: zastępuje ikonę",
+    "editor.secondary_lines": "Wiersze tekstu dodatkowego"
   },
   "time": {
     "minutes_ago": "{n} min temu",

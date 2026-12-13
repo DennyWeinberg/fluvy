@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Automatisch: folgt der Entität. Ein Template gilt als an, außer es ergibt off, false, no oder 0",
     "editor.icon_helper": "Ein Symbol wie mdi:lightbulb oder ein Template, das eines ergibt",
     "editor.color_helper": "In YAML kann ein Template eine Farbe oder einen Farbton ergeben",
-    "editor.picture_helper": "Eine Adresse oder eine Entität mit Bild oder ein Template, das eines ergibt: Es ersetzt das Symbol"
+    "editor.picture_helper": "Eine Adresse oder eine Entität mit Bild oder ein Template, das eines ergibt: Es ersetzt das Symbol",
+    "editor.secondary_lines": "Zeilen für den Zusatztext"
   },
   "expander": {
     "card": "Aufklappbereich",

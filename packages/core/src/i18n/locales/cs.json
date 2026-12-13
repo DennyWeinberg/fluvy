@@ -3444,7 +3444,8 @@
     "editor.active_helper": "Automaticky se řídí entitou. Šablona je zapnutá, pokud nevrátí off, false, no nebo 0",
     "editor.icon_helper": "Ikona jako mdi:lightbulb, nebo šablona, která ji vrátí",
     "editor.color_helper": "V YAML může šablona vrátit barvu nebo tón",
-    "editor.picture_helper": "Adresa nebo entita s obrázkem, případně šablona, která jednu z nich vrátí: nahradí ikonu"
+    "editor.picture_helper": "Adresa nebo entita s obrázkem, případně šablona, která jednu z nich vrátí: nahradí ikonu",
+    "editor.secondary_lines": "Řádků pro doplňkový text"
   },
   "vehicle": {
     "title": "Auto",

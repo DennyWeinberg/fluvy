@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Automático sigue a la entidad. Una plantilla está encendida salvo que dé off, false, no o 0",
     "editor.icon_helper": "Un icono como mdi:lightbulb, o una plantilla que dé uno",
     "editor.color_helper": "En YAML, una plantilla puede dar un color o un tono",
-    "editor.picture_helper": "Una dirección o una entidad con imagen, o una plantilla que dé una: ocupa el lugar del icono"
+    "editor.picture_helper": "Una dirección o una entidad con imagen, o una plantilla que dé una: ocupa el lugar del icono",
+    "editor.secondary_lines": "Líneas del texto secundario"
   },
   "expander": {
     "card": "Desplegable",

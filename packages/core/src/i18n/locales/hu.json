@@ -3382,7 +3382,8 @@
     "editor.active_helper": "Az automatikus az entitást követi. Egy sablon be van kapcsolva, kivéve ha off, false, no vagy 0 az eredménye",
     "editor.icon_helper": "Egy ikon, például mdi:lightbulb, vagy egy sablon, amely ilyet ad",
     "editor.color_helper": "YAML-ban egy sablon színt vagy árnyalatot is adhat",
-    "editor.picture_helper": "Egy cím vagy egy képpel rendelkező entitás, vagy egy sablon, amely ilyet ad: az ikon helyére kerül"
+    "editor.picture_helper": "Egy cím vagy egy képpel rendelkező entitás, vagy egy sablon, amely ilyet ad: az ikon helyére kerül",
+    "editor.secondary_lines": "A másodlagos szöveg sorai"
   },
   "expander": {
     "card": "Összecsukható rész",

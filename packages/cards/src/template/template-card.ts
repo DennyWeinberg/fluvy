@@ -12,6 +12,7 @@ import { css, type CSSResultGroup, type PropertyValues, type TemplateResult } fr
 
 import {
   FluvyTileCard,
+  type LineFit,
   type NameLines,
   type ShowSwitch,
   type SwitchStyle,
@@ -30,7 +31,7 @@ import { iconOf } from '../shared/domain.js';
 import { imageEntity, imageOf } from '../shared/picture.js';
 import { changedAt } from '../shared/since.js';
 import { iconRefOf, isTemplate, PENDING_LINE, TemplateTexts } from '../shared/templates.js';
-import { templateHeight } from '../template-family.js';
+import { secondaryLines, templateHeight } from '../template-family.js';
 import { activeOf } from './values.js';
 
 const s = strings('template');
@@ -41,12 +42,20 @@ export type Active = 'auto' | 'always' | 'never' | (string & {});
 /** A tile's size, or the compact tile in a card's look (`card`, #220). */
 export type TemplateVariant = TileSize | 'card';
 
+/** The lines its line under the name may take (#352): YAML's figure, or the editor's word for it. */
+export type SecondaryLines = 1 | 2 | 3 | '1' | '2' | '3';
+
 export interface TemplateCardConfig extends FluvyCardConfig {
   /**
    * The line under the name: the entity's state (the default, with one), its area, when it last changed, none (the
    * default without one), or words of your own — a template among them.
    */
   secondary?: Secondary;
+  /**
+   * The lines it may take (#352): one (the default), or two or three, the tile a line taller for each past the first
+   * whatever it says; it wraps there, a `\n` of its words a line of its own, and the last allowed ends in an ellipsis.
+   */
+  secondary_lines?: SecondaryLines;
   /** Where the entity's last change is read from (#67): a timestamp sensor, or `attribute:<name>` of its own; else Home Assistant's. */
   since?: string;
   active?: Active;
@@ -92,8 +101,8 @@ const keyword = (text: string): boolean => (KEYWORDS as readonly string[]).inclu
 
 /**
  * What a Mushroom template card says that Fluvy has no part for, let go once the editor saves: a tile fills its cell
- * already (`fill_container`) and keeps its line to one (`multiline_secondary`); Home Assistant knows the entities a
- * template reads (`entity_id`). Its double tap is the tile's own since 1.20 (#179).
+ * already (`fill_container`) and keeps its line to one unless asked (`multiline_secondary: false`); Home Assistant
+ * knows the entities a template reads (`entity_id`). Its double tap is the tile's own since 1.20 (#179).
  */
 const LET_GO: readonly string[] = [
   'fill_container',
@@ -102,6 +111,16 @@ const LET_GO: readonly string[] = [
   // Mushroom's later layout switch, once read (`true`, the mini tile) or saying nothing (`false`)
   'vertical',
 ];
+
+/**
+ * Words under the name in more lines than one (#352): a line of their own where they break (`\n`), never a blank one.
+ */
+const inLines = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
 
 /** The fields a template may fill: each keeps its last answer while Home Assistant works out the next. */
 type Field = 'name' | 'icon' | 'picture' | 'secondary' | 'active' | 'color';
@@ -115,8 +134,8 @@ type Field = 'name' | 'icon' | 'picture' | 'secondary' | 'active' | 'color';
  * line where the words will land, so nothing moves when they do; a template that fails shows nothing of itself. A
  * tile of nothing (no entity) wears the live skin, toggles nothing, and is a button only for an action that runs
  * without an entity (navigate, a URL, an action, Assist). Mushroom's template card pastes in: `primary` is the name,
- * `icon_color` the colour, `layout: vertical` (or `vertical: true`) the mini tile, its `picture` the circle's (#341);
- * its badge is not drawn.
+ * `icon_color` the colour, `layout: vertical` (or `vertical: true`) the mini tile, its `picture` the circle's (#341),
+ * `multiline_secondary: true` its line in three lines at the most (#352); its badge is not drawn.
  */
 export class FluvyTemplateCard extends FluvyTileCard {
   /**
@@ -125,7 +144,9 @@ export class FluvyTemplateCard extends FluvyTileCard {
    * card's surface (an Expander's, a Swipe's, the sidebar's) it draws none of its own at rest and turns its 20 out as
    * a card does, its circle in the holder's column; lit, tinted or out of reach it wears the tile's skin from edge to
    * edge there, as a lit light card does, but on the side of a round the holder stands beside it
-   * (`--fv-held-bleed-start`, `--fv-held-bleed-end`), where it keeps its 20.
+   * (`--fv-held-bleed-start`, `--fv-held-bleed-end`), where it keeps its 20. Its line under the name in two or three
+   * lines (#352, the host marked `secondary-lines`): the tile as tall as its config says (`templateHeight`, written
+   * on the host), a line taller for each past the first.
    */
   static override styles: CSSResultGroup = [
     ...(FluvyTileCard.styles as CSSResultGroup[]),
@@ -155,6 +176,21 @@ export class FluvyTemplateCard extends FluvyTileCard {
         margin-inline: calc(var(--fv-held-bleed-start, var(--fv-held-bleed, 0)) * 20px)
           calc(var(--fv-held-bleed-end, var(--fv-held-bleed, 0)) * 20px);
       }
+      /* its line under the name in two or three lines (#352): it wraps there, a line of its own where its words break,
+         and the last allowed ends in an ellipsis; the tile is the height its config declares, whatever the line says */
+      :host([secondary-lines]) .fv-tile[data-card] {
+        height: var(--fv-tile-height);
+      }
+      :host([secondary-lines]) .fv-tile__state {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: pre-line;
+        overflow-wrap: break-word;
+      }
+      :host([secondary-lines='3']) .fv-tile__state {
+        -webkit-line-clamp: 3;
+      }
     `,
   ];
 
@@ -169,8 +205,8 @@ export class FluvyTemplateCard extends FluvyTileCard {
   /**
    * Mushroom's template card, as it is pasted: its words and its colour by their names here, its layout as a variant
    * (`layout: vertical`, or its later `vertical: true`, the mini tile), its entity's picture as the circle
-   * (`icon_type: entity-picture`, #341), and what Fluvy has no part for let go (`LET_GO`); its badge stays in the
-   * config, not drawn. `active: true` is always and `false` never, as YAML may say.
+   * (`icon_type: entity-picture`, #341), its line as many lines as it writes (`multiline_secondary: true`) in the most
+   * it may take (#352), and what Fluvy has no part for let go (`LET_GO`); its badge stays in the config, not drawn. `active: true` is always and `false` never, as YAML may say.
    */
   static override aliases: AliasSpec = {
     keys: [
@@ -183,6 +219,12 @@ export class FluvyTemplateCard extends FluvyTileCard {
         map: (value) => (value === 'vertical' ? 'mini' : 'compact'),
       },
       { from: 'vertical', to: 'variant', when: (value) => value === true, map: () => 'mini' },
+      {
+        from: 'multiline_secondary',
+        to: 'secondary_lines',
+        when: (value) => value === true,
+        map: () => 3,
+      },
       {
         from: 'icon_type',
         to: 'show_entity_picture',
@@ -240,9 +282,22 @@ export class FluvyTemplateCard extends FluvyTileCard {
     return this.own.variant === 'card';
   }
 
+  /** The lines its line under the name may take (#352). */
+  private get lines(): number {
+    return secondaryLines(this.own);
+  }
+
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
     this.toggleAttribute('card-look', this.carded);
+    // its line in more lines than one: the host says how many, and the height its config declares
+    if (this.lines > 1) {
+      this.setAttribute('secondary-lines', String(this.lines));
+      this.style.setProperty('--fv-tile-height', `${templateHeight(this.own)}px`);
+    } else {
+      this.removeAttribute('secondary-lines');
+      this.style.removeProperty('--fv-tile-height');
+    }
   }
 
   /**
@@ -251,6 +306,27 @@ export class FluvyTemplateCard extends FluvyTileCard {
    */
   protected override tileWidth(): number {
     return this.carded ? super.tileWidth() - 8 : super.tileWidth();
+  }
+
+  /** A large tile is a line taller for each its line under the name takes past the first (#352): its fill covers it. */
+  protected override largeHeight(): number {
+    return templateHeight(this.own);
+  }
+
+  /**
+   * Its line in more lines than one (#352) is drawn whole: it wraps, its sheet ending the last allowed in an
+   * ellipsis, never a part of it left out as a line of one leaves it; each `·` kept to the part before it, so no line
+   * starts with one.
+   */
+  protected override fitState(
+    line: string,
+    size: TileSize,
+    view: EntityView,
+    fit: LineFit = {},
+  ): string {
+    return this.lines > 1
+      ? line.replaceAll(' · ', '\u00a0· ')
+      : super.fitState(line, size, view, fit);
   }
 
   protected override renderCard(): TemplateResult {
@@ -366,8 +442,8 @@ export class FluvyTemplateCard extends FluvyTileCard {
     const changed = at ? relativeTime(this.hass, at) : '';
     if (secondary === 'area') return view.areaName || changed;
     if (secondary === 'last-changed') return changed;
-    return isTemplate(secondary)
-      ? (this.answer('secondary', secondary) ?? PENDING_LINE)
-      : secondary;
+    const words = isTemplate(secondary) ? this.answer('secondary', secondary) : secondary;
+    // a blank line where a template's words will land; in more lines than one, a line of their own where they break
+    return words === undefined ? PENDING_LINE : this.lines > 1 ? inLines(words) : words;
   }
 }

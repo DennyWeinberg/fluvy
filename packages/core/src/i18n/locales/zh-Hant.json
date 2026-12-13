@@ -3734,7 +3734,8 @@
     "editor.active_helper": "「自動」會跟隨實體。範本只要不回傳 off、false、no 或 0，即視為開啟",
     "editor.icon_helper": "圖示，例如 mdi:lightbulb，或回傳圖示的範本",
     "editor.color_helper": "在 YAML 中，範本可以回傳顏色或色調",
-    "editor.picture_helper": "圖片網址、帶圖片的實體，或回傳其一的範本：取代圖示顯示"
+    "editor.picture_helper": "圖片網址、帶圖片的實體，或回傳其一的範本：取代圖示顯示",
+    "editor.secondary_lines": "次要文字行數"
   },
   "thermostat": {
     "room": "室內",

@@ -5,6 +5,7 @@
     "editor.active_helper": "Automatic follows the entity. A template is on unless it gives off, false, no or 0",
     "editor.icon_helper": "An icon such as mdi:lightbulb, or a template that gives one",
     "editor.color_helper": "In YAML, a template may give a colour or a tone",
-    "editor.picture_helper": "An address or an entity with a picture, or a template that gives one: it takes the icon’s place"
+    "editor.picture_helper": "An address or an entity with a picture, or a template that gives one: it takes the icon’s place",
+    "editor.secondary_lines": "Lines for the secondary text"
   }
 }

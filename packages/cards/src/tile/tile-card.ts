@@ -214,7 +214,7 @@ export interface TileCardConfig extends FluvyCardConfig, LightColours, Omit<Tile
  * columns (`readouts_layout: end`). `forms`: what the line says instead, in order, where it holds not even its first
  * words (a thermostat's action: Fluvy's own word, then its mode).
  */
-interface LineFit {
+export interface LineFit {
   readonly dash?: boolean;
   readonly inside?: boolean;
   readonly plated?: boolean;
@@ -744,7 +744,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
    * first of its shorter forms that does ("5.1M queries", "12 days ago": `shorterForms`, #93); a word that cannot fit
    * at all is a dash or nothing (`dash`) — never a cut. Its room is its tile's words' (`wordsRoom`).
    */
-  private fitState(line: string, size: TileSize, view: EntityView, fit: LineFit = {}): string {
+  protected fitState(line: string, size: TileSize, view: EntityView, fit: LineFit = {}): string {
     const { dash = false, words = false, figure, forms } = fit;
     const room = this.wordsRoom(size, fit);
     const measure = (text: string): number => this.lineWidth(text, size);
@@ -945,6 +945,11 @@ export class FluvyTileCard extends Card<TileCardConfig> {
   /** The width one tile gets: the card's own (a tiles group divides its width). */
   protected tileWidth(): number {
     return this.width;
+  }
+
+  /** A large tile's height, which its fill covers: 168 (a template card's taller with its line in more lines, #352). */
+  protected largeHeight(): number {
+    return 168;
   }
 
   /** A name's width at the tile's 600 in `size` px (a large tile's 16, a compact one's 15), 2 px of margin for a fallback face. */
@@ -1283,7 +1288,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         .step=${scale.step}
         .origin=${scale.origin}
         .length=${length}
-        .band=${fill ? 168 : 44}
+        .band=${fill ? this.largeHeight() : 44}
         .face=${40}
         .knob=${28}
         .minor=${ticks.minor}
@@ -1337,6 +1342,15 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       </div>`;
     }
 
+    // its line fitted, with nothing round it in its box: a line kept in more than one keeps its breaks alone (#352)
+    const stated = this.fitState(raised ? line.slice(0, -said.length) : line, size, view, {
+      dash: !usable,
+      inside,
+      under: true,
+      words,
+      figure,
+      forms: told?.forms,
+    });
     return html`<article
       class=${`${classes}${fill ? ' fv-tile--fill' : ''}${foot === nothing ? ' fv-tile--footless' : this.nameFits(name) ? '' : ' fv-tile--tight'}`}
       data-card
@@ -1347,16 +1361,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       ${fill ? slider(level, Math.floor(this.tileWidth())) : nothing}
       <div class="fv-tile__head">${lead}${trailing}</div>
       <h3 class="fv-tile__name">${name}</h3>
-      <p class="fv-tile__state" data-name=${words ? '' : nothing}>
-        ${this.fitState(raised ? line.slice(0, -said.length) : line, size, view, {
-          dash: !usable,
-          inside,
-          under: true,
-          words,
-          figure,
-          forms: told?.forms,
-        })}
-      </p>
+      <p class="fv-tile__state" data-name=${words ? '' : nothing}>${stated}</p>
       ${foot} ${tapNow || holdNow ? pressCover(label, tapNow, holdNow) : nothing}
     </article>`;
   }

@@ -3382,7 +3382,8 @@
     "editor.active_helper": "自动会跟随实体。模板只要不返回 off、false、no 或 0，即视为开启",
     "editor.icon_helper": "图标，如 mdi:lightbulb，或返回图标的模板",
     "editor.color_helper": "在 YAML 中，模板可以返回颜色或色调",
-    "editor.picture_helper": "图片地址、带图片的实体，或返回其一的模板：代替图标显示"
+    "editor.picture_helper": "图片地址、带图片的实体，或返回其一的模板：代替图标显示",
+    "editor.secondary_lines": "次要文字行数"
   },
   "vehicle": {
     "title": "汽车",

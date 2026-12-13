@@ -352,7 +352,8 @@ function roundsFor(
 /**
  * What a compact tile draws of a line of its own, asked on every draw of it. `level`: what its slider sets (none: it
  * is no slider) — the band is then the tile's ruler in the fill's look, as large as the tile (76, 84 inside a card or
- * in the Template card's card look, 12 more with its name in two lines), a still press on it the tile's tap and hold,
+ * in the Template card's card look, 12 more with its name in two lines, 16 a line of a Template card's line under its
+ * name past the first, #352), a still press on it the tile's tap and hold,
  * a drag its level: held on the tile's line while the finger moves and until its entity reports it (`Level`), a drag
  * that wakes its entity drawn awake at once. Its rounds (`quick_actions`) stand in what its words leave beside its
  * name and its figure, the last giving way first, counted by its width, its name and its scale alone, never by what
@@ -395,7 +396,10 @@ export function lineOf(
     const { ruler } = keptOf(card);
     figure = Math.max(...[scale.min, scale.max].map((end) => ruler.width(STATE, written(end))));
     const carded = card.hasAttribute('card-look');
-    const tall = (look.inside || carded ? 84 : 76) + (twoLines(config) ? NAME_LINE.compact : 0);
+    // a Template card's line under the name in more lines than one (#352): a 16 line taller for each past the first
+    const more = (Number(card.getAttribute('secondary-lines')) || 1) - 1;
+    const tall =
+      (look.inside || carded ? 84 : 76) + (twoLines(config) ? NAME_LINE.compact : 0) + more * 16;
     band = html`<fluvy-ruler
       class=${awake ? '' : 'fv-ruler--off'}
       look="fill"

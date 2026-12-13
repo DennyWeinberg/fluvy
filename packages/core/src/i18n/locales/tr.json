@@ -3250,7 +3250,8 @@
     "editor.active_helper": "Otomatik, varlığı izler. Bir şablon off, false, no ya da 0 vermedikçe açıktır",
     "editor.icon_helper": "mdi:lightbulb gibi bir simge ya da simge veren bir şablon",
     "editor.color_helper": "YAML’da bir şablon bir renk ya da ton verebilir",
-    "editor.picture_helper": "Bir adres ya da resmi olan bir varlık veya bunlardan birini veren bir şablon: simgenin yerini alır"
+    "editor.picture_helper": "Bir adres ya da resmi olan bir varlık veya bunlardan birini veren bir şablon: simgenin yerini alır",
+    "editor.secondary_lines": "İkincil metin satırları"
   },
   "expander": {
     "card": "Genişletilebilir bölüm",

@@ -3250,7 +3250,8 @@
     "editor.active_helper": "自動ではエンティティに従います。テンプレートはoff、false、no、0以外を返すとオンになります",
     "editor.icon_helper": "mdi:lightbulbのようなアイコン、またはアイコンを返すテンプレート",
     "editor.color_helper": "YAMLでは、テンプレートで色またはトーンを指定できます",
-    "editor.picture_helper": "画像のアドレスかエンティティ、またはそれを返すテンプレート：アイコンの代わりに表示されます"
+    "editor.picture_helper": "画像のアドレスかエンティティ、またはそれを返すテンプレート：アイコンの代わりに表示されます",
+    "editor.secondary_lines": "サブテキストの行数"
   },
   "expander": {
     "card": "折りたたみ",
