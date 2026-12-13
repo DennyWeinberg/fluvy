@@ -230,7 +230,8 @@ const BUDGETS = {
   // reads a map's calibration and rooms, each integration's calls for a room, a zone and a point, the presets' chips
   // and their runs, the map's English; fetched by the first Vacuum card whose config names a map or presets. Measured
   // at 13.0 KB
-  'vacuum-map': 14_336,
+  // 15 KB since 2026-12-13 (1.29: the map cropped to its picture, turned and opened zoomed, #355): measured at 14.4 KB
+  'vacuum-map': 15_360,
   // the ring (1.20): the disc of four arrows round a middle key the TV remote and the drive pad both draw
   ring: 4096,
   // the Thermostat card (1.21, 2026-11-14: it left core, 4.9 KB of what every page loads): the climate's, the water
