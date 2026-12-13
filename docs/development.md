@@ -418,7 +418,7 @@ https://acosta290.github.io/fluvy/.
 node tools/render/shot.mjs --sheet home --mode dark --width 360 --out apps/playground/out/home-dark.png
 node tools/render/measure.mjs --page "http://127.0.0.1:5183/?sheet=home" --frame '[data-frame]' --width 1400
 pnpm measure                                             # the measurer on every sheet and panel tab, at every probe (below)
-pnpm measure:narrow                                      # the card widths in every language (CI runs it in a job of its own)
+pnpm measure:narrow                                      # the card widths in every language (CI runs it in six shares, below)
 node tools/render/measure-fixtures.mjs                   # the measurer's self-test: every rule breaks on its fixture
 node tools/render/heights.mjs --jobs 8                  # every card's declared height is what it draws at 360 (the known drifts below), 8 pages at a time
 pnpm visual                                              # every interaction suite
@@ -478,7 +478,7 @@ a width of its own is squeezed to the probe like any other.
 The settings panel's tabs are pages: they are measured at 360, 412 and 1400 as viewports. `pnpm measure` runs all
 seven (`--widths` takes page widths, `--cards` card widths; `--lang en,de` languages, `--lang all` every one the
 catalogue speaks; `--jobs 8` pages at once; `--only climate,home` some pages). CI measures English at all seven and,
-in a job of its own beside it, every language at the four card widths (`pnpm measure:narrow`), where a long word is
+in six shares beside it, every language at the four card widths (`pnpm measure:narrow`), where a long word is
 cut, broken or laid over its neighbour first. A card whose column is off the 4 grid (the 211 floor, a 266 card, a 182 half, a
 third of a section), or on it only to the layout's 1/64 of a pixel (half a section under a row of thirds: 171.984), is
 held to every rule but the grid and the whole pixel, which its own width breaks for every box it decides; it meets
@@ -525,6 +525,21 @@ full-card floor too (`heights: [152, 172]`, the Energy period strip's half a sec
 widths in every language, and there no drift is known. A card as tall as its row (`stretch`, #276) is its row's height,
 its declared height its floor: the run leaves it to `interactions-stretch.mjs`, which holds the rows of the `stretch`
 sheet's sections (laid out as Home Assistant's grid lays them, `FrameSpec.section`) level and never ratcheting.
+
+### CI in shares
+
+CI (`.github/workflows/ci.yml`) builds once for the browsers (the bundle, the tokens and the built playground: an
+artifact), then runs the long passes at once, each on a machine of its own against the built playground on :5183: the
+measurer in English with its fixtures, the narrow columns in six shares, the interaction suites in four, heights in
+three. `--shard k/N` (`measure-all.mjs`, `visual.mjs`, `heights.mjs`) runs the k-th of N shares: every page at a probe
+and in a language, every suite or part of one, every sheet is one share's, dealt so the shares take about the same
+time (the pages one by one; the sheets by the pages each reads; the suites by `tools/render/suite-seconds.json`, how
+long each took one after the other on CI's runner, the longest first). A share is held against the known violations
+and heights within what it read, so the shares' verdicts together are the whole pass's. Rewrite the seconds with
+`node tools/render/visual.mjs --write-seconds` after a run of the suites when one's time has moved (a suite it does
+not list weighs as the middle one). Every job has a time limit (90 minutes a share), a share keeps its reports and the
+playground's log when it fails, and the last job, **CI passed**, fails when any other did: the one check a branch rule
+or a release waits on.
 
 ### Two engines
 

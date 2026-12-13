@@ -5,9 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# a pull request's newer push cancels its older run; every push to main is seen to its end
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -16,6 +17,7 @@ jobs:
   check:
     name: Check and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -41,6 +43,7 @@ jobs:
   leaks:
     name: Leak scan
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - run: bash tools/release/leak-scan.sh
@@ -48,6 +51,7 @@ jobs:
   python:
     name: Integration (ruff)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -57,10 +61,12 @@ jobs:
       - run: ruff check custom_components tests
       - run: ruff format --check custom_components tests
 
-  visual:
-    name: Measurer and interactions
-    needs: check
+  # the build every browser below reads, made once: the bundle the built-bundle suites load, the tokens, and the
+  # playground built (a page loads a few hundred files, not the dev server's every module)
+  build:
+    name: Build for the browsers
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -70,54 +76,117 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter @fluvy/render exec playwright install --with-deps chromium
-      - name: Start the playground
-        run: |
-          FLUVY_NO_HMR=1 pnpm --filter @fluvy/playground dev > playground.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:5183/ > /dev/null && break; sleep 1; done
-      - run: pnpm visual
-      # every card's declared height is what it draws at 360 (`layoutHeight`, read with the house as the automatic
-      # dashboard reads it): nothing but the known drifts (tools/render/known-heights.json), and every known one still there
-      - run: node tools/render/heights.mjs --jobs 4
-      # the measurer's self-test: each rule still breaks on its fixture, and nothing breaks on the clean one
-      - run: node tools/render/measure-fixtures.mjs --out out/measure
-      # every sheet and panel tab at the page widths 360, 412 and 1400 and the card widths 152, 172, 211 and 266:
-      # nothing but the known violations (tools/render/known-violations.json), and every known one still there
-      - run: pnpm measure --out out/measure --jobs 4
+      - run: pnpm --filter @fluvy/playground build
       - uses: actions/upload-artifact@v7
-        if: always()
         with:
-          name: visual-reports
+          name: build
+          path: |
+            packages/tokens/dist
+            custom_components/fluvy/frontend
+            custom_components/fluvy/themes
+            apps/playground/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  # the long passes in a real Chromium against the built playground, each split in shares that run at once on machines
+  # of their own (`--shard k/N`: every page, suite or sheet is one share's, and each share is held against the known
+  # violations and heights within what it read, so the shares' verdicts together are the whole pass's)
+  browser:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the measurer's self-test (each rule still breaks on its fixture, and nothing on the clean one), then every
+          # sheet and panel tab at the page widths 360, 412 and 1400 and the card widths 152, 172, 211 and 266: nothing
+          # but the known violations (tools/render/known-violations.json), and every known one still there
+          - name: Measurer
+            id: measure
+            run: |
+              node tools/render/measure-fixtures.mjs --out out/measure
+              pnpm measure --out out/measure --jobs 4
+          # every sheet in every language the catalogue speaks, at the card widths: half-section cards at 152 and 172,
+          # full cards at the 211 floor and at 266, where a long word is cut, broken or laid over its neighbour first
+          - name: Narrow columns 1/6
+            id: narrow-1
+            run: pnpm measure:narrow --shard 1/6 --out out/measure-narrow --jobs 4
+          - name: Narrow columns 2/6
+            id: narrow-2
+            run: pnpm measure:narrow --shard 2/6 --out out/measure-narrow --jobs 4
+          - name: Narrow columns 3/6
+            id: narrow-3
+            run: pnpm measure:narrow --shard 3/6 --out out/measure-narrow --jobs 4
+          - name: Narrow columns 4/6
+            id: narrow-4
+            run: pnpm measure:narrow --shard 4/6 --out out/measure-narrow --jobs 4
+          - name: Narrow columns 5/6
+            id: narrow-5
+            run: pnpm measure:narrow --shard 5/6 --out out/measure-narrow --jobs 4
+          - name: Narrow columns 6/6
+            id: narrow-6
+            run: pnpm measure:narrow --shard 6/6 --out out/measure-narrow --jobs 4
+          # every interaction suite, one after the other in each share (tools/render/suite-seconds.json deals them)
+          - name: Interactions 1/4
+            id: visual-1
+            run: pnpm visual --shard 1/4
+          - name: Interactions 2/4
+            id: visual-2
+            run: pnpm visual --shard 2/4
+          - name: Interactions 3/4
+            id: visual-3
+            run: pnpm visual --shard 3/4
+          - name: Interactions 4/4
+            id: visual-4
+            run: pnpm visual --shard 4/4
+          # every card's declared height is what it draws at 360 (`layoutHeight`, read with the house as the automatic
+          # dashboard reads it), and under the floor in every language where a frame says so: nothing but the known
+          # drifts (tools/render/known-heights.json), and every known one still there
+          - name: Heights 1/3
+            id: heights-1
+            run: node tools/render/heights.mjs --jobs 4 --shard 1/3
+          - name: Heights 2/3
+            id: heights-2
+            run: node tools/render/heights.mjs --jobs 4 --shard 2/3
+          - name: Heights 3/3
+            id: heights-3
+            run: node tools/render/heights.mjs --jobs 4 --shard 3/3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+      - run: pnpm --filter @fluvy/render exec playwright install --with-deps chromium
+      - name: Serve the built playground
+        run: |
+          pnpm --filter @fluvy/playground preview > playground.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:5183/ > /dev/null && break; sleep 1; done
+      - run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-${{ matrix.id }}
           path: |
             out
             playground.log
 
-  narrow:
-    name: Narrow columns in every language
-    needs: check
+  # one result for the whole run, what branch protection and a release can wait on: every job above passed
+  result:
+    name: CI passed
+    if: always()
+    needs: [check, leaks, python, build, browser]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm --filter @fluvy/render exec playwright install --with-deps chromium
-      - name: Start the playground
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: |
-          FLUVY_NO_HMR=1 pnpm --filter @fluvy/playground dev > playground.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:5183/ > /dev/null && break; sleep 1; done
-      # every sheet in every language the catalogue speaks, at the card widths: half-section cards at 152 and 172, full
-      # cards at the 211 floor and at 266, where a long word is cut, broken or laid over its neighbour first. A job of
-      # its own, beside the one above, so the two take the time of one
-      - run: pnpm measure:narrow --out out/measure-narrow --jobs 4
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: narrow-reports
-          path: |
-            out
-            playground.log
+          echo "a job did not pass: ${{ join(needs.*.result, ', ') }}"
+          exit 1
