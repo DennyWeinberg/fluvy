@@ -3475,7 +3475,10 @@
     "quick_align": "快速操作排列",
     "in_columns": "依欄對齊",
     "across": "鋪滿整列",
-    "square_style": "方形樣式"
+    "square_style": "方形樣式",
+    "custom_row": "自選裝置",
+    "domains": "實體類群",
+    "labels": "標籤"
   },
   "rooms-card": {
     "count_one": "{count} 個房間",
@@ -4055,6 +4058,7 @@
     "for": "已持續 {time}"
   },
   "room-rows": {
-    "open_of": "{count} 個中有 {on} 個開啟"
+    "open_of": "{count} 個中有 {on} 個開啟",
+    "other": "其他裝置"
   }
 }

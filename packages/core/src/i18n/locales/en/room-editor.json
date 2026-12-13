@@ -34,6 +34,9 @@
     "quick_align": "Quick actions laid out",
     "in_columns": "In columns",
     "across": "Spread across",
-    "square_style": "Square style"
+    "square_style": "Square style",
+    "custom_row": "Devices you choose",
+    "domains": "Domains",
+    "labels": "Labels"
   }
 }

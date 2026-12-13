@@ -1935,7 +1935,10 @@
     "quick_align": "Anordnung der Schnellaktionen",
     "in_columns": "In Spalten",
     "across": "Über die Zeile verteilt",
-    "square_style": "Quadrat-Stil"
+    "square_style": "Quadrat-Stil",
+    "custom_row": "Ausgewählte Geräte",
+    "domains": "Domänen",
+    "labels": "Labels"
   },
   "production": {
     "production": "Erzeugung",
@@ -4055,6 +4058,7 @@
     "for": "Seit {time}"
   },
   "room-rows": {
-    "open_of": "{on} von {count} offen"
+    "open_of": "{on} von {count} offen",
+    "other": "Weitere Geräte"
   }
 }

@@ -84,16 +84,25 @@ const NEVER_INITIAL = [
 ];
 // a family's English travels with its chunk (`core/src/i18n/locales/en/<part>.json`, registered as the chunk lands):
 // one of its words in what every dashboard loads means core kept the part (its family's group in `groups.mjs` no
-// longer names it). Each part is watched by its longest plain phrase that core's own English never says
+// longer names it). Each part is watched by its longest plain phrase that core's own English never says, nor another
+// part (a phrase two parts share tells neither apart: "Other devices", the Sankey's and a room's row, #353)
 const english = join(root, '..', 'core', 'src', 'i18n', 'locales', 'en');
 const coreWords = await readFile(join(english, 'core.json'), 'utf8');
 const parts = (await readdir(english)).filter((f) => f.endsWith('.json') && f !== 'core.json');
-const SENTINELS = [];
+const phrases = new Map();
 for (const part of parts) {
   const tables = JSON.parse(await readFile(join(english, part), 'utf8'));
-  const [sentinel] = Object.values(tables)
-    .flatMap((table) => Object.values(table))
-    .filter((text) => /^[\w ,.]+$/.test(text) && !coreWords.includes(text))
+  phrases.set(
+    part,
+    Object.values(tables)
+      .flatMap((table) => Object.values(table))
+      .filter((text) => /^[\w ,.]+$/.test(text) && !coreWords.includes(text)),
+  );
+}
+const SENTINELS = [];
+for (const [part, own] of phrases) {
+  const [sentinel] = own
+    .filter((text) => ![...phrases].some(([other, said]) => other !== part && said.includes(text)))
     .sort((a, b) => b.length - a.length);
   if (sentinel) SENTINELS.push([part, sentinel]);
 }

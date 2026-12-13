@@ -1,5 +1,6 @@
 {
   "room-rows": {
-    "open_of": "{on} of {count} open"
+    "open_of": "{on} of {count} open",
+    "other": "Other devices"
   }
 }

@@ -3539,10 +3539,14 @@
     "quick_align": "Acțiunile rapide așezate",
     "in_columns": "În coloane",
     "across": "Distribuite pe lățime",
-    "square_style": "Stil pătrat"
+    "square_style": "Stil pătrat",
+    "custom_row": "Dispozitive alese de tine",
+    "domains": "Domenii",
+    "labels": "Etichete"
   },
   "room-rows": {
-    "open_of": "{on} din {count} deschise"
+    "open_of": "{on} din {count} deschise",
+    "other": "Alte dispozitive"
   },
   "rooms-card": {
     "count_one": "{count} cameră",

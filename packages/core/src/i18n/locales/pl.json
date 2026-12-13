@@ -3169,7 +3169,10 @@
     "quick_align": "Układ szybkich akcji",
     "in_columns": "W kolumnach",
     "across": "Rozłożone na całą szerokość",
-    "square_style": "Styl kwadratu"
+    "square_style": "Styl kwadratu",
+    "custom_row": "Wybrane urządzenia",
+    "domains": "Domeny",
+    "labels": "Etykiety"
   },
   "scene": {
     "devices": "{count} urządzeń",
@@ -4192,6 +4195,7 @@
     "for": "Od {time}"
   },
   "room-rows": {
-    "open_of": "Otwarte: {on} z {count}"
+    "open_of": "Otwarte: {on} z {count}",
+    "other": "Inne urządzenia"
   }
 }

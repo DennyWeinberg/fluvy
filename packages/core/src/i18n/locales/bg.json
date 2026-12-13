@@ -3482,7 +3482,10 @@
     "quick_align": "Подредба на бързите действия",
     "in_columns": "В колони",
     "across": "Разпределени по реда",
-    "square_style": "Стил на квадрата"
+    "square_style": "Стил на квадрата",
+    "custom_row": "Избрани от вас устройства",
+    "domains": "Домейни",
+    "labels": "Етикети"
   },
   "sheets": {
     "more": "Още в Home Assistant",
@@ -4055,6 +4058,7 @@
     "for": "От {time}"
   },
   "room-rows": {
-    "open_of": "Отворени: {on} от {count}"
+    "open_of": "Отворени: {on} от {count}",
+    "other": "Други устройства"
   }
 }

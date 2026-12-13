@@ -3362,7 +3362,10 @@
     "quick_align": "Rozloženie rýchlych akcií",
     "in_columns": "V stĺpcoch",
     "across": "Rozložené po riadku",
-    "square_style": "Štýl štvorca"
+    "square_style": "Štýl štvorca",
+    "custom_row": "Vybrané zariadenia",
+    "domains": "Domény",
+    "labels": "Štítky"
   },
   "slider": {
     "mute": "Stlmiť",
@@ -4122,6 +4125,7 @@
     "for": "Už {time}"
   },
   "room-rows": {
-    "open_of": "Otvorené: {on} z {count}"
+    "open_of": "Otvorené: {on} z {count}",
+    "other": "Ostatné zariadenia"
   }
 }

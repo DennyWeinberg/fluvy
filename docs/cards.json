@@ -22524,7 +22524,7 @@
             {
               "key": "row",
               "label": "Row",
-              "does": "What the row stands for: the room’s lights, climate, blinds, fans or media, or all its devices.",
+              "does": "What the row stands for: the room’s lights, climate, blinds, fans or media, all its devices, those no other row counts, or devices you choose.",
               "type": "choice",
               "values": {
                 "lights": "Lights",
@@ -22532,7 +22532,9 @@
                 "covers": "Blinds",
                 "fans": "Fans",
                 "media": "Media",
-                "all": "All devices"
+                "all": "All devices",
+                "other": "Other devices",
+                "custom": "Devices you choose"
               }
             },
             {
@@ -22546,6 +22548,60 @@
               "label": "Icon",
               "does": "The item’s own icon, in place of the one the card would give it.",
               "type": "icon"
+            },
+            {
+              "key": "entities",
+              "label": "Entities",
+              "does": "The entities a row of your own counts, from anywhere in the house.",
+              "type": "entities"
+            },
+            {
+              "key": "domain",
+              "label": "Domains",
+              "does": "Counts the room’s devices of these domains, in a row of your own.",
+              "type": "choices or text"
+            },
+            {
+              "key": "label",
+              "label": "Labels",
+              "does": "Counts the room’s devices with these labels, their own or their device’s, in a row of your own.",
+              "type": "label"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the colour the card gives it",
+              "type": "colour"
             },
             {
               "key": "tap_action",

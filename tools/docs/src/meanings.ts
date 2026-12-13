@@ -1221,7 +1221,11 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'room.quick_actions[].show_state':
     'Shows this quick action’s state in its round, or hides it, whatever the card says.',
   'room.rows[].row':
-    'What the row stands for: the room’s lights, climate, blinds, fans or media, or all its devices.',
+    'What the row stands for: the room’s lights, climate, blinds, fans or media, all its devices, those no other row counts, or devices you choose.',
+  'room.rows[].entities': 'The entities a row of your own counts, from anywhere in the house.',
+  'room.rows[].domain': 'Counts the room’s devices of these domains, in a row of your own.',
+  'room.rows[].label':
+    'Counts the room’s devices with these labels, their own or their device’s, in a row of your own.',
   'thermostats.thermostats[].show_window':
     'On, says "Window open" while its window is; off, only by a sensor it names; empty, as the card says.',
   'thermostats.thermostats[].window_entity':

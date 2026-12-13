@@ -1935,7 +1935,10 @@
     "quick_align": "Disposición de las acciones rápidas",
     "in_columns": "En columnas",
     "across": "Repartidas a lo ancho",
-    "square_style": "Estilo del cuadrado"
+    "square_style": "Estilo del cuadrado",
+    "custom_row": "Dispositivos que elijas",
+    "domains": "Dominios",
+    "labels": "Etiquetas"
   },
   "production": {
     "production": "Producción",
@@ -4055,6 +4058,7 @@
     "for": "Desde hace {time}"
   },
   "room-rows": {
-    "open_of": "{on} de {count} abiertas"
+    "open_of": "{on} de {count} abiertas",
+    "other": "Otros dispositivos"
   }
 }

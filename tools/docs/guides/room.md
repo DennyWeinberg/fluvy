@@ -52,8 +52,8 @@ quick_actions:
 ### Rows of your choosing
 
 `rows` lists the rows under the head or the readouts, in your order: `lights`, `climate`, `covers` (the blinds, never
-a door or a gate), `fans`, `media` and `all` (every device), each drawn where the room has it. Left out, the lights,
-the climate, the media and every device, as ever.
+a door or a gate), `fans`, `media`, `all` (every device), `other` and rows of your own, each drawn where the room has
+it. Left out, the lights, the climate, the media and every device, as ever.
 
 ```yaml
 type: custom:fluvy-room-card
@@ -70,6 +70,24 @@ rows:
 ```
 
 ![The Room card's rows. In light, the Study in the default order, Lights, Climate, Blinds 1 of 3 open, Media and All devices, and under it the same room with rows of its own, Shutters, Fans, Lights and All devices. In dark, three rooms with their blinds as they stand: 2 of 5 open, Closed and Opening, and a fan's row lit while it turns](../images/1.28/room-rows.webp)
+
+`other` counts the devices no other row of the card counts: with Lights and Climate listed, every device but the
+lamps and the thermostats, a fan or a plug no row shows among them, and no row where that is none. A row of your own,
+`custom`, counts the entities it names (from anywhere in the house) and the room's devices of its `domain` and with
+its `label` (their own or their device's); `other` then leaves them out too. The head's count stays every device.
+
+```yaml
+type: custom:fluvy-room-card
+area: office
+rows:
+  - lights
+  - climate
+  - row: custom
+    name: Plugs
+    icon: mdi:power-socket-uk
+    label: plugs # and/or domain: switch, entities: [...]
+  - other # what Lights, Climate and Plugs leave
+```
 
 A row opens the room; one with its own `tap_action` does that instead and loses its arrow. The blinds' row is lit
 while one is open, the fans' while one turns. The lights' row wears its colour only while a lamp is lit, the

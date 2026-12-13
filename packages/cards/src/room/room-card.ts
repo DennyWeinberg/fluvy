@@ -107,14 +107,27 @@ export interface RoomReadout extends TileReadout {
   readout?: RoomReading;
 }
 
-/** A row a room may list (#319): one of its sets, or every device. */
-export type RoomRow = 'lights' | 'climate' | 'covers' | 'fans' | 'media' | 'all';
+/**
+ * A row a room may list (#319): one of its sets, every device, the devices no other row it lists counts (`other`,
+ * #353), or a row of the person's own (`custom`, #353).
+ */
+export type RoomRow =
+  'lights' | 'climate' | 'covers' | 'fans' | 'media' | 'all' | 'other' | 'custom';
 
-/** A row a room lists with more to say of it: its own name and icon, and what its tap, hold and double tap do. */
+/**
+ * A row a room lists with more to say of it: its own name and icon, and what its tap, hold and double tap do; a row of
+ * its own (`custom`) what it counts — the entities it names, the room's devices of its domains and with its labels,
+ * each a list or one — and its tone and colour while one is on.
+ */
 export interface RoomRowSpec {
   row: RoomRow;
   name?: string;
   icon?: string;
+  entities?: readonly string[];
+  domain?: string | readonly string[];
+  label?: string | readonly string[];
+  tone?: Tone;
+  color?: string;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -171,8 +184,9 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
   /** Under the readouts: category rows (`rows`, default), the room's controls as compact tiles (`tiles`), or nothing. */
   controls?: RoomControls;
   /**
-   * Its category rows in order (#319): its `lights`, `climate`, `covers`, `fans`, `media` and `all` its devices, each a
-   * word or an entry with its own name, icon and actions (`RoomRowSpec`). Default: its lights, climate, media, all.
+   * Its category rows in order (#319): its `lights`, `climate`, `covers`, `fans`, `media`, `all` its devices, `other`
+   * those no other row counts and rows of the person's own (`custom`, #353), each a word or an entry with its own name,
+   * icon and actions (`RoomRowSpec`). Default: its lights, climate, media, all.
    */
   rows?: ReadonlyArray<RoomRow | RoomRowSpec>;
   /** The tiles to draw (default: the room's lights, then its switches, covers and fans, four at most). */
@@ -1049,7 +1063,7 @@ export class FluvyRoomCard extends FluvyTileCard {
     // those it lists, once their chunk is here
     const rows =
       rowsOwn && roomRows(this.room)
-        ? rowsOwn.listed({ hass: this.hass, config: this.room, devices: ids }, own)
+        ? rowsOwn.listed({ hass: this.hass, config: this.room, devices: ids, lights }, own)
         : own;
     if (!rows.length) return nothing;
     // what every row keeps whole beside its chevron (its 44): its name's least and its line's first part (a count, a
@@ -1091,6 +1105,7 @@ export class FluvyRoomCard extends FluvyTileCard {
         listRow({
           icon: keep ? glyph : null,
           tone,
+          accent: this.accents.item(entry?.color),
           ...(tone === 'light' ? { tone: lightsTone, accent: this.accents.item(colour) } : {}),
           title,
           name: Boolean(entry?.name),

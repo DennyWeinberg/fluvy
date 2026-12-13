@@ -1935,7 +1935,10 @@
     "quick_align": "Disposizione delle azioni rapide",
     "in_columns": "In colonne",
     "across": "Distribuite sulla riga",
-    "square_style": "Stile del quadrato"
+    "square_style": "Stile del quadrato",
+    "custom_row": "Dispositivi a scelta",
+    "domains": "Domini",
+    "labels": "Etichette"
   },
   "production": {
     "production": "Produzione",
@@ -4055,6 +4058,7 @@
     "for": "Da {time}"
   },
   "room-rows": {
-    "open_of": "{on} su {count} aperte"
+    "open_of": "{on} su {count} aperte",
+    "other": "Altri dispositivi"
   }
 }

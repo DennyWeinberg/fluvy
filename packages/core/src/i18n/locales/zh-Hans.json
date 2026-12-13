@@ -3300,7 +3300,10 @@
     "quick_align": "快捷操作排列",
     "in_columns": "按列对齐",
     "across": "铺满整行",
-    "square_style": "方形样式"
+    "square_style": "方形样式",
+    "custom_row": "自选设备",
+    "domains": "域",
+    "labels": "标签"
   },
   "slider": {
     "mute": "静音",
@@ -4055,6 +4058,7 @@
     "for": "已持续 {time}"
   },
   "room-rows": {
-    "open_of": "已打开 {on}/{count}"
+    "open_of": "已打开 {on}/{count}",
+    "other": "其他设备"
   }
 }

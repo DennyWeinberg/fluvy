@@ -3455,7 +3455,10 @@
     "quick_align": "Placering af hurtighandlinger",
     "in_columns": "I kolonner",
     "across": "Fordelt over linjen",
-    "square_style": "Kvadratets stil"
+    "square_style": "Kvadratets stil",
+    "custom_row": "Enheder, du vælger",
+    "domains": "Domæner",
+    "labels": "Etiketter"
   },
   "sheets": {
     "more": "Mere i Home Assistant",
@@ -4055,6 +4058,7 @@
     "for": "I {time}"
   },
   "room-rows": {
-    "open_of": "{on} af {count} åbne"
+    "open_of": "{on} af {count} åbne",
+    "other": "Andre enheder"
   }
 }

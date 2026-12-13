@@ -1973,6 +1973,200 @@ describe('a room’s rows of its own choosing (#319)', () => {
   });
 });
 
+describe('a room’s Other devices row and rows of its own (#353, requested by @Gnomi2)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  /** The issue's office: two lamps on, its heating, a blind open and its door, two fans (one on), a speaker, a plug. */
+  const OFFICE: readonly Seed[] = [
+    ['light.office_desk', 'on', { friendly_name: 'Desk lamp', supported_color_modes: ['onoff'] }],
+    ['light.office_ceiling', 'on', { friendly_name: 'Ceiling', supported_color_modes: ['onoff'] }],
+    ['climate.office', 'heat', { friendly_name: 'Office', hvac_action: 'heating' }],
+    ['cover.office_blind', 'open', { current_position: 100, supported_features: 15 }],
+    ['cover.office_door', 'closed', { device_class: 'door', supported_features: 3 }],
+    ['fan.office_desk', 'on', { percentage: 50, supported_features: 1 }],
+    ['fan.office_ceiling', 'off', { percentage: 0, supported_features: 1 }],
+    ['media_player.office', 'idle', { friendly_name: 'Speaker' }],
+    ['switch.office_heater', 'off', { friendly_name: 'Heater plug' }],
+  ];
+  /** The office, its plug and its ceiling fan labelled `plugs` (the plug on its own entity, the fan by its device). */
+  const office = (seeds: readonly Seed[] = OFFICE): HomeAssistant => {
+    const hass = house([...SEEDS, ...seeds]);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        ...Object.fromEntries(
+          seeds.map(([entity_id]) => [
+            entity_id,
+            {
+              entity_id,
+              area_id: 'office',
+              ...(entity_id === 'switch.office_heater' ? { labels: ['plugs'] } : {}),
+              ...(entity_id === 'fan.office_ceiling' ? { device_id: 'ceiling_fan' } : {}),
+            },
+          ]),
+        ),
+      },
+      devices: { ...hass.devices, ceiling_fan: { id: 'ceiling_fan', labels: ['plugs'] } },
+      areas: { ...hass.areas, office: area('office', 'Office') },
+    } as unknown as HomeAssistant;
+  };
+  type Row = HTMLElement & { fvTap?: () => void };
+  const rows = (card: RoomElement): Row[] => [
+    ...root(card).querySelectorAll<Row>('.am-rows .fv-row'),
+  ];
+  const text = (row: Element, part: string): string =>
+    row.querySelector(`.fv-row__${part}`)?.textContent?.trim() ?? '';
+  const drawn = async (config: Partial<RoomCardConfig>, hass = office()) => {
+    const card = await room({ area: 'office', variant: 'tile', ...config }, hass);
+    return rows(card).map((row) => [text(row, 'title'), text(row, 'sub')]);
+  };
+
+  it('counts what no other row it lists counts, the head’s count as ever', async () => {
+    const card = await room(
+      { area: 'office', variant: 'tile', rows: ['lights', 'climate', 'covers', 'media', 'other'] },
+      office(),
+    );
+    // the head still counts every device: two lamps, the heating, the blind and the fan are on
+    expect(root(card).querySelector('.fv-card__sub')?.textContent?.trim()).toBe('5 of 9 on');
+    expect(rows(card).map((row) => [text(row, 'title'), text(row, 'sub')])).toEqual([
+      ['Lights', '2 of 2 on'],
+      ['Climate', 'Heat'],
+      ['Blinds', 'Open'],
+      ['Media', 'Idle'],
+      // the door (no blind), the two fans and the plug: what no row of the card shows
+      ['Other devices', '1 of 4 on'],
+    ]);
+    // fewer rows, more of the room is other
+    expect(await drawn({ rows: ['lights', 'other'] })).toEqual([
+      ['Lights', '2 of 2 on'],
+      ['Other devices', '3 of 7 on'],
+    ]);
+    // listed alone, it is every device
+    expect(await drawn({ rows: ['other', 'all'] })).toEqual([
+      ['Other devices', '5 of 9 on'],
+      ['All devices', '5 of 9 on'],
+    ]);
+  });
+
+  it('is not drawn where the rest count everything, and says what cannot be read as every device’s row does', async () => {
+    const every = ['lights', 'climate', 'covers', 'fans', 'media', 'other'] as const;
+    const covered = office(
+      OFFICE.filter(([id]) => id !== 'cover.office_door' && !id.startsWith('switch.')),
+    );
+    expect((await drawn({ rows: [...every] }, covered)).map(([title]) => title)).toEqual([
+      'Lights',
+      'Climate',
+      'Blinds',
+      'Fans',
+      'Media',
+    ]);
+    const gone = office([...OFFICE, ['switch.office_printer', 'unavailable', {}]]);
+    expect((await drawn({ rows: [...every] }, gone)).at(-1)).toEqual([
+      'Other devices',
+      '1 unavailable',
+    ]);
+  });
+
+  it('counts a row of its own: the entities it names, the room’s devices of its domains and with its labels', async () => {
+    expect(
+      await drawn({
+        rows: [
+          { row: 'custom', name: 'Plugs', label: 'plugs' },
+          { row: 'custom', domain: ['fan', 'switch'] },
+          {
+            row: 'custom',
+            name: 'Desk',
+            entities: ['light.office_desk', 'fan.office_desk', 'light.gone'],
+          },
+          // both: its fans with the label
+          { row: 'custom', name: 'Labelled fans', domain: 'fan', label: ['plugs'] },
+          // nothing named: nothing counted, no row
+          { row: 'custom', name: 'Empty' },
+        ],
+      }),
+    ).toEqual([
+      // the plug by its own label, the ceiling fan by its device's
+      ['Plugs', '2 devices'],
+      ['Devices', '1 of 3 on'],
+      ['Desk', '2 of 2 on'],
+      ['Labelled fans', '1 device'],
+    ]);
+  });
+
+  it('leaves what a row of its own counts out of Other devices, and wears its own tone while one is on', async () => {
+    expect(
+      await drawn({
+        rows: ['lights', 'climate', { row: 'custom', name: 'Fans', domain: 'fan' }, 'other'],
+      }),
+    ).toEqual([
+      ['Lights', '2 of 2 on'],
+      ['Climate', 'Heat'],
+      ['Fans', '1 of 2 on'],
+      ['Other devices', '1 of 4 on'],
+    ]);
+    const card = await room(
+      {
+        area: 'office',
+        variant: 'tile',
+        rows: [
+          { row: 'custom', name: 'Fans', domain: 'fan', tone: 'cool', color: 'teal' },
+          { row: 'custom', name: 'Plugs', label: 'plugs' },
+        ],
+      },
+      office(),
+    );
+    const [fans, plugs] = rows(card);
+    expect(fans?.querySelector('.fv-ico--cool')).not.toBeNull();
+    expect(fans?.getAttribute('data-accent')).toBeTruthy();
+    // none on: at rest
+    expect(plugs?.querySelector('.fv-ico--neutral')).not.toBeNull();
+    expect(plugs?.hasAttribute('data-accent')).toBe(false);
+  });
+
+  it('declares what it draws, as tall as it declares', async () => {
+    const hass = office();
+    const tile = { type: 'x', area: 'office', variant: 'tile' } as const;
+    const height = (config: RoomCardConfig): number =>
+      roomHeight(config, holding(hass, config, { picture: false, admin: true }));
+    for (const asked of [
+      ['lights', 'other'],
+      ['lights', 'climate', 'covers', 'fans', 'media', 'other'],
+      [{ row: 'custom', domain: 'fan' }, { row: 'custom', name: 'Empty' }, 'other'],
+    ] as const) {
+      const config = { ...tile, rows: [...asked] } as RoomCardConfig;
+      expect((await drawn(config)).length, JSON.stringify(asked)).toBe(
+        (height(config) - 100) / ROW,
+      );
+    }
+  });
+
+  it('its editor: Other devices and a row of its own among the rows, the room’s domains to choose from', () => {
+    const list = roomEditor.lists.find(({ key }) => key === 'rows')!;
+    const offered = (list.picker?.selector as { select: { options: { value: string }[] } }).select
+      .options;
+    expect(offered.map(({ value }) => value)).toEqual(
+      expect.arrayContaining(['all', 'other', 'custom']),
+    );
+    const names = (item: Record<string, unknown>): string[] =>
+      shownNames(list.schemaOf!(item) ?? list.schema);
+    expect(names({ row: 'other' })).not.toContain('entities');
+    expect(names({ row: 'custom' })).toEqual(
+      expect.arrayContaining(['entities', 'domain', 'label', 'tone', 'color', 'name', 'icon']),
+    );
+    expect(list.write?.({ row: 'custom', entities: [], name: '' })).toBe('custom');
+    const choices = roomEditor.choices!({ type: '', area: 'office' }, office());
+    expect(choices['domain']?.map(({ value }) => value)).toEqual([
+      'climate',
+      'cover',
+      'fan',
+      'light',
+      'media_player',
+      'switch',
+    ]);
+  });
+});
+
 describe('a room’s own include and exclude (#95)', () => {
   afterEach(() => document.body.replaceChildren());
 

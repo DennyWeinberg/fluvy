@@ -1935,7 +1935,10 @@
     "quick_align": "Disposition des actions rapides",
     "in_columns": "En colonnes",
     "across": "Réparties sur la ligne",
-    "square_style": "Style du carré"
+    "square_style": "Style du carré",
+    "custom_row": "Appareils de votre choix",
+    "domains": "Domaines",
+    "labels": "Étiquettes"
   },
   "production": {
     "production": "Production",
@@ -4055,6 +4058,7 @@
     "for": "Depuis {time}"
   },
   "room-rows": {
-    "open_of": "{on} sur {count} ouverts"
+    "open_of": "{on} sur {count} ouverts",
+    "other": "Autres appareils"
   }
 }

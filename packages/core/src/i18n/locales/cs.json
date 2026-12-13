@@ -3362,7 +3362,10 @@
     "quick_align": "Rozložení rychlých akcí",
     "in_columns": "Ve sloupcích",
     "across": "Rozprostřené po řádku",
-    "square_style": "Styl čtverce"
+    "square_style": "Styl čtverce",
+    "custom_row": "Vybraná zařízení",
+    "domains": "Domény",
+    "labels": "Štítky"
   },
   "slider": {
     "mute": "Ztlumit",
@@ -4122,6 +4125,7 @@
     "for": "Již {time}"
   },
   "room-rows": {
-    "open_of": "{on} z {count} otevřeno"
+    "open_of": "{on} z {count} otevřeno",
+    "other": "Ostatní zařízení"
   }
 }

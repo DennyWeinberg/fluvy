@@ -3,6 +3,7 @@ import {
   areaContents,
   areaEntities,
   deviceNameOf,
+  domainOf,
   idsOf,
   lightDefaults,
   resolveEntity,
@@ -335,22 +336,74 @@ const readoutsList: RowsListSpec = {
   when: drawsStrip,
 };
 
-/** What a row stands for (#319): one of the room's sets, by its word, or every device. */
+/**
+ * What a row stands for (#319): one of the room's sets, by its word, every device, the devices no other row counts or
+ * a row of the person's own (#353).
+ */
 const rowField = choiceField(
   'row',
-  ROOM_ROWS.map((row) => [row, row === 'all' ? 'room.all_devices' : SETS[row][0]] as const),
+  ROOM_ROWS.map(
+    (row) =>
+      [
+        row,
+        row === 'all'
+          ? 'room.all_devices'
+          : row === 'other'
+            ? 'room-rows.other'
+            : row === 'custom'
+              ? 'room-editor.custom_row'
+              : SETS[row][0],
+      ] as const,
+  ),
 );
 
+/** A row's name and icon, and what its tap, hold and double tap do (the room's opening where it says none). */
+const ROW_OWN = [
+  fieldRow(textField('name'), iconField()),
+  actionFields({ tap: null, hold: 'none' }),
+];
 /**
- * The rows it draws, in order (#319): each one of the room's sets or every device, with its own name and icon and what
- * its tap, hold and double tap do (the room's opening where it says none) — written back as the card reads them, a
- * row that says no more of itself as its word.
+ * A row of the person's own (#353): what it counts — the entities it names, the room's devices of its domains (those
+ * the room has offered, `choices`) and with its labels — and its tone and colour while one is on.
+ */
+const CUSTOM_ROW = [
+  rowField,
+  ROW_OWN[0]!,
+  entitiesField('entities'),
+  fieldRow(
+    {
+      name: 'domain',
+      selector: { select: { multiple: true, custom_value: true, mode: 'dropdown', options: [] } },
+    },
+    { name: 'label', selector: { label: { multiple: true } } },
+  ),
+  fieldRow(toneField(), accentField('color', { item: 'own' })),
+  ROW_OWN[1]!,
+];
+const SET_ROW = [rowField, ...ROW_OWN];
+
+/**
+ * The rows it draws, in order (#319): each one of the room's sets, every device, the devices no other row counts or a
+ * row of the person's own (#353), with its own name and icon and what its tap, hold and double tap do — written back
+ * as the card reads them, a row that says no more of itself as its word.
  */
 const rowsList: RowsListSpec = {
   key: 'rows',
   idKey: 'row',
   title: 'editor.rows',
-  keys: ['row', 'name', 'icon', 'tap_action', 'hold_action', 'double_tap_action'],
+  keys: [
+    'row',
+    'name',
+    'icon',
+    'entities',
+    'domain',
+    'label',
+    'tone',
+    'color',
+    'tap_action',
+    'hold_action',
+    'double_tap_action',
+  ],
   picker: rowField,
   read: (raw) =>
     typeof raw === 'string'
@@ -360,15 +413,21 @@ const rowsList: RowsListSpec = {
         : null,
   write: ({ row, ...own }) => {
     const kept = Object.fromEntries(
-      Object.entries(own).filter(([, value]) => value !== undefined && value !== ''),
+      Object.entries(own).filter(
+        ([, value]) =>
+          value !== undefined && value !== '' && !(Array.isArray(value) && !value.length),
+      ),
     );
     return Object.keys(kept).length ? { row, ...kept } : String(row);
   },
-  schema: [
-    rowField,
-    fieldRow(textField('name'), iconField()),
-    actionFields({ tap: null, hold: 'none' }),
-  ],
+  schema: CUSTOM_ROW,
+  schemaOf: (item) => (item['row'] === 'custom' ? CUSTOM_ROW : SET_ROW),
+  computeLabel: (schema) =>
+    schema.name === 'domain'
+      ? editorWord('room-editor.domains')
+      : schema.name === 'label'
+        ? editorWord('room-editor.labels')
+        : undefined,
   when: drawsRows,
 };
 
@@ -704,10 +763,21 @@ function roomEntries(config: Readonly<Record<string, unknown>>, hass?: HomeAssis
   ];
 }
 
-/** A tile's `since` offers the house's timestamp sensors, as the tiles card's do; `include`, `exclude` the room's own. */
+/**
+ * A tile's `since` offers the house's timestamp sensors, as the tiles card's do; `include`, `exclude` the room's own;
+ * a row of the person's own (#353) the domains of its devices.
+ */
 export const choices: EditorChoices = (config, hass) => {
   const entries = roomEntries(config, hass);
-  return { ...sinceChoices(config, hass), include: entries, exclude: entries };
+  const area = String(config['area'] ?? '');
+  const devices =
+    hass?.states && area ? areaContents(hass, area, config as RoomCardConfig).devices : [];
+  return {
+    ...sinceChoices(config, hass),
+    include: entries,
+    exclude: entries,
+    domain: [...new Set(devices.map(domainOf))].sort().map((value) => ({ value, label: value })),
+  };
 };
 
 /** A room's `include` or `exclude`: its entities, devices and domains to choose, or a pattern typed (#95). */

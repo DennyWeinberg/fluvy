@@ -1935,7 +1935,10 @@
     "quick_align": "Hızlı eylemlerin düzeni",
     "in_columns": "Sütunlar halinde",
     "across": "Satıra yayılmış",
-    "square_style": "Kare stili"
+    "square_style": "Kare stili",
+    "custom_row": "Seçtiğiniz cihazlar",
+    "domains": "Etki alanları",
+    "labels": "Etiketler"
   },
   "production": {
     "production": "Üretim",
@@ -4055,6 +4058,7 @@
     "for": "{time} süredir"
   },
   "room-rows": {
-    "open_of": "{on}/{count} açık"
+    "open_of": "{on}/{count} açık",
+    "other": "Diğer cihazlar"
   }
 }

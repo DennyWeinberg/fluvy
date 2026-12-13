@@ -937,7 +937,10 @@
     "quick_align": "Gyorsműveletek elrendezése",
     "in_columns": "Oszlopokban",
     "across": "A sorban szétosztva",
-    "square_style": "Négyzet stílusa"
+    "square_style": "Négyzet stílusa",
+    "custom_row": "Választott eszközök",
+    "domains": "Tartományok",
+    "labels": "Címkék"
   },
   "readouts": {
     "rising": "emelkedik",
@@ -4055,6 +4058,7 @@
     "for": "{time} óta"
   },
   "room-rows": {
-    "open_of": "{on} / {count} nyitva"
+    "open_of": "{on} / {count} nyitva",
+    "other": "Egyéb eszközök"
   }
 }

@@ -1935,7 +1935,10 @@
     "quick_align": "Indeling van snelle acties",
     "in_columns": "In kolommen",
     "across": "Over de regel verdeeld",
-    "square_style": "Stijl van het vierkant"
+    "square_style": "Stijl van het vierkant",
+    "custom_row": "Apparaten naar keuze",
+    "domains": "Domeinen",
+    "labels": "Labels"
   },
   "production": {
     "production": "Opwek",
@@ -4055,6 +4058,7 @@
     "for": "Al {time}"
   },
   "room-rows": {
-    "open_of": "{on} van {count} open"
+    "open_of": "{on} van {count} open",
+    "other": "Overige apparaten"
   }
 }

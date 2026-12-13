@@ -937,7 +937,10 @@
     "quick_align": "クイックアクションの並べ方",
     "in_columns": "列に揃える",
     "across": "行全体に広げる",
-    "square_style": "正方形のスタイル"
+    "square_style": "正方形のスタイル",
+    "custom_row": "選んだデバイス",
+    "domains": "ドメイン",
+    "labels": "ラベル"
   },
   "readouts": {
     "rising": "上昇中",
@@ -4055,6 +4058,7 @@
     "for": "{time}前から"
   },
   "room-rows": {
-    "open_of": "{count}件中{on}件開放"
+    "open_of": "{count}件中{on}件開放",
+    "other": "その他のデバイス"
   }
 }

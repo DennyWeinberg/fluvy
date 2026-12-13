@@ -10,10 +10,11 @@ const ROOM = 'custom:fluvy-room-card';
  * The Room card's rows of the person's choosing (#319, requested by @Gnomi2) and its robot among its quick actions
  * (#322): an English house at 21:47 — a study with its desk lamp on, its heating idle, three blinds of which the left
  * one stands 40 % open, a desk fan turning and the ceiling fan still, a speaker at rest; a living room whose five blinds
- * are two open; a bedroom whose blinds are closed; a conservatory whose blind is opening; the robot downstairs docked.
+ * are two open; a bedroom whose blinds are closed; a conservatory whose blind is opening; an office of twelve devices
+ * with seven on, its three plugs labelled (#353); the robot downstairs docked.
  */
 
-type Area = 'rr_study' | 'rr_living' | 'rr_bedroom' | 'rr_conservatory';
+type Area = 'rr_study' | 'rr_living' | 'rr_bedroom' | 'rr_conservatory' | 'rr_office';
 
 /** A lamp, on or off. */
 const lamp = (id: string, name: string, on: boolean): StateSeed => [
@@ -36,6 +37,13 @@ const blind = (id: string, name: string, position: number, moving?: 'opening'): 
     current_position: position,
     supported_features: 15,
   },
+];
+
+/** A plug, on or off. */
+const plug = (id: string, name: string, on: boolean): StateSeed => [
+  `switch.${id}`,
+  on ? 'on' : 'off',
+  { friendly_name: name, device_class: 'outlet' },
 ];
 
 /** A fan at a speed, or still. */
@@ -96,6 +104,52 @@ const THINGS: readonly (readonly [Area | undefined, StateSeed])[] = [
   ['rr_bedroom', blind('rr_bedroom_curtain', 'Curtain', 0)],
   ['rr_conservatory', blind('rr_conservatory_roof', 'Roof blind', 30, 'opening')],
   ['rr_conservatory', fan('rr_conservatory_fan', 'Ceiling fan', 60)],
+  // the issue's office (#353): seven of its twelve devices on — two lamps, the heating, the shutter, the monitor's
+  // plug, the desk fan and the air purifier — its motion sensor no device
+  ['rr_office', lamp('rr_office_desk', 'Desk lamp', true)],
+  ['rr_office', lamp('rr_office_ceiling', 'Ceiling light', true)],
+  [
+    'rr_office',
+    [
+      'climate.rr_office',
+      'heat',
+      {
+        friendly_name: 'Office',
+        hvac_modes: ['off', 'heat'],
+        hvac_action: 'heating',
+        current_temperature: 17.1,
+        temperature: 17.5,
+        supported_features: 385,
+      },
+    ],
+  ],
+  ['rr_office', blind('rr_office_shutter', 'Shutter', 100)],
+  [
+    'rr_office',
+    [
+      'media_player.rr_office',
+      'idle',
+      { friendly_name: 'Office speaker', supported_features: 21437 },
+    ],
+  ],
+  ['rr_office', plug('rr_office_monitor', 'Monitor', true)],
+  ['rr_office', plug('rr_office_printer', 'Printer', false)],
+  ['rr_office', plug('rr_office_coffee', 'Coffee machine', false)],
+  ['rr_office', fan('rr_office_desk_fan', 'Desk fan', 45)],
+  ['rr_office', fan('rr_office_purifier', 'Air purifier', 30)],
+  ['rr_office', fan('rr_office_ceiling_fan', 'Ceiling fan', 0)],
+  [
+    'rr_office',
+    [
+      'humidifier.rr_office_dehumidifier',
+      'off',
+      { friendly_name: 'Dehumidifier', device_class: 'dehumidifier', humidity: 50 },
+    ],
+  ],
+  [
+    'rr_office',
+    ['binary_sensor.rr_office_motion', 'on', { friendly_name: 'Motion', device_class: 'motion' }],
+  ],
   // the robot downstairs, which cleans the house's areas (#322)
   [
     undefined,
@@ -106,6 +160,33 @@ const THINGS: readonly (readonly [Area | undefined, StateSeed])[] = [
     ],
   ],
 ];
+
+/** The office's plugs, labelled so in the house (#353). */
+const PLUGS: ReadonlySet<string> = new Set([
+  'switch.rr_office_monitor',
+  'switch.rr_office_printer',
+  'switch.rr_office_coffee',
+]);
+
+/** The issue's office (#353): its lights, its climate saying what it does, and what the two leave, its motion a round. */
+const OFFICE = {
+  type: ROOM,
+  area: 'rr_office',
+  variant: 'tile',
+  show_action: true,
+  quick_actions: ['binary_sensor.rr_office_motion'],
+  rows: ['lights', 'climate', 'other'],
+};
+/** The office's plugs by their label and its fans by their domain, rows of their own, and the rest after them. */
+const OWN_ROWS = {
+  ...OFFICE,
+  rows: [
+    'lights',
+    { row: 'custom', name: 'Plugs', icon: 'mdi:power-socket-uk', label: 'rr_plugs' },
+    { row: 'custom', name: 'Fans', icon: 'mdi:fan', domain: 'fan', tone: 'fan' },
+    'other',
+  ],
+};
 
 /** The issue's own: its rows in its order, its blinds among them. */
 const STUDY = {
@@ -119,7 +200,8 @@ const STUDY = {
  * The Room card's rows of the person's choosing (#319): the issue's study, the rows it lists in its order with its
  * blinds among them; the blinds as they stand, one alone half open, two of five, none, one moving; rows of their own
  * name, icon and tap; under a photo; the robot and the thermostat among its quick actions (#322), in squares too
- * (#343); half a section. Shot at a phone's column and on a desktop, light and dark.
+ * (#343); the office's Other devices and rows of its own by label and by domain (#353); half a section. Shot at a
+ * phone's column and on a desktop, light and dark.
  */
 export const sheet: SheetSpec = {
   states: THINGS.map(([, seed]) => seed),
@@ -129,10 +211,22 @@ export const sheet: SheetSpec = {
       rr_living: { area_id: 'rr_living', name: 'Living room', icon: 'mdi:sofa' },
       rr_bedroom: { area_id: 'rr_bedroom', name: 'Bedroom', icon: 'mdi:bed' },
       rr_conservatory: { area_id: 'rr_conservatory', name: 'Conservatory', icon: 'mdi:flower' },
+      rr_office: { area_id: 'rr_office', name: 'Office', icon: 'mdi:desk' },
     } as never,
     entities: Object.fromEntries(
       THINGS.flatMap(([area, [entity_id]]) =>
-        area ? [[entity_id, { entity_id, area_id: area }] as const] : [],
+        area
+          ? [
+              [
+                entity_id,
+                {
+                  entity_id,
+                  area_id: area,
+                  ...(PLUGS.has(entity_id) ? { labels: ['rr_plugs'] } : {}),
+                },
+              ] as const,
+            ]
+          : [],
       ),
     ),
   },
@@ -208,6 +302,23 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // the issue's office (#353): seven of twelve on in the head, Other devices counting only what Lights and Climate
+    // leave; then the issue's own rows with Other devices in All devices' place
+    {
+      title: 'Other devices',
+      cards: [OFFICE, { ...OFFICE, rows: ['lights', 'climate', 'covers', 'media', 'other'] }],
+    },
+    // rows of one's own (#353): the plugs by their label, the fans by their domain in their tone, the rest after them
+    { title: 'Rows of your own', cards: [OWN_ROWS] },
+    {
+      title: 'Other devices · 1400',
+      width: 1400,
+      cards: [
+        { ...OFFICE, cols: 4 },
+        { ...OWN_ROWS, cols: 4 },
+        { ...OWN_ROWS, variant: 'photo', cols: 4 },
+      ],
+    },
     // half a section: the rows' circles give way to their words, as tall as they declare
     {
       title: 'Halves',
@@ -215,6 +326,14 @@ export const sheet: SheetSpec = {
       cards: [
         { ...STUDY, cols: 6 },
         { type: ROOM, area: 'rr_living', variant: 'tile', rows: ['covers', 'lights'], cols: 6 },
+      ],
+    },
+    {
+      title: 'Halves · Other devices',
+      heights: [152, 172],
+      cards: [
+        { ...OFFICE, cols: 6 },
+        { ...OWN_ROWS, cols: 6 },
       ],
     },
   ],

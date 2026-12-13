@@ -3455,7 +3455,10 @@
     "quick_align": "Placering av snabbåtgärder",
     "in_columns": "I kolumner",
     "across": "Utspridda över raden",
-    "square_style": "Kvadratens stil"
+    "square_style": "Kvadratens stil",
+    "custom_row": "Valda enheter",
+    "domains": "Domäner",
+    "labels": "Etiketter"
   },
   "sheets": {
     "more": "Mer i Home Assistant",
@@ -4055,6 +4058,7 @@
     "for": "I {time}"
   },
   "room-rows": {
-    "open_of": "{on} av {count} öppna"
+    "open_of": "{on} av {count} öppna",
+    "other": "Andra enheter"
   }
 }
