@@ -108,7 +108,7 @@ function light(config: LightCardConfig, hass: HomeAssistant): number {
   const colour = modes.some((mode) => COLOURED.has(mode));
   return lightHeight(config, {
     colour,
-    temperature: colour || modes.includes('color_temp'),
+    temperature: modes.includes('color_temp'),
     dimmable: dims(modes),
     // its effects (D#312), where it says it takes them
     effects:

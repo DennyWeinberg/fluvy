@@ -326,6 +326,11 @@ describe('lights and sensors', () => {
       entity('light.white', 'on', { supported_color_modes: ['color_temp'] }),
       entity('light.dimmer', 'off', { supported_color_modes: ['brightness'] }),
       entity('light.onoff', 'on', { supported_color_modes: ['onoff'] }),
+      entity('light.strip', 'on', {
+        supported_color_modes: ['rgb'],
+        supported_features: 4,
+        effect_list: ['Solid', 'Rainbow', 'Fire 2012'],
+      }),
       entity('light.a', 'on', { friendly_name: 'Ceiling' }),
       entity('light.b', 'off', { friendly_name: 'Floor lamp' }),
       entity('switch.kitchen_lamp', 'on', { friendly_name: 'Lamp by the window' }),
@@ -345,6 +350,16 @@ describe('lights and sensors', () => {
     expect(light({ entity: 'light.onoff', variant: 'compact' }, hass)).toBe(84);
     expect(light({ entity: 'light.gone' }, hass)).toBe(268);
     expect(light({ entity: 'light.colour' })).toBe(428);
+  });
+
+  it('light: a colour bulb without a white and without its colours draws no slot, as a dimmer', () => {
+    expect(light({ entity: 'light.strip', show_color: false }, hass)).toBe(268);
+    expect(light({ entity: 'light.strip' }, hass)).toBe(428);
+  });
+
+  it('light: its effects where it shows them and the light lists some (D#312), the dropdown one row under their label', () => {
+    expect(light({ entity: 'light.strip', show_effects: true }, hass)).toBe(428 + 16 + 72);
+    expect(light({ entity: 'light.colour', show_effects: true }, hass)).toBe(428);
   });
 
   it('lights: the room’s lights as the house lists them, chips in the rows their names take, the empty panel', () => {
