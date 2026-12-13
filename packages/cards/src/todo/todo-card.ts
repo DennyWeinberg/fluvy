@@ -21,7 +21,13 @@ import {
 
 import { repeat } from 'lit/directives/repeat.js';
 
-import { dayText, daysUntil, parseMomentText, relativeDays } from '../helpers/datetime.js';
+import {
+  dayText,
+  dayTextShort,
+  daysUntil,
+  parseMomentText,
+  relativeDays,
+} from '../helpers/datetime.js';
 
 import { textField as inputField } from '../helpers/text.js';
 
@@ -75,6 +81,8 @@ const UPDATE = 4;
 const PENDING_MS = 3000;
 /** Items the card added that the server has not listed yet. */
 const LOCAL = 'fluvy-local:';
+/** An item's check and the 12 after it: what its words' line leaves of the column. */
+const CHECK = 56;
 /** Rows held open while the first list is on its way, so the card does not grow under the reader. */
 const MAX_PLACEHOLDERS = 8;
 /**
@@ -439,11 +447,21 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
 
   /* ---------- render ---------- */
 
+  /**
+   * An item's due date under its words: a day near as words ("Tomorrow", "In 3 days"), another by its month's name
+   * ("17 Mar 2027"), as figures ("17/3/27") where its line beside the check does not hold that whole.
+   */
   private due(item: TodoItem, done: boolean): TemplateResult | typeof nothing {
     const moment = item.due ? parseMomentText(item.due) : null;
     if (!moment) return nothing;
     const days = daysUntil(moment);
-    const text = Math.abs(days) <= 6 ? relativeDays(this.hass, days) : dayText(this.hass, moment);
+    const day = dayText(this.hass, moment);
+    const text =
+      Math.abs(days) <= 6
+        ? relativeDays(this.hass, days)
+        : this.head.ruler.width('fv-row__sub', day) <= this.contentWidth - CHECK
+          ? day
+          : dayTextShort(this.hass, moment);
     return html`<span class="fv-row__sub ${days < 0 && !done ? 'in-todo__due--late' : ''}"
       >${text}</span
     >`;
