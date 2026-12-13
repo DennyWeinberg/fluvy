@@ -58,8 +58,6 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   from 2026.9 to 2026.12 (#349).
 - The People card's compact row loads in a chunk of its own (`people-compact`), fetched by the first card that asks
   for it (#351).
-- Every page's budget rises to 252 KB (measured at 251.1 KB: the shell on Home Assistant 2026.12's reshaped pages and
-  the People card's compact switch and head taken away).
 
 ## [1.28.2] — 2026-12-09
 

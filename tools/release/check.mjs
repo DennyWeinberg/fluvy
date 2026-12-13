@@ -53,10 +53,9 @@ const BUDGETS = {
   // Home Assistant's cards wearing the house's surface, #333; the hooks of a row's values, a heading's badges and a
   // person's line, #302 #314 #303; a picture in an icon's place, #341, a tile's switch asking first, #342, a sensor's
   // outside temperature, #325, quick whites, #312; each person's unit of temperatures, #316; a room's square and rows
-  // counted in its height, #343 #319; words measured once for a page, #338, 3.0 KB): measured at 250.0 KB. 252 KB
-  // since 2026-12-10 (1.29: the shell on Home Assistant 2026.12's reshaped pages and the probe that tells a reshape,
-  // #349; the People card's switch to its compact row and its head taken away, #351, 0.3 KB): measured at 250.5 KB
-  core: 258_048,
+  // counted in its height, #343 #319; words measured once for a page, #338, 3.0 KB): measured at 250.0 KB. 1.29
+  // measured under it: the icons no page draws at once and the lab's classes left it (8.4 KB)
+  core: 257_024,
   // the settings panel and its English. 44 KB since 2026-11-14 (1.21, 3.3 KB: the form Home Assistant's pencil opens on
   // an automatic dashboard, #188, 1.2 KB; the house's order of its rooms and the dashboards' groups by room and chips,
   // #189, 1.0 KB; a dashboard's Sidebar row, its route and its saves beside the strategy, #187, 0.9 KB; what a

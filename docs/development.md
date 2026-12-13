@@ -88,13 +88,13 @@ names its English part, or core keeps it, and every module no group names lands 
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
 `manifest.json` with every file's size and hash and a **build stamp**, and fails the build when the initial set goes
-over **252 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
+over **251 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
 budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 
 | Script | Budget (gzip) | What it is |
 | --- | --- | --- |
 | `fluvy.js` | 2 KB | the entry |
-| `core` | 252 KB | what every page loads (251 KB since 2026-12-09: the round 1.28's fixes and the hooks of its options, each person's unit of temperatures and words measured once for a page, measured at 250.6 KB; 252 KB since 2026-12-10: the shell on Home Assistant 2026.12's reshaped pages and the People card's compact row and head taken away, measured at 251.1 KB) |
+| `core` | 251 KB | what every page loads (251 KB since 2026-12-09: the round 1.28's fixes and the hooks of its options, each person's unit of temperatures and words measured once for a page, measured at 250.6 KB; 1.29 measured at 244.6 KB, the icons no page draws at once and the lab's classes having left it) |
 | `panel` | 46 KB | the settings panel and its English (46 KB since 2026-11-30: the Fields card, measured at 45.0 KB) |
 | `customise` | 14 KB | Customise, the Dashboards tab's section that edits an automatic dashboard's views and cards, and its English: fetched the first time a dashboard is customised |
 | `sidebar-editor` | 6 KB | a dashboard's sidebar in the panel (1.21, #187), the Dashboards tab's section that writes `fluvy_sidebar:` without YAML, and its English: fetched the first time a dashboard's sidebar is opened |
