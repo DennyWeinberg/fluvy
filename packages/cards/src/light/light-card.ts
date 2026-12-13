@@ -200,23 +200,14 @@ export function lightSections(config: LightCardConfig): LightSection[] {
   });
 }
 
+/** An effect a config names, with its name of the person's own where it gives one. */
+export type EffectNamed = Exclude<EffectEntry, string>;
+
 /** The effects a config names (D#312), each `{ effect, name }`: an entry without an effect's name is none. */
-export const effectsListed = (
-  config: LightCardConfig,
-): { readonly effect: string; readonly name?: string }[] =>
-  (Array.isArray(config.effects) ? config.effects : []).flatMap((entry: unknown) => {
-    const own = (typeof entry === 'string' ? { effect: entry } : entry) as {
-      effect?: unknown;
-      name?: unknown;
-    } | null;
-    return typeof own?.effect === 'string' && own.effect
-      ? [
-          {
-            effect: own.effect,
-            ...(typeof own.name === 'string' && own.name ? { name: own.name } : {}),
-          },
-        ]
-      : [];
+export const effectsListed = (config: LightCardConfig): EffectNamed[] =>
+  (Array.isArray(config.effects) ? config.effects : []).flatMap((entry: EffectEntry) => {
+    const own = typeof entry === 'string' ? { effect: entry } : entry;
+    return typeof own?.effect === 'string' && own.effect ? [own] : [];
   });
 
 /**
@@ -241,7 +232,7 @@ function effectsHeight(config: LightCardConfig, house?: readonly string[]): numb
   const style = effectsStyle(config);
   const listed = effectsListed(config);
   const names = listed.length
-    ? listed.map((entry) => entry.name ?? pretty(entry.effect))
+    ? listed.map((entry) => entry.name || pretty(entry.effect))
     : (house ?? []).map(pretty);
   const rows = style === 'dropdown' ? 1 : chipRows(names, style, columnOf(config)) || 1;
   return chipBlock(rows, style) - 16;
@@ -783,21 +774,10 @@ export class FluvyLightCard extends Card<LightCardConfig> {
       colors: () => (colours ? colourControls('swatches') : nothing),
       // its effects (D#312), a choice waking the lamp in it
       effects: () =>
-        effects && this.config
-          ? effects.effectsPart({
-              host: this,
-              view,
-              config: this.config,
-              hass: this.rawHass,
-              width: w,
-              ruler: this.head.ruler,
-              label: this.t('light.effect'),
-              choose: (effect) => {
-                this.expect(view.id, 'on');
-                this.call('light', 'turn_on', { effect });
-              },
-            })
-          : nothing,
+        effects?.effectsPart(this, view, w, this.head.ruler, (effect) => {
+          this.expect(view.id, 'on');
+          this.call('light', 'turn_on', { effect });
+        }) ?? nothing,
       ...this.sharedParts(this.head, variant !== 'compact'),
     };
     const order = this.config ? lightSections(this.config) : [];

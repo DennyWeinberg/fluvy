@@ -149,7 +149,7 @@ export const sheet: SheetSpec = {
       ],
     },
     {
-      title: 'Effects · their own order, over the colours (D#312)',
+      title: 'Effects · in a place of their own, under the head (D#312)',
       cards: [
         {
           type: LIGHT,

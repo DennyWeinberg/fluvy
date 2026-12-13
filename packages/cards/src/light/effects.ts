@@ -1,13 +1,18 @@
-import { isUsable, type EntityView, type HomeAssistant } from '@fluvy/core';
+import { isUsable, localize, type EntityView } from '@fluvy/core';
 import { glyph, label } from '@fluvy/ui';
-import { css, html, nothing, type ReactiveControllerHost, type TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { Hold } from '../cover/common.js';
 import { chipRow, inForce, type Choice } from '../shared/chips.js';
 import { menuOf, openMenu } from '../shared/dropdown.js';
 import type { TextRuler } from '../shared/fit.js';
 import { modeWord } from '../shared/mode-words.js';
 import { rowEndStyles } from '../shared/row-end.js';
-import { effectsListed, effectsStyle, type LightCardConfig } from './light-card.js';
+import {
+  effectsListed,
+  effectsStyle,
+  type EffectNamed,
+  type FluvyLightCard,
+} from './light-card.js';
 
 /*
  * The Light card's effects (D#312): a Hue's candle, fireplace and sparkle, a strip's rainbow, under their label — chips
@@ -41,20 +46,6 @@ const styles = css`
   }
 `;
 
-/** What a card hands its effects: itself, its light, its config and house, its column and ruler, its words, its answer. */
-export interface EffectsPart {
-  readonly host: ReactiveControllerHost & { readonly renderRoot: Node };
-  readonly view: EntityView;
-  readonly config: LightCardConfig;
-  /** The page's house, as Home Assistant handed it (an effect's name in its words). */
-  readonly hass: HomeAssistant | undefined;
-  readonly width: number;
-  readonly ruler: TextRuler;
-  /** The part's label: "Effect". */
-  readonly label: string;
-  readonly choose: (effect: string) => void;
-}
-
 /** The effect each card chose, held until the light reports it (or a few seconds pass). */
 const holds = new WeakMap<object, Hold<string | null>>();
 
@@ -70,42 +61,49 @@ function wear(root: Node): void {
  * The effects the card offers: those its config names that the light lists, in the config's order and names, else
  * every one the light lists; the config's own while the light cannot be read. None for a light without effects.
  */
-function offered(o: EffectsPart): { readonly effect: string; readonly name?: string }[] {
-  const listed = o.view.supports(EFFECT)
-    ? (o.view.attr<unknown[]>('effect_list') ?? []).filter(
+function offered(view: EntityView, own: readonly EffectNamed[]): readonly EffectNamed[] {
+  const listed = view.supports(EFFECT)
+    ? (view.attr<unknown[]>('effect_list') ?? []).filter(
         (effect): effect is string => typeof effect === 'string',
       )
     : [];
-  const own = effectsListed(o.config);
   if (!own.length) return listed.map((effect) => ({ effect }));
-  return isUsable(o.view) ? own.filter((entry) => listed.includes(entry.effect)) : own;
+  return isUsable(view) ? own.filter((entry) => listed.includes(entry.effect)) : own;
 }
 
 /**
- * The effects under their label, as the config draws them (`effectsStyle`): chips, the one running marked (one the
- * list leaves out among them, marked and still, #202), or the one running in the link-button shape across the column,
- * which opens the list. A light out of reach keeps them, still (its value "—"); one that lists none draws nothing.
+ * The card's effects under their label (`light.effect`), as its config draws them (`effectsStyle`): chips, the one
+ * running marked (one the list leaves out among them, marked and still, #202), or the one running in the link-button
+ * shape across its column (`width`, laid out on its `ruler`), which opens the list; a choice is the card's to send
+ * (`send`). A light out of reach keeps them, still (its value "—"); one that lists none draws nothing.
  */
-export function effectsPart(o: EffectsPart): TemplateResult | typeof nothing {
-  const { host, view } = o;
+export function effectsPart(
+  card: FluvyLightCard,
+  view: EntityView,
+  width: number,
+  ruler: TextRuler,
+  send: (effect: string) => void,
+): TemplateResult | typeof nothing {
+  const config = card.config;
   const usable = isUsable(view);
-  const entries = offered(o);
-  if (usable && !entries.length) return nothing;
-  let hold = holds.get(host);
-  if (!hold) holds.set(host, (hold = new Hold<string | null>(host)));
-  const reported = view.attr<string | null>('effect') ?? null;
-  const running = hold.read(reported);
+  const entries = config ? offered(view, effectsListed(config)) : [];
+  if (!config || (usable && !entries.length)) return nothing;
+  let hold = holds.get(card);
+  if (!hold) holds.set(card, (hold = new Hold<string | null>(card)));
+  const running = hold.read(view.attr<string | null>('effect') ?? null);
   const current = usable && running && !RESTING.test(running) ? running : null;
+  // an effect by its own name, else Home Assistant's word for it (its formatters are the page's, as it handed them)
   const word = (effect: string): string =>
-    entries.find((entry) => entry.effect === effect)?.name ??
-    modeWord(o.hass, view, 'effect', effect);
+    entries.find((entry) => entry.effect === effect)?.name ||
+    modeWord(card.rawHass, view, 'effect', effect);
   const choose = (effect: string): void => {
     if (!usable || effect === running) return;
     hold.set(effect);
-    o.choose(effect);
+    send(effect);
   };
-  const style = effectsStyle(o.config);
-  wear(host.renderRoot);
+  const title = localize(card.hass, 'light.effect');
+  const style = effectsStyle(config);
+  wear(card.renderRoot);
   if (style !== 'dropdown') {
     const chip = (effect: string): Choice => ({
       key: effect,
@@ -113,7 +111,7 @@ export function effectsPart(o: EffectsPart): TemplateResult | typeof nothing {
       active: effect === current,
       unavailable: !usable,
     });
-    return html`${label(o.label)}${chipRow(
+    return html`${label(title)}${chipRow(
       inForce(
         entries.map((entry) => chip(entry.effect)),
         current,
@@ -121,15 +119,15 @@ export function effectsPart(o: EffectsPart): TemplateResult | typeof nothing {
       ),
       choose,
       style,
-      { ruler: o.ruler, width: o.width },
+      { ruler, width },
     )}`;
   }
   const value = usable && running ? word(running) : '—';
-  return html`${label(o.label)}<button
+  return html`${label(title)}<button
       class="fv-btn fv-btn--link in-value lt-effect"
       data-control
       data-target
-      aria-label=${`${o.label} · ${value}`}
+      aria-label=${`${title} · ${value}`}
       aria-haspopup="listbox"
       aria-expanded="false"
       ?disabled=${!usable}
@@ -137,7 +135,7 @@ export function effectsPart(o: EffectsPart): TemplateResult | typeof nothing {
     >
       <span class="in-value__text" data-name>${value}</span>${glyph('down')}</button
     >${menuOf({
-      name: o.label,
+      name: title,
       chosen: running ?? '',
       options: entries.map((entry) => ({ value: entry.effect, label: word(entry.effect) })),
       disabled: !usable,
