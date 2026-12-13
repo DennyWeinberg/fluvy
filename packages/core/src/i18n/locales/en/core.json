@@ -340,7 +340,8 @@
     "all_done": "All done",
     "close": "Close",
     "done": "Done",
-    "todo": "To do"
+    "todo": "To do",
+    "nothing_due": "Nothing due"
   },
   "battery": {
     "low": "{count} low",

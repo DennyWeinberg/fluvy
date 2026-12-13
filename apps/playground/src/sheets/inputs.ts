@@ -5,6 +5,7 @@ import { FluvyTodoCard } from '../../../../packages/cards/src/todo/todo-card.js'
 import { FluvyUpdatesCard } from '../../../../packages/cards/src/updates/updates-card.js';
 import type { MockHouse, StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
+import type { WsTable } from '../ws.js';
 
 if (!customElements.get('fluvy-helpers-card'))
   customElements.define('fluvy-helpers-card', FluvyHelpersCard);
@@ -27,7 +28,7 @@ const today = (hours: number, minutes: number): string => {
 };
 const ymd = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const day = (offsetDays: number): string => {
+export const day = (offsetDays: number): string => {
   const date = new Date();
   date.setDate(date.getDate() + offsetDays);
   return ymd(date);
@@ -38,14 +39,15 @@ const day = (offsetDays: number): string => {
  */
 const tenth = (month: number): string => ymd(new Date(new Date().getFullYear(), month - 1, 10));
 
-interface TodoItem {
+export interface TodoItem {
   uid: string;
   summary: string;
   status: 'needs_action' | 'completed';
   due?: string;
 }
 
-const LISTS: Record<string, readonly TodoItem[]> = {
+/** The lists, built when they are asked for: after the page's clock is pinned (`?at=`), their due dates off it. */
+const LISTS = (): Record<string, readonly TodoItem[]> => ({
   'todo.groceries': [
     { uid: '1', summary: 'Oat milk', status: 'needs_action' },
     { uid: '2', summary: 'Coffee beans · 1 kg', status: 'needs_action' },
@@ -69,7 +71,7 @@ const LISTS: Record<string, readonly TodoItem[]> = {
     { uid: 'c3', summary: 'Book the dentist', status: 'needs_action', due: day(16) },
     { uid: 'c4', summary: 'Descale the coffee machine', status: 'completed', due: day(-5) },
   ],
-};
+});
 
 interface MockCall {
   domain: string;
@@ -82,8 +84,12 @@ interface MockCall {
  * The list a to-do entity would report right now: the seeded items with every `todo.*` call the house
  * has been asked replayed over them, so adding and ticking in the playground behave like the real service does.
  */
-const itemsFor = (entityId: string, calls: readonly MockCall[]): TodoItem[] => {
-  const items: TodoItem[] = (LISTS[entityId] ?? []).map((item) => ({ ...item }));
+const itemsFor = (
+  seeded: readonly TodoItem[],
+  calls: readonly MockCall[],
+  entityId: string,
+): TodoItem[] => {
+  const items: TodoItem[] = seeded.map((item) => ({ ...item }));
   for (const call of calls) {
     if (call.domain !== 'todo') continue;
     const ids = ([] as string[]).concat(call.target?.entity_id ?? []);
@@ -104,9 +110,20 @@ const itemsFor = (entityId: string, calls: readonly MockCall[]): TodoItem[] => {
   return items;
 };
 
-const list = (message: Record<string, unknown>, house?: MockHouse): { items: TodoItem[] } => ({
-  items: itemsFor(String(message['entity_id'] ?? ''), (house?.calls ?? []) as readonly MockCall[]),
-});
+/**
+ * A sheet's to-do lists on the mock's connection, read and subscribed to: each of those `lists` builds answered (a list
+ * another sheet seeds passed on to it), built as the card asks, after the page's clock is pinned.
+ */
+export const todoWs = (lists: () => Readonly<Record<string, readonly TodoItem[]>>): WsTable => {
+  const list = (message: Record<string, unknown>, house?: MockHouse) => {
+    const id = String(message['entity_id'] ?? '');
+    const seeded = lists()[id];
+    return seeded
+      ? { items: itemsFor(seeded, (house?.calls ?? []) as readonly MockCall[], id) }
+      : undefined;
+  };
+  return { 'todo/item/list': list, 'todo/item/subscribe': list };
+};
 
 const HELPERS_PAGE = { action: 'navigate', navigation_path: '/config/helpers' } as const;
 
@@ -158,10 +175,7 @@ export const sheet: SheetSpec = {
     return STATES();
   },
 
-  ws: {
-    'todo/item/list': list,
-    'todo/item/subscribe': list,
-  },
+  ws: todoWs(LISTS),
 
   frames: [
     {

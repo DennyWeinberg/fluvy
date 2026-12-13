@@ -354,7 +354,8 @@
     "all_done": "Totul e gata",
     "close": "Închide",
     "done": "Gata",
-    "todo": "De făcut"
+    "todo": "De făcut",
+    "nothing_due": "Nimic scadent"
   },
   "battery": {
     "low": "{count} descărcate",
@@ -2284,7 +2285,15 @@
     "show_entity_picture": "Arată imaginea entității",
     "current_entity": "Senzorul camerei",
     "current_entity_helper": "Ce măsoară camera, în locul citirii termostatului; a termostatului cât timp senzorul nu poate fi citit",
-    "height_rows_few": "{n} rânduri · {px} px"
+    "height_rows_few": "{n} rânduri · {px} px",
+    "due_date_period": "Scadent în",
+    "show_undated": "Arată elementele fără termen",
+    "display_order": "Ordine",
+    "order_none": "Ca în listă",
+    "order_alpha_asc": "De la A la Z",
+    "order_alpha_desc": "De la Z la A",
+    "order_due_asc": "Termenul cel mai apropiat întâi",
+    "order_due_desc": "Termenul cel mai îndepărtat întâi"
   },
   "energy-period-card": {
     "name": "Perioadă energie",

@@ -519,6 +519,13 @@ const HELLO_MORE = /\/packages\/cards\/src\/hello\/more\.ts/;
 const PEOPLE_COMPACT = /\/packages\/cards\/src\/people\/compact\.ts/;
 
 /**
+ * The To-do card's list laid out by due date (1.29, #357: the items due within a period, the overdue ones with them,
+ * and the order they stand in, as Home Assistant's own card reads both): fetched by the first card asked for either,
+ * its first frame waiting for it; a dashboard whose lists ask for neither never pays for it.
+ */
+const TODO_ARRANGE = /\/packages\/cards\/src\/todo\/arrange\.ts/;
+
+/**
  * A list folded behind its "N more" row (1.27, #290: what cuts it and draws the row that opens the rest): fetched by
  * the first card whose config asks for a fold, its first frame waiting for it, and with the chunks of the rows that
  * fold (a device's, the Room lights card's); a dashboard whose lists fold none never pays for it.
@@ -738,7 +745,7 @@ const FORMS =
  * Expander card (its editor on its own, before the forms, with the Swipe card's and the Stack card's), the Swipe card,
  * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, what says what a thermostat is doing, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
- * the Room lights card's rows, the Room card's rows of the person's own, what the greeting draws beyond its words, a list's fold, the readings beside what a card
+ * the Room lights card's rows, the Room card's rows of the person's own, what the greeting draws beyond its words, the To-do card's list by due date, a list's fold, the readings beside what a card
  * says, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
  * the switch styles, a compact tile's line of its own, a tile's level, temperatures in a unit chosen, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
@@ -816,6 +823,7 @@ export const GROUPS = [
   { name: 'room-rows', test: ROOM_ROWS },
   { name: 'hello-more', test: HELLO_MORE },
   { name: 'people-compact', test: PEOPLE_COMPACT },
+  { name: 'todo-arrange', test: TODO_ARRANGE },
   { name: 'fold', test: FOLD },
   { name: 'readings', test: READINGS },
   { name: 'light-colour', test: LIGHT_COLOUR },

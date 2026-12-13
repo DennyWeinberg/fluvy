@@ -1450,7 +1450,15 @@
     "temperature_person": "Wybór osoby",
     "show_entity_picture": "Pokaż obraz encji",
     "current_entity": "Czujnik pomieszczenia",
-    "current_entity_helper": "To, co mierzy pomieszczenie, zamiast odczytu samego termostatu; jego własny, dopóki czujnika nie da się odczytać"
+    "current_entity_helper": "To, co mierzy pomieszczenie, zamiast odczytu samego termostatu; jego własny, dopóki czujnika nie da się odczytać",
+    "due_date_period": "Termin w ciągu",
+    "show_undated": "Pokaż pozycje bez terminu",
+    "display_order": "Kolejność",
+    "order_none": "Jak na liście",
+    "order_alpha_asc": "Od A do Z",
+    "order_alpha_desc": "Od Z do A",
+    "order_due_asc": "Najbliższy termin najpierw",
+    "order_due_desc": "Najdalszy termin najpierw"
   },
   "energy": {
     "solar": "PV",
@@ -3325,7 +3333,8 @@
     "all_done": "Wszystko zrobione",
     "close": "Zamknij",
     "done": "Zrobione",
-    "todo": "Do zrobienia"
+    "todo": "Do zrobienia",
+    "nothing_due": "Brak terminów"
   },
   "tone": {
     "accent": "Akcent",

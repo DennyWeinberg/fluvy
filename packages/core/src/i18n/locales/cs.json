@@ -1171,7 +1171,8 @@
     "all_done": "Vše hotovo",
     "close": "Zavřít",
     "done": "Hotovo",
-    "todo": "K vyřízení"
+    "todo": "K vyřízení",
+    "nothing_due": "Nic není na řadě"
   },
   "battery": {
     "low": "Slabé: {count}",
@@ -1511,7 +1512,15 @@
     "temperature_person": "Podle osoby",
     "show_entity_picture": "Zobrazit obrázek entity",
     "current_entity": "Senzor místnosti",
-    "current_entity_helper": "Co místnost měří, místo vlastního údaje termostatu; jeho vlastní, dokud senzor nelze přečíst"
+    "current_entity_helper": "Co místnost měří, místo vlastního údaje termostatu; jeho vlastní, dokud senzor nelze přečíst",
+    "due_date_period": "Termín během",
+    "show_undated": "Zobrazit položky bez termínu",
+    "display_order": "Pořadí",
+    "order_none": "Jak jsou v seznamu",
+    "order_alpha_asc": "Od A do Z",
+    "order_alpha_desc": "Od Z do A",
+    "order_due_asc": "Nejbližší termín první",
+    "order_due_desc": "Nejvzdálenější termín první"
   },
   "page": {
     "menu": "Otevřít nabídku",

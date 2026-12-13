@@ -346,7 +346,8 @@
     "all_done": "Minden kész",
     "close": "Bezárás",
     "done": "Kész",
-    "todo": "Teendő"
+    "todo": "Teendő",
+    "nothing_due": "Nincs esedékes"
   },
   "battery": {
     "low": "{count} gyenge",
@@ -684,7 +685,15 @@
     "temperature_person": "Személyes beállítás",
     "show_entity_picture": "Az entitás képének megjelenítése",
     "current_entity": "A helyiség érzékelője",
-    "current_entity_helper": "Amit a helyiség mér, a termosztát saját értéke helyett; a sajátja, amíg az érzékelő nem olvasható"
+    "current_entity_helper": "Amit a helyiség mér, a termosztát saját értéke helyett; a sajátja, amíg az érzékelő nem olvasható",
+    "due_date_period": "Esedékes",
+    "show_undated": "A határidő nélküli elemek megjelenítése",
+    "display_order": "Sorrend",
+    "order_none": "Ahogy a listában",
+    "order_alpha_asc": "A-tól Z-ig",
+    "order_alpha_desc": "Z-től A-ig",
+    "order_due_asc": "A legközelebbi határidő elöl",
+    "order_due_desc": "A legtávolabbi határidő elöl"
   },
   "strategy": {
     "home": "Otthon",

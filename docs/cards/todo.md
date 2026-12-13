@@ -30,6 +30,8 @@ name_lines: 1
 show_add: true
 show_completed: true
 show_due: true
+# due_date_period:
+display_order: none
 # tone:
 # color:
 # card_color:
@@ -65,6 +67,9 @@ show_due: true
 | **What it shows** |  |  |
 | `show_completed` | `true` | Keeps the ticked items, quieted at the end of the list. |
 | `show_due` | `true` | Shows each item’s due date. |
+| `due_date_period` |  | Shows only the items due within a period, the overdue ones with them, written as Home Assistant’s own card writes it: `calendar: { period: day, offset: 6 }` is today and the next six days (a period is `day`, `week`, `month` or `year`). |
+| `display_order` | `none` | The order its items stand in: as the list has them, A to Z or Z to A, or by their due dates, soonest or latest first. `none` (As listed) · `alpha_asc` (A to Z) · `alpha_desc` (Z to A) · `duedate_asc` (Soonest due first) · `duedate_desc` (Latest due first). |
+| `show_undated` | `false` | Keeps the items without a due date while a period filters the list. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -103,6 +108,7 @@ More about them in [Options every card takes](../customising.md#options-every-ca
 | --- | --- |
 | `title` | `name` |
 | `hide_completed` | `show_completed` |
+| `hide_create` | `show_add` |
 | `sub` | `subtitle` |
 | `meta` | `subtitle` |
 | `accent` | `color` |

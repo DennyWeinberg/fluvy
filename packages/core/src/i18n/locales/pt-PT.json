@@ -396,7 +396,8 @@
     "all_done": "Tudo feito",
     "close": "Fechar",
     "done": "Feito",
-    "todo": "A fazer"
+    "todo": "A fazer",
+    "nothing_due": "Nada a vencer"
   },
   "battery": {
     "low": "{count} fracas",
@@ -734,7 +735,15 @@
     "temperature_person": "A de cada pessoa",
     "show_entity_picture": "Mostrar a imagem da entidade",
     "current_entity": "Sensor da divisão",
-    "current_entity_helper": "O que a divisão mede, em vez da leitura do próprio termóstato; a dele enquanto o sensor não puder ser lido"
+    "current_entity_helper": "O que a divisão mede, em vez da leitura do próprio termóstato; a dele enquanto o sensor não puder ser lido",
+    "due_date_period": "Vence em",
+    "show_undated": "Mostrar itens sem prazo",
+    "display_order": "Ordem",
+    "order_none": "Como na lista",
+    "order_alpha_asc": "De A a Z",
+    "order_alpha_desc": "De Z a A",
+    "order_due_asc": "Prazo mais próximo primeiro",
+    "order_due_desc": "Prazo mais distante primeiro"
   },
   "strategy": {
     "home": "Início",

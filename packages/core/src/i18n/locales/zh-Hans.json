@@ -1138,7 +1138,8 @@
     "all_done": "全部完成",
     "close": "关闭",
     "done": "完成",
-    "todo": "待办"
+    "todo": "待办",
+    "nothing_due": "没有到期项"
   },
   "battery": {
     "low": "{count} 个电量低",
@@ -2111,7 +2112,15 @@
     "temperature_person": "按个人设置",
     "show_entity_picture": "显示实体图片",
     "current_entity": "房间传感器",
-    "current_entity_helper": "房间的测量值，代替温控器自身的读数；传感器无法读取时使用温控器的读数"
+    "current_entity_helper": "房间的测量值，代替温控器自身的读数；传感器无法读取时使用温控器的读数",
+    "due_date_period": "到期范围",
+    "show_undated": "显示无到期日的项",
+    "display_order": "顺序",
+    "order_none": "按列表顺序",
+    "order_alpha_asc": "按名称升序",
+    "order_alpha_desc": "按名称降序",
+    "order_due_asc": "到期日最近的在前",
+    "order_due_desc": "到期日最远的在前"
   },
   "energy-period-card": {
     "name": "能源周期",

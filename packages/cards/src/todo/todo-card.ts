@@ -5,6 +5,7 @@ import {
   type FluvyCardConfig,
   type LovelaceGridOptions,
   type UnsubscribeFunc,
+  wornFrom,
 } from '@fluvy/core';
 
 import { emptyState, glyph, head, round, sheetStyles } from '@fluvy/ui';
@@ -40,6 +41,16 @@ export interface TodoCardConfig extends FluvyCardConfig {
   show_add?: boolean;
   /** The due date under an item (default). */
   show_due?: boolean;
+  /**
+   * Only the items due within a period, the overdue ones with them (#357), as Home Assistant's own card writes it:
+   * `{ calendar: { period: day | week | month | year, offset } }`, `offset` periods on from this one (`day` and 6: today
+   * and the next six days).
+   */
+  due_date_period?: { readonly calendar?: { readonly period?: string; readonly offset?: number } };
+  /** While a period filters the list, the items without a due date are kept (off: left out, as Home Assistant's card). */
+  show_undated?: boolean;
+  /** The order the items stand in (Home Assistant's words): as the list has them (`none`), by their words or their due dates. */
+  display_order?: 'none' | 'alpha_asc' | 'alpha_desc' | 'duedate_asc' | 'duedate_desc';
 }
 
 export type TodoStatus = 'needs_action' | 'completed';
@@ -71,6 +82,22 @@ const MAX_PLACEHOLDERS = 8;
  * five the card declares (`layoutHeight`), each a row at rest.
  */
 const RESTING = 5;
+
+/** Whether a config lays its list out by a period or in an order of its own (#357): `arrange.ts` draws it. */
+const arranges = (config: TodoCardConfig | undefined): boolean =>
+  config?.due_date_period !== undefined || (config?.display_order ?? 'none') !== 'none';
+
+/**
+ * What lays the list out by a period and in an order (`arrange.ts`, a chunk of its own, #357), once the first card that
+ * asks for either has fetched it; one that cannot be fetched leaves that card its whole list.
+ */
+let arrange: typeof import('./arrange.js') | undefined;
+const arrangeChunk = wornFrom(
+  () => import('./arrange.js'),
+  (module) => {
+    arrange = module;
+  },
+);
 
 /** What leaves the head with nothing in it besides its circle and its name (#259): its line and its "+" asked away. */
 const todoQuiet = (config: TodoCardConfig | undefined): boolean =>
@@ -207,12 +234,14 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
   private readonly head = new HeadFit(this);
   /**
    * The list's name is the base's `name` (`title` was the older word for it); `hide_completed: true` was the way to
-   * drop the ticked items: it reads as `show_completed: false`.
+   * drop the ticked items: it reads as `show_completed: false`; Home Assistant's own card's `hide_create: true` as
+   * `show_add: false` (#357: its config moves across whole).
    */
   static override aliases: AliasSpec = {
     keys: [
       { from: 'title', to: 'name' },
       { from: 'hide_completed', to: 'show_completed', map: (value) => !value },
+      { from: 'hide_create', to: 'show_add', map: (value) => !value },
     ],
   };
 
@@ -230,7 +259,38 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
 
   /** Its rows, and the head: a list not read yet is the five it declares (its first frame and an unreachable one alike). */
   override getCardSize(): number {
-    return 1 + Math.max(1, this.items_?.length ?? RESTING);
+    return 1 + Math.max(1, this.items_ === null ? RESTING : this.shown().shown.length);
+  }
+
+  /** A card whose list is laid out by a period or an order (#357) draws its first frame once what lays it out is here. */
+  protected override wearing(): Promise<void> | undefined {
+    return (
+      super.wearing() ??
+      (arranges(this.config) && !arrangeChunk.settled ? arrangeChunk.fetch() : undefined)
+    );
+  }
+
+  /**
+   * The list's items (in its period and its order where it asks for them, #357), the open ones among them, and those it
+   * draws: the open ones, then the ticked ones unless it drops them.
+   */
+  private shown(): {
+    readonly items: readonly TodoItem[];
+    readonly open: readonly TodoItem[];
+    readonly shown: readonly TodoItem[];
+  } {
+    const all = this.items_ ?? [];
+    const items =
+      arrange && this.config && arranges(this.config)
+        ? arrange.listed(this, all, this.config, this.hass)
+        : all;
+    const open = items.filter((item) => this.statusOf(item) === 'needs_action');
+    const closed = items.filter((item) => this.statusOf(item) === 'completed');
+    return {
+      items,
+      open,
+      shown: this.config?.show_completed === false ? open : [...open, ...closed],
+    };
   }
 
   override getGridOptions(): LovelaceGridOptions {
@@ -423,7 +483,7 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
   private list(
     view: EntityView,
     canUpdate: boolean,
-    shown: readonly TodoItem[],
+    { items, shown }: ReturnType<FluvyTodoCard['shown']>,
     unusable: boolean,
   ): TemplateResult | readonly TemplateResult[] {
     if (this.items_ === null) {
@@ -440,7 +500,12 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
           </div>`,
       );
     }
-    if (!shown.length) return emptyState('check', s(this.hass, 'empty'));
+    // a list its period leaves nothing of says so (#357), an empty one that nothing is left
+    if (!shown.length)
+      return emptyState(
+        'check',
+        s(this.hass, this.items_.length && !items.length ? 'nothing_due' : 'empty'),
+      );
     return html`${repeat(
       shown,
       (item) => item.uid,
@@ -461,10 +526,8 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
     const canCreate = view.supports(CREATE) && !unusable;
     const canUpdate = view.supports(UPDATE) && !unusable;
 
-    const items = this.items_ ?? [];
-    const open = items.filter((item) => this.statusOf(item) === 'needs_action');
-    const closed = items.filter((item) => this.statusOf(item) === 'completed');
-    const shown = this.config?.show_completed === false ? open : [...open, ...closed];
+    const listed = this.shown();
+    const { items, open } = listed;
     // a list gone from the house says nothing of what it takes: its "+" is kept where the config asks for one
     const adds =
       (canCreate || (unusable && (view.supports(CREATE) || view.status === 'missing'))) &&
@@ -529,7 +592,7 @@ export class FluvyTodoCard extends Card<TodoCardConfig> {
             </div>`
           : nothing
       }
-      <div class="in-todo" role="list">${this.list(view, canUpdate, shown, unusable)}</div>
+      <div class="in-todo" role="list">${this.list(view, canUpdate, listed, unusable)}</div>
     </article>`;
   }
 }

@@ -324,6 +324,14 @@
     "temperature_person": "The person’s",
     "show_entity_picture": "Show the entity’s picture",
     "current_entity": "Room sensor",
-    "current_entity_helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read"
+    "current_entity_helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
+    "due_date_period": "Due within",
+    "show_undated": "Show undated items",
+    "display_order": "Order",
+    "order_none": "As listed",
+    "order_alpha_asc": "A to Z",
+    "order_alpha_desc": "Z to A",
+    "order_due_asc": "Soonest due first",
+    "order_due_desc": "Latest due first"
   }
 }

@@ -11,6 +11,22 @@ const labelOf = (option: Option): string =>
   typeof option === 'string' ? option : (option.label ?? option.value);
 
 /**
+ * Home Assistant's period selector's choices (`ha-selector-period`), each with the period it writes and its English:
+ * a value that is none of them it edits as YAML.
+ */
+const PERIODS: ReadonlyArray<readonly [word: string, period: unknown]> = [
+  ['None', undefined],
+  ['Today', { calendar: { period: 'day' } }],
+  ['Tomorrow', { calendar: { period: 'day', offset: 1 } }],
+  ['This week', { calendar: { period: 'week' } }],
+  ['Next week', { calendar: { period: 'week', offset: 1 } }],
+  ['This month', { calendar: { period: 'month' } }],
+  ['Next month', { calendar: { period: 'month', offset: 1 } }],
+  ['Next 7 days', { calendar: { period: 'day', offset: 7 } }],
+  ['Next 30 days', { calendar: { period: 'day', offset: 30 } }],
+];
+
+/**
  * Home Assistant's form as the playground stands it in, for a card's editor drawn outside Home Assistant (Customise's
  * options sheet, a card's editor in a frame): each field of the schema as a box under its label, holding what the form
  * was handed — a choice its option's word, a switch its state, a row of a grid side by side (one a line where the row
@@ -212,6 +228,15 @@ class MockForm extends LitElement {
       >
         <span class="label">${label}</span><span class="track"></span>
       </button>`;
+    if ('period' in selector) {
+      // a period it names, by its word; one of the person's own, as the YAML it is
+      const preset = PERIODS.find(([, period]) => JSON.stringify(period) === JSON.stringify(value));
+      return preset
+        ? html`<div class="field" data-field=${item.name}>
+            <span class="label">${label}</span><span class="value">${preset[0]}</span>
+          </div>`
+        : html`<ha-selector .selector=${{ object: {} }} .value=${value}></ha-selector>`;
+    }
     const select = (selector as { select?: { options?: readonly Option[]; multiple?: boolean } })
       .select;
     if (select?.options?.length && select.multiple) {

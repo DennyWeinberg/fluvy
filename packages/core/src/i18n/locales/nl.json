@@ -396,7 +396,8 @@
     "all_done": "Alles klaar",
     "close": "Sluiten",
     "done": "Klaar",
-    "todo": "Te doen"
+    "todo": "Te doen",
+    "nothing_due": "Niets vervalt"
   },
   "battery": {
     "low": "{count} laag",
@@ -734,7 +735,15 @@
     "temperature_person": "Per persoon",
     "show_entity_picture": "Afbeelding van de entiteit tonen",
     "current_entity": "Sensor in de kamer",
-    "current_entity_helper": "Wat de kamer meet, in plaats van de eigen meting van de thermostaat; die eigen meting zolang de sensor niet te lezen is"
+    "current_entity_helper": "Wat de kamer meet, in plaats van de eigen meting van de thermostaat; die eigen meting zolang de sensor niet te lezen is",
+    "due_date_period": "Vervalt binnen",
+    "show_undated": "Items zonder vervaldatum tonen",
+    "display_order": "Volgorde",
+    "order_none": "Zoals in de lijst",
+    "order_alpha_asc": "A tot Z",
+    "order_alpha_desc": "Z tot A",
+    "order_due_asc": "Vroegste vervaldatum eerst",
+    "order_due_desc": "Laatste vervaldatum eerst"
   },
   "strategy": {
     "home": "Thuis",

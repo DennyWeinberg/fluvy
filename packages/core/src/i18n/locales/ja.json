@@ -346,7 +346,8 @@
     "all_done": "すべて完了",
     "close": "閉じる",
     "done": "完了",
-    "todo": "未完了"
+    "todo": "未完了",
+    "nothing_due": "期日の項目なし"
   },
   "battery": {
     "low": "{count}個が低下",
@@ -684,7 +685,15 @@
     "temperature_person": "各ユーザーの設定",
     "show_entity_picture": "エンティティの画像を表示",
     "current_entity": "部屋のセンサー",
-    "current_entity_helper": "サーモスタット自身の値に代わる部屋の測定値。センサーが読めない間はサーモスタットの値"
+    "current_entity_helper": "サーモスタット自身の値に代わる部屋の測定値。センサーが読めない間はサーモスタットの値",
+    "due_date_period": "期日の範囲",
+    "show_undated": "期日のない項目を表示",
+    "display_order": "並び順",
+    "order_none": "リストの順",
+    "order_alpha_asc": "名前の昇順",
+    "order_alpha_desc": "名前の降順",
+    "order_due_asc": "期日の近い順",
+    "order_due_desc": "期日の遠い順"
   },
   "strategy": {
     "home": "ホーム",

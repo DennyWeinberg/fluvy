@@ -396,7 +396,8 @@
     "all_done": "Todo hecho",
     "close": "Cerrar",
     "done": "Hecho",
-    "todo": "Pendiente"
+    "todo": "Pendiente",
+    "nothing_due": "Nada pendiente"
   },
   "battery": {
     "low": "{count} bajas",
@@ -734,7 +735,15 @@
     "temperature_person": "La de cada persona",
     "show_entity_picture": "Mostrar la imagen de la entidad",
     "current_entity": "Sensor de la estancia",
-    "current_entity_helper": "Lo que mide la estancia, en lugar de la lectura del propio termostato; la suya mientras el sensor no se pueda leer"
+    "current_entity_helper": "Lo que mide la estancia, en lugar de la lectura del propio termostato; la suya mientras el sensor no se pueda leer",
+    "due_date_period": "Vence en",
+    "show_undated": "Mostrar los elementos sin fecha límite",
+    "display_order": "Orden",
+    "order_none": "Como en la lista",
+    "order_alpha_asc": "De la A a la Z",
+    "order_alpha_desc": "De la Z a la A",
+    "order_due_asc": "Primero la fecha más próxima",
+    "order_due_desc": "Primero la fecha más lejana"
   },
   "strategy": {
     "home": "Inicio",

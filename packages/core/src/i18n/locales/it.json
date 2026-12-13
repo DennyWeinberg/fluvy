@@ -396,7 +396,8 @@
     "all_done": "Tutto fatto",
     "close": "Chiudi",
     "done": "Fatto",
-    "todo": "Da fare"
+    "todo": "Da fare",
+    "nothing_due": "Niente in scadenza"
   },
   "battery": {
     "low": "{count} scariche",
@@ -734,7 +735,15 @@
     "temperature_person": "Quella di ciascuno",
     "show_entity_picture": "Mostra l’immagine dell’entità",
     "current_entity": "Sensore della stanza",
-    "current_entity_helper": "Ciò che misura la stanza, al posto della lettura del termostato; la sua finché il sensore non si può leggere"
+    "current_entity_helper": "Ciò che misura la stanza, al posto della lettura del termostato; la sua finché il sensore non si può leggere",
+    "due_date_period": "In scadenza entro",
+    "show_undated": "Mostra gli elementi senza scadenza",
+    "display_order": "Ordine",
+    "order_none": "Come nella lista",
+    "order_alpha_asc": "Dalla A alla Z",
+    "order_alpha_desc": "Dalla Z alla A",
+    "order_due_asc": "Prima le scadenze più vicine",
+    "order_due_desc": "Prima le scadenze più lontane"
   },
   "strategy": {
     "home": "Casa",

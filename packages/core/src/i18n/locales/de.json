@@ -396,7 +396,8 @@
     "all_done": "Alles erledigt",
     "close": "Schließen",
     "done": "Erledigt",
-    "todo": "Zu erledigen"
+    "todo": "Zu erledigen",
+    "nothing_due": "Nichts fällig"
   },
   "battery": {
     "low": "{count} schwach",
@@ -734,7 +735,15 @@
     "temperature_person": "Persönliche Einstellung",
     "show_entity_picture": "Entitätsbild anzeigen",
     "current_entity": "Raumsensor",
-    "current_entity_helper": "Was der Raum misst, anstelle des eigenen Messwerts des Thermostats; dessen eigener, solange der Sensor nicht gelesen werden kann"
+    "current_entity_helper": "Was der Raum misst, anstelle des eigenen Messwerts des Thermostats; dessen eigener, solange der Sensor nicht gelesen werden kann",
+    "due_date_period": "Fällig innerhalb",
+    "show_undated": "Einträge ohne Fälligkeitsdatum anzeigen",
+    "display_order": "Reihenfolge",
+    "order_none": "Wie in der Liste",
+    "order_alpha_asc": "A bis Z",
+    "order_alpha_desc": "Z bis A",
+    "order_due_asc": "Früheste Fälligkeit zuerst",
+    "order_due_desc": "Späteste Fälligkeit zuerst"
   },
   "strategy": {
     "home": "Zuhause",

@@ -340,7 +340,8 @@
     "all_done": "Allt klart",
     "close": "Stäng",
     "done": "Klart",
-    "todo": "Att göra"
+    "todo": "Att göra",
+    "nothing_due": "Inget förfaller"
   },
   "battery": {
     "low": "Låga: {count}",
@@ -2216,7 +2217,15 @@
     "temperature_person": "Personens eget val",
     "show_entity_picture": "Visa entitetens bild",
     "current_entity": "Rummets sensor",
-    "current_entity_helper": "Det rummet mäter, i stället för termostatens egen avläsning; dess egen så länge sensorn inte kan läsas"
+    "current_entity_helper": "Det rummet mäter, i stället för termostatens egen avläsning; dess egen så länge sensorn inte kan läsas",
+    "due_date_period": "Förfaller inom",
+    "show_undated": "Visa objekt utan förfallodatum",
+    "display_order": "Ordning",
+    "order_none": "Som i listan",
+    "order_alpha_asc": "A till Ö",
+    "order_alpha_desc": "Ö till A",
+    "order_due_asc": "Tidigast förfallodatum först",
+    "order_due_desc": "Senast förfallodatum först"
   },
   "energy-period-card": {
     "name": "Energiperiod",

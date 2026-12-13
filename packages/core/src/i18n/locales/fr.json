@@ -396,7 +396,8 @@
     "all_done": "Tout est fait",
     "close": "Fermer",
     "done": "Fait",
-    "todo": "À faire"
+    "todo": "À faire",
+    "nothing_due": "Rien à échéance"
   },
   "battery": {
     "low": "{count} faibles",
@@ -734,7 +735,15 @@
     "temperature_person": "Celle de chaque personne",
     "show_entity_picture": "Afficher l’image de l’entité",
     "current_entity": "Capteur de la pièce",
-    "current_entity_helper": "Ce que mesure la pièce, à la place de la mesure du thermostat ; la sienne tant que le capteur ne peut pas être lu"
+    "current_entity_helper": "Ce que mesure la pièce, à la place de la mesure du thermostat ; la sienne tant que le capteur ne peut pas être lu",
+    "due_date_period": "Échéance dans",
+    "show_undated": "Afficher les éléments sans échéance",
+    "display_order": "Ordre",
+    "order_none": "Comme dans la liste",
+    "order_alpha_asc": "De A à Z",
+    "order_alpha_desc": "De Z à A",
+    "order_due_asc": "Échéance la plus proche d’abord",
+    "order_due_desc": "Échéance la plus lointaine d’abord"
   },
   "strategy": {
     "home": "Accueil",

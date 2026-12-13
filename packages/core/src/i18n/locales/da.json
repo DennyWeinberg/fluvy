@@ -340,7 +340,8 @@
     "all_done": "Alt er klaret",
     "close": "Luk",
     "done": "Fuldført",
-    "todo": "Ikke fuldført"
+    "todo": "Ikke fuldført",
+    "nothing_due": "Intet forfalder"
   },
   "battery": {
     "low": "Lave: {count}",
@@ -2216,7 +2217,15 @@
     "temperature_person": "Personens eget valg",
     "show_entity_picture": "Vis entitetens billede",
     "current_entity": "Rummets sensor",
-    "current_entity_helper": "Det, rummet måler, i stedet for termostatens egen måling; dens egen, så længe sensoren ikke kan aflæses"
+    "current_entity_helper": "Det, rummet måler, i stedet for termostatens egen måling; dens egen, så længe sensoren ikke kan aflæses",
+    "due_date_period": "Forfalder inden for",
+    "show_undated": "Vis elementer uden forfaldsdato",
+    "display_order": "Rækkefølge",
+    "order_none": "Som på listen",
+    "order_alpha_asc": "A til Å",
+    "order_alpha_desc": "Å til A",
+    "order_due_asc": "Tidligste forfald først",
+    "order_due_desc": "Seneste forfald først"
   },
   "energy-period-card": {
     "name": "Energiperiode",

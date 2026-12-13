@@ -340,7 +340,8 @@
     "all_done": "全部完成",
     "close": "關閉",
     "done": "完成",
-    "todo": "待辦"
+    "todo": "待辦",
+    "nothing_due": "沒有到期項目"
   },
   "battery": {
     "low": "{count} 個低電量",
@@ -2236,7 +2237,15 @@
     "temperature_person": "依個人設定",
     "show_entity_picture": "顯示實體圖片",
     "current_entity": "房間感測器",
-    "current_entity_helper": "房間的量測值，取代溫控器本身的讀數；感測器無法讀取時使用溫控器的讀數"
+    "current_entity_helper": "房間的量測值，取代溫控器本身的讀數；感測器無法讀取時使用溫控器的讀數",
+    "due_date_period": "到期範圍",
+    "show_undated": "顯示無到期日的項目",
+    "display_order": "順序",
+    "order_none": "依清單順序",
+    "order_alpha_asc": "依名稱遞增",
+    "order_alpha_desc": "依名稱遞減",
+    "order_due_asc": "到期日最近的優先",
+    "order_due_desc": "到期日最遠的優先"
   },
   "energy-period-card": {
     "name": "能源期間",

@@ -27186,6 +27186,33 @@
           "default": true
         },
         {
+          "key": "due_date_period",
+          "label": "Due within",
+          "does": "Shows only the items due within a period, the overdue ones with them, written as Home Assistant’s own card writes it: `calendar: { period: day, offset: 6 }` is today and the next six days (a period is `day`, `week`, `month` or `year`).",
+          "type": "period"
+        },
+        {
+          "key": "display_order",
+          "label": "Order",
+          "does": "The order its items stand in: as the list has them, A to Z or Z to A, or by their due dates, soonest or latest first.",
+          "type": "choice",
+          "default": "none",
+          "values": {
+            "none": "As listed",
+            "alpha_asc": "A to Z",
+            "alpha_desc": "Z to A",
+            "duedate_asc": "Soonest due first",
+            "duedate_desc": "Latest due first"
+          }
+        },
+        {
+          "key": "show_undated",
+          "label": "Show undated items",
+          "does": "Keeps the items without a due date while a period filters the list.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -27336,6 +27363,10 @@
         {
           "from": "hide_completed",
           "to": "show_completed"
+        },
+        {
+          "from": "hide_create",
+          "to": "show_add"
         },
         {
           "from": "sub",

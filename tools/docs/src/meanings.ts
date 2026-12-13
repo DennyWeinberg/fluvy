@@ -764,7 +764,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
   'tile.show_stepper':
     'Gives a number its − and + on the tile, its value between them where the tile holds it: each step is the entity’s own, sent once the taps stop.',
+  'todo.display_order':
+    'The order its items stand in: as the list has them, A to Z or Z to A, or by their due dates, soonest or latest first.',
+  'todo.due_date_period':
+    'Shows only the items due within a period, the overdue ones with them, written as Home Assistant’s own card writes it: `calendar: { period: day, offset: 6 }` is today and the next six days (a period is `day`, `week`, `month` or `year`).',
   'todo.entity': 'The to-do list the card shows.',
+  'todo.show_undated': 'Keeps the items without a due date while a period filters the list.',
   'timer.entity': 'The timer the card shows and controls.',
   'updates.entities': 'The update entities the card lists; left out, every one of the house.',
   'waste.days': 'How many days the line ahead spans.',

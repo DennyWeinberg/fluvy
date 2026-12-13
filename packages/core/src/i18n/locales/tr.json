@@ -396,7 +396,8 @@
     "all_done": "Hepsi tamam",
     "close": "Kapat",
     "done": "Tamam",
-    "todo": "Yapılacaklar"
+    "todo": "Yapılacaklar",
+    "nothing_due": "Yaklaşan yok"
   },
   "battery": {
     "low": "Düşük: {count}",
@@ -734,7 +735,15 @@
     "temperature_person": "Kişinin seçimi",
     "show_entity_picture": "Varlığın resmini göster",
     "current_entity": "Oda sensörü",
-    "current_entity_helper": "Termostatın kendi ölçümü yerine odanın ölçtüğü değer; sensör okunamadığı sürece termostatınki"
+    "current_entity_helper": "Termostatın kendi ölçümü yerine odanın ölçtüğü değer; sensör okunamadığı sürece termostatınki",
+    "due_date_period": "Son tarih aralığı",
+    "show_undated": "Son tarihi olmayanları göster",
+    "display_order": "Sıra",
+    "order_none": "Listedeki gibi",
+    "order_alpha_asc": "A’dan Z’ye",
+    "order_alpha_desc": "Z’den A’ya",
+    "order_due_asc": "En yakın son tarih önce",
+    "order_due_desc": "En uzak son tarih önce"
   },
   "strategy": {
     "home": "Ana sayfa",
