@@ -518,13 +518,13 @@ fan its oscillation row, a cover its tilt) — against what the card draws in th
 over 8 px fails the run unless `tools/render/known-heights.json` lists it: the frame, the card, the height declared,
 the height drawn and the reason — the few cards whose drawing depends on live content the config cannot know (a
 printer's job, a calendar's events, the house's appliances), which declare their documented default. A known drift no
-longer seen as listed fails too: the file only shrinks. `--write-known` rewrites it from what the run saw, keeping the
-reasons (a new entry's is `triage`, to be written by hand); `--only climate,home` measures some sheets, `--json
-out.json` keeps every sample with its config. A frame whose spec says its heights hold under the full-card floor too
-(`heights: [152, 172]`, the Energy period strip's half a section) is drawn again at those card widths in every
-language, and there no drift is known. A card as tall as its row (`stretch`, #276) is its row's height, its declared
-height its floor: the run leaves it to `interactions-stretch.mjs`, which holds the rows of the `stretch` sheet's
-sections (laid out as Home Assistant's grid lays them, `FrameSpec.section`) level and never ratcheting.
+longer seen as listed fails too: the file only shrinks. `--write-known` rewrites it from what the run saw on the sheets
+it read, keeping the reasons (a new entry's is `triage`, to be written by hand); `--only climate,home` measures some
+sheets, `--json out.json` keeps every sample with its config. A frame whose spec says its heights hold under the
+full-card floor too (`heights: [152, 172]`, the Energy period strip's half a section) is drawn again at those card
+widths in every language, and there no drift is known. A card as tall as its row (`stretch`, #276) is its row's height,
+its declared height its floor: the run leaves it to `interactions-stretch.mjs`, which holds the rows of the `stretch`
+sheet's sections (laid out as Home Assistant's grid lays them, `FrameSpec.section`) level and never ratcheting.
 
 ### Two engines
 

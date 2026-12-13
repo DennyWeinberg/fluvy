@@ -8,7 +8,7 @@
  * another.
  *
  *   PLAYGROUND=http://127.0.0.1:5183/ node tools/render/measure-all.mjs [--out out/measure] [--only home,climate]
- *     [--lang en,de | all] [--widths 360,412,1400] [--cards 152,172,211,266] [--jobs 4]
+ *     [--lang en,de | all] [--widths 360,412,1400] [--cards 152,172,211,266] [--jobs 4] [--shard 2/6]
  *     [--known tools/render/known-violations.json | none] [--write-known]
  *
  * A probe is a card's width, drawn the way the interaction suites draw it: the frame's own width (`&width=`), in a
@@ -28,12 +28,16 @@
  * is known, and fails when a known one is no longer seen at a probe and language it measured: the file only shrinks.
  * `--write-known` rewrites it to what this run saw (within what it measured), keeping the owners; a new entry's owner
  * is `triage`, to be named by hand.
+ *
+ * `--shard k/N` measures the k-th of N shares of the pages and probes (CI's matrix, a machine a share): every page at
+ * every probe in every language is one share's, and a share is held against the known violations within what it
+ * measured, as any run is, so the N verdicts together are the whole run's.
  */
 import { spawn } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { everyLanguage, PLAYGROUND } from './lib.mjs';
+import { everyLanguage, PLAYGROUND, share, shardOf } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -56,6 +60,7 @@ const outDir = resolve(root, option('--out', 'out/measure'));
 const only = list('--only');
 const langs = list('--lang', 'en').includes('all') ? await everyLanguage() : list('--lang', 'en');
 const jobs = Math.max(1, Number(option('--jobs', '1')) || 1);
+const shard = shardOf(option('--shard', ''));
 const knownFile = option('--known', join(here, 'known-violations.json'));
 const writeKnown = args.includes('--write-known');
 
@@ -169,14 +174,16 @@ const plan = (page, probe) => {
   };
 };
 
-const tasks = [];
+const every = [];
 for (const lang of langs)
   for (const page of pages) {
     for (const width of named ? WIDTHS : (page.widths ?? WIDTHS))
-      tasks.push({ page, lang, probe: { kind: 'page', width } });
+      every.push({ page, lang, probe: { kind: 'page', width } });
     if (!page.panel)
-      for (const width of CARDS) tasks.push({ page, lang, probe: { kind: 'card', width } });
+      for (const width of CARDS) every.push({ page, lang, probe: { kind: 'card', width } });
   }
+/** This run's share of them (`--shard`), each a page in a browser of its own. */
+const tasks = share(every, () => 1, shard);
 
 /** One page at one probe, measured by measure.mjs in its own browser: its report, or null when it gave none. */
 const run = async ({ page, lang, probe }) => {

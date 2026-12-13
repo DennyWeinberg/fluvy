@@ -20,13 +20,14 @@
  * it draws (a strip that wraps where a word runs long would move every card under it).
  *
  * `--jobs N` reads N pages at a time (one browser, a page each; the results in the sheets' order whatever the order
- * they finish in), as the measurer does.
- *   PLAYGROUND=http://127.0.0.1:5183/ node tools/render/heights.mjs [--only climate,home] [--jobs 8] [--json out.json] [--write-known]
+ * they finish in), as the measurer does. `--shard k/N` reads the k-th of N shares of the sheets (CI's matrix, a
+ * machine a share), each sheet one share's with its known drifts, dealt by the pages each reads.
+ *   PLAYGROUND=http://127.0.0.1:5183/ node tools/render/heights.mjs [--only climate,home] [--jobs 8] [--shard 2/3] [--json out.json] [--write-known]
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { everyLanguage } from './lib.mjs';
+import { everyLanguage, share, shardOf } from './lib.mjs';
 import { HOUSE_HEIGHTS, startSuite } from './lib/suite.mjs';
 
 const TOLERANCE = 8;
@@ -39,6 +40,7 @@ const only = option('--only')?.split(',');
 const jsonOut = option('--json');
 const writeKnown = process.argv.includes('--write-known');
 const jobs = Math.max(1, Number(option('--jobs') ?? 1) || 1);
+const shard = shardOf(option('--shard'));
 const knownFile = join(here, 'known-heights.json');
 const ABOUT = [
   'Drifts a card draws from live content its config cannot know: heights.mjs passes while what it sees is listed here, and fails when a listed one is no longer seen as listed (remove it: this file only shrinks).',
@@ -46,7 +48,7 @@ const ABOUT = [
   'Rewrite it with `node tools/render/heights.mjs --write-known` (a new entry asks for its reason: `triage`); see docs/development.md.',
 ];
 
-const sheets = readdirSync(join(here, '..', '..', 'apps', 'playground', 'src', 'sheets'))
+const named = readdirSync(join(here, '..', '..', 'apps', 'playground', 'src', 'sheets'))
   .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
   .map((file) => file.slice(0, -3))
   .filter((sheet) => !only || only.includes(sheet))
@@ -131,6 +133,27 @@ const pooled = async (tasks, run) => {
 
 const suite = await startSuite();
 const at = { viewport: { width: 1400, height: 1200 }, reducedMotion: 'reduce' };
+const languages = await everyLanguage();
+/**
+ * This run's sheets (`--shard`), dealt by the pages each reads: its page at 360, and one a language at each card width
+ * its frames hold their heights under the floor at (`heights` in their specs, read in a page of the playground).
+ */
+const sheets =
+  shard[1] === 1
+    ? named
+    : await (async () => {
+        const page = await suite.page('', at);
+        const widths = await page.evaluate(() =>
+          Object.fromEntries(
+            Object.entries(window.fluvySheets).map(([sheet, { frames }]) => [
+              sheet,
+              new Set(frames.flatMap((frame) => frame.heights ?? [])).size,
+            ]),
+          ),
+        );
+        await page.close();
+        return share(named, (sheet) => 1 + languages.length * (widths[sheet] ?? 0), shard);
+      })();
 const all = [];
 /** The card widths under the floor each sheet's frames hold their heights at. */
 const narrowWidths = new Map();
@@ -151,7 +174,6 @@ for (const { sheet, rows, widths } of sheetsRead) {
 }
 
 /** Half a section, in every language: the section twice the card and Fluvy's 16 between them. */
-const languages = await everyLanguage();
 const halves = [...narrowWidths].flatMap(([sheet, widths]) =>
   widths.flatMap((width) => languages.map((lang) => ({ sheet, width, lang }))),
 );
@@ -200,7 +222,7 @@ const measuredFrames = new Set(all.map((row) => row.frame.split('/')[0]));
 /** A known drift on a sheet this run measured, and did not see as listed there. */
 const gone = known.filter((entry) => {
   const sheet = entry.frame.split('/')[0];
-  if (!measuredFrames.has(sheet) && !(only ?? sheets).includes(sheet)) return false;
+  if (!measuredFrames.has(sheet) && !sheets.includes(sheet)) return false;
   const row = all.find((r) => keyOf(r) === keyOf(entry));
   return !row || !asKnown(row) || Math.abs(row.declared - row.measured) <= TOLERANCE;
 });
@@ -227,16 +249,18 @@ console.log(
 );
 
 if (writeKnown) {
-  const entries = drifts
-    .map((row) => ({
+  // what the run saw on its sheets; a sheet it did not read (`--only`, `--shard`) keeps its entries
+  const entries = [
+    ...known.filter((entry) => !sheets.includes(entry.frame.split('/')[0])),
+    ...drifts.map((row) => ({
       frame: row.frame,
       tag: row.tag,
       ...(row.n > 1 ? { n: row.n } : {}),
       declared: row.declared,
       drawn: row.measured,
       reason: knownBy.get(keyOf(row))?.reason ?? 'triage',
-    }))
-    .sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : 1));
+    })),
+  ].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : 1));
   const prettier = await import('prettier');
   const body = JSON.stringify({ about: ABOUT, drifts: entries });
   const config = (await prettier.resolveConfig(knownFile)) ?? {};
