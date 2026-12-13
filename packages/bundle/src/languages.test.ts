@@ -38,6 +38,7 @@ const PAGES_CHUNKS: ReadonlySet<string> = new Set([
   'expander-editor',
   'fields',
   'forms',
+  'shared-fields',
   'history',
   'panel',
   'sidebar-editor',
@@ -50,23 +51,17 @@ const PAGES_CHUNKS: ReadonlySet<string> = new Set([
  */
 const EDITORS_BESIDE_THEIR_CARDS: ReadonlySet<string> = new Set([
   'packages/cards/src/alerts/form.ts',
-  'packages/cards/src/chart/chart-card.ts',
-  'packages/cards/src/chart/config.ts',
-  // the Chart section every chart card's editor shows, with the engine
-  'packages/cards/src/chart/engine/fields.ts',
-  'packages/cards/src/energy-devices/energy-devices-card.ts',
-  'packages/cards/src/grid/grid-card.ts',
-  'packages/cards/src/items/items-card.ts',
-  'packages/cards/src/printer/printer-card.ts',
-  'packages/cards/src/production/production-card.ts',
-  'packages/cards/src/weather/weather-card.ts',
-  'packages/cards/src/web/web-card.ts',
 ]);
 
 /** Code whose words are drawn only where the pages' part was asked for. */
 const pagesCode = (id: string): boolean => {
   const chunk = chunkOf(slash(id));
-  return PAGES_CHUNKS.has(chunk) || chunk.endsWith('-editor') || /(^|[/-])editor\.ts$/.test(id);
+  return (
+    PAGES_CHUNKS.has(chunk) ||
+    chunk.endsWith('-editor') ||
+    chunk.endsWith('-forms') ||
+    /(^|[/-])editor\.ts$/.test(id)
+  );
 };
 
 const ENGLISH_TABLES: Tables = Object.assign(
