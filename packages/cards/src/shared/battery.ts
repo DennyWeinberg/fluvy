@@ -54,8 +54,13 @@ export function onItsDevice(
       peers
         .filter((peer) => words(id).startsWith(`${words(peer)}_`))
         .sort((a, b) => b.length - a.length)[0];
+    // an area set nowhere (the entity's, or a sensor's and its device's) agrees with any
+    const agrees = (id: string): boolean => {
+      const area = areaOf(hass, id);
+      return !area || !where || area === where;
+    };
     const sibling =
-      !(each && peers.length > 1) && [...peers, ...hits].every((id) => areaOf(hass, id) === where)
+      !(each && peers.length > 1) && [...peers, ...hits].every(agrees)
         ? hits[0]
         : ((where && peers.every((peer) => peer === entityId || areaOf(hass, peer) !== where)
             ? hits.find((id) => registry[id]?.area_id === where)

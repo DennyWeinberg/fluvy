@@ -161,6 +161,21 @@ describe('a sensor on a device of the entity’s own', () => {
     expect(motionOf(hass, 'camera.porch_clear')).toBe('binary_sensor.porch_motion');
   });
 
+  it('is its first where only the entity has an area: a valve set in its room, its device and its window in none', () => {
+    const hass = house(
+      [
+        ['climate.radiator', 'trv', 'bedroom'],
+        ['binary_sensor.trv_e1_window', 'trv'],
+        ['camera.front', 'garden', 'porch'],
+        ['binary_sensor.reolink_motion', 'garden'],
+      ],
+      { 'binary_sensor.trv_e1_window': 'window', 'binary_sensor.reolink_motion': 'motion' },
+      { trv: null, garden: null },
+    );
+    expect(windowSensor(hass, 'climate.radiator')).toBe('binary_sensor.trv_e1_window');
+    expect(motionOf(hass, 'camera.front')).toBe('binary_sensor.reolink_motion');
+  });
+
   it('says a phone charging by the charging sensor beside its battery', () => {
     const hass = house(
       [
