@@ -400,7 +400,7 @@
     "close": "Sluiten",
     "done": "Klaar",
     "todo": "Te doen",
-    "nothing_due": "Niets vervalt"
+    "nothing_due": "Niets te doen"
   },
   "battery": {
     "low": "{count} laag",
