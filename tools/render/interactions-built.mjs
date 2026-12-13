@@ -4,9 +4,12 @@
  * opened. The playground registers every part of English at start; the bundle registers a lazy family's part only
  * when the family's chunk lands, so this is where a word said outside its chunk shows — as a key. Serves
  * `custom_components/fluvy/frontend` (run `pnpm build` first) on a dashboard's address under a bare stand-in Home
- * Assistant, in English, in German and in newer languages (Polish, Simplified and Traditional Chinese, Russian), and
- * proves:
+ * Assistant, in English, in German and in newer languages (Polish, Simplified and Traditional Chinese, Russian,
+ * Japanese), and proves:
  * - a language's chunk lands and its catalogue is read (the chunk's `default`): every word below is the language's own;
+ * - a language comes in two parts (1.29): a dashboard fetches what it draws alone, and a card's editor brings the rest,
+ *   every field of the editor named in the language (no key, no English); the settings panel, opened on its address in
+ *   Russian and Japanese, is defined only once that part is here, and every tab of it says the language;
  * - a wall's pieces (its way back, its corner both ways, its toast both ways) say their words, and the panel's chunk
  *   never loaded;
  * - the schedule sheet's details say "Open in Home Assistant" and "Traces", and the Activity page's chunk never
@@ -65,9 +68,37 @@ const chunk = (name) =>
 const english = {};
 for (const part of await readdir(join(LOCALES, 'en')))
   Object.assign(english, await readJson(join(LOCALES, 'en', part)));
-const LANGUAGES = ['en', 'de', 'pl', 'zh-Hans', 'zh-Hant', 'ru'];
+const LANGUAGES = ['en', 'de', 'pl', 'zh-Hans', 'zh-Hant', 'ru', 'ja'];
 const WORDS = { en: english };
 for (const lang of LANGUAGES.slice(1)) WORDS[lang] = await readJson(join(LOCALES, `${lang}.json`));
+/** The languages the settings panel is opened in, every tab of it: the longest words, and a script of its own. */
+const PANEL_LANGUAGES = ['ru', 'ja'];
+
+/** Every text of a catalogue, its keys (`size`, `dashboard.customise`) and its words, a count's each form. */
+const textsOf = (catalogue) => {
+  const keys = new Set();
+  const words = new Set();
+  for (const table of Object.values(catalogue))
+    for (const [key, word] of Object.entries(table)) {
+      keys.add(key);
+      words.add(word);
+    }
+  return { keys, words };
+};
+const ENGLISH_TEXTS = textsOf(english);
+/**
+ * What a piece drew in `lang` that is not the language's: a word English has and the language does not (a word left in
+ * English), or a key (a word the page has not got).
+ */
+const notTheLanguage = (lang, drawn) => {
+  const own = textsOf(WORDS[lang]).words;
+  return [...new Set(drawn)].filter(
+    (text) =>
+      !own.has(text) &&
+      (ENGLISH_TEXTS.words.has(text) ||
+        (/^[a-z][\w.-]*$/.test(text) && ENGLISH_TEXTS.keys.has(text))),
+  );
+};
 
 /** Another theme, as Home Assistant applies it inline on `<html>`: its font, its primary, its page and bar colours. */
 const OTHER_THEME =
@@ -89,7 +120,8 @@ const page = (lang, other, entry) =>
   `<!doctype html><html lang="${lang}" style="${other ? OTHER_THEME : ''}"><head><meta charset="utf-8"><meta name="theme-color" content="#03a9f4"></head><body><home-assistant></home-assistant><script type="module" src="${entry}"></script></body></html>`;
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
-  if (url.pathname.startsWith('/lovelace/')) {
+  // a dashboard's page, or the settings panel's (`/fluvy/…`, never the bundle's own `/fluvy.js`)
+  if (url.pathname.startsWith('/lovelace/') || /^\/fluvy(\/|$)/.test(url.pathname)) {
     response.writeHead(200, { 'content-type': 'text/html' });
     response.end(
       page(
@@ -250,26 +282,59 @@ for (const lang of LANGUAGES) {
     !(await fetched()).some((name) => name.includes('/chunks/activity-')),
   );
 
+  // a language in two parts (1.29): a dashboard fetches what it draws, and the pages' words only once one opens
+  const pagesPart = `/chunks/lang-${lang}-pages-`;
+  if (lang !== 'en')
+    check(
+      `${lang}: a dashboard fetches its language's first part alone`,
+      !(await fetched()).some((name) => name.includes(pagesPart)),
+    );
+
   // the tile card's editor, as Home Assistant asks for it: the rows editor with the card's form, its fields worded
   check(`${lang}: a dashboard never fetches the cards' forms`, !formsAtStart);
   const editor = await tab.evaluate(async () => {
     const element = await window.customElements.get('fluvy-tile-card').getConfigElement();
-    const { schema, computeLabel } = element.spec;
+    const { schema, heads = {}, computeLabel, computeHelper } = element.spec;
+    // what Home Assistant's form draws of each field, its sections' and its lists' heads' too: its name and its help
+    const said = [];
+    const walk = (fields) => {
+      for (const field of fields) {
+        said.push(
+          computeLabel(field, (key) => key),
+          computeHelper?.(field, (key) => key),
+        );
+        walk(field.schema ?? []);
+      }
+    };
+    walk([...schema, ...Object.values(heads).flat()]);
     return {
       tag: element.localName,
       fields: schema.length,
       size: computeLabel({ name: 'size' }, (key) => key),
+      said: said.filter(Boolean),
     };
   });
   check(
     `${lang}: a card's editor brings its form, worded`,
     editor.tag === 'fluvy-rows-editor' && editor.fields > 0 && editor.size === words.editor.size,
-    JSON.stringify(editor),
+    JSON.stringify({ ...editor, said: editor.said.length }),
   );
   check(
     `${lang}: …from the forms chunk`,
     (await fetched()).some((name) => name.includes('/chunks/forms-')),
   );
+  if (lang !== 'en') {
+    check(
+      `${lang}: …with the pages' part of the language`,
+      (await fetched()).some((name) => name.includes(pagesPart)),
+    );
+    const stray = notTheLanguage(lang, editor.said);
+    check(
+      `${lang}: …every field of it named in the language: no key, no English`,
+      editor.said.length > 0 && stray.length === 0,
+      stray.join(' · '),
+    );
+  }
 
   // Home Assistant's pencil on an automatic dashboard, as its "Edit dashboard" dialog asks the strategy (#188)
   const pencil = await tab.evaluate(async (lang) => {
@@ -303,6 +368,64 @@ for (const lang of LANGUAGES) {
     (await fetched()).some((name) => name.includes('/chunks/panel-')),
   );
   check(`${lang}: no page error`, errors.length === 0, errors.join(' | '));
+  await tab.close();
+}
+
+// the settings panel, as Home Assistant opens it on its address: defined once the language's pages' part is here, so
+// its first frame says it, and every tab of it in the language (1.29)
+for (const lang of PANEL_LANGUAGES) {
+  const tab = await browser.newPage();
+  const errors = [];
+  tab.on('pageerror', (error) => errors.push(String(error)));
+  await tab.addInitScript(standIn);
+  await tab.addInitScript(() => {
+    window.definedWithWords = window.customElements
+      .whenDefined('fluvy-panel')
+      .then(() =>
+        performance
+          .getEntriesByType('resource')
+          .some((entry) => /\/chunks\/lang-[\w-]+-pages-/.test(entry.name)),
+      );
+  });
+  await tab.goto(`${BASE}/fluvy/appearance?lang=${lang}`);
+  check(
+    `${lang}: the settings panel is defined once its language's pages' part is here`,
+    await tab.evaluate(() => window.definedWithWords),
+  );
+  // the house as Home Assistant hands it to the panel: its name, its dashboards, and its states said in the language
+  // (Home Assistant's formatter: here the language's own on and off, for the preview's cards)
+  const states = { on: WORDS[lang].common.on, off: WORDS[lang].common.off };
+  for (const name of ['appearance', 'charts', 'scope', 'dashboard', 'wall', 'preferences']) {
+    const drawn = await tab.evaluate(
+      async ({ lang, name, states }) => {
+        const hass = window.standInHass(lang);
+        const panel = document.createElement('fluvy-panel');
+        Object.assign(panel, {
+          hass: {
+            ...hass,
+            config: { ...hass.config, location_name: 'Maple Street' },
+            panels: {},
+            callWS: async () => [],
+            formatEntityState: (entity) => states[entity.state] ?? entity.state,
+          },
+          narrow: false,
+          route: { prefix: '/fluvy', path: `/${name}` },
+          panel: { config: {} },
+        });
+        document.body.replaceChildren(panel);
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        return window.shownWords();
+      },
+      { lang, name, states },
+    );
+    const stray = notTheLanguage(lang, drawn);
+    check(
+      `${lang}: the panel's ${name} tab says the language: no key, no English`,
+      drawn.length > 20 && stray.length === 0,
+      `${drawn.length} texts${stray.length ? `: ${stray.join(' · ')}` : ''}`,
+    );
+  }
+  check(`${lang}: no page error in the panel`, errors.length === 0, errors.join(' | '));
   await tab.close();
 }
 
