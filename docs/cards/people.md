@@ -173,6 +173,8 @@ people:
 
 ### A phone's row
 
+![The People card's compact row on a 412 phone, light and dark: seven people across the card without its head, each a round face with a presence dot, a phone battery badge on some, the name and where they are under it, the seventh starting a second row](../images/1.29/people-compact.webp)
+
 ```yaml
 type: custom:fluvy-people-card
 variant: compact

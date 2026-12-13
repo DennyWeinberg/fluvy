@@ -31,6 +31,8 @@ map:
       outline: [[24620, 22900], [27300, 22900], [27300, 25860], [24620, 25860]]
 ```
 
+![Three Vacuum cards: a Roborock's small map lost in the middle of its picture; the same map cropped to fill the plate, its rooms named; and in dark the map cropped and turned a quarter with two rooms picked](../images/1.29/vacuum-crop.webp)
+
 ```yaml
 # a small map: cropped to what it fills, and turned a quarter across the plate
 type: custom:fluvy-vacuum-card

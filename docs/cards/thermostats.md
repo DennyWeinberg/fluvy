@@ -225,6 +225,8 @@ thermostats:
     show_window: false # no window for this one
 ```
 
+![A Thermostats card of four rooms on one shared relay board, light and dark: the Kitchen says Window open by its own sensor, the Snug heats, the Study says Window unknown for a sensor that cannot be read, and the Dining room is idle](../images/1.29/thermostats-windows.webp)
+
 <details>
 <summary>Older names the card still reads</summary>
 

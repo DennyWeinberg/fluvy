@@ -194,6 +194,8 @@ active: "{{ states(entity) | float > 10 }}" # when the tile looks on
 - `quick_actions` (1.29): a round's `name`, `icon` and `color` each take a template too, with the round's own entity
   as `entity`; until it answers, or where it gives nothing, the round keeps its own.
 
+![Template cards with more than one line under the name, light and dark: a car parked over its street, a person at the office over a two-line address, a washer and the post each on two lines](../images/1.29/template-lines.webp)
+
 ```yaml
 type: custom:fluvy-template-card
 entity: device_tracker.car

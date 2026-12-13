@@ -348,6 +348,8 @@ rows:
   - other # what Lights, Climate and Plugs leave
 ```
 
+![Room cards for an Office, 7 of 12 on: in light, Lights, Climate and Other devices, 4 of 9 on, counting only what the other rows leave; in dark, rows of your own, Plugs by label and Fans in their colour, then Other devices](../images/1.29/room-other-devices.webp)
+
 A row opens the room; one with its own `tap_action` does that instead and loses its arrow. The blinds' row is lit
 while one is open, the fans' while one turns. The lights' row wears its colour only while a lamp is lit, the
 climate's while the thermostat works and the media's while the player is on; one out of reach is a dashed ring.

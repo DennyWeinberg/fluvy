@@ -192,6 +192,9 @@ max_live: 2       # the first two stream, the others keep to stills
   tap lets that camera be heard, and only one camera on the page is heard at a time. A camera's own `audio: false`
   leaves its speaker out (or `audio: true` gives it one on a card without). The Camera card has the same `show_audio`.
   A WebRTC stream offers its sound from Home Assistant 2026.12; on earlier releases only HLS streams get the speaker.
+
+![A speaker on a live camera. In light, a Cameras card with live pictures, a speaker round on each one whose stream has sound beside full screen; in dark, a Camera card live with its speaker](../images/1.29/cameras-sound.webp)
+
 - **Layout**: `columns: auto` is one in a narrow column, two from 320 px, up to four across a wide band. `variant: list`
   is a row per camera with its thumbnail; `compact` the pictures alone with their names.
 - **The head's round** opens a sheet of every camera, with a switch to show them all live while the dashboard stays
