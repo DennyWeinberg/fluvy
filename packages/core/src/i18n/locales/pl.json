@@ -4046,7 +4046,9 @@
     "fill": "Równomiernie"
   },
   "thermostat": {
-    "room": "Pokój"
+    "room": "Pokój",
+    "window_unknown": "Stan okna nieznany",
+    "door_unknown": "Stan drzwi nieznany"
   },
   "rooms-card": {
     "count_one": "{count} pomieszczenie",

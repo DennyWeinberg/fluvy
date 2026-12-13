@@ -774,6 +774,38 @@ describe('a thermostat’s sheet says what the card that opened it asked (#185)'
     expect([status(sheet), readings(sheet)]).toEqual(['Idle · 46 % RH', []]);
   });
 
+  it('says a window that cannot be read in Home Assistant’s word, quiet, never closed (#354)', async () => {
+    const sheet = await openedBy(
+      { type: 'custom:fluvy-thermostat-card', entity: TRV.entity_id, show_window: true },
+      home({ ...WINDOW, state: 'unavailable' }),
+    );
+    expect(status(sheet)).toBe('Window unknown · 46 % RH');
+    expect(readings(sheet)).toEqual([['Window', 'Unavailable', 'quiet']]);
+  });
+
+  it('reads the window a Thermostats card’s thermostat names, or asks for, as the card does (#354)', async () => {
+    const hass = home();
+    const kitchen = entity('binary_sensor.kitchen_door', 'on', { device_class: 'door' });
+    const named = { ...hass, states: { ...hass.states, [kitchen.entity_id]: kitchen } } as House;
+    const group = (item: Record<string, unknown>, more: Record<string, unknown> = {}) => ({
+      type: 'custom:fluvy-thermostats-card',
+      thermostats: [{ entity: TRV.entity_id, ...item }],
+      ...more,
+    });
+    let sheet = await openedBy(group({ window_entities: [kitchen.entity_id] }), named);
+    expect([status(sheet), readings(sheet)]).toEqual([
+      'Door open · 46 % RH',
+      [['Door', 'Open', 'warning']],
+    ]);
+    document.body.replaceChildren();
+    sheet = await openedBy(group({}, { show_window: true }), hass);
+    expect(readings(sheet)).toEqual([['Window', 'Closed', 'quiet']]);
+    // what it says by default, the sheet as it was
+    document.body.replaceChildren();
+    sheet = await openedBy(group({}), hass);
+    expect(readings(sheet)).toEqual([]);
+  });
+
   it('draws again as a sensor it found changes', async () => {
     const hass = home();
     const sheet = await openedBy(

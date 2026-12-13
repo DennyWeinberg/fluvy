@@ -3979,7 +3979,9 @@
     "fill": "Rovnomerne"
   },
   "thermostat": {
-    "room": "Miestnosť"
+    "room": "Miestnosť",
+    "window_unknown": "Stav okna neznámy",
+    "door_unknown": "Stav dverí neznámy"
   },
   "rooms-card": {
     "count_one": "{count} miestnosť",

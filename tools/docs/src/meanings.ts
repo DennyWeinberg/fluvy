@@ -432,6 +432,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'What a tap on the weather does, for the weather entity; nothing until one is set.',
   when_off: 'What the card shows while the device is off: everything, or only what turns it on.',
   window_entity: 'The window sensor the card reads.',
+  window_entities: 'More window and door sensors the card reads: "Window open" while any is open.',
   workday: 'The house’s workday sensor, for schedules that run on working days.',
 
   // ---- one card's own ----
@@ -744,6 +745,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'thermostats.show_average': 'Says on the head’s line the average of what the rooms measure.',
   'thermostats.show_count':
     'Says on the head’s line how many heat (or cool, else are on) of those that can be read.',
+  'thermostats.show_window':
+    'Says "Window open" by each thermostat while its window is, where it says nothing of its own.',
   'thermostats.show_round':
     'Ends each row in a round that opens its details, before the row’s own rounds.',
   'tiles.confirm':
@@ -1219,6 +1222,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows this quick action’s state in its round, or hides it, whatever the card says.',
   'room.rows[].row':
     'What the row stands for: the room’s lights, climate, blinds, fans or media, or all its devices.',
+  'thermostats.thermostats[].show_window':
+    'On, says "Window open" while its window is; off, only by a sensor it names; empty, as the card says.',
+  'thermostats.thermostats[].window_entity':
+    'The window sensor it reads, in place of one found on its device.',
+  'thermostats.thermostats[].window_entities':
+    'More window and door sensors it reads: "Window open" while any is open.',
   'room.readouts[].readout':
     'What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading.',
   'rooms.rooms[].area': 'The room: its area.',

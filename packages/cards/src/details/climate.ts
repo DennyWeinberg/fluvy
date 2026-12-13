@@ -1,4 +1,12 @@
-import { degree, formatNumber, walkOf, type EntityView, type MessageKey } from '@fluvy/core';
+import {
+  degree,
+  formatNumber,
+  resolveEntity,
+  stateText,
+  walkOf,
+  type EntityView,
+  type MessageKey,
+} from '@fluvy/core';
 import {
   clamp,
   label,
@@ -13,6 +21,7 @@ import { endsHold } from '../shared/across.js';
 import { axisHolds, type Labels } from '../shared/axis.js';
 import { chipRow } from '../shared/chips.js';
 import { modeWord } from '../shared/mode-words.js';
+import { windowSensors } from '../thermostat/doing.js';
 import {
   batteryLevel,
   currentOf,
@@ -79,8 +88,9 @@ const sameTarget = (a: DialChangeDetail | null, b: DialChangeDetail | null): boo
 
 /**
  * What the card that opened a sheet asks to be said of its thermostat (1.21, #185): a Thermostat card's own keys; a
- * tile's `show_action` (its own, else its group's or its room's), which reads the window as the tile does; the sensor
- * a Thermostats card's thermostat reads its room by (`current_entity`, #306). Nothing where the card asks nothing.
+ * tile's `show_action` (its own, else its group's or its room's), which reads the window as the tile does; what a
+ * Thermostats card's thermostat says of its window where its config says it (`show_window`, the sensors it names,
+ * #354), and the sensor it reads its room by (`current_entity`, #306). Nothing where the card asks nothing.
  */
 function askOf(card: unknown, entityId: string | undefined): ReadingsAsk {
   const config = configOf(card);
@@ -93,9 +103,12 @@ function askOf(card: unknown, entityId: string | undefined): ReadingsAsk {
     (one): one is Readonly<Record<string, unknown>> =>
       typeof one === 'object' && one !== null && 'entity' in one && one.entity === entityId,
   );
-  const current = item?.['current_entity'];
+  const own = (key: string): unknown => item?.[key] ?? config[key];
+  const { current_entity: current, window_entity: named, window_entities: listed } = item ?? {};
   return {
-    ...((item?.['show_action'] ?? config['show_action']) === true ? { show_window: true } : {}),
+    ...(own('show_action') === true || own('show_window') === true ? { show_window: true } : {}),
+    ...(typeof named === 'string' && named ? { window_entity: named } : {}),
+    ...(Array.isArray(listed) ? { window_entities: listed as string[] } : {}),
     ...(typeof current === 'string' && current ? { current_entity: current } : {}),
   };
 }
@@ -204,7 +217,8 @@ export class FluvyDetailsClimate extends DetailsSheet {
     const valve = valveOf(this.hass, view, this.ask);
     const window = windowBy(this.hass, view, this.ask);
     const battery = batteryLevel(this.hass, view, this.ask);
-    for (const read of [valve, window, battery]) this.follows(read?.entity);
+    for (const read of [valve, battery]) this.follows(read?.entity);
+    if (window) for (const id of windowSensors(this.hass, view, this.ask)) this.follows(id);
     const row = (icon: IconRef, title: string, value: string, ink = ''): SheetRow => ({
       kind: 'control',
       icon,
@@ -219,15 +233,18 @@ export class FluvyDetailsClimate extends DetailsSheet {
         ? [
             row(
               window.door
-                ? window.open
+                ? window.state === 'open'
                   ? 'doorOpen'
                   : 'door'
-                : window.open
+                : window.state === 'open'
                   ? 'windowOpen'
                   : 'window',
               this.t(window.door ? 'sheets.door' : 'sheets.window'),
-              this.t(window.open ? 'common.open' : 'common.closed'),
-              window.open ? 'fv-row__value--warning' : 'fv-row__value--quiet',
+              // a sensor that cannot be read says so in Home Assistant's word, never shut (#354)
+              window.state === 'unread'
+                ? stateText(this.hass, resolveEntity(this.hass, window.entity))
+                : this.t(window.state === 'open' ? 'common.open' : 'common.closed'),
+              window.state === 'open' ? 'fv-row__value--warning' : 'fv-row__value--quiet',
             ),
           ]
         : []),

@@ -3915,7 +3915,9 @@
     "fill": "Uniformemente"
   },
   "thermostat": {
-    "room": "Divisão"
+    "room": "Divisão",
+    "window_unknown": "Janela: desconhecido",
+    "door_unknown": "Porta: desconhecido"
   },
   "rooms-card": {
     "count_one": "{count} divisão",

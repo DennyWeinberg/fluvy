@@ -3915,7 +3915,9 @@
     "fill": "Eşit aralıklı"
   },
   "thermostat": {
-    "room": "Oda"
+    "room": "Oda",
+    "window_unknown": "Pencere bilinmiyor",
+    "door_unknown": "Kapı bilinmiyor"
   },
   "rooms-card": {
     "count_one": "{count} oda",

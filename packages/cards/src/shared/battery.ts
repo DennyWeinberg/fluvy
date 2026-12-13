@@ -1,4 +1,4 @@
-import type { HomeAssistant } from '@fluvy/core';
+import { areaOf, type HomeAssistant } from '@fluvy/core';
 
 /*
  * What an entity belongs to, read off its device: its battery (Home Assistant keeps a device's battery in a sensor of
@@ -7,13 +7,25 @@ import type { HomeAssistant } from '@fluvy/core';
 
 const LOOK_AGAIN = 30_000;
 
+/** An id's words after its domain: `kitchen_window` of `binary_sensor.kitchen_window`. */
+const words = (id: string): string => id.slice(id.indexOf('.') + 1);
+
 /**
  * A finder of the entity on the same device that `matches` (its id, the house): one found is remembered per entity
  * registry (a new object whenever it changes); one not found is looked for again half a minute later, since an entity
  * whose state arrives after the first look is still to be found, and a card asks on every update.
+ *
+ * A device that is the entity's own — it, those of its domain on it and what matches all in one area — gives the first
+ * that matches, as ever: a valve's window, a camera's motion (its streams one camera), a robot's battery. A device
+ * shared out (#354) — things in several rooms on it, or, for what each thing has of its own (`each`: a room's window, a
+ * zone's valve), several of the entity's domain: generic thermostats on one relay board — gives one only where it is
+ * clearly the entity's, never a guess: the first whose own area (set on it, never the device's, which they all share)
+ * is the entity's while no other of its domain on the device stands there; else the first whose id is the entity's with
+ * more words (`binary_sensor.kitchen_window` by `climate.kitchen`), no other of its domain's being longer; else none.
  */
 export function onItsDevice(
   matches: (id: string, hass: HomeAssistant) => boolean,
+  each = false,
 ): (hass: HomeAssistant | undefined, entityId: string) => string | undefined {
   const found = new WeakMap<object, Map<string, string>>();
   const missed = new WeakMap<object, Map<string, number>>();
@@ -29,11 +41,25 @@ export function onItsDevice(
     const last = misses.get(entityId);
     if (last !== undefined && Date.now() - last < LOOK_AGAIN) return undefined;
     const device = registry[entityId]?.device_id;
-    const sibling = device
-      ? Object.values(registry).find(
-          (entry) => entry.device_id === device && matches(entry.entity_id, hass),
-        )?.entity_id
-      : undefined;
+    const on = device
+      ? Object.values(registry)
+          .filter((entry) => entry.device_id === device)
+          .map((entry) => entry.entity_id)
+      : [];
+    const hits = on.filter((id) => matches(id, hass));
+    const peers = on.filter((id) => id.startsWith(entityId.slice(0, entityId.indexOf('.') + 1)));
+    const where = areaOf(hass, entityId);
+    // the peer whose words begin a sibling's and are the longest: `climate.kitchen` for `kitchen_window`
+    const owner = (id: string): string | undefined =>
+      peers
+        .filter((peer) => words(id).startsWith(`${words(peer)}_`))
+        .sort((a, b) => b.length - a.length)[0];
+    const sibling =
+      !(each && peers.length > 1) && [...peers, ...hits].every((id) => areaOf(hass, id) === where)
+        ? hits[0]
+        : ((where && peers.every((peer) => peer === entityId || areaOf(hass, peer) !== where)
+            ? hits.find((id) => registry[id]?.area_id === where)
+            : undefined) ?? hits.find((id) => owner(id) === entityId));
     if (sibling) byEntity.set(entityId, sibling);
     else misses.set(entityId, Date.now());
     return sibling;
@@ -81,35 +107,26 @@ export function personBattery(
   return reporting ? { entity: reporting, attribute: 'battery_level' } : undefined;
 }
 
-/** Each device's charging sensor, found once per entity registry: a person's card asks on every update. */
-const chargers = new WeakMap<object, Map<string, string | null>>();
+/**
+ * The charging sensor beside a battery on its device: a `battery_charging` binary sensor, as Android's companion app
+ * has, or a battery-state sensor ("Charging"), as iOS's has.
+ */
+const chargerOf = onItsDevice(
+  (id, hass) =>
+    (id.startsWith('binary_sensor.') &&
+      hass.states[id]?.attributes.device_class === 'battery_charging') ||
+    id.endsWith('_battery_state'),
+);
 
 /**
- * Whether that battery is charging: its device's charging sensor (a `battery_charging` binary sensor, as Android's
- * companion app has), its battery-state sensor ("Charging", as iOS's has), or the tracker's own word for it.
+ * Whether that battery is charging: its device's charging sensor (`chargerOf`), or the tracker's own word for it.
  */
 export function charging(hass: HomeAssistant | undefined, battery: BatterySource): boolean {
   const said = (value: unknown): boolean =>
     typeof value === 'string' && /^charging$/i.test(value.trim());
   if (said(hass?.states[battery.entity]?.attributes['battery_status'])) return true;
-  const registry = hass?.entities;
-  const device = registry?.[battery.entity]?.device_id;
-  if (!registry || !device) return false;
-  let byDevice = chargers.get(registry);
-  if (!byDevice) chargers.set(registry, (byDevice = new Map()));
-  if (!byDevice.has(device))
-    byDevice.set(
-      device,
-      Object.values(registry).find(
-        (entry) =>
-          entry.device_id === device &&
-          ((entry.entity_id.startsWith('binary_sensor.') &&
-            hass.states[entry.entity_id]?.attributes.device_class === 'battery_charging') ||
-            entry.entity_id.endsWith('_battery_state')),
-      )?.entity_id ?? null,
-    );
-  const sensor = byDevice.get(device);
-  const state = sensor ? hass.states[sensor] : undefined;
+  const sensor = chargerOf(hass, battery.entity);
+  const state = sensor ? hass?.states[sensor] : undefined;
   if (!sensor || !state) return false;
   return sensor.startsWith('binary_sensor.') ? state.state === 'on' : said(state.state);
 }

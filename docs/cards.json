@@ -4148,6 +4148,12 @@
           "type": "entity (binary_sensor)"
         },
         {
+          "key": "window_entities",
+          "label": "Openings",
+          "does": "More window and door sensors the card reads: \"Window open\" while any is open.",
+          "type": "entities (binary_sensor)"
+        },
+        {
           "key": "show_battery",
           "label": "Warn of a low battery",
           "does": "Warns of a low battery on the head’s line.",
@@ -6619,6 +6625,13 @@
           "range": "1 or more"
         },
         {
+          "key": "show_window",
+          "label": "Show an open window",
+          "does": "Says \"Window open\" by each thermostat while its window is, where it says nothing of its own.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "house_actions",
           "label": "For every thermostat",
           "does": "Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer.",
@@ -6830,6 +6843,29 @@
               "does": "A temperature sensor of what its room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read.",
               "helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
               "type": "entity (sensor)"
+            },
+            {
+              "key": "show_window",
+              "label": "Show an open window",
+              "does": "On, says \"Window open\" while its window is; off, only by a sensor it names; empty, as the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "window_entity",
+              "label": "Window",
+              "does": "The window sensor it reads, in place of one found on its device.",
+              "type": "entity (binary_sensor)"
+            },
+            {
+              "key": "window_entities",
+              "label": "Openings",
+              "does": "More window and door sensors it reads: \"Window open\" while any is open.",
+              "type": "entities (binary_sensor)"
             },
             {
               "key": "tone",

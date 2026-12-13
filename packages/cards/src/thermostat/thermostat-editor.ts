@@ -96,7 +96,10 @@ export const defaults: EditorDefaults = (config, hass) => {
   const ask: ThermostatCardConfig = config;
   const found = {
     valve_entity: picked(valveOf(hass, view, ask)?.entity),
-    window_entity: picked(windowBy(hass, view, ask)?.entity),
+    // the window's, where the config lists none of its own (#354)
+    window_entity: ask.window_entities?.length
+      ? undefined
+      : picked(windowBy(hass, view, ask)?.entity),
     battery_entity: picked(batteryLevel(hass, view, ask)?.entity),
   };
   return {
@@ -162,6 +165,7 @@ export const keys = configKeys<ThermostatCardConfig>()([
   'valve_attribute',
   'show_window',
   'window_entity',
+  'window_entities',
   'show_battery',
   'battery_entity',
   'humidity_entity',
@@ -260,6 +264,11 @@ const doingFields = (): HaFormSchemaItem =>
       (data) => said(data) && climate(data),
       fieldRow(boolField('show_window'), foundField('window_entity', 'binary_sensor')),
     ),
+    // more windows and doors by it, open while any is (#354)
+    onlyWhen(
+      (data) => said(data) && climate(data),
+      entitiesField('window_entities', ['binary_sensor']),
+    ),
     fieldRow(boolField('show_battery'), foundField('battery_entity', 'sensor')),
     onlyWhen(climate, {
       name: 'humidity_entity',
@@ -328,6 +337,7 @@ export function getConfigForm(): LovelaceConfigForm {
         fan_style: 'editor.fan_style',
         show_battery: 'editor.show_low_battery',
         battery_entity: 'vacuum.battery',
+        window_entities: 'openings.title_short',
       }),
       STATES,
       'climate.hvac_action',

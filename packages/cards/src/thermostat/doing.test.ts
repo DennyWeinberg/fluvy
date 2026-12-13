@@ -118,13 +118,114 @@ describe('what a thermostat is doing', () => {
     // nothing to read: nothing said
     expect(read(hass, { show_window: true }, 'climate.loft').text).toBe('Heating');
     expect(opening(hass, resolveEntity(hass, 'climate.loft'))).toBeUndefined();
-    expect(opening(hass, resolveEntity(hass, TRV))).toBe('window');
+    expect(opening(hass, resolveEntity(hass, TRV))).toEqual({
+      state: 'open',
+      door: false,
+      entity: 'binary_sensor.bedroom_window',
+    });
     expect(
       opening(
         house([trv('heat', { window_open: false })]),
         resolveEntity(house([trv('heat', { window_open: false })]), TRV),
       ),
-    ).toBe(false);
+    ).toEqual({ state: 'shut', door: false });
+  });
+
+  it('reads the sensors named, open while any is, the one on its device left for them (#354)', () => {
+    const hass = house(
+      [
+        trv('heat', { hvac_action: 'heating' }),
+        entity('binary_sensor.bedroom_window', 'on', { device_class: 'window' }),
+        entity('binary_sensor.kitchen_window', 'off', { device_class: 'window' }),
+        entity('binary_sensor.kitchen_door', 'off', { device_class: 'door' }),
+      ],
+      {
+        entities: {
+          [TRV]: { entity_id: TRV, device_id: 'board' },
+          'binary_sensor.bedroom_window': {
+            entity_id: 'binary_sensor.bedroom_window',
+            device_id: 'board',
+          },
+        },
+      } as unknown as Partial<HomeAssistant>,
+    );
+    const kitchen = {
+      window_entities: ['binary_sensor.kitchen_window', 'binary_sensor.kitchen_door'],
+    };
+    // both shut: the open one on its device is not its own any more
+    expect(read(hass, kitchen).text).toBe('Heating');
+    expect(opening(hass, resolveEntity(hass, TRV), kitchen)).toEqual({
+      state: 'shut',
+      door: false,
+      entity: 'binary_sensor.kitchen_window',
+    });
+    hass.states['binary_sensor.kitchen_door'] = entity('binary_sensor.kitchen_door', 'on', {
+      device_class: 'door',
+    });
+    expect(read(hass, kitchen)).toEqual({ text: 'Door open', key: 'door', tone: 'warning' });
+    // one named alone, and the list written as one, each read once
+    expect(
+      read(hass, {
+        window_entity: 'binary_sensor.kitchen_door',
+        window_entities: 'binary_sensor.kitchen_door',
+      } as never).text,
+    ).toBe('Door open');
+  });
+
+  it('says a window that cannot be read as unknown in the action’s tone, never shut nor open (#354)', () => {
+    const hass = house([
+      trv('heat', { hvac_action: 'heating' }),
+      entity('binary_sensor.kitchen_window', 'unavailable', { device_class: 'window' }),
+      entity('binary_sensor.kitchen_door', 'off', { device_class: 'door' }),
+      entity('binary_sensor.patio_door', 'unknown', { device_class: 'door' }),
+    ]);
+    const kitchen = {
+      window_entities: ['binary_sensor.kitchen_door', 'binary_sensor.kitchen_window'],
+    };
+    // the action its short form, what a line too narrow for the word says
+    expect(read(hass, kitchen)).toEqual({
+      text: 'Window unknown',
+      short: 'Heating',
+      key: 'heating',
+      tone: 'heat',
+      unread: true,
+    });
+    expect(opening(hass, resolveEntity(hass, TRV), kitchen)).toEqual({
+      state: 'unread',
+      door: false,
+      entity: 'binary_sensor.kitchen_window',
+    });
+    // a door's says a door; one gone is not shut either
+    expect(read(hass, { window_entity: 'binary_sensor.patio_door' }).text).toBe('Door unknown');
+    expect(read(hass, { window_entity: 'binary_sensor.gone' }).text).toBe('Window unknown');
+    // one open says so, whatever the rest cannot say
+    hass.states['binary_sensor.kitchen_door'] = entity('binary_sensor.kitchen_door', 'on', {
+      device_class: 'door',
+    });
+    expect(read(hass, kitchen).text).toBe('Door open');
+    // not asked: the action, as before
+    expect(read(hass, {}).text).toBe('Heating');
+    // a tile's or a room's line, its valve's own sensor out of reach: what it is set to after it
+    const valve = house(
+      [
+        trv('heat', { hvac_action: 'heating' }),
+        entity('binary_sensor.bedroom_window', 'unavailable', { device_class: 'window' }),
+      ],
+      {
+        entities: {
+          [TRV]: { entity_id: TRV, device_id: 'valve' },
+          'binary_sensor.bedroom_window': {
+            entity_id: 'binary_sensor.bedroom_window',
+            device_id: 'valve',
+          },
+        },
+      } as unknown as Partial<HomeAssistant>,
+    );
+    expect(doingLine({ hass: valve, rawHass: valve }, resolveEntity(valve, TRV), 'heat')).toEqual({
+      line: 'Window unknown · 21.5°',
+      forms: ['Heating', 'Heat'],
+      tone: 'heat',
+    });
   });
 
   it('says what else Better Thermostat holds the heating back for, in its word, Fluvy’s Idle its short form', () => {

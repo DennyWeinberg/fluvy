@@ -1,5 +1,6 @@
 import { FluvyThermostatsCard } from '../../../../packages/cards/src/thermostats/thermostats-card.js';
 import { CLIMATE, speakingAttributes } from '../attribute-words.js';
+import type { StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
 
 // its chunk lands after the page has drawn: the sheet defines the card from its module, as the rounds sheet does
@@ -64,6 +65,63 @@ const OWN_ROUNDS = {
   ],
 };
 const actions = { ...heating, show_average: true, house_actions: ['all_off', 'presets'] };
+
+/**
+ * One relay board in the utility room that four generic thermostats and the ground floor's windows share (#354,
+ * @cocodanila's IPX800): each thermostat and each input set in its room. The kitchen reads its window and its back door
+ * (the window open), the snug reads none (`show_window: false`, its window open), the study's sensor is out of reach,
+ * the dining room finds its own on the board; the hall's door is open and no thermostat says so.
+ */
+const BOARD = 'climate.tb_';
+const GENERIC = {
+  min_temp: 7,
+  max_temp: 30,
+  target_temp_step: 0.5,
+  hvac_modes: ['heat', 'off'],
+  preset_modes: ['none', 'away', 'comfort', 'eco', 'home', 'sleep'],
+  supported_features: 401,
+};
+const ON_BOARD = {
+  type: THERMOSTATS,
+  title: 'Ground floor',
+  show_count: true,
+  show_average: true,
+  thermostats: [
+    {
+      entity: `${BOARD}kitchen`,
+      window_entities: ['binary_sensor.tb_kitchen_window', 'binary_sensor.tb_back_door'],
+    },
+    { entity: `${BOARD}snug`, show_window: false },
+    { entity: `${BOARD}study`, window_entity: 'binary_sensor.tb_study_window' },
+    `${BOARD}dining_room`,
+  ],
+};
+/** A generic thermostat on the board: its target, what its room reads, whether its heater is on, its preset. */
+const generic = (
+  room: string,
+  name: string,
+  target: number,
+  current: number,
+  heating: boolean,
+  preset = 'none',
+): StateSeed => [
+  `${BOARD}${room}`,
+  'heat',
+  {
+    friendly_name: name,
+    ...GENERIC,
+    temperature: target,
+    current_temperature: current,
+    hvac_action: heating ? 'heating' : 'idle',
+    preset_mode: preset,
+  },
+];
+/** An input of the board: a window or a door, open, shut or out of reach. */
+const input = (id: string, name: string, state: string, door = false): StateSeed => [
+  `binary_sensor.tb_${id}`,
+  state,
+  { friendly_name: name, device_class: door ? 'door' : 'window' },
+];
 
 export const sheet: SheetSpec = {
   states: [
@@ -141,6 +199,16 @@ export const sheet: SheetSpec = {
       'off',
       { friendly_name: 'Bedroom window', device_class: 'window' },
     ],
+    generic('kitchen', 'Kitchen thermostat', 21, 19.6, false),
+    generic('snug', 'Snug thermostat', 20.5, 19.9, true, 'comfort'),
+    generic('study', 'Study thermostat', 19.5, 19.1, true, 'eco'),
+    generic('dining_room', 'Dining room thermostat', 20, 20.3, false),
+    input('kitchen_window', 'Kitchen window', 'on'),
+    input('back_door', 'Back door', 'off', true),
+    input('snug_window', 'Snug window', 'on'),
+    input('study_window', 'Study window', 'unavailable'),
+    input('dining_room_window', 'Dining room window', 'off'),
+    input('hall_door', 'Hall door', 'on', true),
   ],
   registry: {
     floors: {
@@ -190,7 +258,25 @@ export const sheet: SheetSpec = {
         floor_id: 'ts_ground',
         picture: null,
       },
+      ...Object.fromEntries(
+        (
+          [
+            ['tb_kitchen', 'Kitchen', 'mdi:countertop'],
+            ['tb_snug', 'Snug', 'mdi:sofa-single'],
+            ['tb_study', 'Study', 'mdi:desk'],
+            ['tb_dining_room', 'Dining room', 'mdi:table-chair'],
+            ['tb_hall', 'Hall', 'mdi:coat-rack'],
+            ['tb_utility', 'Utility room', 'mdi:washing-machine'],
+          ] as const
+        ).map(([area_id, name, icon]) => [
+          area_id,
+          { area_id, name, icon, floor_id: 'ts_ground', picture: null },
+        ]),
+      ),
     },
+    devices: {
+      tb_board: { id: 'tb_board', name: 'Heating relay board', area_id: 'tb_utility' },
+    } as never,
     entities: Object.fromEntries(
       (
         [
@@ -201,8 +287,22 @@ export const sheet: SheetSpec = {
           [OFFICE, 'ts_office'],
           [BATHROOM, 'ts_bathroom'],
           ['binary_sensor.ts_bedroom_window', 'ts_bedroom'],
-        ] as const
-      ).map(([entity_id, area_id]) => [entity_id, { entity_id, area_id }]),
+          // the relay board's, each set in its room (#354)
+          [`${BOARD}kitchen`, 'tb_kitchen', 'tb_board'],
+          [`${BOARD}snug`, 'tb_snug', 'tb_board'],
+          [`${BOARD}study`, 'tb_study', 'tb_board'],
+          [`${BOARD}dining_room`, 'tb_dining_room', 'tb_board'],
+          ['binary_sensor.tb_kitchen_window', 'tb_kitchen', 'tb_board'],
+          ['binary_sensor.tb_back_door', 'tb_kitchen', 'tb_board'],
+          ['binary_sensor.tb_snug_window', 'tb_snug', 'tb_board'],
+          ['binary_sensor.tb_study_window', 'tb_study', 'tb_board'],
+          ['binary_sensor.tb_dining_room_window', 'tb_dining_room', 'tb_board'],
+          ['binary_sensor.tb_hall_door', 'tb_hall', 'tb_board'],
+        ] as readonly (readonly [string, string, string?])[]
+      ).map(([entity_id, area_id, device_id]) => [
+        entity_id,
+        { entity_id, area_id, ...(device_id ? { device_id } : {}) },
+      ]),
     ),
   },
   frames: [
@@ -272,6 +372,29 @@ export const sheet: SheetSpec = {
       cards: [
         { ...heating, cols: 6 },
         { ...heating, variant: 'compact', control: 'stepper', cols: 6 },
+      ],
+    },
+    // one relay board for four thermostats (#354): each reads its own window — the kitchen's open, the snug's not
+    // read, the study's out of reach, the dining room's found on the board — and none the hall's open door
+    { title: 'One relay board, a window each', hass: speaking, cards: [ON_BOARD] },
+    {
+      title: 'One relay board · compact',
+      hass: speaking,
+      cards: [{ ...ON_BOARD, variant: 'compact', control: 'stepper' }],
+    },
+    {
+      title: 'One relay board · tiles',
+      hass: speaking,
+      cards: [{ ...ON_BOARD, variant: 'tiles' }],
+    },
+    {
+      title: 'One relay board · 1400',
+      width: 1400,
+      hass: speaking,
+      cards: [
+        { ...ON_BOARD, cols: 4 },
+        { ...ON_BOARD, variant: 'compact', control: 'stepper', cols: 4 },
+        { ...ON_BOARD, variant: 'tiles', cols: 4 },
       ],
     },
     // a room with none: the panel and its hint

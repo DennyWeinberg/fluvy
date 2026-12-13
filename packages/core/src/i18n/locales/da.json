@@ -3915,7 +3915,9 @@
     "fill": "Jævnt fordelt"
   },
   "thermostat": {
-    "room": "Rum"
+    "room": "Rum",
+    "window_unknown": "Vindue ukendt",
+    "door_unknown": "Dør ukendt"
   },
   "rooms-card": {
     "count_one": "{count} rum",

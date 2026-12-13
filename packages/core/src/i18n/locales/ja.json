@@ -3915,7 +3915,9 @@
     "fill": "均等に"
   },
   "thermostat": {
-    "room": "室内"
+    "room": "室内",
+    "window_unknown": "窓状態不明",
+    "door_unknown": "ドア状態不明"
   },
   "rooms-card": {
     "count_one": "{count}部屋",

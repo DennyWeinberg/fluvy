@@ -68,6 +68,7 @@ show_valve: false
 # valve_attribute:
 show_window: false
 # window_entity:
+# window_entities:
 show_battery: false
 # battery_entity:
 # humidity_entity:
@@ -139,6 +140,7 @@ show_battery: false
 | `valve_attribute` |  | The climate’s attribute that holds the valve’s opening. |
 | `show_window` | `false` | Says "Window open" while a window of the room is. |
 | `window_entity` |  | The window sensor the card reads. A `binary_sensor`. |
+| `window_entities` |  | More window and door sensors the card reads: "Window open" while any is open. A list of `binary_sensor` entities. |
 | `show_battery` | `false` | Warns of a low battery on the head’s line. |
 | `battery_entity` |  | The battery sensor the card reads its charge from. A `sensor`. |
 | `humidity_entity` |  | The humidity sensor the card reads, where it is not the one found by itself. |
@@ -321,7 +323,9 @@ Each is off until asked for, and none makes the card taller.
 | `show_window: true` | "Window open" | The climate (Better Thermostat too), or a window sensor of its device |
 | `show_battery: true` | "Battery 8 %", at 20 % or less | The battery sensor of its device |
 
-Where nothing is found, name it: `valve_entity` (or `valve_attribute`), `window_entity`, `battery_entity`.
+Where nothing is found, name it: `valve_entity` (or `valve_attribute`), `window_entity`, `battery_entity`. A room of
+several windows and doors lists them in `window_entities`, open while any is. A window sensor that cannot be read says
+"Window unknown" in the word's place, never closed.
 
 ```yaml
 # a room behind Better Thermostat

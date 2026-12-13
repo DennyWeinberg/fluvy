@@ -54,6 +54,7 @@ show_icon: auto
 name_lines: 1
 show_round: true
 # max_rows:
+show_window: true
 house_actions:
   - all_off
   - presets
@@ -104,6 +105,7 @@ names: area
 | **What it shows** |  |  |
 | `show_round` | `true` | Ends each row in a round that opens its details, before the row’s own rounds. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| `show_window` | `true` | Says "Window open" by each thermostat while its window is, where it says nothing of its own. |
 | `house_actions` | none | Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer. Any of `all_off` · `presets` (Their presets). |
 | `names` | `area` | How a row is named where it has no name of its own: by its area where it is the card’s only one there, else as Home Assistant says it; or by the entity’s full name, its own, or its device’s. `area` · `full` · `entity` · `device`. |
 | **Appearance** |  |  |
@@ -151,6 +153,9 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `current_entity` | A temperature sensor of what its room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read. A `sensor`. |
+| `show_window` | On, says "Window open" while its window is; off, only by a sensor it names; empty, as the card says. `true` (On) · `false` (Off). |
+| `window_entity` | The window sensor it reads, in place of one found on its device. A `binary_sensor`. |
+| `window_entities` | More window and door sensors it reads: "Window open" while any is open. A list of `binary_sensor` entities. |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `rounds` | Rounds of its own after the one that opens it, each an entity with its own icon and actions: a schedule’s view, a window. |
@@ -197,6 +202,28 @@ only then: five idle in their mode read "5 thermostats", and one an open window 
 - A thermostat out of reach keeps its row, greyed with "—", counted nowhere and left out of the house's actions.
 - What it does not do yet: boosts, timers and scenes of its own temperatures. A schedule is the Heating schedule
   card's; give a row a round that goes to it.
+
+### Windows
+
+Each thermostat says "Window open" while its window is: by its own word for it, else by a window or door sensor of its
+device. On a device several thermostats share (a relay board), a sensor is a thermostat's only where it is set in the
+thermostat's own area, or its id carries the thermostat's (`binary_sensor.kitchen_window` for `climate.kitchen`); else
+none is. Name a thermostat's sensors where that finds none or the wrong one: a thermostat of this card is its own
+config, and never takes a Thermostat card's. A sensor that cannot be read says "Window unknown", never closed.
+
+```yaml
+type: custom:fluvy-thermostats-card
+show_window: true # the default, for every thermostat that says nothing of its own
+thermostats:
+  - entity: climate.kitchen
+    window_entities: # "Window open" while any is open
+      - binary_sensor.kitchen_window
+      - binary_sensor.back_door
+  - entity: climate.study
+    window_entity: binary_sensor.study_window
+  - entity: climate.bathroom
+    show_window: false # no window for this one
+```
 
 <details>
 <summary>Older names the card still reads</summary>

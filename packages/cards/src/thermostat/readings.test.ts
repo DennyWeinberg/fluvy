@@ -183,15 +183,19 @@ describe('the battery, the window and the humidity', () => {
   it('reads the window where asked: shut or open, a door where it is one, the sensor that says so', () => {
     expect(read(windowBy, hass, {})).toBeUndefined();
     expect(read(windowBy, hass, { show_window: true })).toEqual({
-      open: false,
+      state: 'shut',
       door: false,
       entity: 'binary_sensor.bedroom_window',
     });
     expect(read(windowBy, hass, { window_entity: 'binary_sensor.balcony_door' })).toEqual({
-      open: true,
+      state: 'open',
       door: true,
       entity: 'binary_sensor.balcony_door',
     });
+    // the sensors listed alone ask for it too (#354)
+    expect(read(windowBy, hass, { window_entities: ['binary_sensor.bedroom_window'] })?.state).toBe(
+      'shut',
+    );
     // nothing to read: no window to say anything of
     expect(read(windowBy, hass, { show_window: true }, 'humidifier.nursery')).toBeUndefined();
   });

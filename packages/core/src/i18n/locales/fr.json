@@ -3915,7 +3915,9 @@
     "fill": "Uniformément"
   },
   "thermostat": {
-    "room": "Pièce"
+    "room": "Pièce",
+    "window_unknown": "Fenêtre : inconnu",
+    "door_unknown": "Porte : inconnu"
   },
   "rooms-card": {
     "count_one": "{count} pièce",

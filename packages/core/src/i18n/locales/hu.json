@@ -3915,7 +3915,9 @@
     "fill": "Egyenletesen"
   },
   "thermostat": {
-    "room": "Szoba"
+    "room": "Szoba",
+    "window_unknown": "Ablak: ismeretlen",
+    "door_unknown": "Ajtó: ismeretlen"
   },
   "rooms-card": {
     "count_one": "{count} szoba",

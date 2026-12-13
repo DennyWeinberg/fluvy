@@ -7,7 +7,7 @@ import {
   type HomeAssistant,
 } from '@fluvy/core';
 import { batteryOf, onItsDevice } from '../shared/battery.js';
-import { opening, windowSensor, type DoingAsk } from './doing.js';
+import { asksWindow, opening, type DoingAsk, type Opening } from './doing.js';
 
 /*
  * What a thermostat reads beside its target where its card asks (1.21, #185): how far its valve is open, its battery,
@@ -71,6 +71,8 @@ const VALVE_SIBLINGS = [
       hass.entities?.[id]?.entity_category !== 'config' &&
       hass.states[id]?.attributes.unit_of_measurement === '%' &&
       numberOf(hass.states[id]) !== undefined,
+    // a zone's own, where several thermostats share a device (#354)
+    true,
   ),
 );
 
@@ -155,25 +157,16 @@ export function batteryLevel(
 }
 
 /**
- * The window by the thermostat where its card asks about it (`show_window`, `window_entity`): open or shut, whether it
- * is a door, and the sensor that says so where one does. None where nothing is asked, or it has nothing to read.
+ * The window by the thermostat where its card asks about it (`show_window`, a sensor named): open, shut or unread,
+ * whether it is a door, and the sensor that says so where one does (`opening`). None where nothing is asked, or it has
+ * nothing to read.
  */
 export function windowBy(
   hass: HomeAssistant | undefined,
   view: EntityView,
   ask: ReadingsAsk,
-):
-  | { readonly open: boolean; readonly door: boolean; readonly entity?: string | undefined }
-  | undefined {
-  if (!ask.window_entity && !ask.show_window) return undefined;
-  const open = opening(hass, view, ask.window_entity);
-  if (open === undefined) return undefined;
-  const entity = ask.window_entity || windowSensor(hass, view.id);
-  return {
-    open: open !== false,
-    door: open ? open === 'door' : hass?.states[entity ?? '']?.attributes.device_class === 'door',
-    entity,
-  };
+): Opening | undefined {
+  return asksWindow(ask) ? opening(hass, view, ask) : undefined;
 }
 
 /** The units Home Assistant writes a temperature in. */

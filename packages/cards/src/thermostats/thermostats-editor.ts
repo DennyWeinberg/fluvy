@@ -13,12 +13,14 @@ import {
   currentEntityField,
   humidifies,
   editorWord,
+  entitiesField,
   entityField,
   fieldRow,
   formLabels,
   headFields,
   headSection,
   iconField,
+  itemToggleField,
   listed,
   nameIconFields,
   numberField,
@@ -84,27 +86,43 @@ export const keys = configKeys<ThermostatsCardConfig>()([
   'house_actions',
   'max_rows',
   'show_head',
+  'show_window',
 ]);
 
 /**
  * The thermostats, each a climate, a water heater or a humidifier with its own name, icon, colour, rounds and
  * actions.
  */
+/** What a thermostat is, as its fields differ: a water heater, a humidifier, a climate. */
+type Kind = 0 | 1 | 2;
+const kindOf = (entity: unknown): Kind =>
+  humidifies(entity) ? 1 : String(entity).startsWith('climate.') ? 2 : 0;
+
 /**
  * A thermostat's own fields: the sensor its room is read from (#306) of its kind — a humidifier's a humidity's, any
- * other's a temperature's — and its rounds only where it is a row (tiles draw none); one array per answer.
+ * other's a temperature's — its window a climate's alone (#354: the card's switch, its sensor and more, as a
+ * Thermostat card's), and its rounds only where it is a row (tiles draw none); one array per answer.
  */
-const thermostatFields = (humidity: boolean, tiles: boolean): readonly HaFormSchemaItem[] =>
+const thermostatFields = (kind: Kind, tiles: boolean): readonly HaFormSchemaItem[] =>
   [
     entityField(['climate', 'water_heater', 'humidifier']),
     nameIconFields(),
-    currentEntityField(humidity),
+    currentEntityField(kind === 1),
+    ...(kind === 2
+      ? [
+          fieldRow(
+            itemToggleField('show_window'),
+            entityField(['binary_sensor'], 'window_entity', false),
+          ),
+          entitiesField('window_entities', ['binary_sensor']),
+        ]
+      : []),
     fieldRow(toneField(), accentField('color', { item: 'card' })),
     roundsField(),
     actionFields(),
   ].filter((field) => !tiles || field.name !== 'rounds');
-const THERMOSTAT_FIELDS = [false, true].map((humidity) =>
-  [false, true].map((tiles) => thermostatFields(humidity, tiles)),
+const THERMOSTAT_FIELDS = ([0, 1, 2] as const).map((kind) =>
+  [false, true].map((tiles) => thermostatFields(kind, tiles)),
 );
 
 export const lists: readonly RowsListSpec[] = [
@@ -119,6 +137,9 @@ export const lists: readonly RowsListSpec[] = [
       'name',
       'icon',
       'current_entity',
+      'show_window',
+      'window_entity',
+      'window_entities',
       'tone',
       'color',
       'rounds',
@@ -126,13 +147,15 @@ export const lists: readonly RowsListSpec[] = [
       'hold_action',
       'double_tap_action',
     ],
-    schema: thermostatFields(false, false),
+    schema: thermostatFields(2, false),
     schemaOf: (item, card) =>
-      THERMOSTAT_FIELDS[Number(humidifies(item['entity']))]![
-        Number(card?.['variant'] === 'tiles')
-      ]!,
+      THERMOSTAT_FIELDS[kindOf(item['entity'])]![Number(card?.['variant'] === 'tiles')]!,
     computeLabel: (schema) =>
-      schema.name === 'rounds' ? editorWord('thermostats.rounds') : undefined,
+      schema.name === 'rounds'
+        ? editorWord('thermostats.rounds')
+        : schema.name === 'window_entities'
+          ? editorWord('openings.title_short')
+          : undefined,
   },
 ];
 
@@ -145,6 +168,7 @@ export const defaults: EditorDefaults = () => ({
   show_round: true,
   show_count: false,
   show_average: false,
+  show_window: true,
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -179,6 +203,8 @@ export function getConfigForm(): LovelaceConfigForm {
       showsSection(
         // the round to each one's details, and the thermostats before the rest folds away (#290)
         fieldRow(onlyWhen(inRows, boolField('show_round')), numberField('max_rows', 1)),
+        // each one's window, where it says nothing of its own (#354)
+        boolField('show_window'),
         // All off and the presets for every thermostat, in the order chosen
         orderedField(
           'house_actions',

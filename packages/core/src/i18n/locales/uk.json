@@ -4047,7 +4047,9 @@
     "fill": "Рівномірно"
   },
   "thermostat": {
-    "room": "Кімната"
+    "room": "Кімната",
+    "window_unknown": "Вікно: невідомо",
+    "door_unknown": "Двері: невідомо"
   },
   "rooms-card": {
     "count_one": "{count} кімната",

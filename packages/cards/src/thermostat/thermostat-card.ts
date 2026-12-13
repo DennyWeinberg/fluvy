@@ -74,15 +74,8 @@ import {
   valueRowClass,
   type Reading,
 } from '../shared/value-row.js';
-import { degrees, doing, setpoint, type Doing } from './doing.js';
-import {
-  batteryLevel,
-  currentOf,
-  humidityOf,
-  valveOf,
-  windowBy,
-  type ReadingsAsk,
-} from './readings.js';
+import { asksWindow, degrees, doing, setpoint, windowSensors, type Doing } from './doing.js';
+import { batteryLevel, currentOf, humidityOf, valveOf, type ReadingsAsk } from './readings.js';
 import { MODE_TONE } from './tones.js';
 import type { RowsCardConfig } from '../lock/rows.js';
 import type { PartsConfig } from '../shared/buttons.js';
@@ -796,8 +789,8 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
     const valve = valveOf(this.hass, view, ask);
     const battery = batteryLevel(this.hass, view, ask);
     const humidity = humidityOf(this.hass, view, ask);
-    for (const read of [valve, battery, humidity, windowBy(this.hass, view, ask)])
-      this.follows(read?.entity);
+    for (const read of [valve, battery, humidity]) this.follows(read?.entity);
+    if (asksWindow(ask)) for (const id of windowSensors(this.hass, view, ask)) this.follows(id);
     this.follows(ask.state_entity);
     const said = m.doing;
     const shown = this.showBadge;

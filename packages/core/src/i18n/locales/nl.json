@@ -3915,7 +3915,9 @@
     "fill": "Gelijkmatig"
   },
   "thermostat": {
-    "room": "Kamer"
+    "room": "Kamer",
+    "window_unknown": "Raam onbekend",
+    "door_unknown": "Deur onbekend"
   },
   "rooms-card": {
     "count_one": "{count} kamer",

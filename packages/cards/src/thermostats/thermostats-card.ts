@@ -10,6 +10,7 @@ import {
   localize,
   offCall,
   plural,
+  stateText,
   walkOf,
   type ActionConfig,
   type EntityName,
@@ -52,7 +53,7 @@ import {
   type RoundSpec,
   type RoundsHost,
 } from '../shared/rounds.js';
-import { setpoint, type Doing } from '../thermostat/doing.js';
+import { asksWindow, setpoint, windowSensors, type Doing } from '../thermostat/doing.js';
 import type { ReadingsAsk } from '../thermostat/readings.js';
 import { STEPPER_HALVES } from '../shared/value-row.js';
 import {
@@ -97,6 +98,14 @@ export interface ThermostatItem {
   rounds?: readonly (string | RoundSpec)[];
   /** What its room measures from another sensor (#306), in its own place; its own while the sensor cannot be read. */
   current_entity?: string;
+  /**
+   * Its window (#354), as a Thermostat card's: "Window open" while one is — the thermostat's own word, the sensors it
+   * names (`window_entity`, `window_entities`: open while any is), else one on its own device; `false` says none but
+   * a sensor it names. Default: the card's.
+   */
+  show_window?: boolean;
+  window_entity?: string;
+  window_entities?: readonly string[];
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -119,6 +128,8 @@ export interface ThermostatsCardConfig extends FluvyCardConfig, Folded, ShowsHea
   show_round?: boolean;
   /** All off and the presets, in this order, as chips over the list. */
   house_actions?: readonly HouseAction[];
+  /** Each thermostat's window, where it says nothing of its own (default; #354). */
+  show_window?: boolean;
 }
 
 /** A thermostat as its row and its tile draw it. */
@@ -135,9 +146,6 @@ interface Unit {
   /** What the room measures, as a row ends in it ("20.5°"; "—" out of reach); none where it measures nothing. */
   readonly current: string | undefined;
 }
-
-/** What a thermostat's row says beside what it is doing: an open window by it. */
-const WINDOW: ReadingsAsk = { show_window: true };
 
 /** A tile narrower than this has no room for its figure beside its name's floor: the tiles take one a row. */
 const TILE_MIN = 120;
@@ -338,24 +346,25 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
   /**
    * A thermostat as its row draws it: its model (`thermostatModel`), its name — its own, else its room's where it is
    * the only one of the card there (`names: area`, the default), else as the card's `names` asks — its room's glyph
-   * (the area's icon, a room of Fluvy's set where it is one, `ROOM_ICONS`), else its own; what it is doing (a window
-   * open said too) and whether that is anything; what the room measures.
+   * (the area's icon, a room of Fluvy's set where it is one, `ROOM_ICONS`), else its own; what it is doing (its window
+   * said too, as it or the card asks, the sensors read followed) and whether that is anything; what the room measures.
    */
   private units(items: readonly ThermostatItem[]): Unit[] {
     const hass = this.hass;
     const rooms = items.map((item) => areaOf(hass, item.entity));
     return items.map((item, index) => {
       const view = this.entity(item.entity);
+      // its window, as it or the card says (#354), and what it measures from the sensor it names (#306)
+      const { window_entity: named, window_entities: listed, current_entity: sensor } = item;
+      const ask: ReadingsAsk = {
+        show_window: item.show_window ?? this.config?.show_window ?? true,
+        ...(named ? { window_entity: named } : {}),
+        ...(listed ? { window_entities: listed } : {}),
+        ...(sensor ? { current_entity: sensor } : {}),
+      };
+      if (asksWindow(ask)) for (const id of windowSensors(hass, view, ask)) this.follows(id);
       const m = thermostatModel(
-        {
-          hass,
-          rawHass: this.rawHass,
-          state: (shown) => this.stateOf(shown),
-          // what it measures from the sensor it names (#306), where it names one
-          ask: item.current_entity
-            ? { show_window: true, current_entity: item.current_entity }
-            : WINDOW,
-        },
+        { hass, rawHass: this.rawHass, state: (shown) => this.stateOf(shown), ask },
         view,
       );
       const room = rooms[index];
@@ -421,6 +430,17 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     return unit.usable && !unit.m.off && unit.said.tone !== 'warning'
       ? setpoint(this.hass, unit.view, this.stateOf(unit.view))
       : '';
+  }
+
+  /**
+   * What it is doing as its row's line begins, in the first of its words that holds the row's whole line (`w`), never
+   * cut: the word, Fluvy's own (a window that cannot be read gives the action, #354), its mode.
+   */
+  private word(unit: Unit, w: number): string {
+    const forms = [unit.said.text, unit.said.short, stateText(this.hass, unit.view)];
+    return (
+      forms.find((form) => form && this.head.ruler.width('fv-row__sub', form) <= w) ?? forms[2]!
+    );
   }
 
   /** Its preset in its words ("Eco"), none where it has none. */
@@ -651,7 +671,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
       units.map((unit) => {
         const { item, view, usable } = unit;
         const { tone, accent } = this.look(unit);
-        const doing = [unit.said.text, this.preset(unit)];
+        const doing = [this.word(unit, w), this.preset(unit)];
         const own = roundsOf(host, item.rounds ?? []);
         const press = this.pressOf(item, view.id, MORE_INFO, MORE_INFO);
         const value = stepped
@@ -712,10 +732,14 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     const inner = (two ? (w - TILE_GAP) / 2 : w) - TILE_SIDES;
     const items = units.map((unit): OptionItem => {
       const { tone, accent } = this.look(unit);
-      const word = unit.said.short ?? unit.said.text;
-      const holds =
-        unit.usable &&
-        this.head.ruler.width('fv-option__label', `${unit.name}\u00a0· ${word}`) <= inner;
+      const fits = (said: string): boolean =>
+        this.head.ruler.width('fv-option__label', `${unit.name}\u00a0· ${said}`) <= inner;
+      // Fluvy's word; a window that cannot be read said where that holds (#354)
+      const word =
+        unit.said.unread && fits(unit.said.text)
+          ? unit.said.text
+          : (unit.said.short ?? unit.said.text);
+      const holds = unit.usable && fits(word);
       return {
         key: unit.view.id,
         label: unit.name,

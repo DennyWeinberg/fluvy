@@ -617,6 +617,170 @@ describe('the Thermostats card (#230, #219)', () => {
     );
   });
 
+  describe('each one’s window (#354, reported by @cocodanila)', () => {
+    /** The reporter's board: the thermostats and the house's inputs on one IPX800, each set in its room. */
+    const board = (inputs: Record<string, string>) => {
+      const { hass } = house({
+        ...STATES,
+        'binary_sensor.input_1': state('binary_sensor.input_1', inputs['input_1'] ?? 'off', {
+          friendly_name: 'Hall door',
+          device_class: 'door',
+        }),
+        'binary_sensor.input_2': state('binary_sensor.input_2', inputs['input_2'] ?? 'off', {
+          friendly_name: 'Kids room window',
+          device_class: 'window',
+        }),
+        'binary_sensor.input_3': state('binary_sensor.input_3', inputs['input_3'] ?? 'off', {
+          friendly_name: 'Landing window',
+          device_class: 'window',
+        }),
+      });
+      const on = (entity_id: string, area_id: string) => ({
+        entity_id,
+        area_id,
+        device_id: 'ipx',
+      });
+      return {
+        ...hass,
+        entities: {
+          ...hass.entities,
+          ...Object.fromEntries(
+            ['living', 'bedroom', 'kids', 'office'].map((room) => [
+              `climate.${room}`,
+              on(`climate.${room}`, room),
+            ]),
+          ),
+          'binary_sensor.input_1': on('binary_sensor.input_1', 'hall'),
+          'binary_sensor.input_2': on('binary_sensor.input_2', 'kids'),
+          'binary_sensor.input_3': on('binary_sensor.input_3', 'landing'),
+        },
+        devices: { ipx: { id: 'ipx', area_id: 'technical_room' } },
+      } as unknown as HomeAssistant;
+    };
+    const subs = (card: CardElement): string[] =>
+      rows(card).map((row) => text(row.querySelector('.fv-row__sub')));
+    const tones = (card: CardElement): (string | undefined)[] =>
+      rows(card).map((row) =>
+        [...row.querySelector('.fv-ico')!.classList].find((cls) => cls.startsWith('fv-ico--')),
+      );
+    const FOUR = ['climate.living', 'climate.bedroom', 'climate.kids', 'climate.office'];
+
+    it('says a window open in its own room alone, never another room’s on the board it shares', async () => {
+      // the hall's door and the landing's window open, the kids' room's shut: no thermostat says either
+      const card = await drawn({ thermostats: FOUR }, board({ input_1: 'on', input_3: 'on' }));
+      expect(subs(card)).toEqual([
+        'Heating · 21°',
+        'Idle · Eco · 19.0°',
+        'Heating · Comfort · 21.5°',
+        'Off',
+      ]);
+      const open = await drawn({ thermostats: FOUR }, board({ input_2: 'on' }));
+      expect(subs(open)[2]).toBe('Window open · Comfort');
+      expect(tones(open)[2]).toBe('fv-ico--warning');
+    });
+
+    it('reads the sensors each names, open while any is; none where it says so; the card’s say for the rest', async () => {
+      const card = await drawn(
+        {
+          thermostats: [
+            {
+              entity: 'climate.living',
+              window_entities: ['binary_sensor.input_3', 'binary_sensor.input_1'],
+            },
+            { entity: 'climate.bedroom', window_entity: 'binary_sensor.input_3' },
+            { entity: 'climate.kids', show_window: false },
+            'climate.office',
+          ],
+        },
+        board({ input_1: 'on', input_2: 'on' }),
+      );
+      expect(subs(card)).toEqual([
+        'Door open',
+        'Idle · Eco · 19.0°',
+        'Heating · Comfort · 21.5°',
+        'Off',
+      ]);
+      // the card's say: none, but where one names its own
+      const quiet = await drawn(
+        {
+          show_window: false,
+          thermostats: [
+            { entity: 'climate.living', window_entity: 'binary_sensor.input_1' },
+            'climate.kids',
+          ],
+        },
+        board({ input_1: 'on', input_2: 'on' }),
+      );
+      expect(subs(quiet)).toEqual(['Door open', 'Heating · Comfort · 21.5°']);
+    });
+
+    it('says a sensor it cannot read as unknown, in what it is doing’s tone, as a row and as a tile', async () => {
+      const config = {
+        thermostats: [{ entity: 'climate.kids', window_entity: 'binary_sensor.input_2' }],
+      };
+      const card = await drawn(config, board({ input_2: 'unavailable' }));
+      expect(subs(card)).toEqual(['Window unknown · Comfort · 21.5°']);
+      expect(tones(card)).toEqual(['fv-ico--heat']);
+      const tiles = await drawn(
+        { ...config, variant: 'tiles' },
+        board({ input_2: 'unknown' }),
+        412,
+      );
+      const tile = root(tiles).querySelector('.fv-option')!;
+      expect(text(tile.querySelector('.fv-option__label'))).toContain('Window unknown');
+      expect(tile.classList.contains('is-active')).toBe(true);
+    });
+
+    it('gives a row too narrow for the words the action, never a cut word; a tile the words where they hold', async () => {
+      // eight pixels a letter, on a stub ruler (happy-dom lays nothing out)
+      const at = async (config: Partial<LovelaceCardConfig>, width: number) => {
+        const card = document.createElement('fluvy-thermostats-card') as CardElement;
+        Object.assign((card as unknown as { head: object }).head, {
+          ruler: {
+            width: (_cls: string, text: string) => text.length * 8,
+            pill: (_cls: string, text: string, pad: number) => text.length * 8 + pad,
+            clear() {},
+          },
+        });
+        card.setConfig({
+          type: 'custom:fluvy-thermostats-card',
+          thermostats: [{ entity: 'climate.kids', window_entity: 'binary_sensor.input_2' }],
+          ...config,
+        });
+        card.hass = board({ input_2: 'unavailable' });
+        (card as unknown as { width: number }).width = width;
+        document.body.append(card);
+        await card.updateComplete;
+        return card;
+      };
+      // "Window unknown" is 112 on a 320 line: it leads; on a 100 line it holds nowhere, and the action does
+      expect(subs(await at({}, 360))[0]).toMatch(/^Window unknown/);
+      expect(subs(await at({}, 140))[0]).toMatch(/^Heating/);
+      // its name and the word, a space that never breaks between them
+      const label = async (width: number) =>
+        text(
+          root(await at({ variant: 'tiles' }, width)).querySelector('.fv-option__label'),
+        ).replace(/\s/g, ' ');
+      expect(await label(600)).toBe('Kids room · Window unknown');
+      expect(await label(450)).toBe('Kids room · Heating');
+    });
+
+    it('draws again as a sensor it reads changes', async () => {
+      const hass = board({});
+      const card = await drawn({ thermostats: ['climate.kids'] }, hass);
+      expect(subs(card)).toEqual(['Heating · Comfort · 21.5°']);
+      card.hass = {
+        ...hass,
+        states: {
+          ...hass.states,
+          'binary_sensor.input_2': state('binary_sensor.input_2', 'on', { device_class: 'window' }),
+        },
+      } as HomeAssistant;
+      await card.updateComplete;
+      expect(subs(card)).toEqual(['Window open · Comfort']);
+    });
+  });
+
   it('its editor: its thermostats a list of their own, what acts only where it does', async () => {
     const editor = await drawEditor(await FluvyThermostatsCard.getConfigElement(), {
       type: 'custom:fluvy-thermostats-card',
@@ -642,6 +806,13 @@ describe('the Thermostats card (#230, #219)', () => {
     expect(itemNames()).toContain('rounds');
     expect(itemNames('compact')).toContain('rounds');
     expect(itemNames('tiles')).not.toContain('rounds');
+    // a climate's window, as a Thermostat card's (#354): never a water heater's nor a humidifier's
+    expect(itemNames()).toEqual(
+      expect.arrayContaining(['show_window', 'window_entity', 'window_entities']),
+    );
+    for (const entity of ['water_heater.tank', 'humidifier.nursery'])
+      expect(shownNames(list!.schemaOf!({ entity }, {}))).not.toContain('window_entity');
+    expect(listed).toContain('show_window');
     expect(shown({ thermostats: HOUSE, title: 'Heating' })).toEqual(
       expect.arrayContaining(['show_icon', 'tap_action']),
     );

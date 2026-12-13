@@ -57,7 +57,9 @@ Each is off until asked for, and none makes the card taller.
 | `show_window: true` | "Window open" | The climate (Better Thermostat too), or a window sensor of its device |
 | `show_battery: true` | "Battery 8 %", at 20 % or less | The battery sensor of its device |
 
-Where nothing is found, name it: `valve_entity` (or `valve_attribute`), `window_entity`, `battery_entity`.
+Where nothing is found, name it: `valve_entity` (or `valve_attribute`), `window_entity`, `battery_entity`. A room of
+several windows and doors lists them in `window_entities`, open while any is. A window sensor that cannot be read says
+"Window unknown" in the word's place, never closed.
 
 ```yaml
 # a room behind Better Thermostat
