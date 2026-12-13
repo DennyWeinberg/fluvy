@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { builtNames, LICENCE } from '../../packages/bundle/scripts/fonts.mjs';
 import { holds, SIDECARS, travelsCompressed } from '../../packages/bundle/scripts/sidecars.mjs';
-import { readJson, workspaceManifests } from './lib.mjs';
+import { readJson, startFiles, workspaceManifests } from './lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -517,6 +517,13 @@ for (const file of await workspaceManifests(root)) {
   }
 }
 
+/**
+ * What a page fetches as it starts, before a card asks for anything (gzip): the entry, core, the chunks fetched at
+ * start (`AT_START`) and what they import; a language other than English adds its catalogue. Said on every release
+ * check, held to nothing yet (1.29: measured at 302.2 KB, 757 KB before the families waited to be asked for).
+ */
+const PAGE_AT_START = 310 * 1024;
+
 const integration = join(root, 'custom_components', 'fluvy');
 const haManifest = await readJson(join(integration, 'manifest.json'));
 if (haManifest.version !== version)
@@ -559,6 +566,16 @@ if (release) {
         problem(`${file}: no budget for this chunk (tools/release/check.mjs)`);
       else if (gzip > budget) problem(`${file}: ${gzip} B gzip over its budget of ${budget} B`);
     }
+    const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+    const atStart = [...(await startFiles(join(integration, 'frontend')))];
+    const pageAtStart = atStart.reduce((sum, file) => sum + (built.files[file]?.gzip ?? 0), 0);
+    const [language, words] = Object.entries(built.files)
+      .filter(([file]) => /^chunks\/lang-/.test(file))
+      .map(([file, { gzip }]) => [file.replace(/^chunks\/lang-(.+)-[\w-]{8}\.js$/, '$1'), gzip])
+      .reduce((most, next) => (next[1] > most[1] ? next : most), ['en', 0]);
+    console.log(
+      `· a page as it starts: ${kb(pageAtStart)} gzip in ${atStart.length} files, ${kb(pageAtStart + words)} in ${language} (budget ${kb(PAGE_AT_START)}, not held yet)`,
+    );
   }
   // what Home Assistant sends in a file's place: every text file over 1 KB has its sidecars, and each holds exactly its
   // file's bytes (a stale one would be served for it)

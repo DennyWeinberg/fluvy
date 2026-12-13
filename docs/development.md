@@ -214,6 +214,12 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `rolldown-runtime` | 2 KB | the bundler's runtime |
 | `loader.js` | 4 KB | the loader the integration puts on every page |
 
+`check.mjs --release` also says what a page fetches as it starts, before any card asks for anything: the entry, core,
+the chunks fetched as the bundle starts (`AT_START` in `tools/release/lib.mjs`: the chart engine, the quick actions,
+what says what a thermostat is doing, what each card is) and what they import, with the heaviest language's catalogue
+beside it. It holds it to nothing yet; its budget, 310 KB, is said beside it (1.29: measured at 302.2 KB, where every
+page fetched 757 KB before the families waited to be asked for). The families a device's dashboards named come on top.
+
 These are the bytes a browser is sent (since 1.17, #134): the build writes a `.br` (Brotli's best) and a `.gz` (gzip's
 best) beside every text file over 1 KB (`packages/bundle/scripts/sidecars.mjs`), and Home Assistant's static handler
 sends one of them in the file's place to a browser that accepts it: gzip on a plain `http://` address, Brotli (about a
