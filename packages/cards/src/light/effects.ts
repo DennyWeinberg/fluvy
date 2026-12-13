@@ -35,6 +35,7 @@ const styles = css`
   .lt-effect {
     width: 100%;
     max-width: none;
+    margin-top: 8px;
   }
 
   .lt-effect:disabled {
