@@ -4007,7 +4007,14 @@
     "on_map": "Op de kaart",
     "on_map_helper": "Leeg: wordt op de kaart getekend",
     "preset_tap_helper": "Leeg: maakt schoon wat hij noemt. Een eigen actie krijgt zijn getallen als [[selection]], [[point_x]], [[point_y]] en [[repeats]], of die op de kaart zijn gekozen als hij niets noemt",
-    "preset_hold_helper": "Leeg: wordt op de kaart getoond"
+    "preset_hold_helper": "Leeg: wordt op de kaart getoond",
+    "crop": "Bijsnijden tot de kaart",
+    "crop_helper": "Zonder de lege randen van het beeld: de kaart vult haar plek",
+    "rotate": "Draaiing",
+    "rotate_helper": "Leeg: zoals het beeld is. 90, 180 of 270: graden met de klok mee",
+    "zoom_helper": "Leeg: 1, de hele kaart. Tot 4: hoe dichtbij ze begint",
+    "focus": "Zoommidden",
+    "focus_helper": "Waar ze begint, in % van links en van boven: [30, 70]. Leeg: het midden"
   },
   "waste": {
     "title": "Ophaaldagen",

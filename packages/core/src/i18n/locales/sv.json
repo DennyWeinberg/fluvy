@@ -4007,7 +4007,14 @@
     "on_map": "På kartan",
     "on_map_helper": "Tomt: ritas på kartan",
     "preset_tap_helper": "Tomt: den städar det den anger. En egen åtgärd får dess tal som [[selection]], [[point_x]], [[point_y]] och [[repeats]], eller de som valts på kartan om den inte anger något",
-    "preset_hold_helper": "Tomt: den visas på kartan"
+    "preset_hold_helper": "Tomt: den visas på kartan",
+    "crop": "Beskär till kartan",
+    "crop_helper": "Bildens tomma kanter tas bort, så kartan fyller sin plats",
+    "rotate": "Rotation",
+    "rotate_helper": "Tomt: som bilden är. 90, 180 eller 270: grader medurs",
+    "zoom_helper": "Tomt: 1, hela kartan. Upp till 4: hur nära den börjar",
+    "focus": "Zoomcentrum",
+    "focus_helper": "Var den börjar, i % från vänster och uppifrån: [30, 70]. Tomt: mitten"
   },
   "waste": {
     "title": "Hämtningsdagar",

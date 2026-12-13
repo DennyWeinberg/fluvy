@@ -30,11 +30,23 @@ const fields = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
   schema.flatMap((item) =>
     item.schema && !holdsOwn(item) ? fields(item.schema) : item.name ? [item] : [],
   );
-/** The fields the editor may hide: those with a `when` of their own, or in a row with one. */
-const hideable = (schema: readonly HaFormSchemaItem[], hiding = false): HaFormSchemaItem[] =>
+/**
+ * The fields the editor may hide: those with a `when` of their own, or in a row with one; each with whether it stands
+ * in a group held under a key of its own (`held`: the Vacuum card's `map`), which Home Assistant's form draws from
+ * that key alone.
+ */
+const hideable = (
+  schema: readonly HaFormSchemaItem[],
+  hiding = false,
+  held = false,
+): Array<{ readonly field: HaFormSchemaItem; readonly held: boolean }> =>
   schema.flatMap((item) => {
     const hides = hiding || item.when !== undefined;
-    return item.schema ? hideable(item.schema, hides) : hides && item.name ? [item] : [];
+    return item.schema
+      ? hideable(item.schema, hides, held || holdsOwn(item))
+      : hides && item.name
+        ? [{ field: item, held }]
+        : [];
   });
 /** Whether a schema says when anything in it shows. */
 const conditional = (schema: readonly HaFormSchemaItem[]): boolean =>
@@ -136,10 +148,17 @@ describe('the editors’ contract', () => {
       const defaults =
         editorDefaults(form, editor.defaults)?.({ type: 'custom:x' }, undefined) ?? {};
       const key = (name: string): string => name;
-      for (const field of hideable(form.schema)) {
+      for (const { field, held } of hideable(form.schema)) {
         expect(field.required, `${field.name} is required`).not.toBe(true);
         expect(isWord(form.computeLabel?.(field, key), field.name), field.name).toBe(true);
-        if (showsDefault(field))
+        // a group held under its own key shows no default: no choice stands in it but a switch, which the form draws
+        // off while its key is unset, as the card does without it
+        if (held)
+          expect(
+            !showsDefault(field) || field.selector?.['boolean'] !== undefined,
+            `${field.name}: a choice in a group of its own`,
+          ).toBe(true);
+        else if (showsDefault(field))
           expect(field.name in defaults, `${field.name}: no default`).toBe(true);
       }
     },

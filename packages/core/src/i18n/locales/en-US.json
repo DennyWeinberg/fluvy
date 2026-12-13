@@ -164,6 +164,9 @@
     "editor.map_theme": "Map colors",
     "tyre_check": "Check the tires"
   },
+  "vacuum-editor": {
+    "focus": "Zoom center"
+  },
   "waste": {
     "color_helper": "Empty: from its name (paper is blue). Type a #hex for any color, worn as typed"
   }

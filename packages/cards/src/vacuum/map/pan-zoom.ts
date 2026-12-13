@@ -69,6 +69,16 @@ export class PanZoom {
     this.place(zoom, spot.x - (spot.x - this.x) * scale, spot.y - (spot.y - this.y) * scale);
   }
 
+  /**
+   * Where the picture starts (#355: `map.zoom` about `map.focus`): enlarged `zoom` times, the spot `at` of the whole
+   * picture in the plate's middle as far as the plate's edges let it. Said to none: whoever draws asked for it.
+   */
+  centre(zoom: number, at: Spot): void {
+    const { width, height } = this.size();
+    const next = clamp(zoom, 1, ZOOM_MOST);
+    this.place(next, width / 2 - at.x * next, height / 2 - at.y * next, false);
+  }
+
   /** The picture carried, never past the plate's edges. */
   pan(dx: number, dy: number): void {
     this.place(this.zoom, this.x + dx, this.y + dy);

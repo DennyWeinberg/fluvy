@@ -168,6 +168,56 @@ const ROOMS = FLAT.map(([id, name, , corners]) => ({
 
 const MAP = { image: 'camera.mp_map', rooms: ROOMS };
 
+/**
+ * Core's Roborock map (#355), as its image entity hands it over: a small raster, 96 × 128, two pixels a cell of the
+ * robot's (its 50 mm), the flat's rooms in the integration's own colours, its walls, the sofa, the table's legs, the
+ * kitchen's counter and the bed, the dock and the robot in the hall, on a clear ground that leaves the flat small in
+ * the middle of its picture.
+ */
+const ROBOROCK =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAYAAAD03Gy6AAABQElEQVR42u3dsQnCQBiA0czgdDa2goULWNhZuoGtC9hbuISFG9gJ9ioIKQxIzOXMXZL3wV8JEfLgckkEi0KSJEmSJEmSJEmSJEmSJEkKbLZcP3MeAAC6AdicrlkNAABpAZouFQAAWIIAAAAAAAAAAAAAVE9k088BALAEAQAAAAAAF2EAACxBAAAAAAAAAAAA/wH49WV76A+sQo8DAEA3ALfDqtWUx5met1EGAIA0SxAAAADaDAAAAEKmDACAcV+E54/LewAAsA0FAKB/AHWzXxw/xsM4AMMCqJ7g0AEAAAAAAP17IQMAQL+XoG8Tuu2s247ahgLIE+S+myQdAAAAAACQP0DbizEAAMMAiP09AAAAAAAAAAAAAAAAcCMGAICHcQAAAAAAoBsAf+IDYJwAkiRJkiRJkiRJkiRJkiRJitYLB7IwaL5LoAEAAAAASUVORK5CYII=';
+/** A pixel of the Roborock's picture as the robot counts it: 25 mm a pixel, its y running up. */
+const roborock = ([x, y]: Px): [number, number] => [25000 + (x - 28) * 25, 25000 + (100 - y) * 25];
+/** Three points by hand, as a Roborock's map needs: the flat's corners. */
+const ROBOROCK_CALIBRATION = (
+  [
+    [28, 100],
+    [68, 100],
+    [28, 28],
+  ] as const
+).map((pixel) => {
+  const [x, y] = roborock(pixel);
+  return { vacuum: { x, y }, map: { x: pixel[0], y: pixel[1] } };
+});
+/** Its rooms, by its segments' numbers, each a box of the picture as the robot counts it. */
+const ROBOROCK_ROOMS = (
+  [
+    [16, 'Living room', [28, 28, 68, 56]],
+    [17, 'Kitchen', [28, 56, 48, 78]],
+    [18, 'Hall', [48, 56, 68, 68]],
+    [19, 'Bathroom', [48, 68, 68, 78]],
+    [20, 'Bedroom', [32, 78, 68, 100]],
+  ] as const
+).map(([id, name, [x1, y1, x2, y2]]) => ({
+  id,
+  name,
+  outline: [roborock([x1, y1]), roborock([x2, y1]), roborock([x2, y2]), roborock([x1, y2])],
+}));
+/** The Roborock S7's card as #355 shows it: its map, its rooms, and the plate a tall box. */
+const s7 = (map: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+  type: VACUUM,
+  entity: 'vacuum.mp_s7',
+  map: {
+    image: 'image.mp_s7_map',
+    calibration: ROBOROCK_CALIBRATION,
+    rooms: ROBOROCK_ROOMS,
+    ...map,
+  },
+  show_battery: false,
+  show_suction: false,
+  ...extra,
+});
+
 /** Three presets: a zone by the cooker, one under the table, and the whole flat. */
 const PRESETS = [
   {
@@ -242,7 +292,9 @@ const card = (extra: Record<string, unknown> = {}) => ({
  * and the house's areas as presets; the rooms as the map's own entity says them; a Roborock's image with its points
  * and a Valetudo robot's topic; a plain floor plan with an action of the person's own; a square map; no picture, and
  * the robot out of reach; then a 266 column and a 211 one, the least the full card is drawn in (half a section draws
- * the compact card, which has no map).
+ * the compact card, which has no map). Then #355: a Roborock's small picture in a tall plate, cropped to its map,
+ * cropped and turned a quarter with rooms picked; a drawn map turned, a zone marked on it; a map started enlarged; the
+ * Roborock's at 266 and 211.
  */
 export const sheet: SheetSpec = {
   states: [
@@ -259,6 +311,15 @@ export const sheet: SheetSpec = {
       }),
     ],
     ['vacuum.mp_valetudo', 'docked', vacuum('Valetudo', { battery_level: 92 })],
+    [
+      'vacuum.mp_s7',
+      'docked',
+      vacuum('Roborock S7', {
+        battery_level: 86,
+        fan_speed: 'quiet',
+        fan_speed_list: ['quiet', 'balanced', 'turbo', 'max', 'off', 'custom'],
+      }),
+    ],
     ['vacuum.mp_plan', 'idle', vacuum('Downstairs', { battery_level: 71 })],
     [
       'vacuum.mp_gone',
@@ -291,6 +352,11 @@ export const sheet: SheetSpec = {
       '2026-09-17T19:42:10+00:00',
       { friendly_name: 'Roborock S8 Ground floor', entity_picture: DOCKED },
     ],
+    [
+      'image.mp_s7_map',
+      '2026-09-17T19:46:30+00:00',
+      { friendly_name: 'Roborock S7 Map 0', entity_picture: ROBOROCK },
+    ],
     ['camera.mp_gone_map', 'unavailable', { friendly_name: 'Robot map' }],
     [
       'select.mp_floor',
@@ -310,6 +376,7 @@ export const sheet: SheetSpec = {
       entry('vacuum.mp_robot', 'xiaomi_miio'),
       entry('vacuum.mp_busy', 'xiaomi_miio'),
       entry('vacuum.mp_s8', 'roborock'),
+      entry('vacuum.mp_s7', 'roborock'),
       entry('vacuum.mp_valetudo', 'mqtt'),
       entry('vacuum.mp_plan', 'tuya'),
       entry('vacuum.mp_gone', 'xiaomi_miio'),
@@ -565,6 +632,89 @@ export const sheet: SheetSpec = {
       width: 211,
       hass: withServices,
       cards: [card({ _map: { mode: 'zone' } })],
+    },
+    // #355: core's Roborock hands over a small picture whose map stands small in its middle, lost in a tall plate…
+    {
+      title: 'Map · a Roborock’s small picture',
+      hass: withServices,
+      cards: [s7({ aspect_ratio: '3:4' })],
+    },
+    // …cropped to its map, which fills the plate, crisp
+    {
+      title: 'Map · cropped to the map',
+      hass: withServices,
+      cards: [s7({ aspect_ratio: '3:4', crop: true })],
+    },
+    // a tall map turned a quarter, across the plate's usual 4:3, its names upright
+    {
+      title: 'Map · cropped and turned',
+      hass: withServices,
+      cards: [s7({ crop: true, rotate: 90 })],
+    },
+    {
+      title: 'Map · cropped and turned · rooms picked',
+      hass: withServices,
+      cards: [
+        s7(
+          { crop: true, rotate: 90 },
+          { _map: { chosen: { kind: 'rooms', rooms: ['17', '20'] } } },
+        ),
+      ],
+    },
+    // a drawn map turned: its rooms, its saved zones and a zone marked by hand go with it
+    {
+      title: 'Map · turned a quarter',
+      hass: withServices,
+      cards: [
+        card({
+          map: { ...MAP, aspect_ratio: '3:4', rotate: 270 },
+          show_battery: false,
+          show_suction: false,
+        }),
+      ],
+    },
+    {
+      title: 'Map · turned a quarter · a zone marked',
+      hass: withServices,
+      cards: [
+        card({
+          map: { ...MAP, aspect_ratio: '3:4', rotate: 270 },
+          show_battery: false,
+          show_suction: false,
+          _map: { chosen: { kind: 'zones', presets: [], drawn: zone([176, 214], [330, 322]) } },
+        }),
+      ],
+    },
+    // started enlarged about the kitchen, Whole map at its head
+    {
+      title: 'Map · enlarged where it starts',
+      hass: withServices,
+      cards: [card({ map: { ...MAP, zoom: 2, focus: [75, 30] }, presets: undefined })],
+    },
+    {
+      title: 'Map · cropped and turned · a 266 column',
+      width: 266,
+      hass: withServices,
+      cards: [s7({ crop: true, rotate: 90 })],
+    },
+    {
+      title: 'Map · cropped and turned · a 211 column',
+      width: 211,
+      hass: withServices,
+      cards: [s7({ crop: true, rotate: 90 })],
+    },
+    // the editor: the map's own fields, cropped, turned and started enlarged about a place of it
+    {
+      title: 'Map · the editor',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: s7({ crop: true, rotate: 90, zoom: 1.5, focus: [40, 50] }),
+        },
+      ],
     },
   ],
 };

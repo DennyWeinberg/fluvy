@@ -48,7 +48,22 @@ describe('the map', () => {
       names: true,
       repeats: 1,
       own: {},
+      // whole, upright and at its full size, as it always was (#355)
+      crop: false,
+      turn: 0,
+      zoom: 1,
+      focus: [0.5, 0.5],
     });
+  });
+
+  it('takes its picture cropped to its map, turned, and enlarged about a place of it (#355)', () => {
+    expect(map({ crop: true, rotate: 270, zoom: 2.5, focus: [30, 75] })).toMatchObject({
+      crop: true,
+      turn: 270,
+      zoom: 2.5,
+      focus: [0.3, 0.75],
+    });
+    expect(map({ rotate: 90, focus: [0, 100] })).toMatchObject({ turn: 90, focus: [0, 1] });
   });
 
   it('takes its controls as a subset, in its order', () => {
@@ -172,6 +187,16 @@ describe('the map', () => {
     [{ image: 'x.png', topic: 'valetudo/#' }, '"map.topic" must be a plain MQTT topic'],
     [{ image: 'x.png', topic: 'valetudo\n/robot' }, '"map.topic" must be a plain MQTT topic'],
     [{ image: 'x.png', topic: 7 }, '"map.topic" must be a plain MQTT topic'],
+    [{ image: 'x.png', crop: 'yes' }, '"map.crop" must be true or false'],
+    [{ image: 'x.png', rotate: 45 }, '"map.rotate" must be 0, 90, 180 or 270'],
+    [{ image: 'x.png', rotate: '90' }, '"map.rotate" must be 0, 90, 180 or 270'],
+    [{ image: 'x.png', rotate: -90 }, '"map.rotate" must be 0, 90, 180 or 270'],
+    [{ image: 'x.png', zoom: 0.5 }, '"map.zoom" must be 1 to 4'],
+    [{ image: 'x.png', zoom: 5 }, '"map.zoom" must be 1 to 4'],
+    [{ image: 'x.png', zoom: '2' }, '"map.zoom" must be 1 to 4'],
+    [{ image: 'x.png', focus: 50 }, '"map.focus" must be two numbers from 0 to 100'],
+    [{ image: 'x.png', focus: [50, 120] }, '"map.focus" must be two numbers from 0 to 100'],
+    [{ image: 'x.png', focus: [-1, 50] }, '"map.focus" must be two numbers from 0 to 100'],
     [{ image: 'x.png', zone_action: 'script.zone' }, '"map.zone_action" must be an action'],
     [
       { image: 'x.png', room_action: { action: 'navigate' } },

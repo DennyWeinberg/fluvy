@@ -781,7 +781,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'vacuum.show_battery': 'Shows the robot’s battery.',
   'vacuum.show_suction': 'Shows the suction’s chips.',
   'vacuum.map':
-    'The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`).',
+    'The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its picture cropped to the map (`crop`), turned (`rotate`) and enlarged where it starts (`zoom`, `focus`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`).',
   'vacuum.show_map': 'Shows the map; off, it is hidden and stays written.',
   'vacuum.presets_style':
     'Draws the presets as chips that fill their row, or as content-sized ones.',

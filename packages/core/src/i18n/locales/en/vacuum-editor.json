@@ -36,6 +36,13 @@
     "on_map": "On the map",
     "on_map_helper": "Empty: drawn on the map",
     "preset_tap_helper": "Empty: it cleans what it names. An action of your own takes its numbers as [[selection]], [[point_x]], [[point_y]] and [[repeats]], or those picked on the map where it names none",
-    "preset_hold_helper": "Empty: it is shown on the map"
+    "preset_hold_helper": "Empty: it is shown on the map",
+    "crop": "Crop to the map",
+    "crop_helper": "The picture’s empty edges left out, so the map fills its plate",
+    "rotate": "Rotation",
+    "rotate_helper": "Empty: as the picture is. 90, 180 or 270: degrees clockwise",
+    "zoom_helper": "Empty: 1, the whole map. Up to 4: how close it starts",
+    "focus": "Zoom centre",
+    "focus_helper": "Where it starts, in % across and down: [30, 70]. Empty: the middle"
   }
 }

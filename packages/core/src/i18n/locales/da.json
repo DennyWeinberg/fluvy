@@ -4007,7 +4007,14 @@
     "on_map": "På kortet",
     "on_map_helper": "Tom: tegnes på kortet",
     "preset_tap_helper": "Tom: den rengør det, den nævner. Din egen handling får dens tal som [[selection]], [[point_x]], [[point_y]] og [[repeats]], eller dem, der er valgt på kortet, hvis den ikke nævner noget",
-    "preset_hold_helper": "Tom: den vises på kortet"
+    "preset_hold_helper": "Tom: den vises på kortet",
+    "crop": "Beskær til kortet",
+    "crop_helper": "Billedets tomme kanter fjernes, så kortet fylder sin plads",
+    "rotate": "Rotation",
+    "rotate_helper": "Tom: som billedet er. 90, 180 eller 270: grader med uret",
+    "zoom_helper": "Tom: 1, hele kortet. Op til 4: hvor tæt det starter",
+    "focus": "Zoomcentrum",
+    "focus_helper": "Hvor det starter, i % fra venstre og oppefra: [30, 70]. Tom: midten"
   },
   "waste": {
     "title": "Tømmedage",

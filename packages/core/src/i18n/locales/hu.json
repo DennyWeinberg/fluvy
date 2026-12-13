@@ -4007,7 +4007,14 @@
     "on_map": "A térképen",
     "on_map_helper": "Üresen: megjelenik a térképen",
     "preset_tap_helper": "Üresen: azt takarítja, amit megnevez. A saját művelet a számait [[selection]], [[point_x]], [[point_y]] és [[repeats]] formában kapja, vagy a térképen kiválasztottakat, ha semmit sem nevez meg",
-    "preset_hold_helper": "Üresen: megjelenik a térképen"
+    "preset_hold_helper": "Üresen: megjelenik a térképen",
+    "crop": "Vágás a térképre",
+    "crop_helper": "A kép üres szélei nélkül: a térkép kitölti a helyét",
+    "rotate": "Elforgatás",
+    "rotate_helper": "Üresen: ahogy a kép áll. 90, 180 vagy 270: fok az óramutató járásával",
+    "zoom_helper": "Üresen: 1, a teljes térkép. Legfeljebb 4: milyen közelről indul",
+    "focus": "Nagyítás középpontja",
+    "focus_helper": "Honnan indul, %-ban balról és felülről: [30, 70]. Üresen: a közepe"
   },
   "waste": {
     "title": "Szállítási napok",

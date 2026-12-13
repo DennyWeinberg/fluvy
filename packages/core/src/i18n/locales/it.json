@@ -4007,7 +4007,14 @@
     "on_map": "Sulla mappa",
     "on_map_helper": "Vuoto: disegnata sulla mappa",
     "preset_tap_helper": "Vuoto: pulisce ciò che indica. Una tua azione riceve i suoi numeri come [[selection]], [[point_x]], [[point_y]] e [[repeats]], o quelli scelti sulla mappa se non indica nulla",
-    "preset_hold_helper": "Vuoto: viene mostrata sulla mappa"
+    "preset_hold_helper": "Vuoto: viene mostrata sulla mappa",
+    "crop": "Ritaglia sulla mappa",
+    "crop_helper": "Senza i bordi vuoti dell’immagine: la mappa riempie il suo spazio",
+    "rotate": "Rotazione",
+    "rotate_helper": "Vuoto: come l’immagine. 90, 180 o 270: gradi in senso orario",
+    "zoom_helper": "Vuoto: 1, la mappa intera. Fino a 4: quanto vicina parte",
+    "focus": "Centro dello zoom",
+    "focus_helper": "Da dove parte, in % da sinistra e dall’alto: [30, 70]. Vuoto: il centro"
   },
   "waste": {
     "title": "Giorni di raccolta",

@@ -4007,7 +4007,14 @@
     "on_map": "在地圖上",
     "on_map_helper": "留空：繪製在地圖上",
     "preset_tap_helper": "留空：清掃其指定的位置。自訂操作會以 [[selection]]、[[point_x]]、[[point_y]] 與 [[repeats]] 取得其數值；未指定時則使用在地圖上選取的數值",
-    "preset_hold_helper": "留空：顯示在地圖上"
+    "preset_hold_helper": "留空：顯示在地圖上",
+    "crop": "裁切至地圖",
+    "crop_helper": "去除圖片的空白邊緣，讓地圖填滿其區域",
+    "rotate": "旋轉",
+    "rotate_helper": "留空：維持原樣。90、180 或 270：順時針角度",
+    "zoom_helper": "留空：1，完整地圖。最多 4：起始縮放",
+    "focus": "縮放中心",
+    "focus_helper": "起始位置，從左與從上的 %：[30, 70]。留空：中間"
   },
   "waste": {
     "title": "垃圾清運日",

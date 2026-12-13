@@ -3865,7 +3865,14 @@
     "on_map": "Pe hartă",
     "on_map_helper": "Gol: desenat pe hartă",
     "preset_tap_helper": "Gol: curăță ce numește. O acțiune proprie primește numerele ca [[selection]], [[point_x]], [[point_y]] și [[repeats]], sau pe cele alese pe hartă acolo unde nu numește niciunul",
-    "preset_hold_helper": "Gol: e afișat pe hartă"
+    "preset_hold_helper": "Gol: e afișat pe hartă",
+    "crop": "Decupează pe hartă",
+    "crop_helper": "Fără marginile goale ale imaginii: harta își umple locul",
+    "rotate": "Rotire",
+    "rotate_helper": "Gol: ca imaginea. 90, 180 sau 270: grade în sensul acelor de ceasornic",
+    "zoom_helper": "Gol: 1, harta întreagă. Până la 4: cât de aproape pornește",
+    "focus": "Centrul zoomului",
+    "focus_helper": "De unde pornește, în % de la stânga și de sus: [30, 70]. Gol: mijlocul"
   },
   "vacuum-map": {
     "map": "Hartă",

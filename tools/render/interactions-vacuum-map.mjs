@@ -10,7 +10,9 @@
  * and the page stays where it was, and one finger across the map scrolls the page (the browser's own touches,
  * `Input.dispatchTouchEvent`: Chromium). Under `ENGINE=webkit` the fingers are events made by hand: what the map
  * makes of them is held there, what the browser does with a real finger is not. Real cards on the playground's
- * simulated hass. Exit code 1 on any failure.
+ * simulated hass. A map cropped to its picture's map and turned a quarter (#355) takes a room tapped on its floor, a
+ * zone marked and a point picked where the turn shows them, and lays the part its map fills inside the plate's
+ * margin; one started enlarged comes back whole. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-vacuum-map.mjs
  */
 import { BASE, calls, ENGINE, frame, reset, settle, startSuite } from './lib/suite.mjs';
@@ -423,6 +425,119 @@ async function ready(page, title) {
     (await height(gone)) === (await height(cardOf(page, 'Map'))),
     `${await height(gone)} ${await height(cardOf(page, 'Map'))}`,
   );
+  await page.close();
+}
+
+/* ---------- cropped, turned, started enlarged (#355) ---------- */
+{
+  /** A pixel of a turned or cropped map's picture on the page, through the box CSS lays the picture in. */
+  async function laid(card, [x, y]) {
+    await plateOf(card).scrollIntoViewIfNeeded();
+    const box = await plateOf(card).boundingBox();
+    const [px, py] = await mapOf(card)
+      .locator('.vm-picture')
+      .evaluate(
+        (el, [ax, ay]) => {
+          const image = el.querySelector('.fv-plate__img.is-on');
+          const scale = el.offsetWidth / image.naturalWidth;
+          const at = new window.DOMMatrix(getComputedStyle(el).transform).transformPoint({
+            x: ax * scale,
+            y: ay * scale,
+          });
+          return [at.x, at.y];
+        },
+        [x, y],
+      );
+    return { x: box.x + px, y: box.y + py };
+  }
+  /** A pixel of the Roborock's picture as it counts it: 25 mm a pixel, its y running up. */
+  const roborock = ([x, y]) => [25000 + (x - 28) * 25, 25000 + (100 - y) * 25];
+  const page = await suite.sheet('vacuum-map', { width: 360 });
+
+  /* a drawn map turned three quarters */
+  const turned = await ready(page, 'Map · turned a quarter');
+  await reset(page);
+  const floor = await laid(turned, [440, 320]);
+  await page.mouse.click(floor.x, floor.y);
+  await settle(page, 300);
+  check(
+    'turned, a room tapped on its floor is picked where the turn shows it',
+    (await bar(turned).textContent()) === 'Bedroom',
+    await bar(turned).textContent(),
+  );
+  await mapOf(turned).locator('.vm-bar .fv-round').click();
+  await round(turned, 'Mark a zone').click();
+  const from = await laid(turned, [176, 214]);
+  const to = await laid(turned, [330, 322]);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 6 });
+  await page.mouse.up();
+  await settle(page, 300);
+  await go(turned).click();
+  await settle(page, 300);
+  const [zoned] = await said(page);
+  check(
+    '…and a zone marked across it is the robot’s, as on the map upright',
+    zoned?.[0] === 'xiaomi_miio.vacuum_clean_zone' &&
+      near(zoned[1].zone[0], [...robot([176, 322]), ...robot([330, 214])]),
+    text(zoned),
+  );
+  const names = await mapOf(turned)
+    .locator('.vm-tag__pill')
+    .evaluateAll((pills) =>
+      pills.every((pill) => {
+        const box = pill.getBoundingClientRect();
+        return box.width > box.height && box.height === 24;
+      }),
+    );
+  check('…its names upright pills', names);
+
+  /* a Roborock's small picture, cropped to its map */
+  const cropped = await ready(page, 'Map · cropped to the map');
+  const plate = await plateOf(cropped).boundingBox();
+  const top = await laid(cropped, [28, 28]);
+  const foot = await laid(cropped, [68, 100]);
+  check(
+    'cropped, the part its map fills runs the plate’s height, 12 from its edges, in its middle',
+    Math.abs(top.y - plate.y - 12) < 0.5 &&
+      Math.abs(plate.y + plate.height - foot.y - 12) < 0.5 &&
+      Math.abs(top.x + foot.x - 2 * plate.x - plate.width) < 0.5,
+    `${top.y - plate.y} ${plate.y + plate.height - foot.y}`,
+  );
+  check(
+    '…its pixels kept crisp',
+    await plateOf(cropped).evaluate((el) => el.classList.contains('is-crisp')),
+  );
+
+  /* cropped and turned: a point picked */
+  const both = await ready(page, 'Map · cropped and turned');
+  await reset(page);
+  await round(both, 'Pick a point').click();
+  const hall = await laid(both, [58, 62]);
+  await page.mouse.click(hall.x, hall.y);
+  await settle(page, 300);
+  await go(both).click();
+  await settle(page, 300);
+  const [went] = await said(page);
+  check(
+    'cropped and turned, a point picked is where the robot is sent',
+    went?.[0] === 'roborock.set_vacuum_goto_position' &&
+      Math.abs(went[1].x - roborock([58, 62])[0]) <= 25 &&
+      Math.abs(went[1].y - roborock([58, 62])[1]) <= 25,
+    text(went),
+  );
+
+  /* started enlarged */
+  const started = await ready(page, 'Map · enlarged where it starts');
+  const zoomed = () => plateOf(started).evaluate((el) => el.classList.contains('is-zoomed'));
+  check(
+    'a map started enlarged is so at rest, and offers the whole of itself',
+    (await zoomed()) && (await round(started, 'Whole map').count()) === 1,
+  );
+  await round(started, 'Whole map').click();
+  await settle(page, 300);
+  check('…which the round shows', !(await zoomed()));
   await page.close();
 }
 

@@ -4845,6 +4845,17 @@ compact card draws none of it.
   frame would move the card. The picture is whole inside it (`object-fit: contain`), on the plate's ground; a small
   one enlarged keeps its pixels' edges. What is laid over the picture is laid in the picture's own box, through the
   map's calibration.
+- **Cropped, turned, started enlarged (1.29, #355; asked by @bladecell).** A robot's picture can hold its map small in
+  its middle (the Roborock image entity of #355), and a tall map lies small in a wide plate. `crop` lays the part the
+  map fills (what stands out from the ground the picture's corners agree on, clear or one colour, read once a frame
+  off a canvas; a speck left out; none to read, the picture whole) as large as the plate holds it, 12 from its edges;
+  `rotate` turns it clockwise a quarter at a time, the plate keeping its shape; `zoom` and `focus` start it enlarged
+  about a place, the hand's zoom from there and Whole map back to all of it. One affine map lays it (`frame.ts`):
+  the shapes are drawn in the picture's box and turn with it, while the names, the pin and the bar stand upright on
+  the plate where the same map puts them, and a finger comes back through its inverse. Whole and upright it is the
+  1.26 plate to the bit. A cropped or turned map stays out of sight (its skeleton) until its picture is laid so, never
+  seen whole first. Where one of the picture's pixels takes two of the screen's or more, cropped or not, its edges
+  stay sharp (`image-rendering: pixelated`); under that it is smoothed, as a photograph is.
 - **Rooms and saved zones.** A room is its outline, clear at rest (the picture already paints it): only its name
   stands on it. A saved zone is nowhere in the picture, so it is drawn at rest too: a dashed line of 1.5 (5 on, 4
   off) in its preset's colour over a 12 % wash of it. A shape smaller than a finger takes its taps from a band round

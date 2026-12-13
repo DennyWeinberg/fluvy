@@ -4074,7 +4074,14 @@
     "on_map": "Na mape",
     "on_map_helper": "Prázdne: kreslí sa na mape",
     "preset_tap_helper": "Prázdne: uprace to, čo uvádza. Vlastná akcia dostane jej čísla ako [[selection]], [[point_x]], [[point_y]] a [[repeats]], prípadne čísla vybrané na mape, ak neuvádza nič",
-    "preset_hold_helper": "Prázdne: zobrazí sa na mape"
+    "preset_hold_helper": "Prázdne: zobrazí sa na mape",
+    "crop": "Orezať na mapu",
+    "crop_helper": "Bez prázdnych okrajov obrázka: mapa vyplní svoju plochu",
+    "rotate": "Otočenie",
+    "rotate_helper": "Prázdne: ako obrázok. 90, 180 alebo 270: stupňov v smere hodinových ručičiek",
+    "zoom_helper": "Prázdne: 1, celá mapa. Až 4: ako zblízka začína",
+    "focus": "Stred priblíženia",
+    "focus_helper": "Kde začína, v % zľava a zhora: [30, 70]. Prázdne: stred"
   },
   "waste": {
     "title": "Dni vývozu",

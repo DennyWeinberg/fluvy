@@ -4074,7 +4074,14 @@
     "on_map": "Na mapě",
     "on_map_helper": "Prázdné: kreslí se na mapě",
     "preset_tap_helper": "Prázdné: uklidí to, co uvádí. Vlastní akce dostane její čísla jako [[selection]], [[point_x]], [[point_y]] a [[repeats]], případně čísla vybraná na mapě, pokud neuvádí nic",
-    "preset_hold_helper": "Prázdné: zobrazí se na mapě"
+    "preset_hold_helper": "Prázdné: zobrazí se na mapě",
+    "crop": "Oříznout na mapu",
+    "crop_helper": "Bez prázdných okrajů obrázku: mapa vyplní svou plochu",
+    "rotate": "Otočení",
+    "rotate_helper": "Prázdné: jako obrázek. 90, 180 nebo 270: stupňů po směru hodinových ručiček",
+    "zoom_helper": "Prázdné: 1, celá mapa. Až 4: jak zblízka začíná",
+    "focus": "Střed přiblížení",
+    "focus_helper": "Kde začíná, v % zleva a shora: [30, 70]. Prázdné: střed"
   },
   "waste": {
     "title": "Dny svozu",

@@ -4007,7 +4007,14 @@
     "on_map": "Auf der Karte",
     "on_map_helper": "Leer: wird auf der Karte gezeichnet",
     "preset_tap_helper": "Leer: reinigt, was sie nennt. Eine eigene Aktion erhält ihre Zahlen als [[selection]], [[point_x]], [[point_y]] und [[repeats]], oder die auf der Karte gewählten, wenn sie nichts nennt",
-    "preset_hold_helper": "Leer: wird auf der Karte gezeigt"
+    "preset_hold_helper": "Leer: wird auf der Karte gezeigt",
+    "crop": "Auf die Karte zuschneiden",
+    "crop_helper": "Die leeren Ränder des Bildes fallen weg, die Karte füllt ihre Fläche",
+    "rotate": "Drehung",
+    "rotate_helper": "Leer: wie das Bild ist. 90, 180 oder 270: Grad im Uhrzeigersinn",
+    "zoom_helper": "Leer: 1, die ganze Karte. Bis 4: wie nah sie beginnt",
+    "focus": "Zoommitte",
+    "focus_helper": "Wo sie beginnt, in % von links und von oben: [30, 70]. Leer: die Mitte"
   },
   "waste": {
     "title": "Abfuhrtermine",

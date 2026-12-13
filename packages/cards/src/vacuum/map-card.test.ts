@@ -475,6 +475,58 @@ describe('the map', () => {
     expect(plain.shadowRoot!.querySelectorAll('.vm-shape, .vm-tag').length).toBe(0);
   });
 
+  it('turned a quarter (#355), takes a point and draws its names where the turn takes them, upright', async () => {
+    const { hass } = house();
+    const card = await draw(hass, { map: { ...MAP, rotate: 90 } });
+    const map = await pictured(card);
+    // the 300 × 100 picture stands 80 × 240 in the 320 × 240 plate, its top edge down the plate's right side
+    const picture = map.shadowRoot!.querySelector<HTMLElement>('.vm-picture')!;
+    expect(picture.classList.contains('is-waiting')).toBe(false);
+    expect(picture.style.transform).toBe('matrix(0, 1, -1, 0, 200, 0)');
+    expect([picture.style.width, picture.style.height]).toEqual(['240px', '80px']);
+    // the picture's left, the hall, is the plate's top: its name over the kitchen's, both upright pills
+    const top = (name: string): string => named(map, name).style.top;
+    expect([top('Hall'), top('Kitchen')]).toEqual(['18px', '138px']);
+    map.shadowRoot!.querySelectorAll<HTMLButtonElement>('.vm-rounds--foot button')[1]!.click();
+    await map.updateComplete;
+    map
+      .shadowRoot!.querySelector<HTMLElement>('.vm-layer')!
+      .dispatchEvent(
+        new MouseEvent('click', { clientX: 130, clientY: 30, bubbles: true, composed: true }),
+      );
+    await card.updateComplete;
+    await map.updateComplete;
+    // (130, 30) of the plate is (37.5, 87.5) of the picture: the robot's (375, 875)
+    expect(map.chosen).toEqual({ kind: 'point', point: [375, 875] });
+  });
+
+  it('cropped to its map (#355), lays the part its map fills across the plate, the margin round it', async () => {
+    const { hass } = house();
+    const card = await draw(hass, { map: { ...MAP, crop: true } });
+    const map = mapOf(card)!;
+    // the plate is out of sight until its picture is read
+    expect(map.shadowRoot!.querySelector('.vm-picture.is-waiting')).not.toBeNull();
+    // as a browser reads it: a map filling 100 × 100 of its 300 × 100 picture, from 100 across
+    map.cut_ = { src: 'map.png', part: { x: 100, y: 0, w: 100, h: 100 } };
+    await pictured(card);
+    const picture = map.shadowRoot!.querySelector<HTMLElement>('.vm-picture')!;
+    expect(picture.classList.contains('is-waiting')).toBe(false);
+    // 216 to its 100, 12 under the plate's top and 52 in from its side: the picture's corner 164 before that
+    expect(picture.style.transform).toBe('matrix(1, 0, 0, 1, -164, 12)');
+    expect([picture.style.width, picture.style.height]).toEqual(['648px', '216px']);
+  });
+
+  it('a picture whose pixels cannot be read is shown whole, never kept out of sight', async () => {
+    const { hass } = house();
+    const card = await draw(hass, { map: { ...MAP, crop: true } });
+    const map = mapOf(card)!;
+    map.cut_ = { src: 'elsewhere.png', part: undefined };
+    await pictured(card);
+    const picture = map.shadowRoot!.querySelector<HTMLElement>('.vm-picture')!;
+    expect(picture.className).not.toContain('is-waiting');
+    expect(picture.getAttribute('style')).toBeNull();
+  });
+
   it('keeps its plate, with no picture to show: the map’s glyph and why', async () => {
     const { hass } = house();
     const card = await draw(hass, { map: { image: 'camera.gone' } });
@@ -525,6 +577,9 @@ describe('the editor', () => {
       'image',
       'calibration',
       'aspect_ratio',
+      'crop',
+      'rotate',
+      'zoom',
       'controls',
       'repeats',
       'topic',
@@ -533,6 +588,9 @@ describe('the editor', () => {
       'zone_action',
       'point_action',
     ]);
+    // where it starts enlarged, about what (#355)
+    expect(names({ map: { ...MAP, zoom: 2 } })).toContain('focus');
+    expect(names({ map: { ...MAP, zoom: 1 } })).not.toContain('focus');
     const typed = block({ map: MAP }).find((item) => item.name === 'calibration');
     expect(typed?.selector).toHaveProperty('text');
     const pointed = block({ map: { ...MAP, calibration: CALIBRATION } }).filter(

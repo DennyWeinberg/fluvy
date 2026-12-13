@@ -10,6 +10,8 @@ import {
   type Rect,
 } from './calibration.js';
 import type { OwnWays, RoomId } from './calls.js';
+import { TURNS, type Turn } from './frame.js';
+import { ZOOM_MOST } from './pan-zoom.js';
 
 /*
  * The card's `map` and `presets` as its config writes them (#265), read: what is wrong with them in words (the card
@@ -54,6 +56,14 @@ export interface RobotMap {
   readonly repeats: number;
   /** A robot's calls where its integration's are not known: Valetudo's topic, the person's own actions. */
   readonly own: OwnWays;
+  /** The picture cut to what its map fills (`crop`, #355). */
+  readonly crop: boolean;
+  /** Turned clockwise this far (`rotate`). */
+  readonly turn: Turn;
+  /** How far the map is enlarged where it starts, 1 to 4 (`zoom`). */
+  readonly zoom: number;
+  /** The place of the map, as it is shown, that it is enlarged about (`focus`): across and down, 0 to 1 each. */
+  readonly focus: Point;
 }
 
 /**
@@ -187,6 +197,15 @@ function mapOf(raw: unknown): RobotMap | string | undefined {
   if (!repeats) return `"map.repeats" must be 1 to ${MOST_REPEATS}`;
   const topic = raw['topic'] === undefined ? undefined : topicOf(raw['topic']);
   if (raw['topic'] !== undefined && !topic) return '"map.topic" must be a plain MQTT topic';
+  const crop: unknown = raw['crop'] ?? false;
+  if (typeof crop !== 'boolean') return '"map.crop" must be true or false';
+  const turn: unknown = raw['rotate'] ?? 0;
+  if (!TURNS.includes(turn as Turn)) return '"map.rotate" must be 0, 90, 180 or 270';
+  const zoom: unknown = raw['zoom'] ?? 1;
+  if (!finite(zoom) || zoom < 1 || zoom > ZOOM_MOST) return `"map.zoom" must be 1 to ${ZOOM_MOST}`;
+  const focus = raw['focus'] === undefined ? [50, 50] : raw['focus'];
+  if (!numbers(focus, 2) || !focus.every((share) => share >= 0 && share <= 100))
+    return '"map.focus" must be two numbers from 0 to 100';
   const actions: Partial<Record<'room_action' | 'zone_action' | 'point_action', Action>> = {};
   for (const key of ['room_action', 'zone_action', 'point_action'] as const) {
     const action = actionOf(raw[key], `map.${key}`);
@@ -201,6 +220,10 @@ function mapOf(raw: unknown): RobotMap | string | undefined {
     names: controls.includes('names'),
     repeats,
     own: { ...actions, ...(topic ? { topic } : {}) },
+    crop,
+    turn: turn as Turn,
+    zoom,
+    focus: [(focus[0] as number) / 100, (focus[1] as number) / 100],
   };
 }
 

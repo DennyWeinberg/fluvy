@@ -29,6 +29,8 @@ import { imageEntity, imageOf } from '../../shared/picture.js';
 import { cornersOf, rectOf, type Calibration, type Point } from './calibration.js';
 import { callOf, type Ways } from './calls.js';
 import type { MapMode, Preset, RobotMap, Room } from './config.js';
+import { contentOf } from './content.js';
+import { frameOf, type Frame, type Lay, type Part } from './frame.js';
 import { PanZoom } from './pan-zoom.js';
 import { send } from './presets.js';
 import {
@@ -131,11 +133,14 @@ interface Shape {
 interface Tag {
   readonly key: string;
   readonly text: string;
-  /** Where it stands on the picture: its middle, or (`tab`) the corner its pill starts from. */
+  /**
+   * Where it stands on the plate, upright whatever the picture's turn: its middle, or (`tab`) the corner its pill
+   * starts from.
+   */
   readonly at: Point;
   readonly tab?: boolean;
   readonly pin?: boolean;
-  /** The shape it may step about in (a room's outline, on the picture): it stands at `at` where that is free. */
+  /** The shape it may step about in (a room's outline, on the plate): it stands at `at` where that is free. */
   readonly within?: readonly Point[];
   readonly chosen: boolean;
   readonly accent: string | undefined;
@@ -219,7 +224,21 @@ export class FluvyVacuumMap extends LitElement {
       .vm-plate.is-zoomed:not(.is-drawing, .is-picking) .vm-layer {
         cursor: grab;
       }
-      /* the whole map, never cropped; a small one enlarged keeps its pixels' edges */
+      /* the picture's own box (#355): the plate's where it is whole and upright, else the part shown laid in the
+         plate, turned, from the picture's corner; out of sight until its picture is laid so */
+      .vm-picture {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+      }
+      .vm-picture.is-laid {
+        right: auto;
+        bottom: auto;
+      }
+      .vm-picture.is-waiting {
+        visibility: hidden;
+      }
+      /* the whole map in its box; a small one enlarged keeps its pixels' edges */
       .vm-layer .fv-plate__img {
         object-fit: contain;
       }
@@ -544,6 +563,7 @@ export class FluvyVacuumMap extends LitElement {
     mode_: { state: true },
     drawing_: { state: true },
     natural_: { state: true },
+    cut_: { state: true },
   };
 
   declare hass?: HomeAssistant;
@@ -568,6 +588,8 @@ export class FluvyVacuumMap extends LitElement {
   declare drawing_: readonly [Point, Point] | undefined;
   /** The picture's own size, read off the frame shown: what its calibration counts in. */
   declare natural_: readonly [number, number] | undefined;
+  /** What a cropped map's picture was read for (#355): the frame's address, and the part its map fills (none: all). */
+  declare cut_: { readonly src: string; readonly part: Part | undefined } | undefined;
 
   private readonly ruler = new TextRuler(() => this.renderRoot);
   private readonly feed = new CameraFeed(
@@ -580,6 +602,8 @@ export class FluvyVacuumMap extends LitElement {
     () => this,
     () => this.requestUpdate(),
   );
+  /** What the map last started from (`map.zoom` about `map.focus`, at the plate's size; '' whole): again on a change. */
+  private started = '';
 
   constructor() {
     super();
@@ -640,6 +664,7 @@ export class FluvyVacuumMap extends LitElement {
     }
     // a plate that changed its size holds its picture inside it still
     if (changed.has('width') || changed.has('height')) this.view.settle();
+    this.start();
     // out of reach, or another map: a mode the map can no longer be in is left
     if (this.mode_ && (this.still || changed.has('scene')) && !this.modes().includes(this.mode_)) {
       this.mode_ = undefined;
@@ -652,37 +677,66 @@ export class FluvyVacuumMap extends LitElement {
     const [width, height] = [front?.naturalWidth ?? 0, front?.naturalHeight ?? 0];
     if (width && height && (width !== this.natural_?.[0] || height !== this.natural_[1]))
       this.natural_ = [width, height];
+    // a cropped map's part, read once for each frame shown (#355)
+    const src = front && width ? front.currentSrc || front.src : '';
+    if (front && src && this.scene?.map?.crop && src !== this.cut_?.src)
+      this.cut_ = { src, part: contentOf(front) };
   }
 
   /* ---------- where things stand ---------- */
 
-  /**
-   * The picture laid whole in the plate: how many of the plate's pixels one of its own takes, and where its top left
-   * corner stands, before it is enlarged.
-   */
-  private get laid(): { readonly scale: number; readonly x: number; readonly y: number } {
-    const [width, height] = this.natural_ ?? [this.width, this.height];
-    const scale = Math.min(this.width / width, this.height / height);
-    return { scale, x: (this.width - width * scale) / 2, y: (this.height - height * scale) / 2 };
+  /** How the picture is laid (#355): the part its map fills where the map is cropped, once read, and its turn. */
+  private get lay(): Lay {
+    const map = this.scene?.map;
+    return { part: map?.crop ? this.cut_?.part : undefined, turn: map?.turn ?? 0 };
   }
 
-  /** A pixel of the picture as a spot of the plate, enlarged and carried as it is. */
-  private onPlate([x, y]: Point): Point {
-    const { scale, x: left, y: top } = this.laid;
-    const { zoom } = this.view;
-    return [this.view.x + (left + x * scale) * zoom, this.view.y + (top + y * scale) * zoom];
+  /**
+   * Whether the picture is laid as its map asks: its size read, and its part where it is cropped. A cropped or turned
+   * map is out of sight until then, so it is never seen whole and upright first.
+   */
+  private get laidOut(): boolean {
+    return this.natural_ !== undefined && (!this.scene?.map?.crop || this.cut_ !== undefined);
+  }
+
+  /** The picture laid in the plate, enlarged and carried as it is: where each place of it stands (`frameOf`). */
+  private get frame(): Frame {
+    return frameOf(
+      this.natural_ ?? [this.width, this.height],
+      [this.width, this.height],
+      this.lay,
+      this.view,
+    );
+  }
+
+  /** A pixel of the picture as a spot of the plate. */
+  private onPlate(point: Point): Point {
+    return this.frame.toPlate(point);
   }
 
   /** A pointer's spot as a pixel of the picture. */
   private onPicture(event: { readonly clientX: number; readonly clientY: number }): Point {
     const plate = this.plate;
     const spot = plate ? localPoint(plate, event) : { x: 0, y: 0 };
-    const { scale, x: left, y: top } = this.laid;
-    const { zoom } = this.view;
-    return [
-      ((spot.x - this.view.x) / zoom - left) / scale,
-      ((spot.y - this.view.y) / zoom - top) / scale,
-    ];
+    return this.frame.toPicture([spot.x, spot.y]);
+  }
+
+  /**
+   * Where the map starts (#355): enlarged `map.zoom` times about `map.focus` once its picture is laid, and again when
+   * either or the plate's size changes; a hand moves it from there, and Whole map shows it all. A map at 1 is left
+   * to the hand, as it always was, and whole again where its zoom went back to 1.
+   */
+  private start(): void {
+    const map = this.scene?.map;
+    if (!map || this.held?.zoom || !this.laidOut || !this.natural_) return;
+    const asked = map.zoom > 1 ? [map.zoom, ...map.focus, this.width, this.height].join(' ') : '';
+    if (asked === this.started) return;
+    this.started = asked;
+    const { box } = frameOf(this.natural_, [this.width, this.height], this.lay);
+    this.view.centre(map.zoom, {
+      x: box.x + map.focus[0] * box.w,
+      y: box.y + map.focus[1] * box.h,
+    });
   }
 
   /** The modes a hand may take here: those the config asks, the robot has a way for, on a calibrated map. */
@@ -809,6 +863,7 @@ export class FluvyVacuumMap extends LitElement {
     if (!scene || !calibration) return { shapes: [], tags: [] };
     const shapes: Shape[] = [];
     const tags: Tag[] = [];
+    const { toPlate } = this.frame;
     const accent = (colour: string | undefined): string | undefined => this.card?.accent(colour);
     // the saved zones first: where a room's name and a zone's would stand on each other, the zone's is the person's
     scene.presets.forEach((preset, index) => {
@@ -827,11 +882,12 @@ export class FluvyVacuumMap extends LitElement {
           accent: tint,
           tap,
         });
+        // its name at the zone's top left corner as the plate shows it, the picture turned or not
         if (!part)
           tags.push({
             key: `z${index}`,
             text: preset.name,
-            at: span(points).corner,
+            at: span(points.map(toPlate)).corner,
             tab: true,
             chosen: lit,
             accent: tint,
@@ -844,7 +900,7 @@ export class FluvyVacuumMap extends LitElement {
         tags.push({
           key: `p${index}`,
           text: preset.name,
-          at,
+          at: toPlate(at),
           pin: true,
           chosen: gone,
           accent: tint,
@@ -861,7 +917,12 @@ export class FluvyVacuumMap extends LitElement {
         tap: (): void => this.pick(withRoom(this.chosen, room.key)),
       };
       shapes.push({ ...look, kind: 'room', points });
-      tags.push({ ...look, text: room.name, at: span(points).middle, within: points });
+      tags.push({
+        ...look,
+        text: room.name,
+        at: toPlate(span(points).middle),
+        within: points.map(toPlate),
+      });
     }
     return { shapes, tags };
   }
@@ -878,9 +939,8 @@ export class FluvyVacuumMap extends LitElement {
     const most = Math.min(TAG_MOST, this.width - 2 * EDGE);
     const placed: PlacedTag[] = [];
     const seen: Box[] = [...taken];
-    const reach = this.laid.scale * this.view.zoom;
     for (const tag of [...tags].sort((a, b) => Number(b.chosen) - Number(a.chosen))) {
-      const [x, y] = this.onPlate(tag.at);
+      const [x, y] = tag.at;
       if (x < 0 || y < 0 || x > this.width || y > this.height) continue;
       // an even pill in its even target: its sides on whole pixels
       const pill =
@@ -892,10 +952,7 @@ export class FluvyVacuumMap extends LitElement {
           : 0;
       const steps = STEPS.filter(
         (step) =>
-          !step ||
-          (tag.within &&
-            inside(tag.within, [tag.at[0], tag.at[1] + step / reach]) &&
-            y + step < this.height),
+          !step || (tag.within && inside(tag.within, [x, y + step]) && y + step < this.height),
       );
       const tries = [...(pill ? [pill] : []), ...(tag.pin ? [DOT] : [])].flatMap((size) =>
         steps.map((step) => [size, step] as const),
@@ -1057,7 +1114,7 @@ export class FluvyVacuumMap extends LitElement {
       ...(markedAt.length && finite(markedAt) ? [markedAt] : []),
     ];
     const drawing = this.drawing_;
-    const reach = this.laid.scale * this.view.zoom;
+    const reach = this.frame.scale * this.view.zoom;
     // the rooms under the zones, which lie inside them; what is smaller than a finger with its band
     const ordered = [...shapes].sort(
       (a, b) => Number(a.kind === 'zone') - Number(b.kind === 'zone'),
@@ -1174,7 +1231,10 @@ export class FluvyVacuumMap extends LitElement {
         ? this.onPlate(calibration.toMap(this.chosen.point))
         : undefined;
     if (pin) taken.push({ x: pin[0] - 14, y: pin[1] - 14, w: 28, h: 28 });
-    const crisp = this.laid.scale * zoom * (window.devicePixelRatio || 1) >= 2;
+    const { scale, css: laid } = this.frame;
+    const crisp = scale * zoom * (window.devicePixelRatio || 1) >= 2;
+    // a cropped or turned map is out of sight until it is laid so (its skeleton meanwhile)
+    const waiting = Boolean(scene.map.crop || scene.map.turn) && !this.laidOut;
     const label = [this.name, s(hass, 'map')].filter(Boolean).join(' · ');
     return html`<div
       class="vm-plate fv-plate ${this.mode_ === 'zone' ? 'is-drawing' : ''} ${
@@ -1202,9 +1262,14 @@ export class FluvyVacuumMap extends LitElement {
           @dblclick=${this.view.doubleClick}
           @click=${{ handleEvent: this.onClick, capture: true }}
         >
-          ${this.feed.render('contain', this.width / this.height, '')}
-          ${this.feed.stamp ? nothing : html`<span class="fv-skeleton vm-skeleton"></span>`}
-          ${this.renderShapes(shapes)}
+          <div
+            class="vm-picture ${laid ? 'is-laid' : ''} ${waiting ? 'is-waiting' : ''}"
+            style=${laid ? `width:${laid.width}px;height:${laid.height}px;transform:${laid.transform}` : nothing}
+          >
+            ${this.feed.render('contain', this.width / this.height, '')}
+            ${this.renderShapes(shapes)}
+          </div>
+          ${this.feed.stamp && !waiting ? nothing : html`<span class="fv-skeleton vm-skeleton"></span>`}
         </div>
       </div>
       ${this.place(tags, taken).map((tag) => this.renderTag(tag))}

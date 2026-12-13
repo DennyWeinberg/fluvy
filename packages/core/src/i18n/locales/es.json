@@ -4007,7 +4007,14 @@
     "on_map": "En el mapa",
     "on_map_helper": "Vacío: se dibuja en el mapa",
     "preset_tap_helper": "Vacío: limpia lo que nombra. Una acción propia recibe sus números como [[selection]], [[point_x]], [[point_y]] y [[repeats]], o los elegidos en el mapa si no nombra nada",
-    "preset_hold_helper": "Vacío: se muestra en el mapa"
+    "preset_hold_helper": "Vacío: se muestra en el mapa",
+    "crop": "Recortar al mapa",
+    "crop_helper": "Sin los bordes vacíos de la imagen: el mapa llena su espacio",
+    "rotate": "Rotación",
+    "rotate_helper": "Vacío: como es la imagen. 90, 180 o 270: grados en sentido horario",
+    "zoom_helper": "Vacío: 1, el mapa entero. Hasta 4: cuánto se acerca al empezar",
+    "focus": "Centro del zoom",
+    "focus_helper": "Dónde empieza, en % desde la izquierda y desde arriba: [30, 70]. Vacío: el centro"
   },
   "waste": {
     "title": "Días de recogida",

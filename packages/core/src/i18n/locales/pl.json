@@ -4144,7 +4144,14 @@
     "on_map": "Na mapie",
     "on_map_helper": "Puste: rysowane na mapie",
     "preset_tap_helper": "Puste: sprząta to, co wskazuje. Własna akcja otrzymuje jego liczby jako [[selection]], [[point_x]], [[point_y]] i [[repeats]], a gdy nic nie wskazuje, te wybrane na mapie",
-    "preset_hold_helper": "Puste: pokazuje się na mapie"
+    "preset_hold_helper": "Puste: pokazuje się na mapie",
+    "crop": "Przytnij do mapy",
+    "crop_helper": "Bez pustych brzegów obrazu: mapa wypełnia swoje miejsce",
+    "rotate": "Obrót",
+    "rotate_helper": "Puste: jak obraz. 90, 180 lub 270: stopnie zgodnie z ruchem wskazówek zegara",
+    "zoom_helper": "Puste: 1, cała mapa. Do 4: jak blisko zaczyna",
+    "focus": "Środek powiększenia",
+    "focus_helper": "Gdzie zaczyna, w % od lewej i od góry: [30, 70]. Puste: środek"
   },
   "waste": {
     "title": "Dni wywozu",

@@ -164,7 +164,7 @@ presets:
 | `duration_entity` |  | The robot’s sensor of how long it has been cleaning, shown as a readout. A `sensor`. |
 | `remaining_entity` |  | The robot’s sensor of the time left, shown as a readout. A `sensor`. |
 | `show_map` | `true` | Shows the map; off, it is hidden and stays written. |
-| `map` |  | The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`). Its keys: `image` · `calibration` · `aspect_ratio` · `controls` · `repeats` · `topic` · `rooms` · `room_action` · `zone_action` · `point_action`. |
+| `map` |  | The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its picture cropped to the map (`crop`), turned (`rotate`) and enlarged where it starts (`zoom`, `focus`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`). Its keys: `image` · `calibration` · `aspect_ratio` · `crop` · `rotate` · `zoom` · `focus` · `controls` · `repeats` · `topic` · `rooms` · `room_action` · `zone_action` · `point_action`. |
 | `show_presets` | `true` | Shows the presets. |
 | `presets_style` | `full` | Draws the presets as chips that fill their row, or as content-sized ones. `full` · `chips`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
@@ -335,6 +335,18 @@ map:
 ```
 
 ```yaml
+# a small map: cropped to what it fills, and turned a quarter across the plate
+type: custom:fluvy-vacuum-card
+entity: vacuum.roborock_s7
+map:
+  image: image.roborock_s7_ground_floor
+  crop: true
+  rotate: 90
+  zoom: 1.5 # starts enlarged…
+  focus: [40, 50] # …about this place, in % across and down
+```
+
+```yaml
 # a plain floor plan: its own pixels are its measure, and an action of your own takes the numbers
 type: custom:fluvy-vacuum-card
 entity: vacuum.downstairs
@@ -356,6 +368,10 @@ map:
 - `rooms`: left out, those the map's entity says. A room's `area` is Home Assistant's, cleaned by `vacuum.clean_area`
   where the robot takes it.
 - `aspect_ratio` is the plate's shape, 4:3 by default: the card's height never comes from the picture.
+- `crop: true` leaves out the picture's empty edges, so a map that stands small in the middle of its picture fills its
+  plate; `rotate: 90`, `180` or `270` turns it clockwise, a tall map across a wide plate; `zoom` (1 to 4) starts it
+  enlarged about `focus`, a place of it in % across and down. The rooms, the zones and what you mark go with it, the
+  names stay upright, and Whole map shows it all.
 - `controls: [names, zone, point]` chooses what stands on the map, `repeats` how many times a pick is cleaned.
 - A Valetudo robot takes `topic: valetudo/robot`.
 

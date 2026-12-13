@@ -113,6 +113,8 @@ const preset = (data: Data): boolean =>
   (data['presets'] === 'areas' || (Array.isArray(data['presets']) && data['presets'].length > 0));
 /** The calibration is written as points: YAML's to hold, where a choice holds the rest. */
 const pointed = (data: Data): boolean => Array.isArray(mapOf(data)['calibration']);
+/** The map starts enlarged (#355): what its focus acts on. */
+const zoomed = (data: Data): boolean => Number(mapOf(data)['zoom']) > 1;
 
 export const base = [...BADGE_BASE, ...READING_BASE];
 
@@ -178,6 +180,10 @@ const HELPERS: Readonly<Partial<Record<string, MessageKey>>> = {
   image: word('image_helper'),
   calibration: word('calibration_helper'),
   aspect_ratio: word('aspect_ratio_helper'),
+  crop: word('crop_helper'),
+  rotate: word('rotate_helper'),
+  zoom: word('zoom_helper'),
+  focus: word('focus_helper'),
   controls: word('controls_helper'),
   repeats: word('repeats_helper'),
   topic: word('topic_helper'),
@@ -238,10 +244,12 @@ const yamlField = (name: string): HaFormSchemaItem => ({ name, selector: { objec
 
 /**
  * The map's fields (#265), folded, held under the card's `map` as Home Assistant's form holds a named group: its
- * picture, its calibration (typed, or points as YAML where the config writes points) and its shape, what stands on
- * it (the names, a round for each thing a hand may do), how many times a pick is cleaned, a Valetudo robot's topic,
- * and as YAML its rooms and the person's own actions. A group held under its own key shows no default of its own, so
- * none of its fields is a choice with one: each is empty until written, and what the card does then is said under it.
+ * picture, its calibration (typed, or points as YAML where the config writes points) and its shape, how its picture
+ * is laid in it (cropped to its map, turned, enlarged where it starts and about what, #355), what stands on it (the
+ * names, a round for each thing a hand may do), how many times a pick is cleaned, a Valetudo robot's topic, and as
+ * YAML its rooms and the person's own actions. A group held under its own key shows no default of its own, so none
+ * of its fields is a choice with one but a switch off by default (`crop`), which the form draws off: each is empty
+ * until written, and what the card does then is said under it.
  */
 const mapFields = (): HaFormSchemaItem => ({
   type: 'expandable',
@@ -251,6 +259,9 @@ const mapFields = (): HaFormSchemaItem => ({
     onlyWhen((data) => !pointed(data), textField('calibration')),
     onlyWhen(pointed, yamlField('calibration')),
     textField('aspect_ratio'),
+    boolField('crop'),
+    fieldRow(numberField('rotate', 0, 270, 90), numberField('zoom', 1, 4, 0.1)),
+    onlyWhen(zoomed, yamlField('focus')),
     orderedField(
       'controls',
       (['names', 'zone', 'point'] as const).map((value) => ({
@@ -415,6 +426,10 @@ export function getConfigForm(): LovelaceConfigForm {
           presets_style: 'editor.preset_style',
           image: word('image'),
           calibration: word('calibration'),
+          crop: word('crop'),
+          rotate: word('rotate'),
+          zoom: 'editor.default_zoom',
+          focus: word('focus'),
           controls: word('controls'),
           repeats: word('repeats'),
           topic: word('topic'),

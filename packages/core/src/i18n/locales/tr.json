@@ -4007,7 +4007,14 @@
     "on_map": "Haritada",
     "on_map_helper": "Boşsa: haritada çizilir",
     "preset_tap_helper": "Boşsa: adını verdiği yeri temizler. Kendi eyleminiz sayılarını [[selection]], [[point_x]], [[point_y]] ve [[repeats]] olarak alır; hiçbir şey belirtmiyorsa haritada seçilenleri alır",
-    "preset_hold_helper": "Boşsa: haritada gösterilir"
+    "preset_hold_helper": "Boşsa: haritada gösterilir",
+    "crop": "Haritaya göre kırp",
+    "crop_helper": "Resmin boş kenarları atılır, harita alanını doldurur",
+    "rotate": "Döndürme",
+    "rotate_helper": "Boşsa: resim olduğu gibi. 90, 180 veya 270: saat yönünde derece",
+    "zoom_helper": "Boşsa: 1, haritanın tamamı. En çok 4: ne kadar yakından başlar",
+    "focus": "Yakınlaştırma merkezi",
+    "focus_helper": "Nereden başlar, soldan ve yukarıdan %: [30, 70]. Boşsa: orta"
   },
   "waste": {
     "title": "Toplama günleri",

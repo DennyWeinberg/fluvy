@@ -68,6 +68,23 @@ describe('the zoom', () => {
   });
 });
 
+describe('where the picture starts (#355)', () => {
+  it('is enlarged about a spot brought to the plate’s middle, as far as the plate’s edges let it', () => {
+    const { pan, at, changed } = view();
+    pan.centre(2, { x: 120, y: 100 });
+    expect(at()).toEqual([2, -80, -80]);
+    // a spot at the corner stops at the plate's edges; the zoom is held to four times
+    pan.centre(3, { x: 0, y: 240 });
+    expect(at()).toEqual([3, 0, -480]);
+    pan.centre(10, { x: 160, y: 120 });
+    expect(at()).toEqual([ZOOM_MOST, -480, -360]);
+    // whoever asked draws: nothing is said
+    expect(changed).not.toHaveBeenCalled();
+    pan.centre(1, { x: 0, y: 0 });
+    expect(at()).toEqual([1, 0, 0]);
+  });
+});
+
 describe('the picture carried', () => {
   it('never leaves the plate uncovered', () => {
     const { pan, at } = view();

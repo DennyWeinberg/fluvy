@@ -11251,12 +11251,16 @@
         {
           "key": "map",
           "label": "Map",
-          "does": "The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`).",
+          "does": "The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its picture cropped to the map (`crop`), turned (`rotate`) and enlarged where it starts (`zoom`, `focus`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`).",
           "type": "map",
           "values": {
             "image": "image",
             "calibration": "calibration",
             "aspect_ratio": "aspect_ratio",
+            "crop": "crop",
+            "rotate": "rotate",
+            "zoom": "zoom",
+            "focus": "focus",
             "controls": "controls",
             "repeats": "repeats",
             "topic": "topic",

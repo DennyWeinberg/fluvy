@@ -4007,7 +4007,14 @@
     "on_map": "Sur la carte",
     "on_map_helper": "Vide : tracé sur la carte",
     "preset_tap_helper": "Vide : il nettoie ce qu’il nomme. Une action à vous reçoit ses nombres dans [[selection]], [[point_x]], [[point_y]] et [[repeats]], ou ceux choisis sur la carte s’il ne nomme rien",
-    "preset_hold_helper": "Vide : il est montré sur la carte"
+    "preset_hold_helper": "Vide : il est montré sur la carte",
+    "crop": "Recadrer sur la carte",
+    "crop_helper": "Sans les bords vides de l’image : la carte remplit sa place",
+    "rotate": "Rotation",
+    "rotate_helper": "Vide : telle quelle. 90, 180 ou 270 : degrés dans le sens horaire",
+    "zoom_helper": "Vide : 1, toute la carte. Jusqu’à 4 : son zoom au départ",
+    "focus": "Centre du zoom",
+    "focus_helper": "Où elle commence, en % depuis la gauche et le haut : [30, 70]. Vide : le milieu"
   },
   "waste": {
     "title": "Jours de collecte",

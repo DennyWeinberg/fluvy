@@ -4007,7 +4007,14 @@
     "on_map": "No mapa",
     "on_map_helper": "Vazio: desenhada no mapa",
     "preset_tap_helper": "Vazio: limpa o que ela nomeia. Uma ação sua recebe os números dela como [[selection]], [[point_x]], [[point_y]] e [[repeats]], ou os escolhidos no mapa se ela não nomear nada",
-    "preset_hold_helper": "Vazio: é mostrada no mapa"
+    "preset_hold_helper": "Vazio: é mostrada no mapa",
+    "crop": "Recortar no mapa",
+    "crop_helper": "Sem as bordas vazias da imagem: o mapa preenche seu espaço",
+    "rotate": "Rotação",
+    "rotate_helper": "Vazio: como a imagem é. 90, 180 ou 270: graus no sentido horário",
+    "zoom_helper": "Vazio: 1, o mapa inteiro. Até 4: o quão perto começa",
+    "focus": "Centro do zoom",
+    "focus_helper": "Onde começa, em % a partir da esquerda e do topo: [30, 70]. Vazio: o meio"
   },
   "waste": {
     "title": "Dias de coleta",
