@@ -42,7 +42,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,editor,fields,forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -63,8 +63,8 @@ history bars' readings (the first card that reads a counter by them), the applia
 draws one), the drive pad (the first Vacuum card that draws a Drive command; its ring is the remote's, a chunk both
 fetch), the schedule sheet, the heating sheet, the alerts' sheet, the cameras' sheet and an item's sheet (when one is opened), Fluvy's
 own details sheets (the first time a card opens one), the
-light card's colour controls (the first colour bulb), the cards' visual editor, the fields every editor is built of
-(with the families too) and the forms of the cards every page carries (when a card is edited), what a see-through card wears (the first card under 100 %, or a house whose cards
+light card's colour controls (the first colour bulb), the cards' visual editor, the fields every editor is built of,
+the forms of the cards every page carries and each family's (when a card is edited), what a see-through card wears (the first card under 100 %, or a house whose cards
 are see-through), the colours worn as they are named (the first card that asks, a house that asks, or the light card's
 colours), what reads a card's thresholds (the first card that names one), what draws a round's gauge (the first card whose rounds name one), what sets a number in place (the first card that asks for one), Home Assistant's own map on a plate (the first Map card drawn as a map, the first Vehicle card asked for one), the Room lights card's rows and what ends its head (the first card asked for either), what the greeting draws beyond its words (the first greeting asked for a part's action or for quick actions), the slider styles (the first ruler asked for a bar, a liquid or a tile's fill, or a house that chose
 one), a compact tile's line of its own (the first tile asked to be its own slider or for rounds at its end), the page's background (the first dashboard that wears one), a dashboard's own sidebar (the first dashboard whose
@@ -94,7 +94,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `house-heights` | 4 KB | the cards' heights counted with the house, for the automatic dashboards |
 | `wall` | 16 KB | wall mode |
 | `chart` | 26 KB | the chart engine: the scales, paths, bars, axes, rings and gauges every chart is drawn with, the gauges that move, the styles, their sheet, a house's series colours fitted to each mode |
-| `chart-card` | 23 KB | the Chart card: the readers of its series (history, statistics, a list, a forecast), its editor, its English |
+| `chart-card` | 23 KB | the Chart card: the readers of its series (history, statistics, a list, a forecast), its English |
 | `energy-period` | 17 KB | the Energy period card (the strip, its picker and its sheet) and the Energy usage card, their English |
 | `energy` | 90 KB | the energy family and its sheet, the history bars with it |
 | `history-bars-readings` | 8 KB | a counter read by its readings, the recorder's history |
@@ -143,6 +143,18 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `editor` | 8 KB | the cards' visual editor |
 | `fields` | 11 KB | the fields every card's editor is built of: the schema's helpers, a list's row form, the editors' English |
 | `forms` | 35 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
+| `shared-fields` | 2 KB | the fields the forms and the families' editors share: a chart's Chart section, an Energy date picker's key, the media players' controls |
+| `alerts-forms` | 3 KB | the alerts family's editors (each family's editors in a chunk named after it, fetched the first time one of its cards is edited) |
+| `appliances-forms` | 6 KB | the Appliance and Appliances cards' editors: an appliance's roles and settings by kind |
+| `automations-forms` | 2 KB | the Automations card's editor |
+| `chart-card-forms` | 3 KB | the Chart card's editor: its series and their sources |
+| `devices-forms` | 3 KB | the Camera, Cameras and printer cards' editors |
+| `energy-forms` | 4 KB | the energy family's editors and the energy sources' measures they share |
+| `energy-period-forms` | 2 KB | the Energy period and Energy usage cards' editors |
+| `items-forms` | 2 KB | the Items card's editor |
+| `media-forms` | 1 KB | the Now playing card's editor |
+| `weather-forms` | 1 KB | the weather card's editor |
+| `web-forms` | 2 KB | the web page card's editor |
 | `view-icons` | 6 KB | a view's icon from its name |
 | `glass` | 4 KB | what a see-through card wears: its sheet's writer (every fill at its opacity) and its rules (its solid overlays, its blur); and what draws Home Assistant's dialogs see-through (1.27, #289), fetched by the look where the house asks for them |
 | `quiet` | 4 KB | what a card quiet out of reach wears: the rules that give the unavailable skin's paint back, one sheet every such card adopts |
@@ -243,11 +255,12 @@ card's guide alone is written by hand, in `tools/docs/guides/`) and their pictur
 
 Every card's visual editor is one element, the rows editor (`packages/cards/src/shared/rows-editor.ts`, the `editor`
 chunk, fetched the first time a card is edited), built by the base class from what the card declares; a card never
-writes an editor of its own. A card of a family fetched on demand declares it on its class (`static lists`,
-`getConfigForm()` …); a card every page carries keeps it in a module of its own beside it (`tile/tile-editor.ts`,
+writes an editor of its own. Every card keeps what it declares in a module of its own beside it (`tile/tile-editor.ts`,
 exporting `base`, `keys`, `lists`, `defaults`, `choices` and `getConfigForm`), which its `editor()` fetches with the
-rows editor — the `forms` chunk, so no dashboard loads what only an editor says (so does the template card, built on
-the tile's). Whoever reads a card's editor asks `await Card.editor()`.
+rows editor: a card every page carries in the `forms` chunk (so does the template card, built on the tile's), a
+family's card in its family's (`weather-forms`, 1.29), so no dashboard loads what only an editor says
+(`packages/bundle/src/editors.test.ts` holds the build to it). Whoever reads a card's editor asks
+`await Card.editor()`.
 
 - **The form** is the card's `getConfigForm()`: Home Assistant's `ha-form` schema, written with the builders of
   `shared/form.ts`. A list the card declares in `static lists` (`RowsListSpec`) leaves the form and is edited item by

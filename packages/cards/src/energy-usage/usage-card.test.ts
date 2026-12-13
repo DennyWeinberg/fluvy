@@ -8,6 +8,7 @@ import { allocatePeriod, clearPeriodCache } from '../energy-model/period.js';
 import { readPrefs } from '../energy-model/prefs.js';
 import { familiesDefined } from '../index.js';
 import { FluvyEnergyUsageCard, type EnergyUsageCardConfig } from './energy-usage-card.js';
+import * as usageEditor from './energy-usage-editor.js';
 
 // the card's chunk lands with the index, the energy family's words with it
 await familiesDefined;
@@ -190,7 +191,7 @@ describe('the Energy usage card', () => {
       ),
     ).toBe(true);
     // the editor offers the palette's colours by their words, and keeps a colour typed
-    const field = JSON.stringify(FluvyEnergyUsageCard.lists[0]?.schema).match(
+    const field = JSON.stringify(usageEditor.lists[0]?.schema).match(
       /\{"name":"color".*?"helper":"[^"]+"\}/,
     )?.[0];
     const { selector, helper } = JSON.parse(field ?? '{}') as {
@@ -207,7 +208,7 @@ describe('the Energy usage card', () => {
       schema.flatMap((item) =>
         item.schema ? chart(item.schema) : item.name === 'chart' ? [item] : [],
       );
-    const offered = chart(FluvyEnergyUsageCard.getConfigForm().schema).map((field) =>
+    const offered = chart(usageEditor.getConfigForm().schema).map((field) =>
       (field.selector?.['select'] as { options: { value: string }[] }).options.map(
         (option) => option.value,
       ),
@@ -484,7 +485,7 @@ describe('its height and its stub', () => {
   });
 
   it('offers the mode with what each draws under it, and the plot’s height where there is a scale', () => {
-    const form = FluvyEnergyUsageCard.getConfigForm();
+    const form = usageEditor.getConfigForm();
     const flat = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
       schema.flatMap((item) => (item.schema ? flat(item.schema) : [item]));
     const fields = flat(form.schema);
@@ -509,9 +510,7 @@ describe('its height and its stub', () => {
     const plot = fields.find((field) => field.name === 'plot_height');
     expect(plot?.when?.({ variant: 'compact' })).toBe(true);
     expect(plot?.when?.({ variant: 'mini' })).toBe(false);
-    expect(
-      FluvyEnergyUsageCard.defaults?.({ type: '', variant: 'compact' }, undefined),
-    ).toMatchObject({
+    expect(usageEditor.defaults?.({ type: '', variant: 'compact' }, undefined)).toMatchObject({
       mode: 'usage',
       plot_height: 96,
     });
@@ -707,7 +706,7 @@ describe('water and gas (#181)', () => {
   });
 
   it('offers what it charts first; the electricity’s keys only for electricity, the meters for water and gas', () => {
-    const form = FluvyEnergyUsageCard.getConfigForm();
+    const form = usageEditor.getConfigForm();
     const kind = form.schema[0] as HaFormSchemaItem;
     expect(kind.name).toBe('kind');
     const select = kind.selector?.['select'] as { mode: string; options: { label: string }[] };
@@ -722,11 +721,11 @@ describe('water and gas (#181)', () => {
     expect(when('mode', { kind: 'water' })).toBe(false);
     expect(when('show_returns', { kind: 'gas' })).toBe(false);
     expect(when('mode', {})).toBe(true);
-    const list = (key: string) => FluvyEnergyUsageCard.lists.find((l) => l.key === key);
+    const list = (key: string) => usageEditor.lists.find((l) => l.key === key);
     expect(list('meters')?.when?.({ kind: 'gas' })).toBe(true);
     expect(list('meters')?.when?.({})).toBe(false);
     expect(list('sources')?.when?.({ kind: 'water' })).toBe(false);
-    expect(FluvyEnergyUsageCard.defaults?.({ type: '' }, undefined)['kind']).toBe('energy');
+    expect(usageEditor.defaults?.({ type: '' }, undefined)['kind']).toBe('energy');
     expect(FluvyEnergyUsageCard.layoutHeight({ type: '', kind: 'gas' })).toBe(
       usageHeight({ type: '', kind: 'gas' }),
     );

@@ -5,7 +5,7 @@ import {
   type LovelaceConfigForm,
   type MessageKey,
 } from '@fluvy/core';
-import { chartDefaultsFor, chartSection } from '../chart/engine/index.js';
+import { chartDefaultsFor, chartSection } from '../chart/engine/fields.js';
 import { PERIODS, type Period } from '../energy-model/period.js';
 import {
   fetchRecorded,

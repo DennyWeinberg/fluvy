@@ -155,6 +155,19 @@ export function normaliseConfig<C extends LovelaceCardConfig>(
 
 /* ---------- shared value types ---------- */
 
+/**
+ * A card's list as its editor's `when` and the card read it: under its key, else its alias; none where the config
+ * holds no list there (that slip is the card's to say, never the editor's to throw on).
+ */
+export const listed = (
+  data: Readonly<Record<string, unknown>>,
+  key: string,
+  alias?: string,
+): readonly unknown[] => {
+  const list = data[key] ?? (alias ? data[alias] : undefined);
+  return Array.isArray(list) ? list : [];
+};
+
 /** How many across, or as many as fit. */
 export type Columns = 1 | 2 | 3 | 4 | 'auto';
 

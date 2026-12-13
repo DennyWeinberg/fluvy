@@ -6,7 +6,6 @@ import {
   type EntityName,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { head, listRow, readout, type Tone } from '@fluvy/ui';
@@ -39,16 +38,11 @@ import { downLine } from '../energy-model/outage.js';
 import { allocatePeriod, fetchPeriod, type PeriodEnergy } from '../energy-model/period.js';
 import { readPrefs, type EnergyPrefs, type PrefSource } from '../energy-model/prefs.js';
 import { rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-} from '../energy/collection-field.js';
 import { net, readMeasure, type Directed } from '../energy-model/reading.js';
 import {
   bothWays,
   measureOfSource,
+  PHASES_ALIAS,
   prefSourceConfig,
   sourceIds,
   type SourceConfig,
@@ -64,34 +58,13 @@ import {
 import { HeadFit } from '../energy/head.js';
 import { legendStats } from '../energy/legend.js';
 import { phaseBlock, phaseStyles, phaseWatts } from '../energy/phases.js';
-import { costParts, scaled, scaleOf, WATT_LADDERS, type Scale } from '../energy/power.js';
-import { MEASURE_WORDS, measureFields, PHASES_ALIAS } from '../energy/sources-editor.js';
+import { costParts, scaled, scaleOf, type Scale } from '../energy/power.js';
 import { statsCols, statsStyles, type Stat } from '../energy/stats.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  colourFields,
-  editorLabels,
-  entitiesField,
-  entityField,
-  fieldRow,
-  headSection,
-  iconField,
-  listed,
-  nameField,
-  NUMBER_DEFAULTS,
-  numberFields,
-  onlyWhen,
-  headFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { muted } from '../shared/head-lines.js';
 import { statsSize } from '../shared/readouts.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
 import { Ticker } from '../shared/ticker.js';
 import { connectionOf, gridWay, meanOf, type GridWay } from './grid.js';
@@ -187,94 +160,13 @@ export class FluvyGridCard extends Card<GridCardConfig> {
     `,
   ];
 
-  /** A meter of several sensors has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<GridCardConfig>()([
-    'title',
-    'subtitle',
-    'power',
-    'phases',
-    'import',
-    'export',
-    'invert',
-    'voltages',
-    'price',
-    'readouts',
-    'collection_key',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'readouts',
-      title: 'editor.rows',
-      domains: ['sensor'],
-      keys: ['entity', 'name', 'unit', 'decimals'],
-      schema: [entityField(['sensor']), nameField(), numberFields({ units: WATT_LADDERS })],
-    },
-  ];
   static override aliases: AliasSpec = {
     keys: [PHASES_ALIAS],
     items: { readouts: ITEM_ALIASES },
   };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
-    invert: false,
-    collection_key: '',
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        headSection(headFields({ badge: true }), textField('subtitle')),
-        // its power (the Energy dashboard's grid where none is named), its voltages, its price, its totals
-        showsSection(
-          ...measureFields(),
-          entitiesField('voltages', ['sensor']),
-          entityField(['sensor'], 'price', false),
-          entitiesField('readouts', ['sensor']),
-          // the Energy dashboard's totals (no readouts of its own) can follow a date picker
-          onlyWhen((data) => !listed(data, 'readouts').length, collectionField()),
-          numberFields({ units: WATT_LADDERS }),
-        ),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        g,
-        { voltages: 'editor_voltages', price: 'editor_price', readouts: 'editor_readouts' },
-        {
-          ...Object.fromEntries(
-            Object.entries(MEASURE_WORDS).map(
-              ([key, word]) => [key, `energy-flow.${word}` as const] as const,
-            ),
-          ),
-          ...COLLECTION_LABEL,
-        },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./grid-editor.js');
   }
 
   protected override prepare(config: GridCardConfig): GridCardConfig {

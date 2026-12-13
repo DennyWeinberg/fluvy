@@ -5,7 +5,6 @@ import {
   withMinus,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { head, type Tone } from '@fluvy/ui';
@@ -45,21 +44,13 @@ import {
   type PeriodEnergy,
 } from '../energy-model/period.js';
 import { periodShorter, rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-  periodic,
-} from '../energy/collection-field.js';
 import { readPrefs, type EnergyPrefs, type SourceKind } from '../energy-model/prefs.js';
 import { readMeasure, type Directed } from '../energy-model/reading.js';
 import {
   DEFAULT_THRESHOLD,
   measureOfSource,
+  PHASES_ALIAS,
   prefSources,
-  SOURCE_KEYS,
   sourceIds,
   type SourceConfig,
 } from '../energy-model/sources.js';
@@ -75,36 +66,15 @@ import {
 import { HeadFit } from '../energy/head.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { phaseBlock, phaseStyles, phaseWatts } from '../energy/phases.js';
-import { scaled, scaleOf, sourceNames, WATT_LADDERS, type Scale } from '../energy/power.js';
-import { kindField, MEASURE_WORDS, measureFields, PHASES_ALIAS } from '../energy/sources-editor.js';
+import { scaled, scaleOf, sourceNames, type Scale } from '../energy/power.js';
 import { statsCols, statsStyles } from '../energy/stats.js';
 import { COLUMN } from '../shared/heights.js';
 import { statsRow } from '../shared/readouts.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import { toneOf } from '../shared/colour.js';
-import { configKeys, type AliasSpec } from '../shared/config.js';
-import {
-  accentField,
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  fieldRow,
-  headSection,
-  iconField,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  onlyWhen,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
+import type { AliasSpec } from '../shared/config.js';
 import { muted } from '../shared/head-lines.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
 import { Ticker } from '../shared/ticker.js';
 import { gridWay, type GridWay } from '../grid/grid.js';
@@ -142,13 +112,6 @@ export interface EnergyBalanceCardConfig extends FluvyCardConfig, NumberKeys {
   /** The tests' clock: "now" for the freshness words and the period. */
   _now?: string;
 }
-
-/** What a balance reads of a source: how its power is read, its name and colour, when it rests. */
-const BALANCE_SOURCE_KEYS = SOURCE_KEYS.filter((key) =>
-  ['type', 'power', 'phases', 'import', 'export', 'invert', 'name', 'color', 'threshold'].includes(
-    key,
-  ),
-);
 
 /** The least room between a block's title and its total. */
 const HEAD_GAP = 12;
@@ -227,95 +190,10 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     `,
   ];
 
-  /** A balance of many sensors has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<EnergyBalanceCardConfig>()([
-    'title',
-    'subtitle',
-    'sources',
-    'period',
-    'show_period',
-    'collection_key',
-    'show_phases',
-    'show_cost',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'sources',
-      title: 'energy-flow.editor_sources',
-      idKey: 'type',
-      picker: kindField(),
-      keys: BALANCE_SOURCE_KEYS,
-      schema: [
-        kindField(),
-        ...measureFields(),
-        fieldRow(textField('name'), accentField('color', { item: 'own' })),
-        numberField('threshold', 0, 10000, 1),
-      ],
-      computeLabel: editorLabels(f, MEASURE_WORDS).computeLabel,
-    },
-  ];
   static override aliases: AliasSpec = { items: { sources: [PHASES_ALIAS] } };
-  static override defaults: EditorDefaults = () => ({
-    period: 'live',
-    show_period: true,
-    collection_key: '',
-    show_phases: true,
-    show_cost: true,
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        // what it shows, now or over a period; over a period, a date picker to follow
-        fieldRow(selectField('period', BALANCE_PERIODS), onlyWhen(periodic, collectionField())),
-        headSection(
-          headFields({ badge: true }),
-          textField('subtitle'),
-          // the chips under it while no date picker is followed
-          onlyWhen((data) => !following(data), boolField('show_period')),
-        ),
-        showsSection(
-          fieldRow(boolField('show_phases'), boolField('show_cost')),
-          numberFields({ units: WATT_LADDERS }),
-        ),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        s,
-        { show_phases: 'editor_show_phases', show_cost: 'editor_show_cost' },
-        {
-          period: 'energy-flow.editor_period',
-          show_period: 'energy-flow.editor_show_period',
-          ...COLLECTION_LABEL,
-        },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./balance-editor.js');
   }
 
   protected override prepare(config: EnergyBalanceCardConfig): EnergyBalanceCardConfig {

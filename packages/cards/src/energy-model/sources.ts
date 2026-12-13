@@ -81,6 +81,9 @@ export const SOURCE_KEYS = [
   'way',
 ] as const;
 
+/** A `power: [a, b, c]` list is a grid read per phase (the flow reads it so). */
+export const PHASES_ALIAS = { from: 'power', to: 'phases', when: Array.isArray } as const;
+
 /** A kind's glyph and tone: the grid's pylon (the head keeps the bolt), the car in its own colour. */
 export const KIND: Readonly<Record<SourceKind, { glyph: GlyphName; tone: Tone }>> = {
   solar: { glyph: 'sun', tone: 'solar' },

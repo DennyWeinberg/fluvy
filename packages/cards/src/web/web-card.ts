@@ -1,11 +1,4 @@
-import {
-  haptic,
-  strings,
-  type FluvyCardConfig,
-  type HaFormSchemaItem,
-  type LovelaceCardConfig,
-  type LovelaceConfigForm,
-} from '@fluvy/core';
+import { haptic, strings, type FluvyCardConfig, type LovelaceCardConfig } from '@fluvy/core';
 import { glyph, head, round, sheetStyles } from '@fluvy/ui';
 import {
   css,
@@ -19,30 +12,10 @@ import { keyed } from 'lit/directives/keyed.js';
 
 import { cameraRatio, PLATE_FLOOR, plateHeight } from '../devices-family.js';
 import { HeadFit } from '../energy/head.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys, type AliasSpec } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  fieldRow,
-  iconField,
-  numberField,
-  onlyWhen,
-  type OptionWord,
-  sectionField,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-  textField,
-} from '../shared/form.js';
+import type { AliasSpec } from '../shared/config.js';
 import { noLine } from '../shared/head-lines.js';
-import type { EditorDefaults } from '../shared/rows-editor.js';
 import { MINUTE, Ticker } from '../shared/ticker.js';
 import { webHeight } from '../web-family.js';
 import {
@@ -98,21 +71,10 @@ export interface WebCardConfig extends FluvyCardConfig {
   _slow?: boolean;
 }
 
-const VARIANTS: readonly WebVariant[] = ['plate', 'frame', 'bare'];
-const LOOKS: readonly WebLook[] = ['page', 'dark', 'auto'];
-const LEVELS: readonly SandboxLevel[] = ['standard', 'strict', 'off'];
-/** The shapes the editor offers: the camera's, and the view's height in a panel or grid view. */
-const RATIOS = [
-  '16:9',
-  '4:3',
-  '3:2',
-  '1:1',
-  '2:1',
-  '21:9',
-  'fill',
-] as const satisfies readonly OptionWord[];
+export const VARIANTS: readonly WebVariant[] = ['plate', 'frame', 'bare'];
+export const LEVELS: readonly SandboxLevel[] = ['standard', 'strict', 'off'];
 /** Home Assistant's own default for the frame's permissions policy. */
-const ALLOW = 'fullscreen';
+export const ALLOW = 'fullscreen';
 /** A page that has not loaded after this long says so, and offers the tab. */
 const SLOW = 20_000;
 /** The slow state's line: 6 between its words, the dot and the link; the link's 8 on either side of its words. */
@@ -123,12 +85,6 @@ const PASTED: readonly string[] = ['hide_background', 'disable_sandbox'];
 
 /** An address the card may frame: what `webUrl` gives once `prepare` has refused the rest. */
 type Framed = Exclude<WebUrl, { state: 'refused' }>;
-
-type Data = Readonly<Record<string, unknown>>;
-const isPlate = (data: Data): boolean => (data['variant'] ?? 'plate') === 'plate';
-const notBare = (data: Data): boolean => data['variant'] !== 'bare';
-const byShape = (data: Data): boolean => !(Number(data['height']) > 0);
-const sandboxed = (data: Data): boolean => data['sandbox'] !== 'off';
 
 /** The plate's height across `width` for a config: the height written (on the 4 grid, never under the floor), else its shape. */
 export function webPlate(
@@ -308,38 +264,6 @@ export class FluvyWebCard extends Card<WebCardConfig> {
     new Ticker(this, () => this.reloadDue());
   }
 
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    ...ACTIONS_BASE,
-  ];
-  static override keys = configKeys<WebCardConfig>()([
-    'url',
-    'variant',
-    'title',
-    'subtitle',
-    'aspect_ratio',
-    'height',
-    'scale',
-    'refresh',
-    'look',
-    'sandbox',
-    'allow_open_top_navigation',
-    'allow',
-    'show_open',
-    'show_fullscreen',
-    'show_reload',
-  ]);
   /**
    * Home Assistant's iframe card as it is pasted: no background is the bare plate, no sandbox the level `off`; either
    * saying nothing (`false`) is let go once the editor saves.
@@ -359,82 +283,9 @@ export class FluvyWebCard extends Card<WebCardConfig> {
         ? Object.fromEntries(Object.entries(config).filter(([key]) => !PASTED.includes(key)))
         : config,
   };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
-    variant: 'plate',
-    aspect_ratio: '16:9',
-    scale: 1,
-    refresh: 0,
-    look: 'page',
-    sandbox: 'standard',
-    allow_open_top_navigation: false,
-    allow: ALLOW,
-    show_open: true,
-    show_fullscreen: true,
-    show_reload: false,
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    const url: HaFormSchemaItem = {
-      name: 'url',
-      required: true,
-      selector: { text: { type: 'url' } },
-    };
-    return {
-      schema: [
-        url,
-        selectField('variant', VARIANTS),
-        // the head is the plate variant's alone
-        onlyWhen(isPlate, fieldRow(textField('title'), iconField())),
-        onlyWhen(isPlate, headSection(headFields(), textField('subtitle'))),
-        showsSection(
-          // a height written decides the plate: the shape has no say then
-          fieldRow(
-            onlyWhen(byShape, selectField('aspect_ratio', RATIOS, { custom: true })),
-            numberField('height', PLATE_FLOOR, 2000, 4),
-          ),
-          fieldRow(numberField('scale', 0.5, 1, 0.05), numberField('refresh', 0, 1440)),
-          // the rounds at the plate's foot
-          fieldRow(boolField('show_open'), boolField('show_fullscreen')),
-          boolField('show_reload'),
-        ),
-        // what the page may do
-        sectionField('web.editor.sandbox', [
-          selectField('sandbox', LEVELS),
-          onlyWhen(sandboxed, boolField('allow_open_top_navigation')),
-          textField('allow'),
-        ]),
-        // the page's look, then the card's: no card, no colours to wear
-        appearanceSection(
-          selectField('look', LOOKS),
-          ...colourFields({ unavailable: false }).map((field) => onlyWhen(notBare, field)),
-        ),
-        // no head, no button for the actions
-        onlyWhen(isPlate, actionFields({ icon: true, many: true })),
-      ],
-      ...editorLabels(
-        s,
-        {
-          url: 'editor.url',
-          height: 'editor.height',
-          scale: 'editor.scale',
-          refresh: 'editor.refresh',
-          look: 'editor.look',
-          sandbox: 'editor.sandbox',
-          allow_open_top_navigation: 'editor.allow_open_top_navigation',
-          allow: 'editor.allow',
-          show_open: 'editor.show_open',
-          show_fullscreen: 'editor.show_fullscreen',
-          show_reload: 'editor.show_reload',
-        },
-        {},
-      ),
-      computeHelper: (schema) =>
-        schema.name === 'look'
-          ? s(editorLanguage(), 'editor.look_helper')
-          : schema.name === 'sandbox'
-            ? s(editorLanguage(), 'editor.sandbox_helper')
-            : undefined,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./web-editor.js');
   }
 
   static getStubConfig(): WebCardConfig {

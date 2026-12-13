@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { devicesHeight } from '../energy-family.js';
 import { clearPeriodCache } from '../energy-model/period.js';
 import { FluvyEnergyDevicesCard } from './energy-devices-card.js';
+import * as devicesEditor from './energy-devices-editor.js';
 
 if (!customElements.get('fluvy-energy-devices-card'))
   customElements.define('fluvy-energy-devices-card', FluvyEnergyDevicesCard);
@@ -263,7 +264,7 @@ describe('the Energy devices card over a period (#324)', () => {
 });
 
 describe('the Energy devices editor (#324)', () => {
-  const form = FluvyEnergyDevicesCard.getConfigForm();
+  const form = devicesEditor.getConfigForm();
   const names = (schema: readonly HaFormSchemaItem[], data: Record<string, unknown>): string[] =>
     schema.flatMap((item) =>
       item.when && !item.when(data, undefined)
@@ -288,7 +289,7 @@ describe('the Energy devices editor (#324)', () => {
   });
 
   it('says what it does where the config says nothing', () => {
-    const defaults = FluvyEnergyDevicesCard.defaults;
+    const defaults = devicesEditor.defaults;
     expect(defaults?.({ type: '', rows: ROWS }, undefined)).toMatchObject({ period: 'live' });
     expect(defaults?.({ type: '' }, undefined)).toMatchObject({ period: 'day' });
   });

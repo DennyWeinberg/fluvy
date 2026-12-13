@@ -13,7 +13,6 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { activateKey, barRow, head, listRow, readout, round } from '@fluvy/ui';
@@ -33,40 +32,15 @@ import { houseMidnight } from '../energy-model/period.js';
 import { readPrefs, type EnergyPrefs } from '../energy-model/prefs.js';
 import { rangeWords } from '../energy-model/range-words.js';
 import { RecordedSensors } from '../energy-model/recorded.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-} from '../energy/collection-field.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 import { shortName } from '../energy/power.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { iconOf, stateWord } from '../shared/domain.js';
 import { fitLine, type Segment } from '../shared/fit.js';
-import {
-  actionFields,
-  appearanceSection,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  headSection,
-  iconField,
-  nameIconFields,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { convert, convertible } from '../history-bars/units.js';
-import { decimalsOf, LADDERS, type NumberKeys } from '../shared/units.js';
+import { decimalsOf, type NumberKeys } from '../shared/units.js';
 import {
   fetchDays,
   fetchToday,
@@ -75,7 +49,6 @@ import {
   kindOf,
   latestOf,
   meterFigure,
-  METER_KINDS,
   todayOf,
   typicalOf,
   type MeterKind,
@@ -210,88 +183,10 @@ export class FluvyMetersCard extends Card<MetersCardConfig> {
     `,
   ];
 
-  /** A card of several sensors has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<MetersCardConfig>()([
-    'title',
-    'subtitle',
-    'meters',
-    'rows',
-    'variant',
-    'collection_key',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'meters',
-      title: 'meters.editor_meters',
-      domains: ['sensor'],
-      keys: ['entity', 'rate', 'typical', 'name', 'icon', 'kind', 'unit', 'decimals'],
-      schema: [
-        entityField(['sensor']),
-        fieldRow(entityField(['sensor'], 'rate', false), numberField('typical', 0, 1_000_000, 0.1)),
-        nameIconFields(),
-        selectField('kind', METER_KINDS),
-        numberFields({ units: LADDERS.volume }),
-      ],
-      computeLabel: editorLabels(s, {
-        rate: 'editor_rate',
-        typical: 'editor_typical',
-        kind: 'editor_kind',
-      }).computeLabel,
-    },
-    {
-      key: 'rows',
-      title: 'meters.editor_rows',
-      domains: ['binary_sensor', 'sensor', 'valve', 'switch', 'input_boolean'],
-      keys: ['entity', 'name', 'icon'],
-      schema: [
-        entityField(['binary_sensor', 'sensor', 'valve', 'switch', 'input_boolean']),
-        nameIconFields(),
-      ],
-    },
-  ];
   static override aliases: AliasSpec = { items: { meters: ITEM_ALIASES, rows: ITEM_ALIASES } };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
-    variant: 'full',
-    collection_key: '',
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        // its layout, and a date picker to follow
-        fieldRow(selectField('variant', METERS_VARIANTS), collectionField()),
-        headSection(headFields(), textField('subtitle')),
-        showsSection(numberFields({ units: LADDERS.volume })),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(s, {}, COLLECTION_LABEL),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./meters-editor.js');
   }
 
   protected override prepare(config: MetersCardConfig): MetersCardConfig {

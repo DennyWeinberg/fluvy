@@ -7,11 +7,8 @@ import {
   strings,
   type EntityView,
   type FluvyCardConfig,
-  type HaFormSchemaItem,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
-  type MessageKey,
 } from '@fluvy/core';
 import { head, listRow, options, round, type OptionItem, type Tone } from '@fluvy/ui';
 import {
@@ -22,44 +19,15 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
-import {
-  AUTOMATIONS_MAX_ROWS,
-  automationsHeight,
-  automationsMaxRows,
-  automationsQuiet,
-} from '../automations-family.js';
+import { automationsHeight, automationsMaxRows, automationsQuiet } from '../automations-family.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { chipRow } from '../shared/chips.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
 import { onOfShort, setTone } from '../shared/counted.js';
 import { firstFit } from '../shared/fit.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  editorWord,
-  entitiesField,
-  entityField,
-  fieldRow,
-  iconField,
-  nameIconFields,
-  numberField,
-  orderedField,
-  sectionField,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-  textField,
-} from '../shared/form.js';
 import { idsOf } from '../shared/lists.js';
 import { optionCell, valuesHold } from '../shared/options.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { changeText, lastText, nextText, scheduleLines } from './format.js';
 import {
   buildAutomation,
@@ -67,9 +35,6 @@ import {
   nextRun,
   OPPOSITE,
   parseAutomation,
-  VERB_ORDER,
-  VERBS,
-  verbsFor,
   type AutomationConfig,
   type RunEnv,
   type Schedule,
@@ -105,62 +70,10 @@ export const DEFAULT_DOMAINS: readonly string[] = [
   'scene',
   'script',
 ];
-/** The domains the editor offers, each with a word of its own. */
-const DOMAIN_CHOICES = [...DEFAULT_DOMAINS, 'valve', 'media_player'] as const;
 /** The minutes a time field's arrows and the sun offset's stepper move by, when the config says nothing. */
 export const DEFAULT_TIME_STEP = 5;
 /** What the filter chips narrow the list to. */
 type Filter = 'all' | 'schedules' | 'on';
-
-/** The domains a target may be of: those a schedule can drive. */
-const TARGET_DOMAINS = Object.keys(VERBS);
-const TARGET_KEYS = ['entity', 'name', 'icon', 'verb', 'level', 'temperature'];
-
-/** A target's verb: the verbs its domain has, in the sheet's words. */
-const verbField = (verbs: readonly Verb[]): HaFormSchemaItem => ({
-  name: 'verb',
-  selector: {
-    select: {
-      mode: 'dropdown',
-      options: verbs.map((verb) => ({
-        value: verb,
-        label: editorWord(`automations.verb_${verb}` as MessageKey),
-      })),
-    },
-  },
-});
-
-const targetForms = new Map<string, readonly HaFormSchemaItem[]>();
-
-/**
- * The fields a target shows, by its domain, in the editor's language (the same array for the same answer): its entity,
- * name and icon; what a new schedule for it does — the verbs its domain has (none to choose for a scene, which only
- * runs), a light's level, a thermostat's temperature. Before an entity is picked, every field.
- */
-function targetFields(item: Readonly<Record<string, unknown>>): readonly HaFormSchemaItem[] {
-  const entity = typeof item['entity'] === 'string' ? item['entity'] : '';
-  const domain = entity.slice(0, entity.indexOf('.'));
-  const known = VERBS[domain] !== undefined;
-  const verbs = known ? verbsFor([domain]) : VERB_ORDER;
-  const level = !known || domain === 'light';
-  const temperature = !known || domain === 'climate';
-  const key = `${editorLanguage().language}|${verbs.join()}|${level}|${temperature}`;
-  let form = targetForms.get(key);
-  if (!form) {
-    const doing = [
-      ...(verbs.length > 1 ? [verbField(verbs)] : []),
-      ...(level ? [numberField('level', 1, 100)] : []),
-      ...(temperature ? [numberField('temperature', 5, 95, 0.5)] : []),
-    ];
-    form = [
-      entityField(TARGET_DOMAINS),
-      nameIconFields(),
-      ...(doing.length ? [fieldRow(...doing)] : []),
-    ];
-    targetForms.set(key, form);
-  }
-  return form;
-}
 
 export interface AutomationsCardConfig extends FluvyCardConfig {
   title?: string;
@@ -339,127 +252,9 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
     this.sheetReady_ = false;
   }
 
-  /** A card of many automations has no entity of its own: the head's icon, tone and colour, its tap ("…") and its hold. */
-  static override base: readonly BaseKey[] = [
-    'entities',
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<AutomationsCardConfig>()([
-    'title',
-    'subtitle',
-    'area',
-    'show',
-    'variant',
-    'show_add',
-    'show_switch',
-    'show_last',
-    'show_next',
-    'show_filters',
-    'sort',
-    'max_rows',
-    'domains',
-    'targets',
-    'workday',
-    'time_step',
-  ]);
-  /** The targets, edited one by one in their order: each an entity, its name and icon, and what a new schedule does. */
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'targets',
-      title: 'automations.editor.targets',
-      domains: TARGET_DOMAINS,
-      keys: TARGET_KEYS,
-      get schema() {
-        return targetFields({});
-      },
-      schemaOf: targetFields,
-      computeLabel: editorLabels(
-        s,
-        { verb: 'editor.verb' },
-        { level: 'light.brightness', temperature: 'climate.target' },
-      ).computeLabel,
-    },
-  ];
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (_config, hass) => ({
-    show: 'all',
-    variant: 'rows',
-    sort: 'name',
-    show_add: true,
-    show_switch: true,
-    show_last: true,
-    show_next: true,
-    show_filters: false,
-    max_rows: AUTOMATIONS_MAX_ROWS,
-    domains: DEFAULT_DOMAINS,
-    time_step: DEFAULT_TIME_STEP,
-    ...(hass?.states ? { workday: workdaySensor(hass) } : {}),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        selectField('variant', AUTOMATIONS_VARIANTS),
-        headSection(headFields(), textField('subtitle')),
-        // the house's automations, or those it lists or its area's
-        showsSection(
-          entitiesField('entities', ['automation']),
-          { name: 'area', selector: { area: {} } },
-          fieldRow(selectField('show', AUTOMATIONS_SHOW), selectField('sort', AUTOMATIONS_SORT)),
-          fieldRow(boolField('show_add'), boolField('show_switch')),
-          fieldRow(boolField('show_last'), boolField('show_next')),
-          // as many rows as asked for, past thirty too (an automatic dashboard in full asks for every one)
-          fieldRow(boolField('show_filters'), numberField('max_rows', 1)),
-        ),
-        // what a new schedule offers and how it is set
-        sectionField('automations.schedules', [
-          fieldRow(
-            entityField(['binary_sensor'], 'workday', false),
-            numberField('time_step', 1, 60),
-          ),
-          orderedField(
-            'domains',
-            DOMAIN_CHOICES.map((domain) => ({
-              value: domain,
-              label: editorWord(`automations.domain_${domain}` as MessageKey),
-            })),
-          ),
-        ]),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        s,
-        {
-          show: 'editor.show',
-          sort: 'editor.sort',
-          show_last: 'editor.show_last',
-          show_next: 'editor.show_next',
-          show_filters: 'editor.show_filters',
-          domains: 'editor.domains',
-          workday: 'editor.workday',
-          time_step: 'editor.time_step',
-        },
-        {},
-      ),
-      computeHelper: (schema) =>
-        schema.name === 'workday'
-          ? editorWord('automations.editor.workday_help' as MessageKey)
-          : undefined,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./automations-editor.js');
   }
 
   /** The house's automations by name, folded after six: what the card is for; an empty house is the empty state. */

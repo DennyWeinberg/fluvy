@@ -7,6 +7,7 @@ import { TextRuler } from '../shared/fit.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import type { FormHelper } from '../shared/rows-editor.js';
 import { FluvyItemsCard, type ItemsCardConfig } from './items-card.js';
+import * as itemsEditor from './items-editor.js';
 
 // the items family lands with the index: the card's tag is defined before a page needs it
 await familiesDefined;
@@ -695,11 +696,11 @@ describe('the Items card’s editor', () => {
   });
 
   it('offers the sensor’s lists as the attribute, and says what automatic found', async () => {
-    const choices = FluvyItemsCard.choices!({ type: '', entity: 'sensor.flights' }, house());
+    const choices = itemsEditor.choices!({ type: '', entity: 'sensor.flights' }, house());
     expect(choices['attribute']?.map((option) => option.value)).toEqual(['auto', 'flights']);
-    expect(FluvyItemsCard.choices!({ type: '', entity: 'sensor.plain' }, house())).toEqual({});
+    expect(itemsEditor.choices!({ type: '', entity: 'sensor.plain' }, house())).toEqual({});
     // the card's helper is told what the form holds and the house (the base editor hands both over)
-    const helper = FluvyItemsCard.getConfigForm().computeHelper as FormHelper;
+    const helper = itemsEditor.getConfigForm().computeHelper as FormHelper;
     const key = (k: string) => k;
     expect(helper({ name: 'preset' }, key, { entity: 'sensor.flights' }, house())).toBe(
       'Automatic found flights: a FlightRadar24 sensor',

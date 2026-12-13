@@ -31,8 +31,8 @@ import { EVERY, everyWord } from './timeline.js';
 const s = strings('chart');
 
 /**
- * The editor's "Chart" section, one for every card that draws a chart — the engine's, so every editor opens once it
- * has landed (`Card.getConfigElement` waits for it; it is fetched as the bundle starts): the style, then the fine keys the chosen
+ * The editor's "Chart" section, one for every card that draws a chart — the editors' own (`shared-fields`), never in
+ * the engine's chunk every page fetches, read off the engine's styles: the style, then the fine keys the chosen
  * style acts on and the card can draw (`acts`) — a key that cannot act in a style is not shown in it, and one the
  * card can never draw is not in its form at all. The style the rules read while the card says none is the house's,
  * as the card draws then. A card whose abilities follow its config says what a config allows (`capsOf`): the sensor

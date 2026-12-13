@@ -328,7 +328,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     return { schema: [] };
   }
 
-  /** The card's editor: its class, or the module of a card every page carries (fetched the first time it is edited). */
+  /** The card's editor: a module of its own, fetched the first time the card is edited (else the class itself). */
   static editor(): Promise<CardEditor> {
     return Promise.resolve(this);
   }
@@ -340,7 +340,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
    * asks the server which build it serves.
    */
   static async getConfigElement(): Promise<HTMLElement> {
-    // a chart card's Chart section is the chart engine's: it lands with the bundle, so this waits on nothing in practice
+    // what a chart card's editor reads of the chart engine lands with the bundle, so this waits on nothing in practice
     const [{ listsEditor }, editor] = await Promise.all([
       import('./rows-editor.js'),
       this.editor(),

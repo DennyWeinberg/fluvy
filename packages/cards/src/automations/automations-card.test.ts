@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyAutomationsCard, type AutomationsCardConfig } from './automations-card.js';
+import * as automationsEditor from './automations-editor.js';
 import { buildAutomation, type AutomationConfig, type Schedule } from './schedule.js';
 import { FluvyScheduleSheet, type ScheduleRequest } from './sheet/schedule-sheet.js';
 
@@ -275,7 +276,7 @@ describe('the automations card', () => {
       FluvyAutomationsCard.layoutHeight(config),
     );
     // and its editor takes as many: a box from one, with no top
-    const field = shownFields(FluvyAutomationsCard.getConfigForm().schema).find(
+    const field = shownFields(automationsEditor.getConfigForm().schema).find(
       (item) => item.name === 'max_rows',
     );
     expect(field?.selector).toEqual({ number: { min: 1, step: 1, mode: 'box' } });

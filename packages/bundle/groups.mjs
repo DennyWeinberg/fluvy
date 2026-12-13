@@ -257,6 +257,36 @@ const EXPANDER_EDITOR =
   /\/packages\/cards\/src\/(expander\/expander|swipe\/swipe|stack\/stack)-editor\.ts$/;
 
 /**
+ * The fields the editors of the forms and those of the families share (1.29): the Chart section, which was the chart
+ * engine's (`chart/engine/fields.ts`), an Energy date picker's key (`energy/collection-field.ts`), which was the energy
+ * family's, and the media players' controls (`shared/media-fields.ts`): fetched with the first editor that draws one.
+ */
+const SHARED_FIELDS =
+  /\/packages\/cards\/src\/(chart\/engine\/fields|energy\/collection-field|shared\/media-fields)\.ts$/;
+
+/**
+ * The family cards' editors (1.29: each family chunk carried its cards' editors, which every page showing one of its
+ * cards downloaded): each card's in a module of its own beside it (`weather/weather-editor.ts`, `Card.editor()`), with
+ * what only its family's editors use (the alerts' list, the appliances' fields, the energy sources' measures), in a
+ * chunk a family, named after the family's (`weather-forms`): fetched the first time one of the family's cards is
+ * edited, never by a dashboard. Named before the forms and the families, whose patterns would take them.
+ */
+const FAMILY_FORMS = {
+  weather: /\/packages\/cards\/src\/weather\/weather-editor\.ts$/,
+  media: /\/packages\/cards\/src\/now-playing\/now-playing-editor\.ts$/,
+  'chart-card': /\/packages\/cards\/src\/chart\/chart-editor\.ts$/,
+  'energy-period': /\/packages\/cards\/src\/(energy-period|energy-usage)\/\1-editor\.ts$/,
+  energy:
+    /\/packages\/cards\/src\/((balance|batteries|energy-devices|ev-charger|grid|meters|production|sankey|score)\/\2-editor|energy\/sources-editor)\.ts$/,
+  devices: /\/packages\/cards\/src\/(camera\/cameras?|printer\/printer)-editor\.ts$/,
+  appliances: /\/packages\/cards\/src\/appliance\/(appliances?-editor|form)\.ts$/,
+  automations: /\/packages\/cards\/src\/automations\/automations-editor\.ts$/,
+  alerts: /\/packages\/cards\/src\/alerts\/(alerts-editor|form)\.ts$/,
+  items: /\/packages\/cards\/src\/items\/items-editor\.ts$/,
+  web: /\/packages\/cards\/src\/web\/web-editor\.ts$/,
+};
+
+/**
  * The Expander card (1.20, #180: its card, what holds the cards it folds, what remembers how it was left, and its
  * English): fetched as the bundle starts and defined as it lands, as the web page card is (`expander-family.ts` stays
  * in core: the tag, the height).
@@ -633,8 +663,8 @@ const GLYPH_SETS = /\/packages\/ui\/src\/glyph-sets\/([\w-]+)\.ts/;
  * 1.21), a name's plain letters (the appliances, the strategy, the view icons) and, since the Thermostat card left
  * core (1.21), a person's own picture in a head's circle (the thermostat, the player, the appliances, the Vehicle
  * card), and the width a sheet's pair of buttons share (`pair`, 1.23). Nothing every page runs reaches them: in core
- * every page waited on them, here they come with the first chunk that needs them — as the bundle starts, beside the
- * editors' fields the families fetch too. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the
+ * every page waited on them, here they come with the first chunk that needs them — as the bundle starts, or with the
+ * first editor that needs them. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the
  * settings panel both draw, what checks a config's own icon (1.26), which the sidebar and the remote card both read,
  * and a level across with its sheet (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover
  * card and the details sheets both draw. And a colour said in words (`colour-word`, 1.27, #272), which the template
@@ -649,8 +679,8 @@ const EDITOR = /\/packages\/cards\/src\/shared\/rows-editor\.ts/;
 
 /**
  * The fields every card's editor is built of (`shared/form.ts`: the schema's helpers, a list's row form) and the
- * editors' English, which they register: fetched with the first editor, and with the families as the bundle starts
- * (their cards keep their editors beside them). Core must not reach for them.
+ * editors' English, which they register: fetched with the first editor (1.29: the families' chunks, which brought
+ * them as the bundle started, carry no editor any more, `src/editors.test.ts`). Core must not reach for them.
  */
 const FIELDS =
   /\/packages\/(cards\/src\/shared\/form\.ts|core\/src\/i18n\/locales\/en\/editor\.json)/;
@@ -675,7 +705,8 @@ const FORMS =
 /**
  * Where each module goes, first match wins: a language's catalogue, the page controls, the Activity page, the History
  * page, our history in the details dialog, Customise, a dashboard's sidebar in the panel, the settings panel, the
- * naming words, the strategy and the heights it counts with the house, the wall, the forms of the cards every page carries, the weather
+ * naming words, the strategy and the heights it counts with the house, the wall, the fields the forms and the families' editors
+ * share, each family's editors, the forms of the cards every page carries, the weather
  * card, the calendar card, the media, the chart engine, the Chart card, the Energy period card, energy (the history
  * bars' readings on their own), devices (the cameras' sheet on its own), appliances (their pictures on their own),
  * automations and alerts families (each sheet on its own), the template card, the web page card, the Rounds card, the Thermostats card, the Rooms card, the Waste collection card, what each card is, the
@@ -705,6 +736,8 @@ export const GROUPS = [
   { name: 'house-heights', test: HOUSE_HEIGHTS },
   { name: 'wall', test: WALL },
   { name: 'expander-editor', test: EXPANDER_EDITOR },
+  { name: 'shared-fields', test: SHARED_FIELDS },
+  ...Object.entries(FAMILY_FORMS).map(([family, test]) => ({ name: `${family}-forms`, test })),
   { name: 'forms', test: FORMS },
   { name: 'weather', test: WEATHER },
   { name: 'calendar', test: CALENDAR },

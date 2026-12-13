@@ -4,7 +4,6 @@ import {
   strings,
   type EntityName,
   type FluvyCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { activateKey, emptyState, head } from '@fluvy/ui';
@@ -41,45 +40,16 @@ import {
   type PrefSource,
 } from '../energy-model/prefs.js';
 import { periodShorter, rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-} from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { energyLegend, legendColumns, type LegendEntry } from '../energy/legend-row.js';
 import { COLUMN } from '../shared/heights.js';
 import { deviceName, scaled, scaleOf, type Scale } from '../energy/power.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  headSection,
-  iconField,
-  nameField,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  onlyWhen,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
 import { noLine } from '../shared/head-lines.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { LADDERS, type NumberKeys } from '../shared/units.js';
+import type { NumberKeys } from '../shared/units.js';
 import { BAR, layoutSankey, type LaidNode, type SankeyLayout } from './layout.js';
 import { idNamed, sankeyModel, type DeviceInput, type SankeyModel } from './model.js';
 
@@ -111,7 +81,7 @@ export interface EnergySankeyCardConfig extends FluvyCardConfig, NumberKeys {
   _now?: string;
 }
 
-const DEFAULT_MAX = 4;
+export const DEFAULT_MAX = 4;
 
 /** A device, resolved: its meter, its name, its parent's meter. */
 interface Device {
@@ -162,77 +132,9 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
     `,
   ];
 
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<EnergySankeyCardConfig>()([
-    'title',
-    'subtitle',
-    'period',
-    'show_period',
-    'collection_key',
-    'devices',
-    'max_devices',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'devices',
-      title: 'energy-sankey.editor_devices',
-      domains: ['sensor'],
-      keys: ['entity', 'name', 'parent'],
-      schema: [entityField(['sensor']), nameField(), entityField(['sensor'], 'parent', false)],
-      computeLabel: editorLabels(s, { parent: 'editor_parent' }).computeLabel,
-    },
-  ];
-  static override defaults: EditorDefaults = () => ({
-    period: 'day',
-    show_period: true,
-    collection_key: '',
-    max_devices: DEFAULT_MAX,
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        // its period, or a date picker to follow
-        fieldRow(selectField('period', PERIODS), collectionField()),
-        headSection(
-          headFields(),
-          textField('subtitle'),
-          // the chips under it while no date picker is followed
-          onlyWhen((data) => !following(data), boolField('show_period')),
-        ),
-        showsSection(numberField('max_devices', 1, 20), numberFields({ units: LADDERS.energy })),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        s,
-        { period: 'editor_period', max_devices: 'editor_max_devices' },
-        { show_period: 'energy-flow.editor_show_period', ...COLLECTION_LABEL },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./sankey-editor.js');
   }
 
   protected override prepare(config: EnergySankeyCardConfig): EnergySankeyCardConfig {

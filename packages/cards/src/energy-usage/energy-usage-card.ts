@@ -9,9 +9,7 @@ import {
   wallClock,
   type EntityName,
   type FluvyCardConfig,
-  type HaFormSchemaItem,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { axis, head, linesNeeded, type Tone } from '@fluvy/ui';
@@ -28,9 +26,7 @@ import {
 import {
   barGeometry,
   barPath,
-  chartDefaultsFor,
   chartKeysOf,
-  chartSection,
   chartStyles,
   drawChart,
   labelsApart,
@@ -39,7 +35,6 @@ import {
   refInk,
   scrub,
   ScrubController,
-  seriesColourField,
   styleOf,
   thinStep,
   tickText,
@@ -73,13 +68,6 @@ import {
   type SourceKind,
 } from '../energy-model/prefs.js';
 import { bucketWords, rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-} from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { energyLegend, legendColumns, type LegendEntry } from '../energy/legend-row.js';
@@ -92,41 +80,12 @@ import {
   type Grain as Period,
 } from '../energy-period/picker.js';
 import { axisHolds } from '../shared/axis.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import type { ChartCaps, ChartKeys } from '../shared/chart-config.js';
 
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  editorWord,
-  fieldRow,
-  headSection,
-  iconField,
-  nameField,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  onlyWhen,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-  unitChoices,
-} from '../shared/form.js';
 import { muted } from '../shared/head-lines.js';
-import type {
-  EditorChoices,
-  EditorDefaults,
-  FormHelper,
-  RowsListSpec,
-} from '../shared/rows-editor.js';
-import { figuresOf, LADDERS, writeFigure, type Figures, type NumberKeys } from '../shared/units.js';
+import { figuresOf, writeFigure, type Figures, type NumberKeys } from '../shared/units.js';
 import { fetchMeters } from './meters.js';
 import {
   CHARTED,
@@ -142,7 +101,6 @@ import {
   stopsShort,
   usageTicks,
   slotsOf,
-  USAGE_KINDS,
   usageSeries,
   type Charted,
   type Grain,
@@ -178,9 +136,8 @@ const inkOf = (paint: Paint | undefined): string =>
   paint?.own ? '' : `en-ink--${paint?.ink ?? 'home'}`;
 
 export type UsageVariant = 'full' | 'compact' | 'mini';
-const VARIANTS: readonly UsageVariant[] = ['full', 'compact', 'mini'];
-const PERIODS: readonly Period[] = ['day', 'week', 'month', 'year'];
-const MODES: readonly UsageMode[] = ['usage', 'flows'];
+export const VARIANTS: readonly UsageVariant[] = ['full', 'compact', 'mini'];
+export const PERIODS: readonly Period[] = ['day', 'week', 'month', 'year'];
 /**
  * The slots of the card's own span: its grain says them, on the house's clock. Home Assistant's rule (`stepFor`) reads
  * the span's edges on the browser's clock, so a year from the house's 1 January read as days where the browser's zone
@@ -247,7 +204,7 @@ export interface EnergyUsageCardConfig
  * classic is the engine's columns here, and `columns` — the same look — is not offered: a config that names it draws
  * classic); soft draws the parts a step lighter.
  */
-const CAPS: ChartCaps = {
+export const CAPS: ChartCaps = {
   bars: true,
   several: true,
   axis: true,
@@ -255,8 +212,8 @@ const CAPS: ChartCaps = {
   keys: ['show_grid', 'show_axis', 'animate'],
 };
 /** The mini strip: the same columns with no room for a scale or its gridlines. */
-const STRIP_CAPS: ChartCaps = { ...CAPS, axis: false, keys: ['animate'] };
-const capsIn = (data: Readonly<Record<string, unknown>>): ChartCaps =>
+export const STRIP_CAPS: ChartCaps = { ...CAPS, axis: false, keys: ['animate'] };
+export const capsIn = (data: Readonly<Record<string, unknown>>): ChartCaps =>
   data['variant'] === 'mini' ? STRIP_CAPS : CAPS;
 
 /** The room over the plot and under its floor (`usagePlot` says the plot's own height). */
@@ -341,43 +298,11 @@ interface Plot {
   readonly rest: number;
 }
 
-/** A source's kind, among the three an Energy dashboard meters, in the flow's words: the list's add picker. */
-const KIND_FIELD: HaFormSchemaItem = {
-  name: 'type',
-  selector: {
-    select: {
-      mode: 'dropdown',
-      options: USAGE_KINDS.map((value) => ({
-        value,
-        label: editorWord(`energy-flow.kind_${value}`),
-      })),
-    },
-  },
-};
-
-/** A source's editor fields: its kind, its name and colour, and whether it is drawn. */
-const SOURCE_FIELDS: HaFormSchemaItem[] = [
-  KIND_FIELD,
-  fieldRow(textField('name'), seriesColourField('energy-usage.editor_color_helper')),
-  boolField('show'),
-];
-
-/** A meter's statistic: a sensor's, or one an integration imports (Home Assistant's statistic picker offers both). */
-const METER_FIELD: HaFormSchemaItem = { name: 'entity', selector: { statistic: {} } };
-
 /** The editor's config charts the house's electricity (the default), or its water or its gas. */
-const charting = (data: Readonly<Record<string, unknown>>): Charted => {
+export const charting = (data: Readonly<Record<string, unknown>>): Charted => {
   const kind = data['kind'] as Charted;
   return CHARTED.includes(kind) ? kind : 'energy';
 };
-const electric = (data: Readonly<Record<string, unknown>>): boolean => charting(data) === 'energy';
-const metered = (data: Readonly<Record<string, unknown>>): boolean => !electric(data);
-
-/** Under the mode, what the chosen one draws; under the date picker's key and the period, what they do. */
-const usageHelper: FormHelper = (schema, localize, data) =>
-  schema.name === 'mode'
-    ? u(editorLanguage(), data?.['mode'] === 'flows' ? 'editor_mode_flows' : 'editor_mode_usage')
-    : collectionHelper(schema, localize, data);
 
 /**
  * The house's energy over a day, a week, a month or a year as Home Assistant's usage graph draws it: a column a slot
@@ -540,178 +465,9 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
     `,
   ];
 
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<EnergyUsageCardConfig>()([
-    'kind',
-    'title',
-    'subtitle',
-    'variant',
-    'mode',
-    'plot_height',
-    'period',
-    'show_period',
-    'collection_key',
-    'sources',
-    'meters',
-    'max_sources',
-    'show_returns',
-    'show_legend',
-    'compare',
-    'chart',
-    'show_grid',
-    'show_axis',
-    'animate',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'sources',
-      title: 'energy-usage.editor_sources',
-      idKey: 'type',
-      picker: KIND_FIELD,
-      keys: ['type', 'show', 'name', 'color'],
-      schema: SOURCE_FIELDS,
-      computeLabel: editorLabels(flow, { type: 'editor_type', show: 'editor_show' }).computeLabel,
-      when: electric,
-    },
-    {
-      key: 'meters',
-      title: 'energy-usage.editor_meters',
-      picker: METER_FIELD,
-      keys: ['entity', 'name', 'color'],
-      schema: [
-        METER_FIELD,
-        fieldRow(nameField(), seriesColourField('energy-usage.editor_shade_helper')),
-      ],
-      when: metered,
-    },
-  ];
-  static override defaults: EditorDefaults = (config) => ({
-    kind: 'energy',
-    variant: 'full',
-    mode: 'usage',
-    plot_height: usagePlot(config),
-    period: 'day',
-    show_period: true,
-    collection_key: '',
-    max_sources: 6,
-    show_returns: true,
-    show_legend: true,
-    compare: false,
-    ...chartDefaultsFor(config, CAPS),
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key; the units of what the card charts. */
-  static override choices: EditorChoices = (config, hass) => ({
-    collection_key: collectionChoices(hass),
-    unit: unitChoices(
-      {
-        energy: LADDERS.energy,
-        water: LADDERS.volume,
-        gas: [...LADDERS.volume, ...LADDERS.energy],
-      }[charting(config)],
-    ),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    const language = editorLanguage();
-    const full = (data: Readonly<Record<string, unknown>>): boolean =>
-      (data['variant'] ?? 'full') === 'full';
-    const own = (data: Readonly<Record<string, unknown>>): boolean => !following(data);
-    // what it charts, first: a choice of its kind's words, as the editor's other choices are
-    const kind: HaFormSchemaItem = {
-      name: 'kind',
-      selector: {
-        select: {
-          mode: 'dropdown',
-          options: CHARTED.map((value) => ({
-            value,
-            label:
-              value === 'energy' ? u(language, 'kind_energy') : meters(language, `kind_${value}`),
-          })),
-        },
-      },
-    };
-    const period: HaFormSchemaItem = {
-      name: 'period',
-      selector: {
-        select: {
-          mode: 'dropdown',
-          options: PERIODS.map((value) => ({
-            value,
-            label:
-              value === 'year' ? periodCard(language, 'chip_year') : editorWord(`option.${value}`),
-          })),
-        },
-      },
-    };
-    return {
-      schema: [
-        kind,
-        fieldRow(textField('title'), iconField()),
-        // its layout, and the plot's height where the layout has a scale
-        fieldRow(
-          selectField('variant', VARIANTS),
-          onlyWhen((data) => data['variant'] !== 'mini', numberField('plot_height', 48, 480, 4)),
-        ),
-        // its period, or a date picker to follow
-        fieldRow(period, collectionField()),
-        headSection(
-          headFields({ badge: true }),
-          textField('subtitle'),
-          // the chips under it while no date picker is followed
-          onlyWhen((data) => own(data) && full(data), boolField('show_period')),
-        ),
-        showsSection(
-          // what the columns stand for (the electricity's)
-          onlyWhen(electric, selectField('mode', MODES)),
-          fieldRow(
-            onlyWhen(electric, boolField('show_returns')),
-            onlyWhen(full, boolField('show_legend')),
-          ),
-          // the period before, while none is followed
-          fieldRow(onlyWhen(own, boolField('compare')), numberField('max_sources', 2, 6)),
-          numberFields({ units: ['Wh', 'kWh', 'MWh'] }),
-        ),
-        chartSection([CAPS, STRIP_CAPS], capsIn),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        u,
-        {
-          kind: 'editor_kind',
-          mode: 'editor_mode',
-          plot_height: 'editor_plot_height',
-          max_sources: 'editor_max_sources',
-          show_returns: 'editor_show_returns',
-          show_legend: 'editor_show_legend',
-          show_period: 'editor_show_period',
-          compare: 'editor_compare',
-        },
-        {
-          period: 'energy-sankey.editor_period',
-          ...COLLECTION_LABEL,
-        },
-      ),
-      computeHelper: usageHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./energy-usage-editor.js');
   }
 
   protected override prepare(config: EnergyUsageCardConfig): EnergyUsageCardConfig {

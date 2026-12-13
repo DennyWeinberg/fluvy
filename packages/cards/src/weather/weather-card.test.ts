@@ -12,6 +12,8 @@ await familiesDefined;
 const FluvyWeatherCardClass = customElements.get(
   'fluvy-weather-card',
 ) as unknown as typeof FluvyWeatherCard;
+// its editor: a module of its own, fetched the first time the card is edited
+const weatherEditor = await FluvyWeatherCardClass.editor();
 
 const NOW = '2026-10-17T19:00:00.000Z';
 
@@ -153,7 +155,7 @@ describe('show_name (#145)', () => {
   });
 
   it('takes the name field away from the editor while the name is hidden', () => {
-    const fields = shownFields(FluvyWeatherCardClass.getConfigForm().schema);
+    const fields = shownFields(weatherEditor.getConfigForm().schema);
     const name = fields.find((item) => item.name === 'name');
     expect(fields.some((item) => item.name === 'show_name')).toBe(true);
     expect(name?.when?.({ show_name: false })).toBe(false);
@@ -211,7 +213,7 @@ describe('hourly_step (#146)', () => {
   });
 
   it('is offered only while the forecast shows hours', () => {
-    const field = shownFields(FluvyWeatherCardClass.getConfigForm().schema).find(
+    const field = shownFields(weatherEditor.getConfigForm().schema).find(
       (item) => item.name === 'hourly_step',
     );
     expect(field?.when?.({ forecast: 'hourly' })).toBe(true);

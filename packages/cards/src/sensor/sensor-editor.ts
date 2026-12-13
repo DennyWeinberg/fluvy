@@ -1,4 +1,5 @@
 import { chartDefaults, strings, type HomeAssistant, type LovelaceConfigForm } from '@fluvy/core';
+import { chartDefaultsFor, chartSection } from '../chart/engine/fields.js';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import type { ChartCaps } from '../shared/chart-config.js';
 import { chartEngine } from '../shared/chart-load.js';
@@ -133,15 +134,13 @@ export const defaults: EditorDefaults = (config, hass) => ({
   show_stats: true,
   ...NUMBER_DEFAULTS,
   ...BAND_TINT,
-  ...chartEngine()?.chartDefaultsFor(config, capsIn(config, hass)),
+  ...chartDefaultsFor(config, capsIn(config, hass)),
 });
 
 /** The units the editor offers are the sensor's class's. */
 export const choices = unitChoicesOf;
 
 export function getConfigForm(): LovelaceConfigForm {
-  // the Chart section is the engine's, here as an editor opens (it waits for the engine)
-  const chart = chartEngine()?.chartSection(CHART_CAPS, capsIn);
   return {
     schema: [
       entityField(['sensor', 'number', 'input_number', 'counter']),
@@ -153,7 +152,7 @@ export function getConfigForm(): LovelaceConfigForm {
         textField('label'),
         numberFields({ when: hasLadder }),
       ),
-      ...(chart ? [chart] : []),
+      chartSection(CHART_CAPS, capsIn),
       appearanceSection(
         ...colourFields({ degrees: 'named' }),
         // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)

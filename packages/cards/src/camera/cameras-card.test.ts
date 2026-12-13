@@ -5,6 +5,7 @@ import { cameraRatio, camerasHeight, plateHeight } from '../devices-family.js';
 import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
 import { cameraColumns, FluvyCamerasCard, type CamerasCardConfig } from './cameras-card.js';
+import * as camerasEditor from './cameras-editor.js';
 import { cameraStatus, fitLines, statusWords, streamLine } from './status.js';
 import type { StreamHolder } from './stream.js';
 
@@ -631,7 +632,7 @@ describe('the Cameras card’s editor', () => {
       await shown({ camera_view: 'live', variant: 'compact', cameras: ['camera.driveway'] }),
     ).not.toContain('show_audio');
     const item = (item: Record<string, unknown>, card: Record<string, unknown>) =>
-      shownNames(FluvyCamerasCard.lists[0]!.schemaOf!(item, card));
+      shownNames(camerasEditor.lists[0]!.schemaOf!(item, card));
     expect(item({ entity: 'camera.driveway' }, { camera_view: 'live' })).toContain('audio');
     expect(item({ entity: 'camera.driveway', camera_view: 'live' }, {})).toContain('audio');
     expect(item({ entity: 'camera.driveway' }, {})).not.toContain('audio');

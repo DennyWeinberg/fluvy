@@ -4,7 +4,6 @@ import {
   isEntityId,
   strings,
   type FluvyCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { activateKey, head, readout } from '@fluvy/ui';
@@ -39,40 +38,13 @@ import {
 import { readPrefs, type EnergyPrefs, type PrefSource } from '../energy-model/prefs.js';
 import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import { COLUMN } from '../shared/heights.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-} from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { scaled, scaleOf } from '../energy/power.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  headSection,
-  iconField,
-  NUMBER_DEFAULTS,
-  numberFields,
-  onlyWhen,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
 import { noLine } from '../shared/head-lines.js';
-import type { EditorChoices, EditorDefaults } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
 import {
   arcDash,
@@ -187,68 +159,9 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
     `,
   ];
 
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<EnergyScoreCardConfig>()([
-    'title',
-    'subtitle',
-    'period',
-    'show_period',
-    'collection_key',
-    'co2',
-    'unit',
-    'decimals',
-  ]);
-  static override defaults: EditorDefaults = () => ({
-    period: 'day',
-    show_period: true,
-    collection_key: '',
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        // its period, or a date picker to follow
-        fieldRow(selectField('period', PERIODS), collectionField()),
-        headSection(
-          headFields(),
-          textField('subtitle'),
-          // the chips under it while no date picker is followed
-          onlyWhen((data) => !following(data), boolField('show_period')),
-        ),
-        showsSection(
-          entityField(['sensor'], 'co2', false),
-          numberFields({ units: ['kWh', 'MWh'] }),
-        ),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        s,
-        { period: 'editor_period', co2: 'editor_co2' },
-        { show_period: 'energy-flow.editor_show_period', ...COLLECTION_LABEL },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./score-editor.js');
   }
 
   protected override prepare(config: EnergyScoreCardConfig): EnergyScoreCardConfig {

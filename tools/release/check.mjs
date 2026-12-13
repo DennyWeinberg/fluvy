@@ -322,6 +322,25 @@ const BUDGETS = {
   // 35 KB since 2026-12-09 (1.28: the new fields of the Tile, Tiles, Entities, Template, Slider, Room, Rooms, Heading,
   // People, Items, Weather, Thermostat and Light editors): measured at 34.0 KB, after the judges' fixes
   forms: 35_840,
+  // the fields the forms and the families' editors share (1.29): a chart's Chart section, an Energy date picker's key,
+  // the media players' controls. Measured at 1.7 KB
+  'shared-fields': 2048,
+  // each family's editors (1.29: they left the families' chunks, which every page showing one of their cards fetched),
+  // fetched the first time one of its cards is edited. Measured at 2.4 KB (the alerts'), 5.2 KB (the appliances'),
+  // 1.4 KB (the automations'), 2.8 KB (the Chart card's), 2.0 KB (the devices'), 3.2 KB (the energy family's), 1.8 KB
+  // (the Energy period and Energy usage cards'), 1.5 KB (the Items card's), 0.5 KB (the Now playing card's), 0.7 KB (the
+  // weather cards') and 1.0 KB (the web page card's)
+  'alerts-forms': 3072,
+  'appliances-forms': 6144,
+  'automations-forms': 2048,
+  'chart-card-forms': 3072,
+  'devices-forms': 3072,
+  'energy-forms': 4096,
+  'energy-period-forms': 2048,
+  'items-forms': 2048,
+  'media-forms': 1024,
+  'weather-forms': 1024,
+  'web-forms': 2048,
   // 6 KB since 2026-11-13 (1.20: Ukrainian's words for a view's icon, #176, about 400 B; measured at 5.0 KB); 5 since
   // 2026-11-11 (1.19: Russian's, #167, about 800 B); 4 before
   'view-icons': 6144,

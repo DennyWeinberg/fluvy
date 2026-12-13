@@ -11,6 +11,7 @@ import type { HeadFit } from '../energy/head.js';
 import { familiesDefined } from '../index.js';
 import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyProductionCard, type ProductionCardConfig } from './production-card.js';
+import * as productionEditor from './production-editor.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
 await familiesDefined;
@@ -170,7 +171,7 @@ describe('the production card’s bars, in their styles', () => {
 });
 
 describe('the production card’s editor', () => {
-  const section = (FluvyProductionCard.getConfigForm().schema as HaFormSchemaItem[]).find(
+  const section = (productionEditor.getConfigForm().schema as HaFormSchemaItem[]).find(
     (item) => item.type === 'expandable' && item.schema?.some((field) => field.name === 'chart'),
   ) as HaFormSchemaItem;
   const fields = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
@@ -566,7 +567,7 @@ describe('the production card reads Home Assistant’s solar forecast', () => {
 });
 
 describe('the production card’s editor, by the day it shows', () => {
-  const schema = FluvyProductionCard.getConfigForm().schema as HaFormSchemaItem[];
+  const schema = productionEditor.getConfigForm().schema as HaFormSchemaItem[];
   const names = (items: readonly HaFormSchemaItem[], data: Record<string, unknown>): string[] =>
     items
       .filter((item) => !item.when || item.when(data))
@@ -608,7 +609,7 @@ describe('the production card’s editor, by the day it shows', () => {
         ['show_now', 'highlight', 'animate'].includes(name),
       ),
     ).toEqual(['animate']);
-    expect(FluvyProductionCard.defaults?.({ type: 'x' }, undefined)).toMatchObject({
+    expect(productionEditor.defaults?.({ type: 'x' }, undefined)).toMatchObject({
       day: 'today',
     });
   });
@@ -630,7 +631,7 @@ describe('the production card’s editor, by the day it shows', () => {
         ],
       },
     });
-    expect(FluvyProductionCard.defaults?.({ type: 'x' }, undefined)).toMatchObject({
+    expect(productionEditor.defaults?.({ type: 'x' }, undefined)).toMatchObject({
       badge: 'day',
     });
   });

@@ -22,7 +22,8 @@ import {
   sliderFields,
   textField,
 } from '../shared/form.js';
-import { controlsField, hasPower, MEDIA } from '../shared/media.js';
+import { hasPower, MEDIA } from '../shared/media.js';
+import { controlsField } from '../shared/media-fields.js';
 import {
   PART_WORDS,
   PARTS_LABELS,

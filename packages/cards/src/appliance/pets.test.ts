@@ -3,6 +3,7 @@ import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core'
 import { afterEach, describe, expect, it } from 'vitest';
 import { applianceHeight } from '../appliances-family.js';
 import { FluvyApplianceCard } from './appliance-card.js';
+import * as applianceEditor from './appliance-editor.js';
 import { FluvyAppliancesCard } from './appliances-card.js';
 import {
   callFor,
@@ -590,7 +591,7 @@ describe('the card', () => {
 
   it('offers in its editor what a pet device can be asked before: a meal, a clean, a levelling (#120)', () => {
     const offered = (device: string) =>
-      (FluvyApplianceCard.choices?.({ type: 'x', device }, HOUSE)['confirm'] ?? []).map(
+      (applianceEditor.choices?.({ type: 'x', device }, HOUSE)['confirm'] ?? []).map(
         (option) => option.value,
       );
     expect(offered('pk-feeder')).toEqual(['feed']);

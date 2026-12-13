@@ -40,6 +40,3 @@ export const MEASURE_WORDS = {
   invert: 'editor_invert',
   threshold: 'editor_threshold',
 } as const satisfies Readonly<Record<string, KeyOf<'energy-flow'>>>;
-
-/** A `power: [a, b, c]` list is a grid read per phase (the flow reads it so). */
-export const PHASES_ALIAS = { from: 'power', to: 'phases', when: Array.isArray } as const;

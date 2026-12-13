@@ -37,9 +37,8 @@
  *                                             and read where it is pointed at as Home Assistant reads them (a
  *                                             statistic whose step is its bucket bucket by bucket, #273); a
  *                                             sensor's last hours; `everyWord` · `windowWord` say a step and a window
- *   chartSection(caps, capsOf?) · chartDefaultsFor(config, caps) · chartKeysFor(caps) · gaugeField(options)
- *                                             the editor's Chart section (`fields.ts`): an editor opens once the
- *                                             engine has landed (`Card.getConfigElement`)
+ *   the editor's Chart section is the editors' own (`fields.ts`: chartSection, chartDefaultsFor, chartKeysFor,
+ *   gaugeField, seriesColourField), in their chunk (`shared-fields`), never with the engine every page fetches
  *   chartStyles · adopt(root)                 the engine's sheet (`styles.ts`)
  *   HOUSE_ACTS                                the house's chart settings each style draws with: what the
  *                                             settings panel offers for the style chosen
@@ -134,14 +133,6 @@ export {
   type LegendItem,
 } from './decor.js';
 export { dialRadius, drawGauge, ringLabelRoom, type GaugeOptions } from './gauge.js';
-export {
-  chartDefaultsFor,
-  chartKeysFor,
-  chartSection,
-  gaugeField,
-  seriesColourField,
-  type CapsOf,
-} from './fields.js';
 export {
   ACTS,
   acts,

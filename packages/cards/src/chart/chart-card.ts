@@ -12,7 +12,6 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import type { Span as StateSpan } from '@fluvy/core/history';
@@ -39,58 +38,17 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { chartHeight, chartPlot, readable, readsEach } from '../chart-family.js';
+import { chartHeight, chartPlot, readsEach } from '../chart-family.js';
 import { CollectionFollower, collectionKeyOf } from '../energy-model/collection.js';
 import { fullDays, stepFor } from '../energy-model/period.js';
 import { bucketWords, grainOf, houseDates, rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-} from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 import { axisHolds } from '../shared/axis.js';
-import {
-  ACTIONS_BASE,
-  Card,
-  ICON_ACTIONS_BASE,
-  type BaseKey,
-  type HeadConfig,
-} from '../shared/base.js';
+import { Card, type CardEditor, type HeadConfig } from '../shared/base.js';
 import type { ChartKeys, Curve } from '../shared/chart-config.js';
 import { toneOf } from '../shared/colour.js';
-import { byState, configKeys } from '../shared/config.js';
+import { byState } from '../shared/config.js';
 import { iconOf, stateWord } from '../shared/domain.js';
-import {
-  actionFields,
-  anyNumberField,
-  appearanceSection,
-  boolField,
-  choiceField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  fieldRow,
-  headSection,
-  iconField,
-  numberField,
-  onlyWhen,
-  pickFields,
-  selectField,
-  headFields,
-  showsSection,
-  TEMPERATURE_BASE,
-  textField,
-  thresholdsList,
-} from '../shared/form.js';
-import type {
-  EditorChoices,
-  EditorDefaults,
-  FormHelper,
-  RowsListSpec,
-} from '../shared/rows-editor.js';
 import { pairFit, pairStyles, type PairFit, type PairText } from '../shared/readout-pair.js';
 import { stateLook } from '../shared/state-tint.js';
 import type { Thresholds, ThresholdsConfig } from '../shared/thresholds.js';
@@ -136,16 +94,12 @@ import {
 import {
   boundsOf,
   capsFor,
-  capsIn,
   CHART_CAPS,
   defaultWindows,
   extremesAsked,
-  houseSpanValue,
   isPrice,
   isStates,
-  SERIES_LIST,
   seriesOf,
-  spanField,
   spanIn,
   windowAt,
   type ChartSeriesConfig,
@@ -159,8 +113,6 @@ import {
   barPath,
   chartKeysOf,
   chartBubble,
-  chartDefaultsFor,
-  chartSection,
   chartStyles,
   drawChart,
   drawRead,
@@ -981,166 +933,10 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     this.ghost_ = undefined;
   }
 
-  /* ---------- the editor (on the class: the card's chunk is fetched as the bundle starts) ---------- */
-
-  /** The head's icon, colours and actions are the base fields it honours; its entities are its series'. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...TEMPERATURE_BASE,
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<ChartCardConfig>()([
-    'title',
-    'subtitle',
-    'series',
-    'span',
-    'collection_key',
-    'variant',
-    'plot_height',
-    'y_min',
-    'y_max',
-    'show_head',
-    'show_legend',
-    'readouts',
-    'highlight',
-    'highlight_hours',
-    'thresholds',
-    'chart',
-    'curve',
-    'fill',
-    'line_width',
-    'glow',
-    'show_points',
-    'show_grid',
-    'show_axis',
-    'show_now',
-    'animate',
-    'points',
-  ]);
-  static override lists: readonly RowsListSpec[] = [SERIES_LIST, thresholdsList()];
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (config, hass) => {
-    // the Chart section's, the engine's — but the highlight, which marks this card's windows
-    const { highlight: _style, ...chart } = chartDefaultsFor(config, {
-      ...capsIn(config, hass),
-      now: true,
-      time: true,
-    });
-    void _style;
-    return {
-      span: houseSpanValue(),
-      collection_key: '',
-      variant: 'full',
-      plot_height: chartPlot(config),
-      show_head: true,
-      show_legend: true,
-      readouts: false,
-      highlight: defaultWindows(config['chart']),
-      highlight_hours: 1,
-      ...chart,
-    };
-  };
-  static override getConfigForm(): LovelaceConfigForm {
-    const lone = (data: Readonly<Record<string, unknown>>): boolean => seriesOf(data).length < 2;
-    const marked = (data: Readonly<Record<string, unknown>>): boolean =>
-      lone(data) && (data['highlight'] ?? defaultWindows(data['chart'])) !== 'none';
-    const full = (data: Readonly<Record<string, unknown>>): boolean =>
-      (data['variant'] ?? 'full') === 'full';
-    // a readout a series (#264): on the full card with its head, over two series of numbers or more
-    const reads = (data: Readonly<Record<string, unknown>>): boolean =>
-      full(data) && readable({ type: '', ...data });
-    // a legend names several series, on the full card alone (the compact one and the tile draw none), where no
-    // readouts name them
-    const legended = (data: Readonly<Record<string, unknown>>): boolean =>
-      !lone(data) && full(data) && !(reads(data) && data['readouts'] === true);
-    const own = (data: Readonly<Record<string, unknown>>): boolean => !following(data);
-    // a scale is drawn where a series of numbers is
-    const numbers = (data: Readonly<Record<string, unknown>>): boolean =>
-      seriesOf(data).some((item) => !isStates(item));
-    const helper: FormHelper = (schema, localize, data) =>
-      schema.name === 'span'
-        ? s(editorLanguage(), 'editor.span_helper')
-        : schema.name === 'y_min'
-          ? s(editorLanguage(), 'editor.ends_helper')
-          : collectionHelper(schema, localize, data);
-    // the Chart section is the engine's, but for the highlight: this card marks its windows with it, in every style;
-    // and the scale's ends after it (#298), side by side
-    const section = chartSection(CHART_CAPS, capsIn);
-    const chart = {
-      ...section,
-      schema: [
-        ...pickFields(section.schema ?? [], (item) => item.name !== 'highlight'),
-        onlyWhen(numbers, fieldRow(anyNumberField('y_min'), anyNumberField('y_max'))),
-      ],
-    };
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        fieldRow(
-          selectField('variant', ['full', 'compact', 'tile']),
-          onlyWhen((data) => data['variant'] !== 'tile', numberField('plot_height', 80, 480, 4)),
-        ),
-        headSection(headFields(), textField('subtitle')),
-        showsSection(
-          // the lists are edited item by item (the rows editor takes these fields out of the form)
-          { name: 'series', selector: { object: {} } },
-          { name: 'thresholds', selector: { object: {} } },
-          // its own window, or a date picker's range: Home Assistant's, or the Energy period card's
-          fieldRow(collectionField(), onlyWhen(own, spanField())),
-          // the value now over the chart, and what names its series
-          fieldRow(boolField('show_head'), onlyWhen(legended, boolField('show_legend'))),
-          onlyWhen(reads, boolField('readouts')),
-          fieldRow(
-            onlyWhen(
-              lone,
-              choiceField('highlight', [
-                ['none', 'option.none'],
-                ['min', 'option.min'],
-                ['max', 'option.max'],
-                ['both', 'option.min_max'],
-              ]),
-            ),
-            onlyWhen(marked, numberField('highlight_hours', 1, 12)),
-          ),
-        ),
-        chart,
-        appearanceSection(...colourFields({ degrees: 'named' })),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        s,
-        {
-          series: 'editor.series',
-          span: 'editor.span',
-          highlight_hours: 'editor.highlight_hours',
-          plot_height: 'editor.plot_height',
-          show_legend: 'editor.show_legend',
-          show_head: 'editor.show_head',
-          readouts: 'editor.readouts',
-        },
-        { ...COLLECTION_LABEL, y_min: 'editor.min', y_max: 'editor.max' },
-      ),
-      computeHelper: helper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./chart-editor.js');
   }
-
-  /** A sensor that holds a list of moments and values (a price's), else the first sensor; a list's day and tomorrow. */
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
 
   protected override prepare(config: ChartCardConfig): ChartCardConfig {
     collectionKeyOf(config, 'fluvy-chart-card');
@@ -1153,6 +949,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     return config;
   }
 
+  /** A sensor that holds a list of moments and values (a price's), else the first sensor; a list's day and tomorrow. */
   static getStubConfig(
     hass: HomeAssistant | undefined,
     entities: readonly string[],

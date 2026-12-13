@@ -3,16 +3,7 @@
  * whether the track moves, where it is, what the play and power rounds do, which rounds a compact row offers, and
  * its picture.
  */
-import {
-  numberAttr,
-  playerOff,
-  textAttr,
-  type EntityView,
-  type HaFormSchemaItem,
-  type HomeAssistant,
-  type MessageKey,
-} from '@fluvy/core';
-import { editorWord, orderedField } from './form.js';
+import { numberAttr, playerOff, textAttr, type EntityView, type HomeAssistant } from '@fluvy/core';
 
 /** `supported_features` of `media_player` (Home Assistant 2026.9). A control appears only when its bit is set. */
 export const MEDIA = {
@@ -92,7 +83,7 @@ export function powerAction(view: EntityView, state: string): PowerAction | null
   return view.supports(MEDIA.TURN_OFF) ? { service: 'turn_off', expect: 'off' } : null;
 }
 
-import { MEDIA_CONTROLS, type MediaControl } from '../media-family.js';
+import type { MediaControl } from '../media-family.js';
 
 export { MEDIA_CONTROLS, mediaControls, type MediaControl } from '../media-family.js';
 
@@ -116,22 +107,6 @@ export function fitControls(
   }
   return kept.slice(0, Math.max(0, Math.min(kept.length, room)));
 }
-
-/** Each round's word, for the editor's chips. */
-const CONTROL_WORDS: Readonly<Record<MediaControl, MessageKey>> = {
-  power: 'media.power',
-  previous: 'media.previous',
-  play: 'media.play',
-  next: 'media.next',
-  volume: 'media.volume',
-};
-
-/** The editor's `controls` field: the rounds by their words, dragged into order. */
-export const controlsField = (): HaFormSchemaItem =>
-  orderedField(
-    'controls',
-    MEDIA_CONTROLS.map((value) => ({ value, label: editorWord(CONTROL_WORDS[value]) })),
-  );
 
 /** The entity's picture as a URL the browser can load (Home Assistant's own paths through its base), or ''. */
 export function mediaPicture(hass: HomeAssistant | undefined, view: EntityView): string {

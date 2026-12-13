@@ -12,15 +12,12 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
 import { axis, badge, head, readout, sheetStyles, type Tone } from '@fluvy/ui';
 import {
   barGeometry,
-  chartDefaultsFor,
-  chartSection,
   chartStyles,
   drawChart,
   labelsApart,
@@ -46,12 +43,6 @@ import {
   type TemplateResult,
 } from 'lit';
 
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-} from '../energy/collection-field.js';
 import { BADGE_SIDES, HeadFit } from '../energy/head.js';
 import { legendColumns } from '../energy/legend-row.js';
 import { family, scaled, scaleOf } from '../energy/power.js';
@@ -69,35 +60,11 @@ import {
   type NumberKeys,
 } from '../shared/units.js';
 
-import { BADGE_BASE, Card } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { stateWord } from '../shared/domain.js';
 import { muted } from '../shared/head-lines.js';
 
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  choiceField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  hasLadder,
-  headSection,
-  iconField,
-  nameField,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  onlyWhen,
-  selectField,
-  headFields,
-  showsSection,
-  textField,
-  unitChoicesOf,
-} from '../shared/form.js';
 import { Refresher } from '../shared/refresh.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { dayHours, houseDay, loadDay, loadPowerDay, type DayRecord } from './day.js';
 
 import {
@@ -109,7 +76,7 @@ import {
   type Forecast,
   type ForecastDay,
 } from './forecast.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import { statsRow, type StatText } from '../shared/readouts.js';
 import { Ticker } from '../shared/ticker.js';
@@ -167,21 +134,14 @@ export interface ProductionCardConfig
   _now?: string;
 }
 
-type Day = NonNullable<ProductionCardConfig['day']>;
+export type Day = NonNullable<ProductionCardConfig['day']>;
 /** The day a config shows: today, unless it names a forecast day. */
-const dayIn = (data: Readonly<Record<string, unknown>>): Day =>
+export const dayIn = (data: Readonly<Record<string, unknown>>): Day =>
   data['day'] === 'tomorrow' || data['day'] === 'ahead' ? data['day'] : 'today';
-/** Whether a field acts on the day a form holds: a field of today's meter has nothing to do on a forecast day. */
-const onDay =
-  (...days: readonly Day[]) =>
-  (data: Readonly<Record<string, unknown>>): boolean =>
-    days.includes(dayIn(data));
 
 const HOURS = 24;
 const HOUR = 3_600_000;
 const BAR_HEIGHT = 80;
-/** The most days ahead a card may be capped to: two weeks. */
-const MAX_DAYS = 14;
 /** The arrays' chart: 112 tall, an 8 bar centred in each hour's slot, 2 between an hour's arrays. */
 const CHART_HEIGHT = 112;
 const BAR = 8;
@@ -244,13 +204,13 @@ const DAY_FORMS: readonly Intl.DateTimeFormatOptions[] = [
  * ink's ramp), soft (rounded, the best hour in the ink and the rest quiet, a highlight's own lit) or columns (the arrays
  * stacked in the series' colours); in a style the hours to come are the forecast's, hollow, now marked.
  */
-const DAY_CAPS: ChartCaps = {
+export const DAY_CAPS: ChartCaps = {
   bars: true,
   now: true,
   styles: ['classic', 'soft', 'columns'],
   keys: ['highlight', 'show_now', 'animate'],
 };
-const ARRAYS_CAPS: ChartCaps = {
+export const ARRAYS_CAPS: ChartCaps = {
   bars: true,
   now: true,
   several: true,
@@ -258,17 +218,11 @@ const ARRAYS_CAPS: ChartCaps = {
   keys: ['show_now', 'animate'],
 };
 /** A forecast day: every bar is to come, so none is lit and no now is marked. */
-const FORECAST_CAPS: ChartCaps = {
+export const FORECAST_CAPS: ChartCaps = {
   bars: true,
   styles: ['classic', 'soft', 'columns'],
   keys: ['animate'],
 };
-const capsIn = (data: Readonly<Record<string, unknown>>): ChartCaps =>
-  dayIn(data) !== 'today'
-    ? FORECAST_CAPS
-    : Array.isArray(data['arrays']) && data['arrays'].length
-      ? ARRAYS_CAPS
-      : DAY_CAPS;
 
 /**
  * A growing meter's day, hour by hour: the recorded hours as solid bars, the hour in progress read
@@ -425,113 +379,14 @@ export class FluvyProductionCard extends Card<ProductionCardConfig> {
     new Ticker(this, () => Math.floor(Date.now() / HOUR) !== this.hour);
   }
 
-  static override base = BADGE_BASE;
-  static override keys = configKeys<ProductionCardConfig>()([
-    'subtitle',
-    'forecast_entity',
-    'show_forecast',
-    'peak_entity',
-    'show_peak',
-    'variant',
-    'arrays',
-    'collection_key',
-    'day',
-    'days',
-    'badge',
-    'unit',
-    'decimals',
-    'chart',
-    'highlight',
-    'show_now',
-    'animate',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'arrays',
-      title: 'production.editor_arrays',
-      domains: ['sensor'],
-      keys: ['entity', 'name'],
-      schema: [entityField(['sensor']), nameField()],
-    },
-  ];
   /** The card's head is its meter's name (`title` was the older word for it). */
   static override aliases: AliasSpec = {
     keys: [{ from: 'title', to: 'name' }],
     items: { arrays: ITEM_ALIASES },
   };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (config) => ({
-    variant: 'full',
-    day: 'today',
-    badge: 'day',
-    show_forecast: true,
-    show_peak: true,
-    collection_key: '',
-    ...NUMBER_DEFAULTS,
-    ...chartDefaultsFor(config, capsIn(config)),
-  });
-  /** The date pickers on the dashboard, for the key; the units the editor offers are the meter's class's. */
-  static override choices: EditorChoices = (config, hass) => ({
-    collection_key: collectionChoices(hass),
-    ...unitChoicesOf(config, hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['sensor']),
-        fieldRow(nameField(), iconField()),
-        selectField('variant', ['full', 'compact']),
-        // the day it shows: today (a date picker to follow), tomorrow, or the days ahead (how many)
-        fieldRow(
-          choiceField('day', [
-            ['today', 'common.today'],
-            ['tomorrow', 'common.tomorrow'],
-            ['ahead', 'editor.days'],
-          ]),
-          onlyWhen(onDay('ahead'), numberField('days', 2, MAX_DAYS)),
-          onlyWhen(onDay('today'), collectionField()),
-        ),
-        headSection(
-          headFields({ badge: true }),
-          textField('subtitle'),
-          // the badge compares the day, or a held hour, with today's forecast: nothing to choose without one
-          onlyWhen(
-            (data) => onDay('today')(data) && data['show_forecast'] !== false,
-            choiceField('badge', [
-              ['day', 'production.badge_day'],
-              ['hour', 'production.badge_hour'],
-            ]),
-          ),
-        ),
-        // a forecast day reads no meter: its peak sensor and its forecast's switch have nothing to do
-        showsSection(
-          fieldRow(
-            { name: 'forecast_entity', selector: { entity: { domain: ['sensor'] } } },
-            onlyWhen(onDay('today'), {
-              name: 'peak_entity',
-              selector: { entity: { domain: ['sensor'] } },
-            }),
-          ),
-          fieldRow(onlyWhen(onDay('today'), boolField('show_forecast')), boolField('show_peak')),
-          numberFields({ when: hasLadder }),
-        ),
-        // the day's bars, the arrays' stacks, or a forecast day's
-        chartSection([DAY_CAPS, ARRAYS_CAPS, FORECAST_CAPS], capsIn),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        strings,
-        { forecast_entity: 'forecast_entity', peak_entity: 'peak_entity' },
-        {
-          ...COLLECTION_LABEL,
-          day: 'energy-flow.editor_period',
-          days: 'editor.days',
-          badge: 'energy-flow.editor_badge',
-        },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./production-editor.js');
   }
 
   static getStubConfig(

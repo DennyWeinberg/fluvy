@@ -30,6 +30,7 @@ import {
 } from '@fluvy/core';
 import { TONES } from '@fluvy/ui';
 import type { BaseKey } from './base.js';
+import { listed } from './config.js';
 import { namesHead } from './head-lines.js';
 import type { EditorChoices, RowsListSpec, SelectOption } from './rows-editor.js';
 import { asksGroups, statesOf } from './lists.js';
@@ -558,18 +559,8 @@ export const visibleFields = (
   hass?: HomeAssistant,
 ): HaFormSchemaItem[] => pickFields(schema, (item) => item.when?.(data, hass) ?? true).map(bare);
 
-/**
- * A card's list as its editor's `when` reads it: under its key, else its alias; none where the config holds no list
- * there (that slip is the card's to say, never the editor's to throw on).
- */
-export const listed = (
-  data: Readonly<Record<string, unknown>>,
-  key: string,
-  alias?: string,
-): readonly unknown[] => {
-  const list = data[key] ?? (alias ? data[alias] : undefined);
-  return Array.isArray(list) ? list : [];
-};
+/** A card's list as its editor's `when` reads it (the card's own rule, `shared/config.ts`). */
+export { listed };
 
 /** Whether a card's list names a light: what the lights' colours act on (`lightColourFields`). */
 export const holdsLight =

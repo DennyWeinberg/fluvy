@@ -4,14 +4,12 @@ import {
   isUsable,
   numberAttr,
   playerOff,
-  resolveEntity,
   stateText,
   strings,
   textAttr,
   type EntityName,
   type EntityView,
   type FluvyCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
@@ -37,23 +35,10 @@ import {
 
 import { keyed } from 'lit/directives/keyed.js';
 
-import { Card } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  entityField,
-  fieldRow,
-  formLabels,
-  nameIconFields,
-  showsSection,
-} from '../shared/form.js';
-import {
-  controlsField,
   fitControls,
-  hasPower,
   hasVolume,
   isPlaying,
   MEDIA,
@@ -67,8 +52,6 @@ import {
   type PowerAction,
 } from '../shared/media.js';
 import { NOW_PLAYING_CONTROLS, nowPlayingHeight } from '../media-family.js';
-import { configKeys } from '../shared/config.js';
-import type { EditorDefaults } from '../shared/rows-editor.js';
 
 const s = strings('now-playing');
 
@@ -96,7 +79,7 @@ const CENTRED_FROM = 304;
 const SPREAD_ROUND = 44;
 const SPREAD_GAP = 8;
 /** The strip's rounds when none are asked for: what it always drew. */
-const DEFAULT_CONTROLS = NOW_PLAYING_CONTROLS;
+export const DEFAULT_CONTROLS = NOW_PLAYING_CONTROLS;
 /** Where a round sits: power on the left edge, the transport between, volume on the right edge. */
 const EDGE: Readonly<Record<MediaControl, -1 | 0 | 1>> = {
   power: -1,
@@ -262,32 +245,10 @@ export class FluvyNowPlayingCard extends Card<NowPlayingCardConfig> {
     this.tick_ = 0;
   }
 
-  static override keys = configKeys<NowPlayingCardConfig>()([
-    'show_volume',
-    'show_power',
-    'controls',
-  ]);
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['media_player']),
-        nameIconFields(),
-        showsSection(fieldRow(boolField('show_volume'), boolField('show_power')), controlsField()),
-        appearanceSection(...colourFields()),
-        actionFields(),
-      ],
-      ...formLabels({}),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./now-playing-editor.js');
   }
-  /** What the card does for a key left out, shown in the editor: the power round is offered where the player has one. */
-  static override defaults: EditorDefaults = (config, hass) => {
-    const view = resolveEntity(hass, typeof config['entity'] === 'string' ? config['entity'] : '');
-    return {
-      show_volume: true,
-      show_power: view.stateObj ? hasPower(view) : true,
-      controls: [...DEFAULT_CONTROLS],
-    };
-  };
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): NowPlayingCardConfig {
     return {

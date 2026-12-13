@@ -14,21 +14,16 @@ import { rangeWords } from '../energy-model/range-words.js';
 import { familiesDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
 import { FluvyChartCard, legendColumns, type ChartCardConfig } from './chart-card.js';
-import {
-  capsIn,
-  defaultWindows,
-  isPrice,
-  SERIES_LIST,
-  seriesOf,
-  spanIn,
-  windowAt,
-} from './config.js';
+import * as chartEditor from './chart-editor.js';
+import { capsIn, defaultWindows, isPrice, seriesOf, spanIn, windowAt } from './config.js';
 import type { Reading } from './data/attribute.js';
 import { historyReadings, sourceOf, stateReadings } from './data/sources.js';
 import { evenEdges, gains, slotted, spanOf, stepOf, windowOf } from './data/span.js';
 
 // the chart family lands with the index: the card's tag is defined before a page needs it
 await familiesDefined;
+
+const { SERIES_LIST } = chartEditor;
 
 /*
  * The Chart card (#68): what it reads from (history, statistics, a list, a forecast) and the window it reads (a rolling
@@ -1032,7 +1027,7 @@ describe('the scale’s ends (#298)', () => {
   });
 
   it('offers the two ends side by side in the Chart section where a series of numbers draws a scale', () => {
-    const form = FluvyChartCard.getConfigForm();
+    const form = chartEditor.getConfigForm();
     const row = (config: Record<string, unknown>): string[] | undefined => {
       const find = (items: readonly HaFormSchemaItem[]): HaFormSchemaItem | undefined =>
         items
@@ -1048,7 +1043,7 @@ describe('the scale’s ends (#298)', () => {
       /still stretches the scale/,
     );
     // nothing written where the config says nothing
-    expect(FluvyChartCard.defaults?.({ type: 'x' }, undefined)).not.toHaveProperty('y_min');
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)).not.toHaveProperty('y_min');
   });
 });
 
@@ -1347,19 +1342,19 @@ describe('the Chart card’s editor', () => {
 
   it('offers the chart’s height in the full and compact cards, 120 where none is written', () => {
     const offered = (config: Record<string, unknown>): boolean =>
-      JSON.stringify(visibleFields(FluvyChartCard.getConfigForm().schema, config)).includes(
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
         '"plot_height"',
       );
     expect(offered({})).toBe(true);
     expect(offered({ variant: 'compact' })).toBe(true);
     expect(offered({ variant: 'tile' })).toBe(false);
-    expect(FluvyChartCard.defaults?.({ type: 'x' }, undefined)?.['plot_height']).toBe(120);
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['plot_height']).toBe(120);
   });
 
   it('shows the windows a stepped chart marks by default, and the style’s highlight never', () => {
-    const defaults = FluvyChartCard.defaults?.({ type: 'x', chart: 'step' }, undefined) ?? {};
+    const defaults = chartEditor.defaults?.({ type: 'x', chart: 'step' }, undefined) ?? {};
     expect(defaults['highlight']).toBe('both');
-    const names = JSON.stringify(FluvyChartCard.getConfigForm().schema);
+    const names = JSON.stringify(chartEditor.getConfigForm().schema);
     expect(names.match(/"name":"highlight"/g)).toHaveLength(1);
   });
 
@@ -1369,7 +1364,7 @@ describe('the Chart card’s editor', () => {
       form.flatMap((item) => (item.schema ? fields(item.schema) : [item]));
     const steps = (config: Record<string, unknown>): string[] =>
       (
-        fields(visibleFields(FluvyChartCard.getConfigForm().schema, config, house())).find(
+        fields(visibleFields(chartEditor.getConfigForm().schema, config, house())).find(
           (field) => field.name === 'points',
         )?.selector as { select: { options: { value: string }[] } } | undefined
       )?.select.options.map((o) => o.value) ?? [];
@@ -1385,12 +1380,12 @@ describe('the Chart card’s editor', () => {
     expect(steps({ series: ['sensor.nordpool'] })).toEqual([]);
     expect(steps({ series: ['sensor.temperature'], chart: 'bars' })).toEqual([]);
     // the house's window where the card names none
-    expect(FluvyChartCard.defaults?.({ type: 'x' }, undefined)?.['span']).toBe('12h');
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['span']).toBe('12h');
   });
 
   it('offers the legend only where one is drawn: several series on the full card', () => {
     const offered = (config: Record<string, unknown>) =>
-      JSON.stringify(visibleFields(FluvyChartCard.getConfigForm().schema, config)).includes(
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
         '"name":"show_legend"',
       );
     const two = { series: ['sensor.temperature', 'sensor.cellar'] };
@@ -1571,7 +1566,7 @@ describe('following a date picker (#181)', () => {
 
   it('offers the picker in its editor, its own window only while it follows none', () => {
     const offered = (config: Record<string, unknown>, name: string): boolean =>
-      JSON.stringify(visibleFields(FluvyChartCard.getConfigForm().schema, config)).includes(
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
         `"name":"${name}"`,
       );
     expect(offered({ series: ['sensor.gas'] }, 'collection_key')).toBe(true);
@@ -2510,7 +2505,7 @@ describe('a readout a series (#264)', () => {
 
   it('is offered on the full card with its head over two series of numbers or more, and stands for the legend there', () => {
     const offered = (config: Record<string, unknown>, name: string) =>
-      JSON.stringify(visibleFields(FluvyChartCard.getConfigForm().schema, config)).includes(
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
         `"name":"${name}"`,
       );
     const two = { series: ['sensor.temperature', 'sensor.cellar'] };
@@ -2527,7 +2522,7 @@ describe('a readout a series (#264)', () => {
     // on, the readouts are the legend
     expect(offered({ ...two, readouts: true }, 'show_legend')).toBe(false);
     expect(offered({ ...two, readouts: true, show_head: false }, 'show_legend')).toBe(true);
-    expect(FluvyChartCard.defaults?.({ type: 'x' }, undefined)?.['readouts']).toBe(false);
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['readouts']).toBe(false);
   });
 
   it('counts in the card’s height from its config alone: 364 with four series or more, the legend off', () => {

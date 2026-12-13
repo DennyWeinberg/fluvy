@@ -11,7 +11,6 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { head, type Tone } from '@fluvy/ui';
@@ -25,32 +24,9 @@ import { modeRow } from '../energy/mode-row.js';
 import { valueRow, type Figure } from '../shared/value-row.js';
 import { deviceName, readoutParts, scaled, scaleOf, watts } from '../energy/power.js';
 import { statsCols, statsStyles, type Stat } from '../energy/stats.js';
-import { BADGE_BASE, type BaseKey, Card } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
 import { muted } from '../shared/head-lines.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  hasLadder,
-  headSection,
-  iconField,
-  nameField,
-  NUMBER_DEFAULTS,
-  numberFields,
-  headFields,
-  onlyWhen,
-  READING_BASE,
-  readingFields,
-  showsSection,
-  textField,
-  unitChoicesOf,
-} from '../shared/form.js';
 import {
   carFlow,
   clampPercent,
@@ -61,7 +37,6 @@ import {
   type CarFlow,
   type Due,
 } from './charger.js';
-import type { EditorDefaults } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
 
 const s = strings('ev-charger', 'energy-flow');
@@ -118,69 +93,9 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
     `,
   ];
 
-  static override base: readonly BaseKey[] = [...BADGE_BASE, ...READING_BASE];
-  static override keys = configKeys<EvChargerCardConfig>()([
-    'invert',
-    'level',
-    'target',
-    'ready_by',
-    'session_energy',
-    'status',
-    'vehicle',
-    'subtitle',
-    'solar_share',
-    'mode',
-    'unit',
-    'decimals',
-  ]);
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({ invert: false, ...NUMBER_DEFAULTS });
-  /** The units the editor offers are the charger's sensor's class's. */
-  static override choices = unitChoicesOf;
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['sensor']),
-        boolField('invert'),
-        fieldRow(nameField(), iconField()),
-        // the line under its name: its own words, or the car's name after its status
-        headSection(
-          headFields({ badge: true }),
-          fieldRow(textField('subtitle'), textField('vehicle')),
-        ),
-        showsSection(
-          fieldRow(
-            entityField(['sensor'], 'level', false),
-            entityField(['sensor', 'binary_sensor'], 'status', false),
-          ),
-          fieldRow(textField('target'), textField('ready_by')),
-          fieldRow(
-            entityField(['sensor'], 'session_energy', false),
-            entityField(['sensor'], 'solar_share', false),
-          ),
-          entityField(['select', 'input_select'], 'mode', false),
-          numberFields({ when: hasLadder }),
-        ),
-        appearanceSection(
-          ...colourFields(),
-          // the car's charge is the card's one reading on a ruler: how it is drawn is a choice only where it is read
-          onlyWhen(({ level }) => Boolean(level), readingFields()),
-        ),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(s, {
-        entity: 'editor_entity',
-        invert: 'editor_invert',
-        level: 'editor_level',
-        target: 'editor_target',
-        ready_by: 'editor_ready_by',
-        session_energy: 'editor_session_energy',
-        status: 'editor_status',
-        vehicle: 'editor_vehicle',
-        solar_share: 'editor_solar_share',
-        mode: 'editor_mode',
-      }),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./ev-charger-editor.js');
   }
 
   static getStubConfig(

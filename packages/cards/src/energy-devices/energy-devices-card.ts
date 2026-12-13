@@ -9,7 +9,6 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
@@ -25,35 +24,9 @@ import {
   type TemplateResult,
 } from 'lit';
 
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
-
-import {
-  accentField,
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entitiesField,
-  entityField,
-  fieldRow,
-  formLabels,
-  headSection,
-  iconField,
-  listed,
-  nameIconFields,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  onlyWhen,
-  headFields,
-  selectField,
-  showsSection,
-  textField,
-  toneField,
-} from '../shared/form.js';
 
 import {
   CollectionFollower,
@@ -76,13 +49,6 @@ import {
   type PrefDevice,
 } from '../energy-model/prefs.js';
 import { periodShorter, rangeWords } from '../energy-model/range-words.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-  following,
-} from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 
@@ -93,13 +59,11 @@ import {
   scaled,
   scaleOf,
   shortName,
-  WATT_LADDERS,
   type Family,
   type Scale,
 } from '../energy/power.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, listed, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import type { Segment } from '../shared/fit.js';
 import {
@@ -125,12 +89,8 @@ const flow = strings('energy-flow');
 export type DevicesPeriod = 'live' | Period;
 
 /** What a card reads where it asks for nothing: its own rows live, the Energy dashboard's devices over today. */
-const askedPeriod = (config: Readonly<Record<string, unknown>>): unknown =>
+export const askedPeriod = (config: Readonly<Record<string, unknown>>): unknown =>
   config['period'] ?? (listed(config, 'rows', 'entities').length ? 'live' : 'day');
-
-/** The editor's config reads a period: what the chips and a date picker act on. */
-const overPeriod = (data: Readonly<Record<string, unknown>>): boolean =>
-  askedPeriod(data) !== 'live';
 
 export interface DeviceRowConfig extends NumberKeys {
   entity: string;
@@ -235,122 +195,10 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   private followed: EnergyDataLike | undefined;
   private ticker: number | undefined;
 
-  /** A list of many sensors has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
-  static override base: readonly BaseKey[] = [
-    'entities',
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<EnergyDevicesCardConfig>()([
-    'title',
-    'subtitle',
-    'rows',
-    'total',
-    'sort',
-    'max_rows',
-    'period',
-    'show_period',
-    'collection_key',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'rows',
-      alias: 'entities',
-      title: 'editor.rows',
-      domains: ['sensor'],
-      keys: [
-        'entity',
-        'name',
-        'icon',
-        'parent',
-        'cost_entity',
-        'tone',
-        'color',
-        'unit',
-        'decimals',
-        'tap_action',
-        'hold_action',
-        'double_tap_action',
-      ],
-      schema: [
-        entityField(['sensor']),
-        nameIconFields(),
-        fieldRow(
-          entityField(['sensor'], 'parent', false),
-          entityField(['sensor'], 'cost_entity', false),
-        ),
-        fieldRow(toneField(), accentField('color', { item: 'own' })),
-        numberFields({ units: WATT_LADDERS }),
-        actionFields(),
-      ],
-      computeLabel: formLabels({
-        cost_entity: 'energy.cost',
-        parent: 'energy-devices.editor_parent',
-      }).computeLabel,
-    },
-  ];
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (config) => ({
-    sort: true,
-    period: askedPeriod(config),
-    show_period: false,
-    collection_key: '',
-    ...NUMBER_DEFAULTS,
-  });
-  /** The date pickers on the dashboard, for the key. */
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        headSection(headFields({ badge: true }), textField('subtitle')),
-        showsSection(
-          entitiesField('entities', ['sensor']),
-          // what the rows read, now or over a period with its chips (#324); over a period, a date picker to follow
-          fieldRow(
-            selectField('period', ['live', ...PERIODS]),
-            onlyWhen((data) => overPeriod(data) && !following(data), boolField('show_period')),
-          ),
-          fieldRow(
-            entityField(['sensor'], 'total', false),
-            onlyWhen(overPeriod, collectionField()),
-          ),
-          fieldRow(boolField('sort'), numberField('max_rows', 1, 20)),
-          numberFields({ units: WATT_LADDERS }),
-        ),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true, many: true }),
-      ],
-      ...editorLabels(
-        s,
-        { sort: 'editor_sort', total: 'editor_total' },
-        {
-          max_rows: 'editor.max_rows',
-          period: 'energy-flow.editor_period',
-          show_period: 'energy-flow.editor_show_period',
-          ...COLLECTION_LABEL,
-        },
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./energy-devices-editor.js');
   }
 
   protected override prepare(config: EnergyDevicesCardConfig): EnergyDevicesCardConfig {

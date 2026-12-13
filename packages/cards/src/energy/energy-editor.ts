@@ -1,5 +1,5 @@
 import { chartDefaults, strings, type LovelaceConfigForm } from '@fluvy/core';
-import { chartDefaultsFor, chartSection } from '../chart/engine/index.js';
+import { chartDefaultsFor, chartSection } from '../chart/engine/fields.js';
 import { HEAD_BASE } from '../shared/base.js';
 import type { ChartCaps } from '../shared/chart-config.js';
 import { configKeys } from '../shared/config.js';

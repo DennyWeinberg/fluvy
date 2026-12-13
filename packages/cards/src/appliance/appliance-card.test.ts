@@ -13,7 +13,9 @@ import { normaliseConfig } from '../shared/config.js';
 import { visibleFields } from '../shared/form.js';
 import { editorDefaults } from '../shared/rows-editor.js';
 import { applianceHouseHeight, FluvyApplianceCard } from './appliance-card.js';
+import * as applianceEditor from './appliance-editor.js';
 import { appliancesHouseHeight, FluvyAppliancesCard } from './appliances-card.js';
+import * as appliancesEditor from './appliances-editor.js';
 import {
   allFixtures,
   de1,
@@ -643,13 +645,13 @@ describe('the appliance card', () => {
   });
 
   it('offers in its editor what an appliance can be asked before, those it can send; every one where it names none (#120)', () => {
-    const form = FluvyApplianceCard.getConfigForm();
+    const form = applianceEditor.getConfigForm();
     const field = form.schema
       .flatMap((item) => item.schema ?? [item])
       .flatMap((item) => item.schema ?? [item])
       .find((item) => item.name === 'confirm');
     const offered = (config: Record<string, unknown>, hass?: HomeAssistant) =>
-      (FluvyApplianceCard.choices?.({ type: 'x', ...config }, hass)['confirm'] ?? []).map(
+      (applianceEditor.choices?.({ type: 'x', ...config }, hass)['confirm'] ?? []).map(
         (option) => option.value,
       );
     const hass = house();
@@ -674,9 +676,7 @@ describe('the appliance card', () => {
       'off',
     ]);
     // its words are its buttons'
-    expect(
-      FluvyApplianceCard.choices?.({ type: 'x', device: 'lg-washer' }, hass)['confirm'],
-    ).toEqual([
+    expect(applianceEditor.choices?.({ type: 'x', device: 'lg-washer' }, hass)['confirm']).toEqual([
       { value: 'start', label: 'Start' },
       { value: 'stop', label: 'Stop' },
       { value: 'off', label: 'Switch off' },
@@ -696,7 +696,7 @@ describe('the appliance card', () => {
       'level',
     ]);
     // what the editor shows where the card names nothing: today's, of what it can send
-    expect(FluvyApplianceCard.defaults?.({ type: 'x', device: 'lg-washer' }, hass)).toMatchObject({
+    expect(applianceEditor.defaults?.({ type: 'x', device: 'lg-washer' }, hass)).toMatchObject({
       confirm: ['stop', 'off'],
     });
     // a command it does not know (a typo by hand) is said under the field: left out, or the default asked in its place
@@ -709,12 +709,12 @@ describe('the appliance card', () => {
       'Not known: stopp, paus. The card asks before its default commands.',
     );
     expect(form.computeHelper).toBe(confirmHelper);
-    expect(FluvyAppliancesCard.getConfigForm().computeHelper).toBe(listConfirmHelper);
+    expect(appliancesEditor.getConfigForm().computeHelper).toBe(listConfirmHelper);
   });
 
   it('the Appliances card’s editor shows no `confirm` of its own: its appliances ask as each kind does, which it says', () => {
     // one list cannot show an oven's start beside a washer's: a default shown and then edited would drop the oven's
-    const defaults = FluvyAppliancesCard.defaults?.({ type: 'x', variant: 'cards' }, house());
+    const defaults = appliancesEditor.defaults?.({ type: 'x', variant: 'cards' }, house());
     expect(defaults).not.toHaveProperty('confirm');
     const helper = (data: Record<string, unknown>) =>
       listConfirmHelper({ name: 'confirm' }, (key) => key, data);
@@ -893,7 +893,8 @@ describe('the appliance card', () => {
       applianceHouseHeight({ type: 'x', device: 'lt-washer', scan: false, roles }, hass),
     );
     // it has no device to search: the editor's switch for it steps out
-    const scan = FluvyApplianceCard.getConfigForm()
+    const scan = applianceEditor
+      .getConfigForm()
       .schema.flatMap((item) => item.schema ?? [item])
       .find((item) => item.name === 'scan');
     expect(scan?.when?.({ device: 'none' })).toBe(false);
@@ -1607,9 +1608,9 @@ describe('the appliance card’s editor', () => {
     config: Record<string, unknown>,
     hass: HomeAssistant | undefined = house(),
   ): { readonly form: Record<string, string[]>; readonly lists: string[] } => {
-    const form = FluvyApplianceCard.getConfigForm();
+    const form = applianceEditor.getConfigForm();
     const card = { type: 'custom:fluvy-appliance-card', ...config } as LovelaceCardConfig;
-    const asked = { ...editorDefaults(form, FluvyApplianceCard.defaults)?.(card, hass), ...card };
+    const asked = { ...editorDefaults(form, applianceEditor.defaults)?.(card, hass), ...card };
     const names = (items: readonly HaFormSchemaItem[]): string[] =>
       items.flatMap((item) => (item.schema ? names(item.schema) : [item.name]));
     const shown: Record<string, string[]> = {};
@@ -1617,7 +1618,7 @@ describe('the appliance card’s editor', () => {
       const title = item.type === 'expandable' ? String(item.title) : '';
       shown[title] = [...(shown[title] ?? []), ...names(item.schema ?? [item])];
     }
-    const lists = (FluvyApplianceCard.lists ?? [])
+    const lists = (applianceEditor.lists ?? [])
       .filter((list) => list.when?.(asked, hass) ?? true)
       .map((list) => list.key);
     return { form: shown, lists };
@@ -1813,7 +1814,7 @@ describe('the appliance card’s editor', () => {
     const hass = house();
     const offered = (config: Record<string, unknown>): string[] =>
       (
-        FluvyApplianceCard.choices?.({ type: 'custom:fluvy-appliance-card', ...config }, hass)[
+        applianceEditor.choices?.({ type: 'custom:fluvy-appliance-card', ...config }, hass)[
           'controls'
         ] ?? []
       ).map((option) => option.value);
@@ -1827,7 +1828,7 @@ describe('the appliance card’s editor', () => {
     expect(offered({ device: 'hc-fridge' })).toEqual([]);
     // nothing of an appliance found yet: every one
     expect(offered({})).toHaveLength(9);
-    const defaults = FluvyApplianceCard.defaults?.(
+    const defaults = applianceEditor.defaults?.(
       { type: 'custom:fluvy-appliance-card', device: 'hc-oven' },
       hass,
     );
@@ -1842,7 +1843,7 @@ describe('the appliance card’s editor', () => {
     };
     const before = JSON.stringify(config);
     editor(config);
-    FluvyApplianceCard.choices?.(config as LovelaceCardConfig, house());
+    applianceEditor.choices?.(config as LovelaceCardConfig, house());
     expect(JSON.stringify(config)).toBe(before);
   });
 
@@ -1851,9 +1852,9 @@ describe('the appliance card’s editor', () => {
       name: 'device',
       selector: { device: { entity: { domain: ['sensor', 'binary_sensor', 'switch'] } } },
     };
-    expect(FluvyApplianceCard.getConfigForm().schema[0]).toEqual(picker);
+    expect(applianceEditor.getConfigForm().schema[0]).toEqual(picker);
     // the list of the house's appliances names its items the same way
-    const items = FluvyAppliancesCard.lists?.find((list) => list.key === 'appliances');
+    const items = appliancesEditor.lists?.find((list) => list.key === 'appliances');
     expect(items?.picker).toEqual(picker);
     expect(items?.schema[0]).toEqual(picker);
   });
@@ -1862,7 +1863,7 @@ describe('the appliance card’s editor', () => {
     const hass = house();
     const roles = (config: Record<string, unknown>): string[] =>
       (
-        FluvyApplianceCard.choices?.({ type: 'custom:fluvy-appliance-card', ...config }, hass)[
+        applianceEditor.choices?.({ type: 'custom:fluvy-appliance-card', ...config }, hass)[
           'role'
         ] ?? []
       ).map((option) => option.value);
@@ -1894,7 +1895,7 @@ describe('the appliance card’s editor', () => {
   });
 
   it('offers None for a role’s entity, first in Home Assistant’s picker, in the editor’s words (#127)', () => {
-    const roles = FluvyApplianceCard.lists?.find((list) => list.key === 'roles');
+    const roles = applianceEditor.lists?.find((list) => list.key === 'roles');
     const form = roles?.schemaOf?.({ role: 'remote' }) ?? [];
     expect(form.map((field) => field.name)).toEqual(['role', 'entity']);
     expect(form[1]?.selector).toEqual({
@@ -1907,7 +1908,7 @@ describe('the appliance card’s editor', () => {
   it('offers its device’s own entities in every list that picks one, none without a device (#115)', () => {
     const hass = house();
     const own = (key: string, config: Record<string, unknown>): readonly string[] =>
-      FluvyApplianceCard.lists
+      applianceEditor.lists
         ?.find((list) => list.key === key)
         ?.own?.entities({ type: 'custom:fluvy-appliance-card', ...config }, hass) ?? [];
     const de1 = own('roles', { device: 'de1' });
@@ -1924,12 +1925,12 @@ describe('the appliance card’s editor', () => {
 
   it('shows what the card does for the appliance it is about where the config says nothing', () => {
     const hass = house();
-    const defaults = FluvyApplianceCard.defaults?.(
+    const defaults = applianceEditor.defaults?.(
       { type: 'custom:fluvy-appliance-card', device: 'lg-fridge' },
       hass,
     );
     expect(defaults).toMatchObject({ door_alert: 60, unload_reminder: false, controls: [] });
-    const washer = FluvyApplianceCard.defaults?.(
+    const washer = applianceEditor.defaults?.(
       { type: 'custom:fluvy-appliance-card', device: 'lg-washer' },
       hass,
     );

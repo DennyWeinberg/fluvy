@@ -7,7 +7,6 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import {
@@ -30,31 +29,12 @@ import { css, html, nothing, svg, type CSSResultGroup, type TemplateResult } fro
 import { CameraFeed } from '../camera/feed.js';
 import type { StreamHolder } from '../camera/stream.js';
 import { sharedGap } from '../cover/common.js';
-import { CAMERA_RATIOS, cameraRatio, plateHeight, printerHeight } from '../devices-family.js';
+import { cameraRatio, plateHeight, printerHeight } from '../devices-family.js';
 import { HeadFit } from '../energy/head.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
 import { durationText, spanText, widestDuration, withUnit } from '../shared/duration.js';
 import { fitLine } from '../shared/fit.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorWord,
-  entityField,
-  fieldRow,
-  nameField,
-  nameIconFields,
-  orderedField,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-  TEMPERATURE_BASE,
-} from '../shared/form.js';
 import {
   clockSeconds,
   durationSeconds,
@@ -63,11 +43,8 @@ import {
   timeLeft,
   when,
 } from '../shared/job-time.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { sideStacked } from '../shared/value-row.js';
 import {
-  PRINTER_PLATFORMS,
-  PRINTER_ROLES,
   printerDevice,
   printerDevices,
   printerEntities,
@@ -135,7 +112,7 @@ export interface PrinterCardConfig extends FluvyCardConfig {
 }
 
 /** The readouts a printer shows when the card names none: the ones it has. */
-const DEFAULT_READOUTS: readonly PrinterReadout[] = ['nozzle', 'bed', 'chamber', 'layer'];
+export const DEFAULT_READOUTS: readonly PrinterReadout[] = ['nozzle', 'bed', 'chamber', 'layer'];
 /** The most readouts a card holds (two rows of three). */
 const MOST_READOUTS = 6;
 /** Seconds between two stills from the printer's camera while it prints (a job moves slowly), and while it rests. */
@@ -153,17 +130,6 @@ const HEATING_UNTIL = { c: 1, f: 2 } as const;
 const WIDEST_HEATER = '888 / 888';
 /** What the progress is measured as beside the time left: its widest form. */
 const WIDEST_PROGRESS = '100';
-
-/** The editor's role choices, each by its word. */
-const ROLE_SELECTOR = {
-  select: {
-    mode: 'dropdown' as const,
-    options: PRINTER_ROLES.map((role) => ({
-      value: role,
-      label: editorWord(`printer.role_${role}`),
-    })),
-  },
-};
 
 /** What a phase draws in: the accent while working, the warning when it waits or failed (a failure has its own glyph). */
 function phaseTone(phase: PrinterPhase): Tone {
@@ -565,116 +531,9 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
    */
   private found: PrinterFound | undefined;
 
-  /** A printer has no entity of its own to show: its device does; `entity` names one of its entities instead. */
-  static override base: readonly BaseKey[] = [
-    'entity',
-    'name',
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...TEMPERATURE_BASE,
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<PrinterCardConfig>()([
-    'device',
-    'variant',
-    'readouts',
-    'sensors',
-    'show_image',
-    'image',
-    'camera_view',
-    'aspect_ratio',
-    'fit_mode',
-    'show_filament',
-    'show_controls',
-    'roles',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'sensors',
-      title: 'printer.editor_sensors',
-      domains: ['sensor', 'binary_sensor', 'number', 'select', 'fan'],
-      keys: ['entity', 'name'],
-      schema: [entityField(undefined, 'entity'), nameField()],
-    },
-    {
-      key: 'roles',
-      idKey: 'role',
-      title: 'printer.editor_roles',
-      keys: ['role', 'entity'],
-      computeLabel: (schema) =>
-        schema.name === 'role' ? editorWord('printer.editor_role') : undefined,
-      picker: { name: 'role', selector: ROLE_SELECTOR },
-      schema: [{ name: 'role', selector: ROLE_SELECTOR }, entityField(undefined, 'entity')],
-    },
-  ];
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
-    variant: 'full',
-    readouts: [...DEFAULT_READOUTS],
-    show_image: true,
-    image: 'auto',
-    camera_view: 'auto',
-    aspect_ratio: '16:9',
-    fit_mode: 'cover',
-    show_filament: true,
-    show_controls: true,
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        {
-          name: 'device',
-          selector: {
-            device: { filter: PRINTER_PLATFORMS.map((integration) => ({ integration })) },
-          },
-        },
-        entityField(undefined, 'entity', false),
-        nameIconFields(),
-        selectField('variant', PRINTER_VARIANTS),
-        headSection(headFields({ badge: true })),
-        // its trays and its buttons, its picture (the camera's, still or live, in its shape), its readouts
-        showsSection(
-          fieldRow(boolField('show_filament'), boolField('show_controls')),
-          fieldRow(boolField('show_image'), selectField('image', PRINTER_IMAGES)),
-          selectField('camera_view', ['auto', 'live']),
-          fieldRow(
-            selectField('aspect_ratio', CAMERA_RATIOS),
-            selectField('fit_mode', ['cover', 'contain']),
-          ),
-          orderedField(
-            'readouts',
-            PRINTER_READOUTS.map((key) => ({ value: key, label: editorWord(`printer.${key}`) })),
-          ),
-        ),
-        appearanceSection(...colourFields({ degrees: 'named' })),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        s,
-        {
-          device: 'editor_device',
-          readouts: 'editor_readouts',
-          show_image: 'editor_show_image',
-          image: 'editor_image',
-          show_filament: 'editor_show_filament',
-          // the camera's picture, beside the card's own picture
-          camera_view: 'role_camera',
-        },
-        { show_controls: 'editor.show_actions' },
-      ),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./printer-editor.js');
   }
 
   /** A new card takes the house's first printer: a device with a job, never the filament unit hung on one. */

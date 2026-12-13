@@ -4,7 +4,6 @@ import {
   isUsable,
   stateText,
   strings,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
@@ -14,37 +13,17 @@ import { css, html, type CSSResultGroup, type PropertyValues, type TemplateResul
 
 import { RowsCard, type RowsCardConfig } from '../lock/rows.js';
 
-import { Card, HEAD_BASE } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
 
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  nameIconFields,
-  numberField,
-  onlyWhen,
-  ownTextField,
-  rowsFields,
-  rowsList,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-} from '../shared/form.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import { rowEndStyles } from '../shared/row-end.js';
 import { CameraFeed } from './feed.js';
 import { plateLayout, plateStyles, renderPlate } from './plate.js';
 import { enlarge, leaveWindow } from './window.js';
-import { CAMERA_RATIOS, cameraHeight, cameraRatio, plateHeight } from '../devices-family.js';
+import { cameraHeight, cameraRatio, plateHeight } from '../devices-family.js';
 
 const s = strings('camera');
 
@@ -112,56 +91,13 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
     this.fullscreen_ = false;
   }
 
-  static override base = HEAD_BASE;
-  static override keys = configKeys<CameraCardConfig>()([
-    'rows',
-    'show_rows',
-    'max_rows',
-    'refresh',
-    'subtitle',
-    'camera_view',
-    'aspect_ratio',
-    'fit_mode',
-    'show_audio',
-  ]);
-  static override lists: readonly RowsListSpec[] = [rowsList()];
   static override aliases: AliasSpec = {
     keys: [{ from: 'sub', to: 'subtitle' }],
     items: { rows: ITEM_ALIASES },
   };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
-    camera_view: 'auto',
-    aspect_ratio: '16:9',
-    fit_mode: 'cover',
-    show_audio: false,
-    show_rows: true,
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['camera']),
-        nameIconFields(),
-        headSection(headFields(), ownTextField('subtitle')),
-        // its picture, still or live, its shape, and the rows under it
-        showsSection(
-          fieldRow(
-            selectField('camera_view', ['auto', 'live']),
-            numberField('refresh', 0.5, 300, 0.5),
-          ),
-          // its sound, where its stream plays
-          onlyWhen((data) => data['camera_view'] === 'live', boolField('show_audio')),
-          fieldRow(
-            selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
-            selectField('fit_mode', ['cover', 'contain']),
-          ),
-          ...rowsFields(),
-        ),
-        appearanceSection(...colourFields()),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(s, { refresh: 'refresh' }, { show_audio: 'cameras.editor_show_audio' }),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./camera-editor.js');
   }
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): CameraCardConfig {

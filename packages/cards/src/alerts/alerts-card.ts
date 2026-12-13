@@ -6,7 +6,6 @@ import {
   strings,
   type ActionConfig,
   type FluvyCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import {
@@ -39,31 +38,12 @@ import {
   type AlertsVariant,
 } from '../alerts-family.js';
 import { HeadFit, type FittedHead } from '../energy/head.js';
-import { ACTIONS_BASE, Card, type BaseKey, type HeadConfig, type Press } from '../shared/base.js';
-import { configKeys } from '../shared/config.js';
-import {
-  actionFields,
-  appearanceSection,
-  boolField,
-  choiceField,
-  colourFields,
-  emptyFields,
-  fieldRow,
-  iconField,
-  numberField,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-  textField,
-} from '../shared/form.js';
-import { EMPTY_KEYS, type EmptyList } from '../shared/lists.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
+import { Card, type HeadConfig, type Press, type CardEditor } from '../shared/base.js';
+import type { EmptyList } from '../shared/lists.js';
 import { isTemplate, TemplateTexts } from '../shared/templates.js';
 import { Ticker } from '../shared/ticker.js';
 import { bindAction } from './actions.js';
 import { AlertEngine, type AlertResult, type AlertsState, type SourceStore } from './engine.js';
-import { ALERTS_LIST, cardLabels } from './form.js';
 import {
   alertIcon,
   alertName,
@@ -309,102 +289,9 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
     new Ticker(this, () => this.timed());
   }
 
-  /** The alerts have no entity of their own: the head's (rows), each alert's default tap and hold, the look. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-  ];
-  static override keys = configKeys<AlertsCardConfig>()([
-    'title',
-    'subtitle',
-    'alerts',
-    'variant',
-    'columns',
-    'compact',
-    'show_count',
-    'show_culprit',
-    'show_duration',
-    'max_alerts',
-    'order',
-    'rotate',
-    'snooze',
-    'show_head',
-    ...EMPTY_KEYS,
-  ]);
-  static override lists: readonly RowsListSpec[] = [ALERTS_LIST];
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (config) => ({
-    show_head: true,
-    variant: 'tiles',
-    columns: config['variant'] === 'mini' ? '3' : '2',
-    compact: false,
-    show_count: true,
-    show_culprit: true,
-    show_duration: true,
-    order: 'severity',
-    rotate: 6,
-    snooze: 'user',
-    hide_empty: true,
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        fieldRow(
-          choiceField('variant', [
-            ['tiles', 'option.tiles'],
-            ['mini', 'option.mini'],
-            ['chips', 'option.chips'],
-            ['rows', 'option.rows'],
-            ['banner', 'alerts.o_banner'],
-          ]),
-          selectField('columns', ['1', '2', '3', '4', 'auto']),
-        ),
-        // the rows' head
-        headSection(
-          headFields({ head: ({ variant }) => variant === 'rows' }),
-          textField('subtitle'),
-        ),
-        showsSection(
-          fieldRow(boolField('show_count'), boolField('show_culprit')),
-          fieldRow(boolField('show_duration'), boolField('compact')),
-          // in what order, and how many before the rest folds into the overview
-          fieldRow(
-            choiceField('order', [
-              ['severity', 'alerts.o_severity'],
-              ['config', 'alerts.o_config'],
-            ]),
-            numberField('max_alerts', 1, 30),
-          ),
-          // how often the banner turns, and where a snooze is kept
-          fieldRow(
-            numberField('rotate', 0, 60),
-            choiceField('snooze', [
-              ['user', 'alerts.o_person'],
-              ['device', 'alerts.o_this_device'],
-              ['house', 'alerts.o_house'],
-              ['off', 'option.off'],
-            ]),
-          ),
-          emptyFields(),
-        ),
-        appearanceSection(...colourFields()),
-        // the overview of every alert where none is chosen
-        actionFields({ tap: null, hold: null }),
-      ],
-      ...cardLabels(),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./alerts-editor.js');
   }
 
   /** A new card watches what a house usually wants seen to. */

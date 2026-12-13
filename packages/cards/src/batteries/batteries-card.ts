@@ -6,7 +6,6 @@ import {
   strings,
   type FluvyCardConfig,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { barRow, head, listRow, type Tone } from '@fluvy/ui';
@@ -31,33 +30,10 @@ import { modeRow } from '../energy/mode-row.js';
 import { muted } from '../shared/head-lines.js';
 import { valueRow, type Figure } from '../shared/value-row.js';
 import { deviceName, scaled, scaleOf, type Scale } from '../energy/power.js';
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
+import type { NumberKeys } from '../shared/units.js';
 import {
-  accentField,
-  actionFields,
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  entityField,
-  fieldRow,
-  headSection,
-  iconField,
-  NUMBER_DEFAULTS,
-  numberField,
-  numberFields,
-  headFields,
-  READING_BASE,
-  readingFields,
-  showsSection,
-  textField,
-} from '../shared/form.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { LADDERS, type NumberKeys } from '../shared/units.js';
-import {
-  BATTERY_KEYS,
   hasPower,
   netCharge,
   prefBatteries,
@@ -125,82 +101,9 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
     `,
   ];
 
-  /** A group of batteries has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
-  static override base: readonly BaseKey[] = [
-    'icon',
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    'show_badge',
-    ...ICON_ACTIONS_BASE,
-    ...READING_BASE,
-  ];
-  static override keys = configKeys<BatteriesCardConfig>()([
-    'title',
-    'subtitle',
-    'batteries',
-    'reserve',
-    'mode',
-    'unit',
-    'decimals',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'batteries',
-      title: 'batteries.editor_batteries',
-      idKey: 'power',
-      also: ['phases', 'import', 'export', 'level'],
-      picker: entityField(['sensor'], 'power', false),
-      keys: BATTERY_KEYS,
-      schema: [
-        entityField(['sensor'], 'power', false),
-        { name: 'phases', selector: { entity: { domain: ['sensor'], multiple: true } } },
-        fieldRow(
-          entityField(['sensor'], 'import', false),
-          entityField(['sensor'], 'export', false),
-        ),
-        boolField('invert'),
-        fieldRow(entityField(['sensor'], 'level', false), numberField('capacity', 0, 1000, 0.1)),
-        fieldRow(textField('name'), iconField()),
-        accentField('color', { item: 'own' }),
-      ],
-      computeLabel: editorLabels(s, {
-        power: 'editor_power',
-        phases: 'editor_phases',
-        import: 'editor_import',
-        export: 'editor_export',
-        invert: 'editor_invert',
-        level: 'editor_level',
-        capacity: 'editor_capacity',
-      }).computeLabel,
-    },
-  ];
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => NUMBER_DEFAULTS;
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        fieldRow(textField('title'), iconField()),
-        headSection(headFields({ badge: true }), textField('subtitle')),
-        showsSection(
-          numberField('reserve', 0, 100, 1),
-          entityField(['select', 'input_select'], 'mode', false),
-          numberFields({ units: LADDERS.power }),
-        ),
-        appearanceSection(...colourFields(), readingFields()),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(s, { reserve: 'editor_reserve', mode: 'editor_mode' }),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./batteries-editor.js');
   }
 
   static getStubConfig(): BatteriesCardConfig {

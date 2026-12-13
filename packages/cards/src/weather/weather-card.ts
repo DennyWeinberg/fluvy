@@ -12,7 +12,6 @@ import {
   valueParts,
   type EntityView,
   type FluvyCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
   type ValueParts,
 } from '@fluvy/core';
@@ -41,37 +40,14 @@ import {
   type TemplateResult,
 } from 'lit';
 
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, MORE_INFO, type BaseKey } from '../shared/base.js';
+import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
 import { stateWord } from '../shared/domain.js';
 import { fitLine } from '../shared/fit.js';
 
-import {
-  accentField,
-  actionFields,
-  appearanceSection,
-  boolField,
-  cardSurfaceFields,
-  TEMPERATURE_BASE,
-  temperatureField,
-  unavailableField,
-  editorLabels,
-  entityField,
-  fieldRow,
-  iconField,
-  nameField,
-  numberField,
-  onlyWhen,
-  outsideField,
-  selectField,
-  headFields,
-  headSection,
-  showsSection,
-} from '../shared/form.js';
 import { HeadFit } from '../energy/head.js';
-import type { EditorDefaults } from '../shared/rows-editor.js';
 
 import { CONDITIONS, compassKey, conditionGlyph, isCondition, outside } from '../shared/weather.js';
-import { configKeys, type AliasSpec } from '../shared/config.js';
+import type { AliasSpec } from '../shared/config.js';
 import {
   forecastDaysOf,
   forecastModeOf,
@@ -88,7 +64,6 @@ export type ForecastMode = ForecastType | 'both';
 /** What the card draws under the hero: a mode, or nothing when the forecast is not shown. */
 type Drawn = ForecastMode | 'none';
 export type WeatherVariant = 'full' | 'compact';
-const VARIANTS: readonly WeatherVariant[] = ['full', 'compact'];
 
 export interface WeatherCardConfig extends FluvyCardConfig {
   /**
@@ -163,14 +138,14 @@ const COMPACT_HEAD = WEATHER_COMPACT_HEAD;
 const modeOf = (config: WeatherCardConfig | undefined): Drawn => forecastModeOf(config);
 const dayCountOf = forecastDaysOf;
 /** Whether a config shows the entity's name: all but `show_name: false`. */
-const namesItself = (config: { readonly show_name?: unknown } | undefined): boolean =>
+export const namesItself = (config: { readonly show_name?: unknown } | undefined): boolean =>
   config?.show_name !== false;
-const showsHours = (mode: Drawn): boolean => mode === 'hourly' || mode === 'both';
+export const showsHours = (mode: Drawn): boolean => mode === 'hourly' || mode === 'both';
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 /** A step of hours past this says nothing of the day the card shows. */
-const MAX_HOUR_STEP = 6;
+export const MAX_HOUR_STEP = 6;
 /** How far before its hour an entry still counts as at it: forecasts round their times in their own way. */
 const STEP_SLACK = HOUR_MS / 4;
 
@@ -337,34 +312,6 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     this.forecasts_ = {};
   }
 
-  /** The hero's icon is the condition, tinted by the day: of the base it honours the entity, name, icon, colour and actions. */
-  static override base: readonly BaseKey[] = [
-    'entity',
-    'name',
-    'icon',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-    ...TEMPERATURE_BASE,
-    ...ACTIONS_BASE,
-    'show_icon',
-    'name_lines',
-    ...ICON_ACTIONS_BASE,
-  ];
-  static override keys = configKeys<WeatherCardConfig>()([
-    'variant',
-    'forecast',
-    'days',
-    'show_forecast',
-    'show_name',
-    'hourly_step',
-    'temperature_entity',
-  ]);
   /** `forecast: none` was the way to keep the hero alone: it reads as `show_forecast: false`. */
   static override aliases: AliasSpec = {
     keys: [
@@ -376,49 +323,9 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       },
     ],
   };
-  static override defaults: EditorDefaults = () => ({
-    forecast: 'daily',
-    show_forecast: true,
-    show_name: true,
-    variant: 'full',
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['weather']),
-        // the temperature outside from a sensor of its own, where the weather's is not the house's (#325)
-        outsideField(),
-        fieldRow(onlyWhen(namesItself, nameField()), iconField()),
-        selectField('variant', VARIANTS),
-        headSection(boolField('show_name'), headFields()),
-        // the forecast: which, how many days, and every how many hours where it reads hours
-        showsSection(
-          fieldRow(
-            boolField('show_forecast'),
-            selectField('forecast', ['daily', 'hourly', 'both']),
-          ),
-          fieldRow(
-            numberField('days', 1, 10),
-            onlyWhen(
-              (data) => showsHours(forecastModeOf(data)),
-              numberField('hourly_step', 1, MAX_HOUR_STEP),
-            ),
-          ),
-        ),
-        appearanceSection(
-          accentField(),
-          accentField('card_color', { none: true }),
-          ...cardSurfaceFields(),
-          fieldRow(unavailableField(), temperatureField()),
-        ),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        s,
-        { forecast: 'editor.forecast' },
-        { entity: 'editor.weather', days: 'editor.days' },
-      ),
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./weather-editor.js');
   }
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): WeatherCardConfig {

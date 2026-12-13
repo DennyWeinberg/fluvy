@@ -5,10 +5,8 @@ import {
   strings,
   wallClock,
   type FluvyCardConfig,
-  type HaFormSchemaItem,
   type HomeAssistant,
   type LovelaceCardConfig,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 import { chips, glyph, toggle, type ChipItem } from '@fluvy/ui';
@@ -30,33 +28,13 @@ import {
 } from '../energy-model/collection.js';
 import { rangeWords } from '../energy-model/range-words.js';
 import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
-import {
-  COLLECTION_LABEL,
-  collectionChoices,
-  collectionField,
-  collectionHelper,
-} from '../energy/collection-field.js';
-import { Card, type BaseKey } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { chipRow } from '../shared/chips.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys } from '../shared/config.js';
 import type { DatesDetail, PickerString } from '../shared/date-picker.js';
 import { TextRuler } from '../shared/fit.js';
 import { FontsSettled } from '../shared/fonts.js';
-import {
-  appearanceSection,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  editorWord,
-  fieldRow,
-  onlyWhen,
-  orderedField,
-  showsSection,
-} from '../shared/form.js';
 import { LaidWidth } from '../shared/laid.js';
-import type { EditorChoices, EditorDefaults } from '../shared/rows-editor.js';
 import { openSheet, sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
 import {
   chosenDays,
@@ -356,79 +334,9 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
     sheetInsets,
   ];
 
-  static override base: readonly BaseKey[] = [
-    'tone',
-    'color',
-    'card_color',
-    'card_opacity',
-    'card_border',
-    'card_blur',
-    'stretch',
-    'exact_colors',
-    'unavailable',
-  ];
-  static override keys = configKeys<EnergyPeriodCardConfig>()([
-    'collection_key',
-    'variant',
-    'periods',
-    'show_today',
-    'show_compare',
-  ]);
-  /** The dashboard's own key, unwritten: the picker the strip makes when none is named. */
-  static override defaults: EditorDefaults = (_config, hass) => ({
-    collection_key: hass?.panelUrl ? `${COLLECTION_PREFIX}${hass.panelUrl}` : '',
-    variant: 'row',
-    periods: [...PERIOD_KEYS],
-    show_today: true,
-    show_compare: false,
-  });
-  static override choices: EditorChoices = (_config, hass) => ({
-    collection_key: collectionChoices(hass),
-  });
-  static override getConfigForm(): LovelaceConfigForm {
-    const language = editorLanguage();
-    const notCompact = (data: Readonly<Record<string, unknown>>): boolean =>
-      data['variant'] !== 'compact';
-    const variant: HaFormSchemaItem = {
-      name: 'variant',
-      selector: {
-        select: {
-          mode: 'dropdown',
-          options: [
-            { value: 'row', label: editorWord('option.row') },
-            { value: 'compact', label: editorWord('option.compact') },
-            { value: 'stacked', label: p(language, 'variant_stacked') },
-            { value: 'bar', label: p(language, 'variant_bar') },
-          ],
-        },
-      },
-    };
-    return {
-      schema: [
-        fieldRow(variant, collectionField()),
-        showsSection(
-          orderedField(
-            'periods',
-            PERIOD_KEYS.map((value) => ({ value, label: periodWord(language, value) })),
-          ),
-          fieldRow(
-            onlyWhen(notCompact, boolField('show_today')),
-            onlyWhen(notCompact, boolField('show_compare')),
-          ),
-        ),
-        appearanceSection(...colourFields()),
-      ],
-      ...editorLabels(
-        p,
-        {
-          periods: 'editor_periods',
-          show_today: 'editor_show_today',
-          show_compare: 'editor_show_compare',
-        },
-        COLLECTION_LABEL,
-      ),
-      computeHelper: collectionHelper,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./energy-period-editor.js');
   }
 
   static getStubConfig(): EnergyPeriodCardConfig {
@@ -1036,7 +944,10 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
 }
 
 /** A period's chip word: the energy cards' Day · Week · Month, the year's and custom's own. */
-function periodWord(hass: Pick<HomeAssistant, 'language'> | undefined, key: PeriodKey): string {
+export function periodWord(
+  hass: Pick<HomeAssistant, 'language'> | undefined,
+  key: PeriodKey,
+): string {
   return key === 'year'
     ? p(hass, 'chip_year')
     : key === 'custom'
