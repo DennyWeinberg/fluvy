@@ -51,16 +51,22 @@ try {
 
 // The `fluvy:` icon set exists before the app renders: `<ha-icon>` marks an icon of an unknown set
 // "legacy" for good, and the sidebar and the view tabs render before the build arrives. Until then
-// each request waits; the build's registerIcons() replaces this stand-in and hands the real set over.
+// each request waits, its name noted (`asked`: the build fetches first what they need beyond its core);
+// the build's registerIcons() replaces this stand-in and hands the real set over.
 const icons = (window.customIcons ??= {});
 if (!icons.fluvy) {
   let handOver;
   const real = new Promise((resolve) => {
     handOver = resolve;
   });
+  const asked = new Set();
   icons.fluvy = {
     handOver,
-    getIcon: (name) => real.then((set) => set.getIcon(name)),
+    asked,
+    getIcon: (name) => {
+      asked.add(name);
+      return real.then((set) => set.getIcon(name));
+    },
     getIconList: () => real.then((set) => set.getIconList()),
   };
 }

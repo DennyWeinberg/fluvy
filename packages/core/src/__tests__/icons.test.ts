@@ -1,4 +1,7 @@
-import { CARD_ICONS, glyphBody, glyphNames } from '@fluvy/ui';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CARD_ICONS, glyphBody, glyphNames, glyphOf } from '@fluvy/ui';
 import { CLIMATE_GLYPHS } from '@fluvy/ui/glyph-sets/climate';
 import { DEVICE_GLYPHS } from '@fluvy/ui/glyph-sets/devices';
 import { ENERGY_GLYPHS } from '@fluvy/ui/glyph-sets/energy';
@@ -7,18 +10,19 @@ import { LEVEL_GLYPHS } from '@fluvy/ui/glyph-sets/levels';
 import { OUTDOOR_GLYPHS } from '@fluvy/ui/glyph-sets/outdoor';
 import { ROOM_GLYPHS } from '@fluvy/ui/glyph-sets/rooms';
 import { SAFETY_GLYPHS } from '@fluvy/ui/glyph-sets/safety';
-import { describe, expect, it } from 'vitest';
-import { ON_DEMAND_PATHS, PARTS, type Outline } from '../icons/generated-on-demand.js';
+import { describe, expect, it, vi } from 'vitest';
+import { PARTS, type Outline } from '../icons/generated-on-demand.js';
+import { REST_PATHS } from '../icons/generated-rest.js';
 import { ICON_PATHS } from '../icons/generated.js';
 import { ICON_SET, iconNames, iconOutline, registerIcons } from '../icons/index.js';
 import { MDI_GLYPHS } from '../icons/mdi.js';
 import { CONFIG_GLYPHS } from '../shell/css/settings.js';
 
-/** Every part's glyphs, by part (core's, the first part fetched, and each other), fetched as `getIcon` fetches them. */
+/** Every part's glyphs, by part (core's, the rest of the set's own, and each other), fetched as `getIcon` fetches them. */
 async function everyPart(): Promise<Record<string, Readonly<Record<string, Outline>>>> {
   const parts: Record<string, Readonly<Record<string, Outline>>> = {
     core: ICON_PATHS,
-    icons: ON_DEMAND_PATHS,
+    rest: REST_PATHS,
   };
   for (const [name, [, load]] of Object.entries(PARTS)) parts[name] = (await load()).PATHS;
   return parts;
@@ -66,6 +70,29 @@ const STROKES: Readonly<Record<string, number>> = Object.fromEntries([
   ),
 ]);
 
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
+
+/** The text of every module under a folder of the repository, its tests left out. */
+const sources = (folder: string): string =>
+  readdirSync(join(REPO, folder), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.ts') && !/(^|\/)__tests__\/|\.test\.ts$/.test(file))
+    .map((file) => readFileSync(join(REPO, folder, file), 'utf8'))
+    .join('\n');
+
+/**
+ * The glyphs Fluvy hands Home Assistant by their `fluvy:` names (the panel's icon in the sidebar, the automatic
+ * dashboards' and their views').
+ */
+const handed = (): Set<string> =>
+  new Set(
+    [
+      ...sources('packages/cards/src/strategy').matchAll(/'fluvy:([a-z0-9-]+)'/g),
+      ...readFileSync(join(REPO, 'custom_components/fluvy/const.py'), 'utf8').matchAll(
+        /"fluvy:([a-z0-9-]+)"/g,
+      ),
+    ].map(([, name]) => name!),
+  );
+
 describe('fluvy icon set', () => {
   it('outlines every glyph as closed filled rings on the 24 grid', async () => {
     expect((await iconNames()).length).toBeGreaterThanOrEqual(240);
@@ -112,8 +139,8 @@ describe('fluvy icon set', () => {
     expect(new Set(held).size, 'a glyph in two parts').toBe(held.length);
     for (const [name, [names]] of Object.entries(PARTS))
       expect(names.split(' ').sort(), name).toEqual(Object.keys(parts[name] ?? {}).sort());
-    expect(Object.keys(ON_DEMAND_PATHS)).toEqual(
-      expect.arrayContaining(['gate', 'gate-open', 'garage-open', 'door-open', 'window']),
+    expect(Object.keys(REST_PATHS)).toEqual(
+      expect.arrayContaining(['gate', 'gate-open', 'garage-open', 'door-open', 'window', 'fan']),
     );
     expect(Object.keys(parts['appliances'] ?? {})).toContain('washer');
     // the glyph sets of 1.23 (#226), each its own part: what Fluvy draws by itself (the levels, the rooms) too
@@ -131,6 +158,32 @@ describe('fluvy icon set', () => {
     ] as const)
       expect(Object.keys(parts[part] ?? {}), part).toContain(name);
     expect(new Set(await iconNames()).size).toBe(held.length);
+  });
+
+  it('keeps in core only what a page draws at once: what the shell names and what Fluvy hands Home Assistant', () => {
+    // the shell reads core's part as it styles the page (`IconName` holds it there: a name outside does not compile)
+    const shell =
+      sources('packages/core/src/shell') +
+      readFileSync(join(REPO, 'packages/core/src/icons/mdi.ts'), 'utf8');
+    const named = new Set([...shell.matchAll(/'([a-z0-9-]+)'/g)].map(([, name]) => name!));
+    const given = handed();
+    const unread = Object.keys(ICON_PATHS).filter((name) => !named.has(name) && !given.has(name));
+    expect(unread, 'core holds a glyph no page draws at once: move it to the rest').toEqual([]);
+    // the panel's icon, in the sidebar of every page
+    const panel = /PANEL_ICON = "fluvy:([a-z0-9-]+)"/.exec(
+      readFileSync(join(REPO, 'custom_components/fluvy/const.py'), 'utf8'),
+    )?.[1];
+    expect(Object.keys(ICON_PATHS)).toContain(panel);
+  });
+
+  it('sends each name to the chunk that holds it: one of the set’s own table to core or the rest, any other to a part', () => {
+    // what `getIcon` routes by, without fetching: the cards' glyph table
+    const own = (name: string): boolean =>
+      (glyphNames as readonly string[]).includes(glyphOf(name));
+    for (const name of [...Object.keys(ICON_PATHS), ...Object.keys(REST_PATHS)])
+      expect(own(name), name).toBe(true);
+    for (const [part, [names]] of Object.entries(PARTS))
+      for (const name of names.split(' ')) expect(own(name), `${part}: ${name}`).toBe(false);
   });
 
   it('outlines what a glyph draws faint apart: the bars a signal does not reach', async () => {
@@ -169,8 +222,9 @@ describe('fluvy icon set', () => {
     // a name an object answers of its own (a person typing `fluvy:constructor`) is no glyph either
     for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty'])
       expect(await iconOutline(name), name).toEqual({ path: '', viewBox: '0 0 24 24' });
-    // the first part is fetched for the names it holds, a part of the index for its own, and both are listed
-    expect((await set!.getIcon('gate-open')).path).toBe(ON_DEMAND_PATHS['gate-open']);
+    // the rest is fetched for the names it holds, a part of the index for its own, and both are listed
+    expect((await set!.getIcon('gate-open')).path).toBe(REST_PATHS['gate-open']);
+    expect((await set!.getIcon('fan')).path).toBe(REST_PATHS.fan);
     const router = await set!.getIcon('router');
     expect(router.path.startsWith('M')).toBe(true);
     expect(router.secondaryPath).toBeUndefined();
@@ -259,5 +313,35 @@ describe('fluvy icon set', () => {
     registerIcons();
     expect((host.customIcons[ICON_SET] as { handOver?: unknown }).handOver).toBeUndefined();
     expect((await early).path).toBe(ICON_PATHS['sun']);
+  });
+
+  it('fetches what the stand-in was asked for beyond core as core is read, before the set is handed over', async () => {
+    const host = globalThis as unknown as { customIcons: Record<string, unknown> };
+    const before = host.customIcons[ICON_SET];
+    const fetched: string[] = [];
+    vi.resetModules();
+    vi.doMock('../icons/generated-rest.js', async (actual) => {
+      fetched.push('rest');
+      return actual();
+    });
+    vi.doMock('../icons/parts/appliances.js', async (actual) => {
+      fetched.push('appliances');
+      return actual();
+    });
+    try {
+      // the sidebar asked for a glyph core holds, one the rest holds and an appliance before the build arrived
+      host.customIcons[ICON_SET] = {
+        handOver: () => {},
+        asked: new Set(['sun', 'fan', 'washer']),
+        getIcon: () => new Promise(() => {}),
+      };
+      await import('../icons/index.js');
+      await vi.waitFor(() => expect(fetched.sort()).toEqual(['appliances', 'rest']));
+    } finally {
+      host.customIcons[ICON_SET] = before;
+      vi.doUnmock('../icons/generated-rest.js');
+      vi.doUnmock('../icons/parts/appliances.js');
+      vi.resetModules();
+    }
   });
 });

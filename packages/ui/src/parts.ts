@@ -86,8 +86,8 @@ class StateOf extends Directive {
 }
 const stateOf = directive(StateOf);
 
-/** `fluvy:cloud-sun` → the glyph name `cloudSun`. */
-const glyphOf = (ref: string): string =>
+/** `fluvy:cloud-sun` (or `cloud-sun`) → the glyph name `cloudSun`. */
+export const glyphOf = (ref: string): string =>
   ref.slice(ref.indexOf(':') + 1).replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
 
 export function icon(

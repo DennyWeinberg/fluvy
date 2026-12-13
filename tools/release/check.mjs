@@ -416,8 +416,11 @@ const BUDGETS = {
   // a list in groups (1.21, #189): the house's rooms and floors or a list's own sections under their labels, the
   // short names inside a group and the scenes as chips; fetched by the first Tiles or Scenes card asked for groups
   groups: 4096,
-  // the icon set's glyphs Fluvy's chrome never names (the garage, the gate, the window, the door open: 10 outlines) and
-  // the index of its other parts (1.23, #226): measured at 2.5 KB
+  // the icon set's own glyphs no page draws at once (1.29: 69 outlines, the 59 core held and the 10 the `icons` chunk
+  // did), fetched the first time Home Assistant asks for one of them: measured at 9.0 KB
+  'icons-rest': 10240,
+  // the index of the icon set's other parts (1.23, #226) and the words its picker finds each glyph by (its 10
+  // outlines in `icons-rest` since 1.29): measured at 2.3 KB
   icons: 4096,
   // the icon set's other parts (1.23, #226), each fetched the first time Home Assistant asks for one of its glyphs:
   // measured at 1.4 (appliances) to 3.6 KB (climate, 17 outlines)

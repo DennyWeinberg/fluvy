@@ -43,7 +43,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,quick-actions,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons-rest,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -69,8 +69,10 @@ the forms of the cards every page carries and each family's (when a card is edit
 are see-through), the colours worn as they are named (the first card that asks, a house that asks, or the light card's
 colours), what reads a card's thresholds (the first card that names one), what draws a round's gauge (the first card whose rounds name one), what sets a number in place (the first card that asks for one), Home Assistant's own map on a plate (the first Map card drawn as a map, the first Vehicle card asked for one), the Room lights card's rows and what ends its head (the first card asked for either), what the greeting draws beyond its words (the first greeting asked for a part's action or for quick actions), the slider styles (the first ruler asked for a bar, a liquid or a tile's fill, or a house that chose
 one), a compact tile's line of its own (the first tile asked to be its own slider or for rounds at its end), the page's background (the first dashboard that wears one), a dashboard's own sidebar (the first dashboard whose
-configuration holds `fluvy_sidebar:`), the icon set's other parts (the index and each part, the first time Home
-Assistant asks for one of its icons), the levels in Fluvy's icons (a house that turns them on),
+configuration holds `fluvy_sidebar:`), the icon set's glyphs beyond core's part (the rest of its own glyphs, and the
+index of its other parts and each part, the first time Home Assistant asks for one of their icons; those the loader's
+stand-in was asked for before the build arrived, as core is read: core holds what a page draws at once, the shell's
+and those Fluvy hands Home Assistant, `AT_ONCE` in `tools/icons/extract-glyphs.mjs`), the levels in Fluvy's icons (a house that turns them on),
 what only the chunks fetched later share (the dates and the month grid, the ticker, a sheet's laid width, where a
 modal sheet stands on a phone, a name's plain letters, a person's own picture in a head's circle: with the first
 chunk that needs them)
@@ -181,7 +183,8 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `dock` | 1 KB | this device's sidebar beside the page (1.20, #173): what answers the menus' asks; fetched on a device that chose it |
 | `shell-dialogs` | 1 KB | what Home Assistant's open dialogs paint (1.25, #242): fetched by `__fluvy.shell.dialogs()` in the console alone, never by a page |
 | `groups` | 4 KB | a list in groups (1.21, #189): the house's rooms and floors or a list's own sections under their labels, the short names inside a group, the scenes as chips; fetched by the first Tiles or Scenes card asked for groups, and with the automatic dashboards |
-| `icons` | 4 KB | the icon set's glyphs Fluvy's chrome never names (the garage, the gate, the window, the door open, the security camera, the open and reload arrows) and the index of its other parts |
+| `icons-rest` | 10 KB | the icon set's own glyphs no page draws at once (1.29: a fan, the blinds, the garage, the gate …, 69 outlines): fetched the first time Home Assistant asks for one of them |
+| `icons` | 4 KB | the index of the icon set's other parts and the words its picker finds each glyph by |
 | `icons-appliances` | 4 KB | the icon set's appliances a person picks (`fluvy:washer`) |
 | `icons-levels` | 4 KB | the icon set's levels (1.23, #226): a battery's charge, a signal's bars, a valve open or shut |
 | `icons-energy` | 4 KB | the icon set's energy (1.23, #226): the solar panel, the home battery, the car's charger, the meters, the socket |
@@ -244,7 +247,7 @@ checked against a newer Home Assistant.
 ## Generated files
 
 Regenerated by their generators, never edited: `packages/ui/src/styles/generated/` (`pnpm --filter @fluvy/ui
-build:styles`), `packages/core/src/icons/generated.ts`, `generated-on-demand.ts`, `parts/` and `mdi.ts`
+build:styles`), `packages/core/src/icons/generated.ts`, `generated-rest.ts`, `generated-on-demand.ts`, `parts/` and `mdi.ts`
 (`tools/icons/README.md`),
 `packages/theme/src/__tests__/ha-vars.json` (`packages/theme/scripts/ha-vars.mjs <clone of home-assistant/frontend>`),
 the brand files (`tools/brand/README.md`), the strategy's golden snapshot (`vitest -u`, with an explanation), the

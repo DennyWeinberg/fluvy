@@ -252,10 +252,11 @@ Fluvy's glyphs are a Home Assistant icon set: `fluvy:<name>` goes wherever Home 
 what they draw too ("sofa" finds `fluvy:living-room`, "rssi" a signal's bars) — so a wall tablet stays in one icon
 language. A Fluvy card draws them at its own size, beside the glyphs it draws by itself; Home
 Assistant's own cards draw them at Material's. The set's everyday glyphs (`bulb`, `plug`, `thermo`, `door`,
-`window-open`, `garage`, `lock`, `camera`, `speaker`, `tv`, `wifi`, `battery`, `signal`, `sun`, `cloud-sun` and the
-rest) come with every page; the families below, and the appliances a person picks (`washer`, `dryer`, `dishwasher`,
-`fridge`, `oven`, `coffee`, `hob`, `microwave`, `kettle`, `fryer`, `toaster`), are fetched the first time one of them is
-asked for (1.23, #226):
+`window-open`, `garage`, `lock`, `camera`, `speaker`, `wifi`, `battery`, `signal`, `sun`, `cloud-sun` and the
+rest) are there as a page opens: those Fluvy draws in Home Assistant's sidebar, settings and tabs come with every page,
+the others in one small fetch the first time one is asked for (1.29); the families below, and the appliances a person
+picks (`washer`, `dryer`, `dishwasher`, `fridge`, `oven`, `coffee`, `hob`, `microwave`, `kettle`, `fryer`, `toaster`),
+are fetched the first time one of them is asked for (1.23, #226):
 
 | Family | Names |
 | --- | --- |

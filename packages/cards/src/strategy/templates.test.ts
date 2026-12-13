@@ -18,6 +18,9 @@ import {
 } from './templates.js';
 import type { View } from './types.js';
 import type { HomeAssistant } from '@fluvy/core';
+// core's part of the icon set: what every page holds, drawn at once
+import { ICON_PATHS } from '../../../core/src/icons/generated.js';
+import { OWN_ICON } from './edit.js';
 import {
   hcDishwasher,
   houseOf,
@@ -154,6 +157,22 @@ describe('the dashboard templates', () => {
           template.id,
         ).toEqual([]);
       }
+  });
+
+  it('hand Home Assistant icons every page holds for a dashboard and its tabs: drawn at once, never fetched', async () => {
+    const icons = new Set([OWN_ICON]);
+    for (const template of TEMPLATES) {
+      icons.add(template.icon);
+      for (const config of [{}, { rooms_as: 'tabs' as const }])
+        for (const hass of [house(), everything()])
+          for (const view of (await generate({ type: template.type, ...config }, hass)).views)
+            if (!view.subview && view.icon) icons.add(view.icon);
+    }
+    const ours = [...icons].filter((icon) => icon.startsWith('fluvy:'));
+    expect(ours.length).toBeGreaterThan(10);
+    expect(ours.filter((icon) => !Object.hasOwn(ICON_PATHS, icon.slice('fluvy:'.length)))).toEqual(
+      [],
+    );
   });
 
   it('are found by their strategy type, and nothing else is', () => {

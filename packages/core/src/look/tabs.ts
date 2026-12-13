@@ -280,15 +280,15 @@ function giveIcons(root: RootElement): void {
   if (!tabs.length) return;
   for (const tab of tabs) read.add(tab);
   void import('./view-icons.js').then(({ viewIcon }) => {
-    for (const tab of tabs) {
-      const icon = viewIcon(
+    for (const tab of tabs)
+      void viewIcon(
         tab.getAttribute('aria-label') ?? tab.textContent ?? '',
         tab.dataset['path'],
-      );
-      if (!icon) continue;
-      tab.style.setProperty(VIEW_ICON_VAR, icon);
-      tab.setAttribute(VIEW_ICON_ATTRIBUTE, '');
-    }
+      ).then((icon) => {
+        if (!icon) return;
+        tab.style.setProperty(VIEW_ICON_VAR, icon);
+        tab.setAttribute(VIEW_ICON_ATTRIBUTE, '');
+      });
   });
 }
 

@@ -633,8 +633,14 @@ const SHELL_DIALOGS = /\/packages\/core\/src\/shell\/dialogs\.ts/;
 const GROUPS_OF_A_LIST = /\/packages\/cards\/src\/shared\/groups\.ts/;
 
 /**
- * The icon set's glyphs beyond core's part (`fluvy:gate-open` …), the index of its other parts and the words its icon
- * picker finds each glyph by: fetched the first time Home Assistant asks for one, or for the list.
+ * The icon set's own glyphs beyond core's part, what no page draws at once (`fluvy:fan`, `fluvy:gate-open` …): fetched
+ * the first time Home Assistant asks for one of them, or for the list.
+ */
+const ICONS_REST = /\/packages\/core\/src\/icons\/generated-rest\.ts/;
+
+/**
+ * The index of the icon set's other parts and the words its icon picker finds each glyph by: fetched the first time
+ * Home Assistant asks for one of the parts' glyphs, or for the list.
  */
 const ICONS = /\/packages\/core\/src\/icons\/((generated-)?on-demand|keywords)\.ts/;
 
@@ -717,7 +723,7 @@ const FORMS =
  * says, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
  * the switch styles, a compact tile's line of its own, a tile's level, temperatures in a unit chosen, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
- * other part, what only the chunks fetched later share, and everything else (Fluvy's packages and Lit) in `core`. The
+ * glyphs beyond core and its other parts, what only the chunks fetched later share, and everything else (Fluvy's packages and Lit) in `core`. The
  * bundle's own entry stays in `fluvy.js`. Rolldown processes the groups in this order; the priorities only say so out
  * loud.
  * @type {readonly Group[]}
@@ -812,6 +818,7 @@ export const GROUPS = [
   { name: 'dock', test: DOCK },
   { name: 'shell-dialogs', test: SHELL_DIALOGS },
   { name: 'groups', test: GROUPS_OF_A_LIST },
+  { name: 'icons-rest', test: ICONS_REST },
   { name: 'icons', test: ICONS },
   { name: (id) => `icons-${ICON_PARTS.exec(id)?.[1]}`, test: ICON_PARTS },
   { name: 'levels', test: LEVELS },

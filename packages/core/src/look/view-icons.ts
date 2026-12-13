@@ -1,5 +1,10 @@
-import { ICON_PATHS, type IconName } from '../icons/generated.js';
+import type { RestName } from '../icons/generated-rest.js';
+import type { IconName } from '../icons/generated.js';
+import { iconOutline } from '../icons/index.js';
 import { plain } from '../plain.js';
+
+/** A glyph of the set's own table: core's part holds it, or the rest. */
+type Glyph = IconName | RestName;
 
 /*
  * A view without an icon, in a tab row asked for icons: the icon its name says, read in Fluvy's languages at once (as
@@ -14,7 +19,7 @@ import { plain } from '../plain.js';
  * found anywhere in the name, as Japanese writes no spaces between words, and may carry a lookahead of its own where
  * a word hides inside another (`電気(?!代|料金)`: the lights, not the electricity bill).
  */
-const TABLE: ReadonlyArray<readonly [icon: IconName, words: readonly string[]]> = [
+const TABLE: ReadonlyArray<readonly [icon: Glyph, words: readonly string[]]> = [
   [
     'bulb',
     [
@@ -1120,7 +1125,7 @@ const read = (text: string): string =>
 /** A word in kana or kanji: found anywhere in the name, no word boundary either side. */
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]/u;
 
-const matchers: ReadonlyArray<readonly [IconName, RegExp]> = TABLE.map(([icon, words]) => {
+const matchers: ReadonlyArray<readonly [Glyph, RegExp]> = TABLE.map(([icon, words]) => {
   const ending = words.filter((w) => w.startsWith('*')).map((w) => w.slice(1));
   const cjk = words.filter((w) => CJK.test(w));
   const rest = words.filter((w) => !w.startsWith('*') && !CJK.test(w));
@@ -1137,7 +1142,7 @@ const matchers: ReadonlyArray<readonly [IconName, RegExp]> = TABLE.map(([icon, w
 });
 
 /** The icon a view's name (else its path) says, as a fluvy icon name; undefined when neither says one. */
-export function viewIconName(title: string, path = ''): IconName | undefined {
+export function viewIconName(title: string, path = ''): Glyph | undefined {
   for (const text of [read(title), read(path)]) {
     if (!text) continue;
     const found = matchers.find(([, pattern]) => pattern.test(text));
@@ -1146,10 +1151,13 @@ export function viewIconName(title: string, path = ''): IconName | undefined {
   return undefined;
 }
 
-/** That icon as a CSS image for a mask (the fluvy set's filled outline on the 24 grid); undefined when none. */
-export function viewIcon(title: string, path = ''): string | undefined {
+/**
+ * That icon as a CSS image for a mask (the fluvy set's filled outline on the 24 grid: at once where core holds it, else
+ * once its chunk has landed); undefined when none.
+ */
+export async function viewIcon(title: string, path = ''): Promise<string | undefined> {
   const name = viewIconName(title, path);
-  const d = name ? ICON_PATHS[name] : undefined;
+  const d = name ? (await iconOutline(name)).path : '';
   return d
     ? `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${d}'/></svg>")`
     : undefined;

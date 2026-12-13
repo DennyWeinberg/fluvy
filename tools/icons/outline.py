@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Turns the fluvy stroke glyphs into filled outlines Home Assistant can draw (ha-svg-icon fills, it never strokes).
 
-  .venv/bin/python tools/icons/outline.py glyphs.json packages/core/src/icons/generated.ts \
-      packages/core/src/icons/generated-on-demand.ts packages/core/src/icons/parts
+  .venv/bin/python tools/icons/outline.py glyphs.json packages/core/src/icons
 
 Every stroked element is sampled into a polyline and buffered by half the stroke (round caps and joins, like the
 glyph's SVG), filled elements become polygons, the union is simplified to 0.02 units and written as one path per
 glyph on the same 24 × 24 grid; what a glyph draws faint (`opacity`, a signal's bars it does not reach) is a second
-path, which Home Assistant draws faint (`secondaryPath`). Core's part, the part `getIcon` fetches first (with the index
-of the others) and each other part (`parts/<name>.ts`) are written apart. Needs shapely and svgpathtools
-(tools/icons/requirements.txt)."""
+path, which Home Assistant draws faint (`secondaryPath`). Core's part (`generated.ts`), the rest of the set's own
+glyphs (`generated-rest.ts`), the index of the other parts (`generated-on-demand.ts`) and each of them
+(`parts/<name>.ts`) are written apart. Needs shapely and svgpathtools (tools/icons/requirements.txt)."""
 import json, re, sys
 from svgpathtools import parse_path
 from shapely.geometry import LineString, Polygon
@@ -145,7 +144,7 @@ def kebab(name):
     return re.sub(r'([a-z0-9])([A-Z])', r'\1-\2', name).lower()
 
 glyphs = json.load(open(sys.argv[1]))
-# core's part (on every page: the shell draws from it), the part `getIcon` fetches first, and the set's other parts
+# core's part (on every page: what a page draws at once), the rest of the set's own glyphs, and the set's other parts
 parts = {}
 for name, g in glyphs.items():
     body = g['body']
@@ -182,19 +181,25 @@ def core(paths):
                       '/** The fluvy glyphs as filled outlines on the 24 grid: what `ha-icon` draws for `fluvy:<name>`. */',
                       'export const ICON_PATHS: Readonly<Record<IconName, string>> = paths;']) + '\n'
 
-def first(paths, others):
-    """The part `getIcon` fetches first: its own glyphs and, for each other part, the names it holds and its fetch."""
-    assert not any(faint for _, faint in paths.values()), 'nothing in the first part is drawn faint'
-    index = []
+def rest(paths):
+    """The rest of the set's own glyphs, keyed by their names as core's part is (a view's icon names one of either)."""
+    assert not any(faint for _, faint in paths.values()), 'nothing in the rest is drawn faint'
+    return '\n'.join([HEAD, 'const paths = {', *entries(paths), '};',
+                      '/** A glyph of this part by its name. */',
+                      'export type RestName = keyof typeof paths;',
+                      "/** The rest of the set's own glyphs, outlined the same: fetched by `getIcon` the first time one of them is asked for. */",
+                      'export const REST_PATHS: Readonly<Record<RestName, string>> = paths;']) + '\n'
+
+def index(others):
+    """The index of the set's other parts: for each, the names it holds and its fetch."""
+    lines = []
     for name in sorted(others):
-        index += [f'  {name}: [', f"    '{' '.join(sorted(others[name]))}',", f"    () => import('./parts/{name}.js'),", '  ],']
+        lines += [f'  {name}: [', f"    '{' '.join(sorted(others[name]))}',", f"    () => import('./parts/{name}.js'),", '  ],']
     return '\n'.join([HEAD,
-                      '/** The rest of the set, outlined the same: fetched by `getIcon` the first time one of them is asked for. */',
-                      'export const ON_DEMAND_PATHS: Readonly<Record<string, string>> = {', *entries(paths), '};',
                       "/** The set's other parts, each fetched the first time one of its glyphs is asked for: the names it holds, its fetch. */",
                       'export const PARTS: Readonly<',
                       '  Record<string, readonly [names: string, load: () => Promise<{ PATHS: Readonly<Record<string, Outline>> }>]>',
-                      '> = {', *index, '};',
+                      '> = {', *lines, '};',
                       '/** A glyph outlined: its path, or its path and the path of what it draws faint. */',
                       f'export type Outline = {OUTLINE};']) + '\n'
 
@@ -204,10 +209,12 @@ def part(paths, name):
                       f"/** The set's part `{name}`, outlined: fetched the first time Home Assistant asks for one of its glyphs. */",
                       'export const PATHS: Readonly<Record<string, Outline>> = {', *entries(paths), '};']) + '\n'
 
-others = {name: paths for name, paths in parts.items() if name not in ('core', 'icons')}
-open(sys.argv[2], 'w').write(core(parts['core']))
-open(sys.argv[3], 'w').write(first(parts['icons'], others))
+out = sys.argv[2]
+others = {name: paths for name, paths in parts.items() if name not in ('core', 'rest')}
+open(f'{out}/generated.ts', 'w').write(core(parts['core']))
+open(f'{out}/generated-rest.ts', 'w').write(rest(parts['rest']))
+open(f'{out}/generated-on-demand.ts', 'w').write(index(others))
 for name, paths in others.items():
-    open(f'{sys.argv[4]}/{name}.ts', 'w').write(part(paths, name))
-print(f"{len(parts['core'])} icons → {sys.argv[2]}, {len(parts['icons'])} → {sys.argv[3]}, "
+    open(f'{out}/parts/{name}.ts', 'w').write(part(paths, name))
+print(f"{len(parts['core'])} icons → generated.ts, {len(parts['rest'])} → generated-rest.ts, "
       + ', '.join(f'{len(paths)} → {name}' for name, paths in others.items()))

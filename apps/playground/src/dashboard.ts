@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, svg, unsafeCSS, type PropertyValues } from 'lit';
 import type { HomeAssistant } from '../../../packages/core/src/ha/types.js';
+import { REST_PATHS } from '../../../packages/core/src/icons/generated-rest.js';
 import { ICON_PATHS } from '../../../packages/core/src/icons/generated.js';
 import { iconOutline } from '../../../packages/core/src/icons/index.js';
 import { CARD_ICONS } from '../../../packages/ui/src/parts.js';
@@ -245,8 +246,8 @@ export function dashboardOptions(params: URLSearchParams): DashboardOptions {
 
 /* ---------- Home Assistant's elements, as far as the header needs them ---------- */
 
-/** The fluvy set's core part by any name an icon asks for: one it does not hold has no path. */
-const fluvyPaths: Readonly<Record<string, string | undefined>> = ICON_PATHS;
+/** The fluvy set's own glyphs (core's part and the rest) by any name an icon asks for: one they do not hold has no path. */
+const fluvyPaths: Readonly<Record<string, string | undefined>> = { ...ICON_PATHS, ...REST_PATHS };
 
 /**
  * `<ha-icon>` drawing the fluvy set (`fluvy:home`; a glyph of its other parts as Home Assistant fetches it, one a card

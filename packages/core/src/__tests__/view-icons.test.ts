@@ -369,10 +369,12 @@ describe('the icon a view’s name says', () => {
     expect(named('Xyzzy', 'qwerty')).toBeUndefined();
   });
 
-  it('gives the icon as a mask image of the fluvy set', () => {
-    expect(viewIcon('Luces')).toMatch(
-      /^url\("data:image\/svg\+xml;utf8,<svg .*<path d='M[^']+'\/><\/svg>"\)$/,
-    );
-    expect(viewIcon('Xyzzy')).toBeUndefined();
+  it('gives the icon as a mask image of the fluvy set, core’s or the rest’s once it has landed', async () => {
+    const mask = /^url\("data:image\/svg\+xml;utf8,<svg .*<path d='M[^']+'\/><\/svg>"\)$/;
+    expect(await viewIcon('Luces')).toMatch(mask);
+    // the fans: a glyph the rest holds
+    expect(viewIconName('Ventiladores')).toBe('fan');
+    expect(await viewIcon('Ventiladores')).toMatch(mask);
+    expect(await viewIcon('Xyzzy')).toBeUndefined();
   });
 });
