@@ -24,11 +24,13 @@
  * - the gauges that move run, and rest when the visitor asks for less motion; the Web page card's page loads from the
  *   demo's own files; the Items card lists its rows; a stat tile's tap is answered; an on/off bulb draws no ruler;
  * - the language field names every language once, by its own name, and Portuguese (Portugal), Portuguese (Brazil)
- *   and Japanese each speak their own words;
+ *   and Japanese each speak their own words; the settings panel in Russian and in Japanese says every tab in the
+ *   language, its words the language's second part (1.29);
  * - and the page reports no error, no failed request.
  *   DEMO=http://127.0.0.1:4173/fluvy/ node tools/render/demo-smoke.mjs
  * Exit code 1 on any failure.
  */
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { launchOptions } from './lib.mjs';
 // the docs' own gallery and YAML writer: what every card's page must show, word for word
@@ -948,6 +950,27 @@ for (const [lang, word] of [
     `${lang}: the page speaks it, a heating thermostat says "${word}"`,
     (await page.locator('html').getAttribute('lang')) === lang &&
       (await words(page, 'climate/Heat')).includes(word),
+  );
+  await page.close();
+}
+
+// the settings panel in another language: its words, which a language's second part holds (1.29), fetched as it opens
+for (const lang of ['ru', 'ja']) {
+  const { panel } = JSON.parse(
+    await readFile(
+      new URL(`../../packages/core/src/i18n/locales/${lang}.json`, import.meta.url),
+      'utf8',
+    ),
+  );
+  const page = await open(`panel=appearance&lang=${lang}`);
+  const tabs = await page.locator('fluvy-panel [role="tab"]').allTextContents();
+  const own = ['appearance', 'charts', 'scope', 'dashboard', 'wall', 'preferences'].map(
+    (tab) => panel[`tab.${tab}`],
+  );
+  check(
+    `${lang}: the settings panel speaks it, every tab in its own words`,
+    tabs.map((tab) => tab.trim()).join(' · ') === own.join(' · '),
+    tabs.map((tab) => tab.trim()).join(' · '),
   );
   await page.close();
 }
