@@ -347,9 +347,11 @@ export function mountPanel(
   defineSelectorStub();
   if (has('customise')) defineFormStub();
   stage.append(panel);
+  // the panel drawn: defined once its words are here (another language's second part, 1.29), then its first update
+  const drawn = customElements.whenDefined('fluvy-panel').then(() => panel.updateComplete);
   // the panel fits its words again 1.2 s after its first draw, its own safety net for a face usable late (`fontTimer`
   // in the panel): the page rests once it has
-  underWay(panel.updateComplete.then(() => new Promise((done) => setTimeout(done, 1200))));
+  underWay(drawn.then(() => new Promise((done) => setTimeout(done, 1200))));
   // the moment asked for, once the panel has its settings
   later(50, () => {
     if (has('pending')) panel.draft = { palette: 'volt', shape: 'round', pills: 'round' };
@@ -395,7 +397,7 @@ export function mountPanel(
     if (has('saved')) panel.notice = hass.language === 'es' ? 'Guardado' : 'Saved';
     if (has('menu'))
       underWay(
-        panel.updateComplete.then(() => {
+        drawn.then(() => {
           const select = panel.shadowRoot?.querySelector('fluvy-select');
           if (select) select.open = true;
         }),
