@@ -552,10 +552,12 @@ const READINGS =
  * room's quick actions, the Rounds card's and a row's; and a card's keys and its line of rounds (#284: the Vehicle
  * card's controls, the keys of the person's own and the quick actions on a card of one device, `shared/buttons.ts`).
  * Fetched as the bundle starts, so a room card draws them from its first render (`room-card.ts`
- * asks for them itself where it is drawn first).
+ * asks for them itself where it is drawn first). And a colour said in words (`colour-word`, 1.27, #272), which a
+ * round's templated colour reads (1.29, #356) as the template card's answers and the Items card's values do: here, it
+ * keeps the shared chunk off a page as it starts.
  */
 const QUICK_ACTIONS =
-  /\/packages\/cards\/src\/(room\/quick-actions|shared\/(rounds(-row)?|buttons))\.ts/;
+  /\/packages\/cards\/src\/(room\/quick-actions|shared\/(rounds(-row)?|buttons|colour-word))\.ts/;
 
 /** The icons a view's name says, for a tab row asked for icons whose views have none: fetched the first time it is. */
 const VIEW_ICONS = /\/packages\/core\/src\/look\/view-icons\.ts/;
@@ -706,12 +708,11 @@ const GLYPH_SETS = /\/packages\/ui\/src\/glyph-sets\/([\w-]+)\.ts/;
  * them. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the settings panel both draw, what checks
  * a config's own icon (1.26), which the sidebar and the remote card both read, and a level across with its sheet
  * (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover card and the details sheets both
- * draw. And a colour said in words (`colour-word`, 1.27, #272), which the template card's answers and the Items card's
- * values both give, and names said as a list (`names-list`, 1.27, #282), which the light colour sheet and the Waste
- * collection card both say.
+ * draw. And names said as a list (`names-list`, 1.27, #282), which the light colour sheet and the Waste collection
+ * card both say.
  */
 const SHARED =
-  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|names-list|across|colour-word)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
+  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|names-list|across)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
 
 /** The cards' visual editor (the rows editor every card's `getConfigElement` builds): fetched the first time a card is edited. */
 const EDITOR = /\/packages\/cards\/src\/shared\/rows-editor\.ts/;

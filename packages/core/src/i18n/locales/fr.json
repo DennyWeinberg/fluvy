@@ -100,6 +100,8 @@
     "action.humidifying": "Humidifie",
     "window_open": "Fenêtre ouverte",
     "door_open": "Porte ouverte",
+    "window_unknown": "Fenêtre : inconnu",
+    "door_unknown": "Porte : inconnu",
     "battery": "Batterie {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Uniformément"
   },
   "thermostat": {
-    "room": "Pièce",
-    "window_unknown": "Fenêtre : inconnu",
-    "door_unknown": "Porte : inconnu"
+    "room": "Pièce"
   },
   "rooms-card": {
     "count_one": "{count} pièce",

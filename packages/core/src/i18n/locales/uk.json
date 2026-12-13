@@ -108,6 +108,8 @@
     "action.humidifying": "Зволоження",
     "window_open": "Вікно відчинено",
     "door_open": "Двері відчинено",
+    "window_unknown": "Вікно: невідомо",
+    "door_unknown": "Двері: невідомо",
     "battery": "Заряд {value}"
   },
   "cover": {
@@ -4063,9 +4065,7 @@
     "fill": "Рівномірно"
   },
   "thermostat": {
-    "room": "Кімната",
-    "window_unknown": "Вікно: невідомо",
-    "door_unknown": "Двері: невідомо"
+    "room": "Кімната"
   },
   "rooms-card": {
     "count_one": "{count} кімната",

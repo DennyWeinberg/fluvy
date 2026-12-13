@@ -104,6 +104,8 @@
     "action.humidifying": "Umidifică",
     "window_open": "Geam deschis",
     "door_open": "Ușă deschisă",
+    "window_unknown": "Geam: necunoscut",
+    "door_unknown": "Ușă: necunoscut",
     "battery": "Baterie {value}"
   },
   "cover": {
@@ -3817,9 +3819,7 @@
     "editor.secondary_lines": "Rânduri pentru textul secundar"
   },
   "thermostat": {
-    "room": "Cameră",
-    "window_unknown": "Geam: necunoscut",
-    "door_unknown": "Ușă: necunoscut"
+    "room": "Cameră"
   },
   "thermostats": {
     "title": "Termostate",

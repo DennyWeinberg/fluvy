@@ -100,6 +100,8 @@
     "action.humidifying": "Befuktar",
     "window_open": "Fönster öppet",
     "door_open": "Dörr öppen",
+    "window_unknown": "Fönster okänt",
+    "door_unknown": "Dörr okänd",
     "battery": "Batteri {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Jämnt fördelade"
   },
   "thermostat": {
-    "room": "Rum",
-    "window_unknown": "Fönster okänt",
-    "door_unknown": "Dörr okänd"
+    "room": "Rum"
   },
   "rooms-card": {
     "count_one": "{count} rum",

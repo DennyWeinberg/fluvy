@@ -1,7 +1,5 @@
 {
   "thermostat": {
-    "room": "Room",
-    "window_unknown": "Window unknown",
-    "door_unknown": "Door unknown"
+    "room": "Room"
   }
 }

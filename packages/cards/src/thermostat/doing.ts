@@ -1,5 +1,3 @@
-// the card's own words: here before a tile or a room's row says what a thermostat is doing
-import './english.js';
 import {
   degree,
   formatNumber,
@@ -194,7 +192,7 @@ export function doing(
   const act = acting(host, view, state, tone, ask.state_entity);
   return by?.state === 'unread'
     ? {
-        text: localize(host.hass, `thermostat.${kind}_unknown`),
+        text: localize(host.hass, `climate.${kind}_unknown`),
         short: act.short ?? act.text,
         key: act.key,
         tone: act.tone,

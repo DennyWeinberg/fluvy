@@ -1019,6 +1019,8 @@
     "action.humidifying": "Nawilżanie",
     "window_open": "Okno otwarte",
     "door_open": "Drzwi otwarte",
+    "window_unknown": "Stan okna nieznany",
+    "door_unknown": "Stan drzwi nieznany",
     "battery": "Bateria {value}"
   },
   "clock": {
@@ -4062,9 +4064,7 @@
     "fill": "Równomiernie"
   },
   "thermostat": {
-    "room": "Pokój",
-    "window_unknown": "Stan okna nieznany",
-    "door_unknown": "Stan drzwi nieznany"
+    "room": "Pokój"
   },
   "rooms-card": {
     "count_one": "{count} pomieszczenie",

@@ -100,6 +100,8 @@
     "action.humidifying": "Párásítás",
     "window_open": "Nyitott ablak",
     "door_open": "Nyitott ajtó",
+    "window_unknown": "Ablak: ismeretlen",
+    "door_unknown": "Ajtó: ismeretlen",
     "battery": "Elem {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Egyenletesen"
   },
   "thermostat": {
-    "room": "Szoba",
-    "window_unknown": "Ablak: ismeretlen",
-    "door_unknown": "Ajtó: ismeretlen"
+    "room": "Szoba"
   },
   "rooms-card": {
     "count_one": "{count} szoba",

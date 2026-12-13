@@ -100,6 +100,8 @@
     "action.humidifying": "Nemlendiriyor",
     "window_open": "Pencere açık",
     "door_open": "Kapı açık",
+    "window_unknown": "Pencere bilinmiyor",
+    "door_unknown": "Kapı bilinmiyor",
     "battery": "Pil {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Eşit aralıklı"
   },
   "thermostat": {
-    "room": "Oda",
-    "window_unknown": "Pencere bilinmiyor",
-    "door_unknown": "Kapı bilinmiyor"
+    "room": "Oda"
   },
   "rooms-card": {
     "count_one": "{count} oda",

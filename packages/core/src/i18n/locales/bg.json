@@ -100,6 +100,8 @@
     "action.humidifying": "Овлажняване",
     "window_open": "Проветряване",
     "door_open": "Отворена врата",
+    "window_unknown": "Прозорец: неизвестно",
+    "door_unknown": "Врата: неизвестно",
     "battery": "Батерия {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Равномерно"
   },
   "thermostat": {
-    "room": "Стая",
-    "window_unknown": "Прозорец: неизвестно",
-    "door_unknown": "Врата: неизвестно"
+    "room": "Стая"
   },
   "rooms-card": {
     "count_one": "{count} стая",

@@ -100,6 +100,8 @@
     "action.humidifying": "A humidificar",
     "window_open": "Janela aberta",
     "door_open": "Porta aberta",
+    "window_unknown": "Janela: desconhecido",
+    "door_unknown": "Porta: desconhecido",
     "battery": "Bateria {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Uniformemente"
   },
   "thermostat": {
-    "room": "Divisão",
-    "window_unknown": "Janela: desconhecido",
-    "door_unknown": "Porta: desconhecido"
+    "room": "Divisão"
   },
   "rooms-card": {
     "count_one": "{count} divisão",

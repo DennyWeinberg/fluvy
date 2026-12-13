@@ -100,6 +100,8 @@
     "action.humidifying": "Befugter",
     "window_open": "Vindue åbent",
     "door_open": "Dør åben",
+    "window_unknown": "Vindue ukendt",
+    "door_unknown": "Dør ukendt",
     "battery": "Batteri {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "Jævnt fordelt"
   },
   "thermostat": {
-    "room": "Rum",
-    "window_unknown": "Vindue ukendt",
-    "door_unknown": "Dør ukendt"
+    "room": "Rum"
   },
   "rooms-card": {
     "count_one": "{count} rum",

@@ -915,6 +915,8 @@
     "action.humidifying": "Zvlhčování",
     "window_open": "Otevřené okno",
     "door_open": "Otevřené dveře",
+    "window_unknown": "Stav okna neznámý",
+    "door_unknown": "Stav dveří neznámý",
     "battery": "Baterie {value}"
   },
   "cover": {
@@ -3995,9 +3997,7 @@
     "fill": "Rovnoměrně"
   },
   "thermostat": {
-    "room": "Místnost",
-    "window_unknown": "Stav okna neznámý",
-    "door_unknown": "Stav dveří neznámý"
+    "room": "Místnost"
   },
   "rooms-card": {
     "count_one": "{count} místnost",

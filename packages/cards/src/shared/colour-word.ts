@@ -2,7 +2,8 @@ import { TONES, type Tone } from '@fluvy/ui';
 
 /*
  * A colour said in words — a template card's answer (1.10), an Items card's value's (1.27, #272): a tone of the
- * palette by its name, or a colour as the card's palette draws it. The shared chunk's, as both cards come later.
+ * palette by its name, or a colour as the card's palette draws it. The rounds' chunk's, fetched as the bundle starts,
+ * as a round's colour by template reads it too (#356).
  */
 
 /** A colour a word gives: a tone of the palette (`heat`, `warning`), or a colour as the card's palette draws it. */

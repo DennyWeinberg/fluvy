@@ -892,6 +892,8 @@
     "action.humidifying": "加湿中",
     "window_open": "窗户未关",
     "door_open": "门未关",
+    "window_unknown": "窗户状态未知",
+    "door_unknown": "门状态未知",
     "battery": "电池 {value}"
   },
   "cover": {
@@ -3931,9 +3933,7 @@
     "fill": "均匀分布"
   },
   "thermostat": {
-    "room": "室内",
-    "window_unknown": "窗户状态未知",
-    "door_unknown": "门状态未知"
+    "room": "室内"
   },
   "rooms-card": {
     "count_one": "{count} 个房间",
