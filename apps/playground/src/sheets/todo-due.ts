@@ -5,9 +5,9 @@ import { day, todoWs, type TodoItem } from './inputs.js';
 
 /*
  * The To-do card by due date (#357): a home's maintenance list, its jobs due from last week to next autumn, filtered to
- * the next seven days with the overdue ones among them and sorted soonest first, beside the same list whole; the week's
- * jobs with the undated ones kept, A to Z; and a garden's list whose jobs all fall later than today, which says nothing
- * is due. Their days are counted off the page's clock (`?at=` pins it). Light and dark are the page's (`&mode=dark`).
+ * the next seven days with the overdue ones among them and sorted soonest first, beside the same list whole; the next
+ * three days' jobs with the undated ones kept, A to Z; and a garden's list whose jobs all fall later than today, which
+ * says nothing is due (periods of days: what they hold is the same whatever the day the sheet is drawn on). Their days are counted off the page's clock (`?at=` pins it). Light and dark are the page's (`&mode=dark`).
  */
 
 const TODO = 'custom:fluvy-todo-card';
@@ -68,12 +68,12 @@ export const sheet: SheetSpec = {
       cards: [{ type: TODO, entity: 'todo.maintenance' }],
     },
     {
-      title: 'Maintenance · this week and the undated, A to Z (#357)',
+      title: 'Maintenance · the next 3 days and the undated, A to Z (#357)',
       cards: [
         {
           type: TODO,
           entity: 'todo.maintenance',
-          due_date_period: { calendar: { period: 'week' } },
+          due_date_period: { calendar: { period: 'day', offset: 2 } },
           show_undated: true,
           show_completed: false,
           display_order: 'alpha_asc',

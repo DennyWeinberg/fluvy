@@ -933,6 +933,34 @@
       "reason": "auto_height (#286): as tall as the page in view, the person's choice, here the windows under the header; it declares its tallest page, the chart, so a column never overflows"
     },
     {
+      "frame": "todo-due/Maintenance · the next 7 days, soonest first (#357)",
+      "tag": "fluvy-todo-card",
+      "declared": 400,
+      "drawn": 472,
+      "reason": "the list's items are live: five rows are declared (the resting size)"
+    },
+    {
+      "frame": "todo-due/Maintenance · every item, as the list has them",
+      "tag": "fluvy-todo-card",
+      "declared": 400,
+      "drawn": 772,
+      "reason": "the list's items are live: five rows are declared (the resting size)"
+    },
+    {
+      "frame": "todo-due/Maintenance · the next 3 days and the undated, A to Z (#357)",
+      "tag": "fluvy-todo-card",
+      "declared": 400,
+      "drawn": 472,
+      "reason": "the list's items are live: five rows are declared (the resting size)"
+    },
+    {
+      "frame": "todo-due/Garden · nothing due today (#357)",
+      "tag": "fluvy-todo-card",
+      "declared": 400,
+      "drawn": 220,
+      "reason": "the list's items are live: five rows are declared (the resting size); its period leaves none, and it says nothing is due"
+    },
+    {
       "frame": "unavailable/3D printer",
       "tag": "fluvy-printer-card",
       "declared": 528,
