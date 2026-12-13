@@ -303,7 +303,9 @@ const BUDGETS = {
   // 9.0 KB)
   // 11 KB since 2026-12-09 (1.28: the editors' words and helpers of the round: a row's values, a tile's icon at rest, a
   // unit of temperatures, an entity's picture, a room's sensor, the outside's): measured at 10.9 KB
-  fields: 11_264,
+  // 12 KB since 2026-12-13 (1.29: the To-do card's period and order, #357, the Light card's effects, Discussion #312,
+  // the Room card's rows of your own, #353): measured at 11.1 KB
+  fields: 12_288,
   // the editors of the cards every page carries: their forms, lists and defaults, fetched with the visual editor
   // (1.11: they left core, 6.3 KB). 14 KB since 1.18 (the TV remote's editor, #143, and the room's colour round, #137,
   // with the sliders' style on every editor that draws one): measured at 12.7 KB; 12 before. 15 KB since 2026-11-13
@@ -325,7 +327,9 @@ const BUDGETS = {
   // measured at 31.3 KB)
   // 35 KB since 2026-12-09 (1.28: the new fields of the Tile, Tiles, Entities, Template, Slider, Room, Rooms, Heading,
   // People, Items, Weather, Thermostat and Light editors): measured at 34.0 KB, after the judges' fixes
-  forms: 35_840,
+  // 36 KB since 2026-12-13 (1.29: the To-do card's period and order, #357, the Light card's effects, Discussion #312,
+  // the Room card's Other devices and rows of your own, #353, the thermostats' windows, #354): measured at 35.1 KB
+  forms: 36_864,
   // the fields the forms and the families' editors share (1.29): a chart's Chart section, an Energy date picker's key,
   // the media players' controls. Measured at 1.7 KB
   'shared-fields': 2048,
@@ -362,6 +366,12 @@ const BUDGETS = {
   // what 1.26 gave the Room lights card (#261): each light a list's row, what ends its head as it says; fetched by
   // the first card asked for either. Measured at 0.9 KB
   'lights-rows': 2048,
+  // the Light card's effects (1.29, Discussion #312): chips or the running effect's dropdown; fetched by the first card
+  // asked to show them. Measured at 1.1 KB
+  'light-effects': 2048,
+  // the To-do card's period and order (1.29, #357): what keeps the items due within a period and stands them in an
+  // order; fetched by the first card asked for either. Measured at 0.8 KB
+  'todo-arrange': 1024,
   // what 1.27 gave the Room card (#292): its readouts alone, the room's name over them, the readouts a person lists and
   // their sheet; fetched by the first room asked for any of it
   'room-strip': 2048,
