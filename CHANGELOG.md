@@ -32,6 +32,45 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - A card whose saved config comes to ask for a part drawn apart (the People card's compact row, see-through, exact
   colours, another temperature unit) draws it as soon as it is here, where it kept its old look until the page was
   reloaded.
+- A window sensor on a device several thermostats share is no longer taken for every one of them: the Thermostats card,
+  the Thermostat card, a climate's tile and a room's climate row read a sensor of such a device only where it is set in
+  the thermostat's area or its id carries the thermostat's, so a closed room no longer says "Window open" for another
+  room's window, and valve sensors follow the same rule (#354, thanks @cocodanila).
+- A window sensor that cannot be read says "Window unknown" where a thermostat says what it is doing, and the details
+  sheet's Window row says Unavailable, where both read it as closed (#354, thanks @cocodanila).
+- The Thermostats card draws again as soon as a window it reads opens or closes, where it waited for something else to
+  change (#354, thanks @cocodanila).
+- A quick action's `color`, `icon` and `name` take a template, live, on every card that draws rounds, rendered with the
+  round's own entity and read as a written colour or icon; the round keeps its own until the template answers or where
+  it gives nothing, where a templated colour lit it in the accent and a templated icon or name showed its text (#356,
+  thanks @SentinelXS).
+- The Gauge card on a power sensor says which way its figure runs on an English page without an energy card, where it
+  showed its key.
+- The To-do card says a due date months away in figures ("17/3/27") where its line beside the check does not hold the
+  month's name and the year, where it was cut.
+- The To-do card tells a masonry view its size by the rows it draws, so a list that hides its ticked items no longer
+  counts them, and reads Home Assistant's own `hide_create: true` as its "+" hidden, so a config copied from Home
+  Assistant's to-do list card keeps it hidden (#357).
+- The automatic dashboards count a Light card of a colour bulb without a white whose colours are hidden
+  (`show_color: false`) without the colour slot it never draws.
+
+### Changed
+
+- Every page carries 6.5 KB less: the icon set's glyphs no page draws at once come the first time Home Assistant asks
+  for one, and the classes only the design lab draws stay with it.
+- A family of cards is fetched only when a page needs it: a dashboard fetches the families of the cards it holds, and
+  the next page on the same device fetches them as it starts. A page fetches 282 KB as it starts where it fetched
+  775 KB, and on a slow connection a dashboard's cards are drawn sooner, without the error card they showed on the way.
+- The cards' editors, and the fields every editor is built of, come the first time a card is edited, where every page
+  showing one of the weather, Chart, energy, Energy period, Energy usage, camera, printer, appliance, automations,
+  alerts, Items, web page or Now playing cards fetched them (about 30 KB).
+- A dashboard in a language other than English fetches only the words it draws, about 42 % less (Russian 31.9 KB where
+  it fetched 55.5 KB); the words of the settings panel, the card editors and Fluvy's pages come the first time one of
+  them opens.
+- A page fetches Inter's italic only where it draws italic text, so a device's first visit downloads 126 KB of fonts
+  where it downloaded 264 KB.
+- Inter's files are served under `/fluvy-frontend/fonts/`, each named by its content and kept for a year, so an update
+  no longer makes every device download the fonts again unless a font changed.
 
 ### Added
 
@@ -48,6 +87,25 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   WebRTC stream offers its sound from Home Assistant 2026.12; earlier releases leave a muted WebRTC stream's sound out,
   so there only HLS streams get the speaker. On the Cameras card a camera's own `audio` leaves its speaker out
   (`false`) or gives it one on a card without (`true`). Off by default.
+- The Template card's line under its name takes two or three lines where asked (`secondary_lines`), each line break in
+  its words a line of its own and the last ending in an ellipsis, the tile a line taller for each; Mushroom's
+  `multiline_secondary: true` pastes in as three (#352, thanks @SentinelXS).
+- The Room card lists an Other devices row, counting only the devices its other rows leave, and rows of your own by
+  entities, domain or label, each with its own name, icon and colour (#353, thanks @Gnomi2).
+- Each thermostat of the Thermostats card names its own window sensors (`window_entity`, `window_entities`) or turns its
+  window off (`show_window: false`), and the Thermostat card lists several windows and doors, "Window open" while any is
+  open (#354, thanks @cocodanila).
+- The Vacuum card's map can be cropped to the map its picture holds (`crop: true`), so a small map in the middle of a
+  big picture fills its plate with its pixels sharp, turned a quarter at a time (`rotate: 90`, `180` or `270`) and
+  opened enlarged about a place of it (`zoom`, `focus`); its rooms, saved zones, the zone you mark, the point you pick
+  and their names follow the picture, the names upright (#355, thanks @bladecell).
+- The To-do card shows only the items due within a period where asked, the overdue ones with them, written as Home
+  Assistant's own to-do list card writes it (`due_date_period`), keeps the items without a due date where asked
+  (`show_undated`) and stands its items A to Z or by due date (`display_order`); its head counts what it shows, and a
+  period with nothing due says so (#357, thanks @SpencerTackett).
+- The Light card shows its light's effects where asked (`show_effects`), as chips for a short list of your own or as the
+  effect running whose list of every effect opens from it (`effects`, `effects_style`), the one running marked and a
+  choice turning the lamp on in it (Discussion #312, thanks @txomindeep).
 
 ### Development
 
@@ -58,6 +116,41 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   from 2026.9 to 2026.12 (#349).
 - The People card's compact row loads in a chunk of its own (`people-compact`), fetched by the first card that asks
   for it (#351).
+- CI builds once for its browsers and runs the long passes at once, each on a machine of its own against the built
+  playground: the measurer in English with its fixtures, the narrow columns in six shares, the interaction suites in
+  four and heights in three. Every job has a time limit, a share keeps its reports only when it fails, and a last job,
+  CI passed, fails when any other did; a pull request's newer push cancels its older run.
+- The measurer, heights and the interaction suites wait for the playground to say a page is at rest (its fonts loaded,
+  every card fitted again on them, the moments its address asks for reached) in place of a fixed 1.5 s or 900 ms a page,
+  with the same results.
+- The playground builds for the long passes (`pnpm --filter @fluvy/playground build`, then `preview`), and the tools
+  read the modules they need by name (`fluvyModule`), so they run on it as on the dev server; `measure-all.mjs`,
+  `heights.mjs` and `visual.mjs` run one share of their pass with `--shard k/N`, and `heights.mjs --write-known` keeps
+  the entries of the sheets a run did not read.
+- `packages/core/src/families.ts` fetches a family when a dashboard names one of its cards, when Home Assistant asks the
+  registry for one of its tags or when one of our cards builds one (`ensureCard`); what says what a thermostat is doing
+  is a chunk of its own (`doing`), and tests wait for every card with `cardsDefined()`.
+- `check.mjs --release` says what a page fetches as it starts, before any card asks for anything, beside a budget it
+  does not hold yet; a suite on the built bundle (`interactions-families.mjs`) builds dashboards as Home Assistant
+  2026.12 does, on fast and slow networks.
+- Each language is cut at build time into `lang-xx` and `lang-xx-pages` by namespace (`packages/bundle/languages.mjs`),
+  held by a test that reads which modules say which words; the `lang` budget becomes `lang` 33 KB and `lang-pages`
+  25 KB.
+- Every card keeps its editor in a module of its own; a family's editors land in a chunk named after it (`weather-forms`
+  and the rest), the fields they share with the forms in `shared-fields`, and a test holds every other chunk of the
+  build to import none of them.
+- The build names each font file by its content, and the integration's tests cover the fonts' URL, its cache headers and
+  the names a page of another build asks for.
+- The icon set's glyphs core keeps are those the shell draws at once and those Fluvy hands Home Assistant as a page
+  opens, held by a test; a test refuses a shipped class no source names.
+- The budgets of the robot's map (15 KB), the rounds (9 KB) and the editors' fields (12 KB) and forms (36 KB) rise with
+  the round's new options, measured; every page's stays at 251 KB.
+- The editors' contract test holds a group kept under its own key (the Vacuum card's map) to that group's rule: no
+  choice in it but a switch (#355).
+- The build's English leak guard watches each family by a phrase no other family says, so a word two families share no
+  longer reads as a leak (#353).
+- The playground's to-do lists are built after its clock is pinned, so `?at=` moves their due dates with it; a select's
+  row and a details sheet's choice share one dropdown helper.
 
 ## [1.28.2] — 2026-12-09
 
