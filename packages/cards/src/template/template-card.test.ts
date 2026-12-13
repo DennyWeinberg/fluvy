@@ -766,3 +766,121 @@ describe('a large tile without its switch, as the tile card’s (#160)', () => {
     expect(await offers({ variant: 'large' })).toBe(false);
   });
 });
+
+describe('a quick action’s colour and icon by template (#356)', () => {
+  // the issue's: the thermostat's thresholds say `cool` below, `heat` above and nothing between
+  const color =
+    '{% set t = states(entity) | float(0) %}{% if t < 19 %}cool{% elif t > 23 %}heat{% endif %}';
+  const icon = "{{ 'mdi:snowflake' if states(entity) | float(0) < 19 else 'mdi:fire' }}";
+  const config = {
+    name: 'Ground floor',
+    icon: 'mdi:home-floor-1',
+    quick_actions: [{ entity: 'sensor.office', show_state: true, color, icon }],
+  };
+  const round = (card: CardElement): HTMLElement =>
+    card.shadowRoot!.querySelector<HTMLElement>('.lt-bulbs .lt-bulb')!;
+  const glyph = (card: CardElement): string | undefined =>
+    (round(card).querySelector('ha-icon') as (HTMLElement & { icon?: string }) | null)?.icon;
+  const draw = async (wire = socket()): Promise<CardElement> => {
+    const card = document.createElement('fluvy-template-card') as CardElement;
+    card.setConfig({ type: 'custom:fluvy-template-card', ...config });
+    card.hass = house(LIVE, wire.connection);
+    (card as unknown as { width: number }).width = 360;
+    document.body.append(card);
+    await card.updateComplete;
+    await import('../tile/line.js');
+    await settled(card);
+    return card;
+  };
+
+  it('each is rendered with the round’s own entity as `entity`', async () => {
+    const wire = socket();
+    await draw(wire);
+    expect(
+      wire.open.filter((o) => o.template === color || o.template === icon).map((o) => o.variables),
+    ).toEqual([
+      { entity: 'sensor.office', user: 'Marta' },
+      { entity: 'sensor.office', user: 'Marta' },
+    ]);
+  });
+
+  it('answered, the round wears the tone and the glyph its templates say, and changes as they do', async () => {
+    const wire = socket();
+    const card = await draw(wire);
+    wire.say(color, { result: 'heat' });
+    wire.say(icon, { result: 'mdi:fire' });
+    await settled(card);
+    expect(round(card).classList.contains('fv-ico--heat')).toBe(true);
+    expect(round(card).classList.contains('is-on')).toBe(true);
+    expect(glyph(card)).toBe('mdi:fire');
+    wire.say(color, { result: 'cool' });
+    wire.say(icon, { result: 'mdi:snowflake' });
+    await settled(card);
+    expect(round(card).classList.contains('fv-ico--cool')).toBe(true);
+    expect(glyph(card)).toBe('mdi:snowflake');
+  });
+
+  it('until they answer, and where they answer nothing or no colour and no icon, the round is its own', async () => {
+    const wire = socket();
+    const card = await draw(wire);
+    const own = (): [boolean, boolean, string | undefined, string | null] => [
+      round(card).classList.contains('fv-ico--neutral'),
+      round(card).classList.contains('is-on'),
+      glyph(card),
+      round(card).getAttribute('data-accent'),
+    ];
+    // its sensor's reading at rest, its own glyph: never lit in a colour a template has not given
+    const at = own();
+    expect(at).toEqual([true, false, undefined, null]);
+    // between the thresholds the issue's template gives nothing; then a word that is no colour, a text that is no icon
+    wire.say(color, { result: '' });
+    wire.say(icon, { result: 'a fire' });
+    await settled(card);
+    expect(own()).toEqual(at);
+    wire.say(color, { result: 'banana' });
+    await settled(card);
+    expect(own()).toEqual(at);
+    // a template Home Assistant refuses says nothing either
+    wire.say(color, { error: 'TemplateSyntaxError', level: 'ERROR' });
+    await settled(card);
+    expect(own()).toEqual(at);
+  });
+
+  it('a colour it gives is read as a written one: a Home Assistant colour, a hex, rgb()', async () => {
+    const wire = socket();
+    const card = await draw(wire);
+    for (const [said, accent] of [
+      ['#e2725b', '#e2725b'],
+      ['rgb(226, 114, 91)', '#e2725b'],
+    ] as const) {
+      wire.say(color, { result: said });
+      await settled(card);
+      expect(round(card).getAttribute('data-accent')).toBe(accent);
+      expect(round(card).classList.contains('fv-ico--accent')).toBe(true);
+    }
+    wire.say(color, { result: 'red' });
+    await settled(card);
+    expect(round(card).getAttribute('data-accent')).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('a name it gives is the round’s, its entity’s until it has', async () => {
+    const wire = socket();
+    const name = "{{ 'Hall ' ~ states(entity) ~ ' °C' }}";
+    const card = document.createElement('fluvy-template-card') as CardElement;
+    card.setConfig({
+      type: 'custom:fluvy-template-card',
+      name: 'Ground floor',
+      quick_actions: [{ entity: 'sensor.office', name }],
+    });
+    card.hass = house(LIVE, wire.connection);
+    (card as unknown as { width: number }).width = 360;
+    document.body.append(card);
+    await card.updateComplete;
+    await import('../tile/line.js');
+    await settled(card);
+    expect(round(card).getAttribute('title')).toBe('Office');
+    wire.say(name, { result: 'Hall 21.5 °C' });
+    await settled(card);
+    expect(round(card).getAttribute('title')).toBe('Hall 21.5 °C');
+  });
+});

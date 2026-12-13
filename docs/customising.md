@@ -716,6 +716,10 @@ show_quick_states: true
 - `quick_actions` are small rounds across the card, lit while on: a tap switches what is safe to switch, a hold opens
   the details. They take what a [Rounds](cards/rounds.md) card's rounds take, and `show_quick_states` and
   `quick_state_position` say their states, as a room's do.
+- A round's `name`, `icon` and `color` each take a template (1.29), wherever rounds are drawn: a card's
+  `quick_actions`, a room's, a tile's, the Rounds card's items. It is rendered with the round's own entity as
+  `entity`; its colour is read as a written one (a tone such as `cool`, a colour's name, `#rrggbb`, `rgb()`), its icon
+  as an icon (`mdi:fire`). Until it answers, or where it gives nothing, the round keeps its own.
 
 ## Sections and rows on a condition
 

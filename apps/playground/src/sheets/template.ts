@@ -1,4 +1,5 @@
 import { FluvyTemplateCard } from '../../../../packages/cards/src/template/template-card.js';
+import type { StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
 
 // its chunk lands after the page has drawn: the sheet defines the card from its module, as the alerts sheet does
@@ -16,6 +17,43 @@ const AMELIA =
 /** #352: what the washer draws, and when it ends. */
 const WASHER =
   "{{ states('sensor.tp_power') | round }} W\nEnds {{ states('sensor.tp_washer_end') }}";
+
+/**
+ * #356, the issue's own colour: `cool` under the low threshold, `heat` over the high one, nothing between (the round's
+ * own then); its icon by the same thresholds.
+ */
+const BY_THRESHOLDS = `{% set state = states(entity) | float(0) %} {% set min =
+  states('input_number.tp_temp_low') | float(0) %} {%
+  set max = states('input_number.tp_temp_high') | float(0) %} {% if state < min %}
+    cool
+  {% elif state > max %}
+    heat
+  {% endif %}`;
+const ICON_BY_THRESHOLDS =
+  "{% set t = states(entity) | float(0) %}{% if t < states('input_number.tp_temp_low') | float(0) %}fluvy:snow{% elif t > states('input_number.tp_temp_high') | float(0) %}fluvy:flame{% else %}fluvy:thermo{% endif %}";
+
+/**
+ * A room's template card, as the issue's: its temperature's round by the thresholds and its humidity's; where it is
+ * wide, its humidity said too and its smoke alarm beside them.
+ */
+const room = (id: string, name: string, icon: string, wide = false) => ({
+  type: TEMPLATE,
+  name,
+  icon,
+  quick_actions: [
+    {
+      entity: `sensor.tp_${id}_temperature`,
+      show_state: true,
+      gauge: 'arc',
+      min: 'input_number.tp_temp_low',
+      max: 'input_number.tp_temp_high',
+      icon: ICON_BY_THRESHOLDS,
+      color: BY_THRESHOLDS,
+    },
+    { entity: `sensor.tp_${id}_humidity`, show_state: wide, gauge: 'arc' },
+    ...(wide ? [{ entity: `binary_sensor.tp_${id}_smoke`, icon: 'fluvy:smoke' }] : []),
+  ],
+});
 
 /**
  * The template card (#59): a tile whose name, line, icon, colour and fill are templates, rendered by the playground's
@@ -70,6 +108,44 @@ export const sheet: SheetSpec = {
     ],
     ['person.tp_amelia', 'Office', { friendly_name: 'Amelia' }],
     ['sensor.tp_washer_end', '21:40', { friendly_name: 'Washer finishes' }],
+    // #356: the issue's thresholds, and a floor under them, one between them and one over them
+    [
+      'input_number.tp_temp_low',
+      '19',
+      { friendly_name: 'Cold below', unit_of_measurement: '°C', min: 10, max: 30, step: 0.5 },
+    ],
+    [
+      'input_number.tp_temp_high',
+      '23',
+      { friendly_name: 'Warm above', unit_of_measurement: '°C', min: 10, max: 30, step: 0.5 },
+    ],
+    ...(
+      [
+        ['living', 'Living room', '21.2', '48'],
+        ['office', 'Office', '24.6', '41'],
+        ['bedroom', 'Bedroom', '17.8', '55'],
+      ] as const
+    ).flatMap(([id, name, temperature, humidity]): StateSeed[] => [
+      [
+        `sensor.tp_${id}_temperature`,
+        temperature,
+        {
+          friendly_name: `${name} temperature`,
+          unit_of_measurement: '°C',
+          device_class: 'temperature',
+        },
+      ],
+      [
+        `sensor.tp_${id}_humidity`,
+        humidity,
+        { friendly_name: `${name} humidity`, unit_of_measurement: '%', device_class: 'humidity' },
+      ],
+      [
+        `binary_sensor.tp_${id}_smoke`,
+        'off',
+        { friendly_name: `${name} smoke`, device_class: 'smoke' },
+      ],
+    ]),
   ],
   frames: [
     // its icon by the lamp's state, its line a reading; the washer's colour the warning's while it draws a lot
@@ -566,5 +642,24 @@ export const sheet: SheetSpec = {
         },
       ],
     })),
+    // #356: a quick action's colour and icon by template, live — the issue's thresholds on each room's temperature: the
+    // bedroom under them (cool), the living room between them (its own), the office over them (heat)
+    {
+      title: 'Quick actions by template (#356)',
+      cards: [
+        room('bedroom', 'Bedroom', 'fluvy:bedroom'),
+        room('living', 'Living room', 'fluvy:living-room'),
+        room('office', 'Office', 'fluvy:office'),
+      ],
+    },
+    {
+      title: 'Quick actions by template · 1400 (#356)',
+      width: 1400,
+      cards: [
+        { ...room('bedroom', 'Bedroom', 'fluvy:bedroom', true), cols: 4 },
+        { ...room('living', 'Living room', 'fluvy:living-room', true), cols: 4 },
+        { ...room('office', 'Office', 'fluvy:office', true), cols: 4 },
+      ],
+    },
   ],
 };

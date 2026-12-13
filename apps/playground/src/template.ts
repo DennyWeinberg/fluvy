@@ -9,7 +9,7 @@ import type { HassEntity } from '@fluvy/core';
  * the filters `round(n)`, `int`, `float`, `upper`, `lower`, `title` and `capitalize`, the house as lists (`states`,
  * `states.person`, a state's `.state`, `.entity_id`, `.name`, `.attributes.x`) and the filters a count of them is made
  * with (#87: `selectattr`, `rejectattr`, `select`, `reject` with Jinja's tests, `map(attribute='x')` and `map('f')`,
- * `list`, `count`, `length`, `unique`, `join`, `area_id`, `area_name`), inside `{{ … }}` with plain text around, and `{% if %}`, `{% elif %}`, `{% else %}`, `{% endif %}` round the text, each bound as Jinja binds it
+ * `list`, `count`, `length`, `unique`, `join`, `area_id`, `area_name`), inside `{{ … }}` with plain text around, and `{% if %}`, `{% elif %}`, `{% else %}`, `{% endif %}` round the text, and `{% set x = … %}` (#356's thresholds), each bound as Jinja binds it
  * (a filter tightest, then a sign, `*` `/` `//`, `~`, `+` `-`, the comparisons). Only what is chosen is worked out, as
  * Jinja does; a number is written as JavaScript writes it (`2`, where Python writes a division's `2.0`). A name the
  * template reads that is not defined is nothing, said as a warning, as Home Assistant says it under `strict: false`;
@@ -36,7 +36,8 @@ export interface AreaOf {
 
 interface Scope {
   readonly states: Readonly<Record<string, HassEntity>>;
-  readonly variables: Readonly<Record<string, unknown>>;
+  /** What Fluvy hands over, and what a `{% set %}` names as the template is written out. */
+  readonly variables: Record<string, unknown>;
   /** Says a warning, as Home Assistant's `log_fn` does while it renders. */
   readonly warn: (message: string) => void;
   /** An entity's area (its own, else its device's), as `area_id` and `area_name` read it. */
@@ -386,7 +387,8 @@ class Parser {
 
   /**
    * Home Assistant's `round` (an int at precision 0, else a float, written with its decimals as Python writes one),
-   * Jinja's `int` and `float`, each refusing what is not a number, as they do without a default; Jinja's `upper`,
+   * Jinja's `int` and `float`, each refusing what is not a number, as they do without a default, and giving theirs
+   * where one is given (`float(0)`); Jinja's `upper`,
    * `lower`, `title` and `capitalize`, on the value as it is written; and the filters of lists.
    */
   private filter(value: Thunk): Thunk {
@@ -460,8 +462,10 @@ class Parser {
       input === '' ||
       typeof input === 'boolean' ||
       Number.isNaN(number)
-    )
+    ) {
+      if ((name === 'int' || name === 'float') && args[0] !== undefined) return args[0];
       throw new TemplateError(`${name}: ${str(input)} is not a number`);
+    }
     if (name === 'int') return Math.trunc(number);
     if (name === 'float') return number;
     const digits = Number(args[0] ?? 0);
@@ -589,7 +593,14 @@ function parse(template: string, scope: Scope): Part[] {
         keyword === 'elif' ? { test: expression(rest), body: block.body } : { body: block.body },
       );
     } else if (keyword === 'endif' && block) open.pop();
-    else throw new TemplateError(`unexpected '{% ${statement} %}'`);
+    else if (keyword === 'set' && /^\w+\s*=/.test(rest)) {
+      // a name for a value from here on, written as nothing
+      const [name = '', source = ''] = rest.split(/\s*=\s*(.*)/s);
+      const value = expression(source);
+      into().push(() => {
+        scope.variables[name] = value();
+      });
+    } else throw new TemplateError(`unexpected '{% ${statement} %}'`);
   }
   if (open.length) throw new TemplateError("unexpected end of template: '{% endif %}' expected");
   const tail = template.slice(at);
@@ -632,5 +643,7 @@ export function renderTemplate(
   warn: (message: string) => void = () => undefined,
   areaOf: (entityId: string) => AreaOf | undefined = () => undefined,
 ): Rendered {
-  return read(write(parse(template.trim(), { states, variables, warn, areaOf })).trim());
+  return read(
+    write(parse(template.trim(), { states, variables: { ...variables }, warn, areaOf })).trim(),
+  );
 }

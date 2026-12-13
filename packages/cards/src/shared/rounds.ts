@@ -20,8 +20,9 @@ import {
   type MessageKey,
 } from '@fluvy/core';
 import type { Tone } from '@fluvy/ui';
-import { css, html, nothing, type TemplateResult } from 'lit';
+import { css, html, nothing, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { statusToneOf, type Coloured, type LightColours } from './colour.js';
+import { colourOf } from './colour-word.js';
 import { switchable, worksIn } from './counted.js';
 import { GATEWAYS, iconOf, toneFor } from './domain.js';
 import type { TextRuler } from './fit.js';
@@ -30,6 +31,7 @@ import type { Own } from './own-values.js';
 import { shorterForms } from './secondary.js';
 import { levelRound, ROUND, ROUND_GAP, type LevelRound } from './round.js';
 import type { GaugeStyle } from './round-gauge.js';
+import { iconRefOf, isTemplate, TemplateTexts } from './templates.js';
 import type { Band, ThresholdItem } from './thresholds.js';
 
 /*
@@ -57,7 +59,10 @@ export const SETS = {
 export type RoundGroup = keyof typeof SETS;
 export const ROUND_GROUPS = Object.keys(SETS) as readonly RoundGroup[];
 
-/** One round: one of a room's sets (`group`), or one entity; its own name, icon, colour, actions and say. */
+/**
+ * One round: one of a room's sets (`group`), or one entity; its own name, icon, colour, actions and say. Its name, its
+ * icon and its colour may each be a template (#356), rendered with its entity as `entity` (`rendered`).
+ */
 export interface RoundSpec {
   /**
    * `lights`, `climate` (its thermostat), `covers` (blinds, curtains, awnings: never a door or a gate), `fans`, `media`,
@@ -100,11 +105,15 @@ export interface RoundSpec {
   thresholds?: readonly ThresholdItem[];
 }
 
-/** What a round's gauge asks of its card (every `Card`): a figure of its own, a reading's band, another draw. */
-export interface GaugeCard {
+/**
+ * What a round asks of its card (every `Card`): its gauge, a figure of its own, a reading's band and another draw
+ * (#257); its templates, the card's house, whether it is on the page and a controller of its own on it (#356).
+ */
+export interface GaugeCard extends ReactiveControllerHost {
+  readonly hass?: HomeAssistant | undefined;
+  readonly isConnected: boolean;
   ownFigure(raw: unknown, unit: string, entityId?: string): Own<number>;
   band(own: object | undefined, view: EntityView, reading?: number | null): Band | undefined;
-  requestUpdate(): void;
 }
 
 /** A config's entry as a round: a set's word, an entity's id, or an entry; anything else none. */
@@ -595,6 +604,44 @@ function gaugeOf(host: RoundsHost, item: RoundSpec, view: EntityView) {
   return gauges.readGauge(host, item, view);
 }
 
+/** Each card's templates of its rounds (#356): rendered by Home Assistant, made with the first round that names one. */
+const feeds = new WeakMap<GaugeCard, TemplateTexts>();
+
+/**
+ * A round as its words say it (#356): its name, its icon and its colour as written, or as their templates answer,
+ * rendered by Home Assistant with the round's entity as `entity`, live, through its card. An answer is read as a
+ * written one is: an icon an id or a glyph's name (`iconRefOf`), a colour a tone of the palette or one the card's
+ * palette draws (`colourOf`). One not answered yet, answered with nothing, or with what is no icon or no colour, is no
+ * part of it: the round keeps its own, never a flash of another, never a broken colour.
+ */
+function rendered(host: RoundsHost, item: RoundSpec): RoundSpec {
+  const { name, icon, color } = item;
+  if (!isTemplate(name) && !isTemplate(icon) && !isTemplate(color)) return item;
+  const { card } = host;
+  const feed = card && (feeds.get(card) ?? feeds.set(card, new TemplateTexts(card)).get(card));
+  // what a template answers: '' until it has, and where no card renders it
+  const answer = (text: string): string => feed?.answer(text, item.entity)?.trim() ?? '';
+  const own: RoundSpec = { ...item };
+  if (isTemplate(name)) {
+    const said = answer(name);
+    if (said) own.name = said;
+    else delete own.name;
+  }
+  if (isTemplate(icon)) {
+    const glyph = iconRefOf(answer(icon));
+    if (glyph) own.icon = glyph;
+    else delete own.icon;
+  }
+  if (isTemplate(color)) {
+    delete own.color;
+    Object.assign(
+      own,
+      colourOf(answer(color), (choice) => host.accent(choice)),
+    );
+  }
+  return own;
+}
+
 /**
  * A round as drawn: its name and glyph (its set's, else its entity's), on while any of it is, its ring the level of
  * all of it (an off one at 0: the room's light as a share of all it could give, its blinds' mean position), its colour
@@ -603,10 +650,11 @@ function gaugeOf(host: RoundsHost, item: RoundSpec, view: EntityView) {
  * and then it is drawn as one that cannot), asking first where it says so (`confirm`), its hold (its details) and,
  * where it says it (its own `show_state`, else its card's), its state; and its gauge where it names one (#257), whose
  * band's tone, colour and icon are the round's and whose reading a reader always hears. A room's robot (#322) cleans
- * the room at a tap, lit while it cleans.
+ * the room at a tap, lit while it cleans. Its name, its icon and its colour are its templates' answers (`rendered`).
  */
-export function roundOf(host: RoundsHost, item: RoundSpec): Round {
+export function roundOf(host: RoundsHost, spec: RoundSpec): Round {
   const { hass, look } = host;
+  const item = rendered(host, spec);
   const group = item.group === 'entity' ? undefined : item.group;
   const ids = group ? membersOf(host, group) : [item.entity ?? ''];
   const views = ids.map((id) => resolveEntity(hass, id));

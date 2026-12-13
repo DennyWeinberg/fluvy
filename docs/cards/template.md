@@ -191,6 +191,8 @@ active: "{{ states(entity) | float > 10 }}" # when the tile looks on
 - `secondary_lines` (1.29): `2` or `3` lets the line under the name take that many lines, wrapping where one is long
   and ending the last in an ellipsis; a line break in its words starts a line of its own. The tile is a line taller for
   each line past the first, whatever the line says (16 a small tile, 20 a large one).
+- `quick_actions` (1.29): a round's `name`, `icon` and `color` each take a template too, with the round's own entity
+  as `entity`; until it answers, or where it gives nothing, the round keeps its own.
 
 ```yaml
 type: custom:fluvy-template-card
@@ -201,6 +203,13 @@ secondary: |-
   {{ states('sensor.car_state') }} · {{ states('sensor.car_range') }} km
   {{ states('sensor.car_location') }}
 secondary_lines: 2
+quick_actions:
+  - entity: sensor.car_cabin_temperature
+    show_state: true
+    color: >-
+      {% set t = states(entity) | float(0) %}
+      {% if t < 5 %}cool{% elif t > 30 %}heat{% endif %}
+    icon: "{{ 'mdi:snowflake' if states(entity) | float(0) < 5 else 'mdi:thermometer' }}"
 ```
 
 ### From Mushroom

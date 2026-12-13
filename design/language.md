@@ -3779,7 +3779,11 @@ humidifiers, sirens, automations, remotes, groups — the rows' switches of the 
 same set); **a lock locks at once and asks before it unlocks** (Home Assistant's own dialog, wherever a tap toggles one:
 a tile, a round, a row; `confirmation: false` its way out); a vacuum, a player, a scene, a script and a button open
 their details, never started by a slip (a room's quick action runs what it stands for, as before). A hold opens the
-details. An item's own name, icon, tone, colour, actions and `show_state`.
+details. An item's own name, icon, tone, colour, actions and `show_state`. **Its name, icon and colour may each be a
+template** (1.29, #356), on every card that draws rounds: rendered with the round's own entity as `entity`, live, and
+read as a written one is (a tone or a colour on the card's palette, an icon by its id or a glyph's name); until it
+answers, and where it gives nothing, no icon or no colour, the round is its own: never a flash of another, never a
+broken colour.
 
 - **Rounds** (the default): in lines, 44 each, 8 apart; as many a line as hold (`columns` asks for fewer), the lines
   balanced (seven are four and three), each line from its start, in its middle or from edge to edge on one set of

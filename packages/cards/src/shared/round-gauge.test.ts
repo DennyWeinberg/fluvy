@@ -82,6 +82,11 @@ const card: GaugeCard = {
       : undefined;
   },
   requestUpdate: () => undefined,
+  // no template among its rounds: nothing is rendered through it
+  isConnected: false,
+  addController: () => undefined,
+  removeController: () => undefined,
+  updateComplete: Promise.resolve(true),
 };
 
 const host: RoundsHost = {

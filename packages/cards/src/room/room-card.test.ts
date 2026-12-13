@@ -782,6 +782,48 @@ describe('a room’s quick actions (#113)', () => {
     expect(porch?.classList.contains('fv-ico--off')).toBe(true);
   });
 
+  it('takes a template for a round’s name, icon and colour, rendered with its own entity (#356)', async () => {
+    const open: Array<{ template: string; variables: unknown; answer: (e: unknown) => void }> = [];
+    const connection = {
+      subscribeMessage: (
+        answer: (event: unknown) => void,
+        message: { template: string; variables: unknown },
+      ) => {
+        open.push({ ...message, answer });
+        return Promise.resolve(() => undefined);
+      },
+    };
+    const name = "{{ 'Music' if is_state(entity, 'playing') else 'Speaker' }}";
+    const icon = "{{ 'mdi:music' }}";
+    const color = "{{ '#e2725b' }}";
+    const card = await room(
+      { area: 'lounge', quick_actions: [{ entity: 'media_player.lounge', name, icon, color }] },
+      { ...lounge(), connection } as unknown as HomeAssistant,
+    );
+    await new Promise((resolve) => setTimeout(resolve));
+    await card.updateComplete;
+    // until Home Assistant answers, the round is its entity's own: its name, its glyph, its kind's colour
+    const [round] = rounds(card);
+    expect(names(card)).toEqual(['Lounge']);
+    expect(round!.querySelector('ha-icon')).toBeNull();
+    expect(round!.hasAttribute('data-accent')).toBe(false);
+    expect(open.map(({ variables }) => (variables as { entity: string }).entity)).toEqual(
+      Array(3).fill('media_player.lounge'),
+    );
+    const said: Record<string, string> = {
+      [name]: 'Music',
+      [icon]: 'mdi:music',
+      [color]: '#e2725b',
+    };
+    for (const entry of open) entry.answer({ result: said[entry.template] });
+    await card.updateComplete;
+    expect(names(card)).toEqual(['Music']);
+    expect((rounds(card)[0]!.querySelector('ha-icon') as HTMLElement & { icon: string }).icon).toBe(
+      'mdi:music',
+    );
+    expect(rounds(card)[0]!.getAttribute('data-accent')).toBe('#e2725b');
+  });
+
   it('turns the room’s lights off in one call while one is on, and on again', async () => {
     sent.length = 0;
     const card = await room({ area: 'lounge', variant: 'tile' }, lounge());

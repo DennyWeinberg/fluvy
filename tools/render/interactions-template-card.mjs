@@ -242,17 +242,22 @@ const templates = () => page.evaluate(() => window.fluvyMock.templates());
 
 /* ---------- one subscription per template and entity of a card; none once the cards leave ---------- */
 {
-  // each card holds its own (two cards that ask the same template each keep theirs, as two rows of a card do not)
+  // each card holds its own (two cards that ask the same template each keep theirs, as two rows of a card do not); a
+  // quick action's (#356) with its own entity, in the card's feed of its rounds
   const pairs = await page.evaluate(() => {
+    const templated = (text) =>
+      typeof text === 'string' && (text.includes('{{') || text.includes('{%'));
     let count = 0;
     for (const el of document.querySelectorAll('fluvy-template-card')) {
       const keys = new Set();
-      for (const field of ['name', 'icon', 'secondary', 'active', 'color']) {
-        const text = el.config?.[field];
-        if (typeof text === 'string' && (text.includes('{{') || text.includes('{%')))
-          keys.add(`${el.config.entity ?? ''}\n${text}`);
-      }
-      count += keys.size;
+      for (const field of ['name', 'icon', 'secondary', 'active', 'color'])
+        if (templated(el.config?.[field]))
+          keys.add(`${el.config.entity ?? ''}\n${el.config[field]}`);
+      const rounds = new Set();
+      for (const round of el.config?.quick_actions ?? [])
+        for (const field of ['name', 'icon', 'color'])
+          if (templated(round[field])) rounds.add(`${round.entity ?? ''}\n${round[field]}`);
+      count += keys.size + rounds.size;
     }
     return count;
   });
