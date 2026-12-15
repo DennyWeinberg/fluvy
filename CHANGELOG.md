@@ -5,6 +5,10 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Ridgelight, a community palette with cool blue tints and an apricot highlight.
+
 ## [1.29.0] — 2026-12-13
 
 ### Visible on upgrade

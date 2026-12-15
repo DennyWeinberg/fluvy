@@ -55,4 +55,19 @@ export const COMMUNITY_PALETTES: readonly PaletteFile[] = [
       accent: '#7a4f8a',
     },
   },
+  {
+    fluvy_palette: 1,
+    name: 'ridgelight',
+    title: 'Ridgelight',
+    author: 'Yuguang',
+    description:
+      'Blue hour in the mountains. Cool blue tints for controls and a warm apricot highlight for the greeting and today.',
+    palette: {
+      character: 'vivid',
+      base: 'cool',
+      accent: '#1479e9',
+      fill: 'tint',
+      highlight: '#ffb376',
+    },
+  },
 ];
