@@ -102,7 +102,7 @@ describe('the player picture', () => {
   it("takes Home Assistant's proxied copy before the player's own address, which an HTTPS page may not load", () => {
     expect(
       pictured({
-        entity_picture: 'http://192.168.1.5:8095/imageproxy/abc?size=512',
+        entity_picture: 'http://10.0.0.5:8095/imageproxy/abc?size=512',
         entity_picture_local: '/api/media_player_proxy/media_player.p?token=t',
       }),
     ).toBe('https://ha.example/api/media_player_proxy/media_player.p?token=t');
