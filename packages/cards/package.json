@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@fluvy/demo-home": "workspace:*",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
