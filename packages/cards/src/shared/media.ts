@@ -108,9 +108,14 @@ export function fitControls(
   return kept.slice(0, Math.max(0, Math.min(kept.length, room)));
 }
 
-/** The entity's picture as a URL the browser can load (Home Assistant's own paths through its base), or ''. */
+/**
+ * The entity's picture as a URL the browser can load (Home Assistant's own paths through its base), or ''.
+ * Home Assistant's proxied copy (`entity_picture_local`) comes first, as in its own cards: a player such as
+ * Music Assistant names an `http://` address on the local network in `entity_picture`, which a page served
+ * over HTTPS may not load.
+ */
 export function mediaPicture(hass: HomeAssistant | undefined, view: EntityView): string {
-  const raw = textAttr(view, 'entity_picture') || textAttr(view, 'entity_picture_local');
+  const raw = textAttr(view, 'entity_picture_local') || textAttr(view, 'entity_picture');
   if (!raw) return '';
   if (/^(https?:|data:|blob:|\/\/)/.test(raw)) return raw;
   return hass?.hassUrl(raw) ?? raw;

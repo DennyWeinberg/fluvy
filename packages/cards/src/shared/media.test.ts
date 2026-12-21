@@ -1,6 +1,13 @@
 import { resolveEntity, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
-import { fitControls, MEDIA, mediaControls, playPauseAction, powerAction } from './media.js';
+import {
+  fitControls,
+  MEDIA,
+  mediaControls,
+  mediaPicture,
+  playPauseAction,
+  powerAction,
+} from './media.js';
 
 const player = (state: string, features: number) =>
   resolveEntity(
@@ -72,5 +79,42 @@ describe('the controls a narrow row keeps', () => {
   it('keep the named order of what stays, and the last of a row without play', () => {
     expect(fitControls(['volume', 'play', 'power'], 2)).toEqual(['play', 'power']);
     expect(fitControls(['next', 'power', 'volume'], 1)).toEqual(['power']);
+  });
+});
+
+describe('the player picture', () => {
+  const pictured = (attributes: Record<string, string>) => {
+    const hass = {
+      language: 'en',
+      hassUrl: (path: string) => `https://ha.example${path}`,
+      states: {
+        'media_player.p': {
+          entity_id: 'media_player.p',
+          state: 'playing',
+          attributes: { friendly_name: 'P', ...attributes },
+          last_changed: '2026-09-17T21:00:00Z',
+        },
+      },
+    } as unknown as HomeAssistant;
+    return mediaPicture(hass, resolveEntity(hass, 'media_player.p'));
+  };
+
+  it("takes Home Assistant's proxied copy before the player's own address, which an HTTPS page may not load", () => {
+    expect(
+      pictured({
+        entity_picture: 'http://10.0.0.5:8095/imageproxy/abc?size=512',
+        entity_picture_local: '/api/media_player_proxy/media_player.p?token=t',
+      }),
+    ).toBe('https://ha.example/api/media_player_proxy/media_player.p?token=t');
+  });
+
+  it('falls back to the entity picture when there is no proxied copy', () => {
+    expect(pictured({ entity_picture: 'https://art.example/a.jpg' })).toBe(
+      'https://art.example/a.jpg',
+    );
+    expect(pictured({ entity_picture: '/api/media_player_proxy/x' })).toBe(
+      'https://ha.example/api/media_player_proxy/x',
+    );
+    expect(pictured({})).toBe('');
   });
 });

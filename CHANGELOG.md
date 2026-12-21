@@ -9,6 +9,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 - Ridgelight, a community palette with cool blue tints and an apricot highlight.
 
+### Visible on upgrade
+
+- The Media and Now Playing cards show a Music Assistant player's album art on a dashboard served over HTTPS: they
+  now take Home Assistant's own copy of the picture first, as its media card does, where they asked for the player's
+  `http://` address on the local network, which the browser blocked (#376).
+
 ## [1.29.0] — 2026-12-13
 
 ### Visible on upgrade
