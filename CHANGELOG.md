@@ -5,15 +5,45 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-
-- Ridgelight, a community palette with cool blue tints and an apricot highlight.
+## [1.30.0] — 2026-12-21
 
 ### Visible on upgrade
 
-- The Media and Now Playing cards show a Music Assistant player's album art on a dashboard served over HTTPS: they
-  now take Home Assistant's own copy of the picture first, as its media card does, where they asked for the player's
-  `http://` address on the local network, which the browser blocked (#376).
+- Details sheets now scroll inside the sheet during opening. This keeps focus from scrolling the frame and making
+  the sheet jump on an iPhone (#361, thanks @ASX9).
+- The Entities card's header can switch the visible lights, switches, input booleans, fans and humidifiers as one
+  when its tap is a toggle without an entity. Unavailable and hidden rows are skipped (#365, thanks @Gnomi2).
+- The Room card colours Other devices when any of them is on. The Rooms header keeps its navigation arrow for a
+  custom path (#366, #367, thanks @Gnomi2).
+- A Thermostat card's details sheet follows the modes selected for that device (#374, thanks @Sotoru).
+- A Template card with `multiline_secondary: true` grows to show all the text and keeps blank lines. Explicit
+  limits of one, two or three lines still win (#363, thanks @SentinelXS).
+- Chips start folded in the visual editor. Open their names to edit them or drag the handles to reorder them.
+  New chips open as they are added (#373, thanks @Bicarbona).
+- Media and Now Playing prefer Home Assistant's proxy for album art, so Music Assistant artwork loads on
+  HTTPS dashboards (#376, by @mdkv4).
+- Imported preferences accept `en-GB` for English (United Kingdom). American English also recognises regional
+  tags such as `en_us` and `en-US-u-hc-h12`. The two English options remain first in Preferences (#267).
+
+### Added
+
+- [Battery monitor](docs/cards/bms.md) shows a pack's charge, indicators and readings, compares cell voltages
+  and pairs each cell with its resistance (#364, thanks @cocodanila).
+- [A second sidebar](docs/sidebar.md) with its own cards, menu, visibility rules and phone layout. It can fold
+  into a rail or a button and open over the dashboard (#362, thanks @SentinelXS).
+- [Rooms](docs/cards/rooms.md) can light each icon for chosen states by domain or a live template using the
+  room's area ID (#379, thanks @Gnomi2).
+- [Entities](docs/cards/entities.md) rows can carry two secondary lines and colour each reading separately
+  with templates (#368, thanks @ramuwe).
+- Buttons on a Light card and other device cards can follow the device or another entity with `show_when`
+  (#372, thanks @Sniper435).
+- A `more-info` action can select the modes offered in a climate, water heater or humidifier sheet (#374).
+- Choose 8, 12, 16 or 20 px between cards in a section in Appearance. The default stays at 16 px (#378, thanks @ciddi89).
+- Ridgelight, a community palette with blue controls and apricot highlights (#370, by @PristineStream).
+
+### Maintenance
+
+- Updated the build and test tools (#377) and the test environment's transitive `ws` dependency to 8.23.4.
 
 ## [1.29.0] — 2026-12-13
 
