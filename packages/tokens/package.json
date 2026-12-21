@@ -38,9 +38,9 @@
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "culori": "^4.0.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
