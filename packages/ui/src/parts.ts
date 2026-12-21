@@ -768,6 +768,8 @@ export interface ListRowOptions {
   /** The title is a name (a device's, a person's): it may end in an ellipsis in a narrow column, as names do. */
   readonly name?: boolean;
   readonly sub?: string;
+  /** A row with several readings under its title supplies the styled lines together. */
+  readonly subContent?: TemplateResult | undefined;
   /** What ends the row; a template: an end of the row's own (a select's value and the list it opens). */
   readonly trailing?: 'switch' | 'chevron' | 'value' | 'button' | 'none' | TemplateResult;
   /** What stands before its end, after its words (a row's values, #302). */
@@ -886,7 +888,7 @@ export function listRow(o: ListRowOptions): TemplateResult {
     ${rowIcon(o.icon, o.tone)}
     <span class="fv-row__text"
       ><span class="fv-row__title" data-name=${o.name ? '' : nothing}>${o.title}</span
-      >${o.sub && !o.compact ? html`<span class="fv-row__sub ${o.subTone ? `fv-row__sub--${o.subTone}` : ''}" data-name=${o.subName ? '' : nothing}>${o.sub}</span>` : nothing}</span
+      >${o.subContent ?? (o.sub && !o.compact ? html`<span class="fv-row__sub ${o.subTone ? `fv-row__sub--${o.subTone}` : ''}" data-name=${o.subName ? '' : nothing}>${o.sub}</span>` : nothing)}</span
     >
     ${o.before}${tail}
   </div>`;

@@ -1557,13 +1557,14 @@
         {
           "key": "secondary_lines",
           "label": "Lines for the secondary text",
-          "does": "Lets the line under the name take two or three lines, a break in its words a line of its own, the tile a line taller for each.",
+          "does": "Choose two or three lines, or auto for the whole block of text, blank lines included.",
           "type": "choice",
           "default": "1",
           "values": {
             "1": "1",
             "2": "2",
-            "3": "3"
+            "3": "3",
+            "auto": "Automatic"
           }
         },
         {
@@ -2713,6 +2714,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
             },
             {
               "key": "tap_action",
@@ -4701,6 +4708,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
+            },
+            {
               "key": "tap_action",
               "label": "Tap action",
               "does": "What a tap on the item does.",
@@ -5866,8 +5879,32 @@
             {
               "key": "show_when",
               "label": "Show",
-              "does": "A condition under which the row shows.",
+              "does": "A condition under which the item shows.",
               "type": "condition"
+            },
+            {
+              "key": "secondary_2",
+              "label": "Secondary text 2",
+              "does": "An optional second line of secondary text, including a template.",
+              "type": "choice or text",
+              "values": {
+                "none": "None",
+                "area": "Area",
+                "last-changed": "Last changed",
+                "state": "State"
+              }
+            },
+            {
+              "key": "secondary_colors",
+              "label": "Secondary text 1 · Colour",
+              "does": "A colour or template per reading on the first line, separated in the text by ·.",
+              "type": "object"
+            },
+            {
+              "key": "secondary_2_colors",
+              "label": "Secondary text 2 · Colour",
+              "does": "The colours for the readings on the second line.",
+              "type": "object"
             },
             {
               "key": "values",
@@ -8024,6 +8061,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
+            },
+            {
               "key": "tap_action",
               "label": "Tap action",
               "does": "What a tap on the item does.",
@@ -10100,6 +10143,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
+            },
+            {
               "key": "tap_action",
               "label": "Tap action",
               "does": "What a tap on the item does.",
@@ -10881,6 +10930,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
             },
             {
               "key": "tap_action",
@@ -11929,6 +11984,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
+            },
+            {
               "key": "tap_action",
               "label": "Tap action",
               "does": "What a tap on the item does.",
@@ -12643,6 +12704,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
             },
             {
               "key": "tap_action",
@@ -13409,6 +13476,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
             },
             {
               "key": "tap_action",
@@ -22919,6 +22992,20 @@
           "type": "entity"
         },
         {
+          "key": "active_states",
+          "label": "States by domain",
+          "does": "States that light a room’s icon, by domain. An empty list ignores that domain. Other domains keep their usual behaviour.",
+          "helper": "Use cover: [] to ignore blinds, or media_player: [playing] for playback only.",
+          "type": "object"
+        },
+        {
+          "key": "active_template",
+          "label": "Jinja template",
+          "does": "A live Jinja expression for each room. Its answer decides whether the icon lights up. The variable `area` holds the room’s ID.",
+          "helper": "Overrides the states. Return true to light the icon. The area variable holds the room’s ID.",
+          "type": "template"
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -23152,6 +23239,20 @@
               "does": "The item’s colour, in place of the one the card gives it.",
               "helper": "Empty: the card’s colour",
               "type": "colour"
+            },
+            {
+              "key": "active_states",
+              "label": "States by domain",
+              "does": "Overrides the listed domains for this room and takes precedence over the card’s template.",
+              "helper": "Use cover: [] to ignore blinds, or media_player: [playing] for playback only.",
+              "type": "object"
+            },
+            {
+              "key": "active_template",
+              "label": "Jinja template",
+              "does": "A live Jinja expression that decides when this room’s icon lights up, ahead of all other rules.",
+              "helper": "Overrides the states. Return true to light the icon. The area variable holds the room’s ID.",
+              "type": "template"
             },
             {
               "key": "temperature_entity",
@@ -31812,6 +31913,381 @@
       ]
     },
     {
+      "type": "custom:fluvy-bms-card",
+      "name": "Battery monitor",
+      "description": "State of charge, pack readings and each cell’s voltage and resistance, with the highest and lowest voltages marked.",
+      "section": "Energy",
+      "page": "cards/bms.md",
+      "demo": "https://acosta290.github.io/fluvy/?card=bms",
+      "pictures": {
+        "light": "images/cards/bms-light.webp",
+        "dark": "images/cards/bms-dark.webp",
+        "width": 784,
+        "height": 1136
+      },
+      "example": {
+        "type": "custom:fluvy-bms-card",
+        "name": "Garage battery",
+        "entity": "sensor.pack_state_of_charge",
+        "subtitle": "sensor.pack_total_runtime_formatted",
+        "statuses": [
+          "binary_sensor.pack_charging",
+          "binary_sensor.pack_discharging",
+          "binary_sensor.pack_balancing"
+        ],
+        "readouts": [
+          "sensor.pack_total_voltage",
+          "sensor.pack_current",
+          "sensor.pack_power",
+          "sensor.pack_temperature_sensor_1"
+        ],
+        "cells": [
+          {
+            "entity": "sensor.pack_cell_voltage_1",
+            "resistance": "sensor.pack_cell_resistance_1"
+          },
+          {
+            "entity": "sensor.pack_cell_voltage_2",
+            "resistance": "sensor.pack_cell_resistance_2"
+          },
+          {
+            "entity": "sensor.pack_cell_voltage_3",
+            "resistance": "sensor.pack_cell_resistance_3"
+          },
+          {
+            "entity": "sensor.pack_cell_voltage_4",
+            "resistance": "sensor.pack_cell_resistance_4"
+          },
+          {
+            "entity": "sensor.pack_cell_voltage_5",
+            "resistance": "sensor.pack_cell_resistance_5"
+          },
+          {
+            "entity": "sensor.pack_cell_voltage_6",
+            "resistance": "sensor.pack_cell_resistance_6"
+          }
+        ]
+      },
+      "keys": [
+        {
+          "key": "entity",
+          "label": "State of charge",
+          "does": "The battery’s state of charge, in percent.",
+          "type": "entity (sensor)",
+          "required": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "does": "The name the card shows, in place of the entity’s own.",
+          "type": "name"
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "columns",
+          "label": "Columns",
+          "does": "The most cells in one row. A narrow card draws fewer so each voltage stays legible.",
+          "type": "number",
+          "range": "1 to 12"
+        },
+        {
+          "key": "show_delta",
+          "label": "Show the voltage spread",
+          "does": "Shows the difference between the highest and lowest cell voltages in mV.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
+          "values": {
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
+          }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "Height",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level; with Home Assistant’s `grid_options.rows`, as tall as that many rows (the editor’s Height). Left out, the house’s.",
+          "helper": "In a sections view. Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": false,
+          "values": {
+            "false": "Its own",
+            "true": "As tall as its row"
+          }
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "unavailable",
+          "label": "When unavailable",
+          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "dashed",
+          "values": {
+            "dashed": "Dashed",
+            "quiet": "As when off"
+          }
+        },
+        {
+          "key": "low_color",
+          "label": "Lowest voltage",
+          "does": "The colour of the lowest cell voltage.",
+          "type": "colour"
+        },
+        {
+          "key": "high_color",
+          "label": "Highest voltage",
+          "does": "The colour of the highest cell voltage.",
+          "type": "colour"
+        },
+        {
+          "key": "tap_action",
+          "label": "Tap action",
+          "does": "What a tap on the card does.",
+          "type": "action",
+          "default": "more-info"
+        },
+        {
+          "key": "hold_action",
+          "label": "Hold action",
+          "does": "What a long press on the card does.",
+          "type": "action",
+          "default": "more-info"
+        },
+        {
+          "key": "double_tap_action",
+          "label": "Double tap action",
+          "does": "What two taps on the card do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_tap_action",
+          "label": "Icon tap action",
+          "does": "What a tap on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_hold_action",
+          "label": "Icon hold action",
+          "does": "What a long press on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_double_tap_action",
+          "label": "Icon double tap action",
+          "does": "What two taps on the icon do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        }
+      ],
+      "lists": [
+        {
+          "key": "statuses",
+          "label": "Indicators",
+          "does": "Binary indicators for the pack, such as charging, discharging and balancing.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity (binary_sensor)",
+              "required": true
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            }
+          ]
+        },
+        {
+          "key": "readouts",
+          "label": "Readouts",
+          "does": "The readouts under the card, in this order.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity (sensor)",
+              "required": true
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the colour the card gives it",
+              "type": "colour"
+            }
+          ]
+        },
+        {
+          "key": "cells",
+          "label": "Cells",
+          "does": "One voltage sensor per cell, in pack order.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Cell voltage",
+              "does": "The cell’s voltage in V or mV.",
+              "type": "entity (sensor)",
+              "required": true
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "resistance",
+              "label": "Cell resistance",
+              "does": "The resistance sensor belonging to this cell.",
+              "type": "entity (sensor)"
+            }
+          ]
+        }
+      ],
+      "older_names": [
+        {
+          "from": "sub",
+          "to": "subtitle"
+        },
+        {
+          "from": "meta",
+          "to": "subtitle"
+        },
+        {
+          "from": "accent",
+          "to": "color"
+        }
+      ]
+    },
+    {
       "type": "custom:fluvy-ev-charger-card",
       "name": "Car charger",
       "description": "The car on its charger: its charge against the target, ready by when, what the session added and how much of it came from the sun, the charging mode.",
@@ -37550,7 +38026,7 @@
             {
               "key": "show_when",
               "label": "Show",
-              "does": "A condition under which the row shows.",
+              "does": "A condition under which the item shows.",
               "type": "condition"
             }
           ]
@@ -38540,6 +39016,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_when",
+              "label": "Show",
+              "does": "A condition under which the item shows.",
+              "type": "condition"
             },
             {
               "key": "tap_action",

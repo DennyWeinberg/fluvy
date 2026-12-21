@@ -197,8 +197,8 @@ const HERE: ReadonlySet<RoomRow> = new Set(['covers', 'fans', 'other', 'custom']
  * A row only a listed one draws, of what it counts (`counted`), none where that is none: its blinds, in their tone
  * while one is open; its fans and a row of the person's own (#353: its first device's glyph, "Devices" till it is
  * named), in theirs while one is on (its own `tone` first), saying how many are as its lights' row does; the devices
- * no other row counts (#353) as every device's row says them — how many cannot be read where any cannot — and at rest
- * as it is. Neutral at rest, as every row (#318).
+ * no other row counts (#353) in the accent or their own tone while any is on, saying how many cannot be read where
+ * any cannot. Neutral at rest, as every row (#318).
  */
 function hereRow(host: RowsHost, one: Listed, rows: readonly Listed[]): RoomRowDrawn | undefined {
   const { hass } = host;
@@ -207,17 +207,17 @@ function hereRow(host: RowsHost, one: Listed, rows: readonly Listed[]): RoomRowD
   if (!ids.length) return undefined;
   const views = ids.map((id) => resolveEntity(hass, id));
   const count = countedForms(hass, ids, (id) => resolveEntity(hass, id));
+  const lit = views.some(isWorking);
   if (row === 'other') {
     const unavailable = views.filter((view) => !isUsable(view)).length;
     return [
       'dots',
       localize(hass, 'room-rows.other'),
       unavailable ? [plural(hass, 'room.unavailable', unavailable, { count: unavailable })] : count,
-      'neutral',
+      setTone(lit, own?.tone ?? 'accent'),
       row,
     ];
   }
-  const lit = views.some(isWorking);
   if (row === 'custom')
     return [
       iconOf(views[0]!),

@@ -1875,6 +1875,29 @@ describe('the settings panel', () => {
     guest.panel.remove();
   });
 
+  it('previews the section gap, saves it and restores the default without a stored override', async () => {
+    const { panel, root, button, handle, previews, settle } = await mount();
+    const choose = async (label: string) => {
+      const row = [...root.querySelectorAll('.pn-label')].find(
+        (item) => item.textContent?.trim() === 'Grid spacing (px)',
+      )!.nextElementSibling!;
+      [...row.querySelectorAll<HTMLElement>('.fv-chip')]
+        .find((item) => item.textContent?.trim() === label)!
+        .click();
+      await settle();
+    };
+    await choose('8');
+    expect(previews.at(-1)).toEqual({ cards: { ...HOUSE_DEFAULTS.cards, gridGap: 8 } });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().cards.gridGap).toBe(8);
+    await choose('16');
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().cards).toEqual(HOUSE_DEFAULTS.cards);
+    panel.remove();
+  });
+
   it('lets the house make every card as tall as its row, off until chosen (1.27, #276)', async () => {
     const { panel, root, row, button, handle, previews, settle } = await mount();
     // off, by default: nothing changes on upgrade
@@ -3349,6 +3372,42 @@ describe('the settings panel', () => {
       phone: 'drawer',
       collapsible: true,
     });
+    // Two changes to the same dashboard travel in a single save, without crossing into the other panel.
+    chip('Sidebar 2')!.click();
+    await settle();
+    expect(tile('None').getAttribute('aria-pressed')).toBe('true');
+    tile('Clock and pages').click();
+    await settle();
+    expect(root.querySelector('.se-mock__row.is-end')).not.toBeNull();
+    expect(
+      row('Open over the view')?.querySelector('[role=switch]')?.getAttribute('aria-checked'),
+    ).toBe('true');
+    chip('72')!.click();
+    await settle();
+    chip('Sidebar 1')!.click();
+    await settle();
+    chip('Card')!.click();
+    await settle();
+    const before = saved.length;
+    await save();
+    expect(saved).toHaveLength(before + 1);
+    expect(config['fluvy_secondary_sidebar']).toEqual({ ...preset, collapsed_width: 72 });
+    expect(config['fluvy_sidebar']).toEqual({
+      header: preset.header,
+      footer: preset.footer,
+      phone: 'drawer',
+      collapsible: true,
+      style: 'card',
+    });
+    chip('Sidebar 2')!.click();
+    await settle();
+    tile('None').click();
+    await settle();
+    await save();
+    expect(config['fluvy_secondary_sidebar']).toBeUndefined();
+    expect(config['fluvy_sidebar']).toMatchObject({ style: 'card' });
+    chip('Sidebar 1')!.click();
+    await settle();
     // back in the tab its row says it has one
     root.querySelector<HTMLElement>('.fv-round[aria-label="Close"]')!.click();
     await settle();

@@ -1060,4 +1060,46 @@ for (const zoom of [100, 125]) {
   await page.close();
 }
 
+{
+  const secondary = encodeURIComponent(
+    JSON.stringify({
+      menu: 'views',
+      cards: [{ type: 'custom:fluvy-thermostat-card', entity: 'climate.living' }],
+      width: 300,
+    }),
+  );
+  const page = await open(`side=menu&secondary=${secondary}`, { width: 1024, height: 768 });
+  const right = page.locator('fluvy-sidebar[data-secondary]');
+  const trigger = right.locator('.is-rail .sb-fold button');
+  const before = await read(page);
+  const rail = await right.boundingBox();
+  check(
+    'the second sidebar sits at the opposite edge, folded to its icons',
+    before.count === 2 &&
+      near(rail.width, 56) &&
+      near(rail.x, before.view.right) &&
+      near(before.side.w, 280),
+    JSON.stringify({ before, rail }),
+  );
+  await trigger.click();
+  await settle(page, 350);
+  const drawer = await right.locator('.sb--drawer').boundingBox();
+  const after = await read(page);
+  check(
+    'opening the overlay keeps the dashboard and first panel still',
+    near(drawer.width, 300) &&
+      near(drawer.x, 724) &&
+      near(after.view.w, before.view.w) &&
+      near(after.side.w, before.side.w),
+    JSON.stringify({ drawer, after }),
+  );
+  await page.keyboard.press('Escape');
+  await settle(page, 300);
+  check(
+    'Escape closes just the drawer and leaves its rail',
+    (await trigger.isVisible()) && (await right.locator('dialog').count()) === 0,
+  );
+  await page.close();
+}
+
 await suite.finish();

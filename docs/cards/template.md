@@ -88,7 +88,7 @@ confirm: false
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | **What it shows** |  |  |
 | `secondary` | `none` | The line under the name: a keyword, your own words, or a template. `state` · `area` · `last-changed` · `none`, or your own. |
-| `secondary_lines` | `1` | Lets the line under the name take two or three lines, a break in its words a line of its own, the tile a line taller for each. `1` · `2` · `3`. |
+| `secondary_lines` | `1` | Choose two or three lines, or auto for the whole block of text, blank lines included. `1` · `2` · `3` · `auto`. |
 | `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
 | `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
 | **Appearance** |  |  |
@@ -191,6 +191,9 @@ active: "{{ states(entity) | float > 10 }}" # when the tile looks on
 - `secondary_lines` (1.29): `2` or `3` lets the line under the name take that many lines, wrapping where one is long
   and ending the last in an ellipsis; a line break in its words starts a line of its own. The tile is a line taller for
   each line past the first, whatever the line says (16 a small tile, 20 a large one).
+  Choose `auto` (1.30) for a block that grows past three lines and keeps blank lines. Use YAML's
+  literal block `|-` to keep line breaks. On compact and card layouts this puts the icon beside the title
+  and gives the text the full width below them. A folded block `>-` joins lines before Fluvy receives them.
 - `quick_actions` (1.29): a round's `name`, `icon` and `color` each take a template too, with the round's own entity
   as `entity`; until it answers, or where it gives nothing, the round keeps its own.
 
@@ -214,6 +217,8 @@ quick_actions:
     icon: "{{ 'mdi:snowflake' if states(entity) | float(0) < 5 else 'mdi:thermometer' }}"
 ```
 
+![A maintenance note in the same card on 1.29 and 1.30. The full note now fits below its heading.](../images/1.30/notes.webp)
+
 ### From Mushroom
 
 A Mushroom template card pastes in. Change its type, and keep it still if it should be: Fluvy's tile toggles a light
@@ -229,7 +234,7 @@ tap_action: { action: none } # as Mushroom: no tap until you give one
 hold_action: { action: none }
 ```
 
-`multiline_secondary: true` is read as `secondary_lines: 3`. `fill_container`, `multiline_secondary: false`,
+`multiline_secondary: true` is read as `secondary_lines: auto`. `fill_container`, `multiline_secondary: false`,
 `double_tap_action` and `entity_id` are dropped when the editor saves.
 
 <details>

@@ -14,6 +14,7 @@ import { cardHelpersReachable } from '../../shared/rows-editor.js';
 import '../../shared/side-glyph.js';
 import {
   PHONES,
+  parseSidebar,
   STYLES,
   WIDTH_DEFAULTS,
   WIDTH_UNITS,
@@ -22,7 +23,13 @@ import {
   type WidthUnit,
 } from '../../sidebar/config.js';
 import { copyText } from '../clipboard.js';
-import { SIDEBAR_KEY, type DashboardInfo, type PanelContext } from '../model.js';
+import {
+  SIDEBAR_KEY,
+  SECOND_KEY,
+  type SidebarKey,
+  type DashboardInfo,
+  type PanelContext,
+} from '../model.js';
 import { choice, gap } from '../sections.js';
 import {
   hasMenu,
@@ -30,7 +37,6 @@ import {
   listOf,
   presetContent,
   rawOf,
-  read,
   REGIONS,
   widthOf,
   withContent,
@@ -80,6 +86,19 @@ const PHONE_WORD = { top: 'top', drawer: 'drawer' } as const;
 export class SidebarEditor {
   private ctx: PanelContext | undefined;
   private urlPath = '';
+  private key: SidebarKey = SIDEBAR_KEY;
+
+  private get id(): string {
+    return `${this.urlPath}|${this.key}`;
+  }
+
+  private get opposite() {
+    if (this.key === SIDEBAR_KEY) return undefined;
+    const draft = this.drafts.get(`${this.urlPath}|${SIDEBAR_KEY}`);
+    const raw = draft === undefined ? this.ctx?.sidebarOf(this.urlPath) : draft;
+    return parseSidebar(raw)?.position ?? 'start';
+  }
+
   /** The dashboards whose person asked for their own while it still holds the ready-made. */
   private readonly own = new Set<string>();
   /** What a dashboard kept in YAML would be given (null: none), by its url path: copied, never saved. */
@@ -140,18 +159,18 @@ export class SidebarEditor {
   /** The dashboard's sidebar as it would be saved: what is pending over what it has. */
   private raw(): Raw | undefined {
     const dashboard = this.dashboard();
-    const draft = this.drafts.get(this.urlPath);
+    const draft = this.drafts.get(this.id);
     return dashboard?.yaml && draft !== undefined
       ? (draft ?? undefined)
-      : rawOf(this.ctx?.sidebarOf(this.urlPath));
+      : rawOf(this.ctx?.sidebarOf(this.urlPath, this.key));
   }
 
   /** The table changed: an edit for the bar, or, for a dashboard kept in YAML, what its YAML shows. */
   private set(value: Raw | undefined): void {
     if (this.dashboard()?.yaml) {
-      this.drafts.set(this.urlPath, value ?? null);
+      this.drafts.set(this.id, value ?? null);
       this.host.requestUpdate();
-    } else this.ctx?.editSidebar(this.urlPath, value);
+    } else this.ctx?.editSidebar(this.urlPath, value, this.key);
   }
 
   private change(next: (raw: Raw) => Raw): void {
@@ -164,12 +183,12 @@ export class SidebarEditor {
     const preset = presetContent(firstWeather(this.ctx?.hass));
     const raw = this.raw();
     if (kind === 'own') {
-      this.own.add(this.urlPath);
+      this.own.add(this.id);
       if (!raw) this.set(withContent(undefined, preset));
       else this.host.requestUpdate();
       return;
     }
-    this.own.delete(this.urlPath);
+    this.own.delete(this.id);
     this.set(kind === 'none' ? undefined : withContent(raw, preset));
   }
 
@@ -184,7 +203,7 @@ export class SidebarEditor {
   }
 
   private readonly listKey = (cards: readonly unknown[]): string =>
-    `${this.urlPath}|${this.region}|${JSON.stringify(cards)}`;
+    `${this.id}|${this.region}|${JSON.stringify(cards)}`;
 
   private readonly onCards = (event: Event): void => {
     event.stopPropagation();
@@ -242,7 +261,7 @@ export class SidebarEditor {
 
   /** The dashboard with its sidebar as chosen, in small: where it stands, its surface, what it holds. */
   private mock(raw: Raw | undefined): TemplateResult {
-    const spec = raw ? read(raw) : undefined;
+    const spec = raw ? parseSidebar(raw, this.opposite) : undefined;
     const blocks = (count: number, foot = false): TemplateResult[] =>
       Array.from(
         { length: Math.min(count, 2) },
@@ -276,12 +295,13 @@ export class SidebarEditor {
   /** Where it stands: its side, its surface, its width by device, a phone's, its fold and the header's tabs. */
   private place(ctx: PanelContext, raw: Raw): TemplateResult {
     const { hass } = ctx;
-    const spec = read(raw);
+    const spec = parseSidebar(raw, this.opposite)!;
+    const defaults = parseSidebar({}, this.opposite)!;
     const none = localize(hass, 'option.none');
     // a device's width: its unit (px, a share of the screen, a share of the dashboard), then its figures in that unit
     const width = (device: 'tablet' | 'desktop'): TemplateResult => {
       const own = widthOf(raw, device);
-      const kept = `${this.urlPath}|${device}`;
+      const kept = `${this.id}|${device}`;
       const unit = own.value ? own.unit : (this.units.get(kept) ?? 'px');
       return html`<p class="fv-label pn-label">${say(hass, `width_${device}`)}</p>
         ${choice(
@@ -323,7 +343,7 @@ export class SidebarEditor {
           { key: 'start', label: say(hass, 'start'), active: spec.position === 'start' },
           { key: 'end', label: localize(hass, 'option.end'), active: spec.position === 'end' },
         ],
-        (key) => this.change((table) => withKey(table, 'position', key, 'start')),
+        (key) => this.change((table) => withKey(table, 'position', key, defaults.position)),
       )}
       <p class="fv-label pn-label">${say(hass, 'style')}</p>
       ${choice(
@@ -344,20 +364,46 @@ export class SidebarEditor {
           label: phone === 'none' ? none : say(hass, PHONE_WORD[phone]),
           active: spec.phone === phone,
         })),
-        (key) => this.change((table) => withKey(table, 'phone', key, 'none')),
+        (key) => this.change((table) => withKey(table, 'phone', key, defaults.phone)),
       )}
       <div class="pn-rows">
         ${listRow({
-          icon: 'chevronLeft',
-          title: say(hass, 'collapsible'),
-          sub: say(hass, 'collapsible_sub'),
+          icon: 'sidePanel',
+          title: say(hass, 'overlay'),
           trailing: 'switch',
-          on: spec.collapsible,
-          onToggle: (on) => this.change((table) => withKey(table, 'collapsible', on, false)),
+          on: spec.overlay,
+          onToggle: (on) => this.change((table) => withKey(table, 'overlay', on, defaults.overlay)),
         })}
         ${
+          !spec.overlay
+            ? listRow({
+                icon: 'chevronLeft',
+                title: say(hass, 'collapsible'),
+                sub: say(hass, 'collapsible_sub'),
+                trailing: 'switch',
+                on: spec.collapsible,
+                onToggle: (on) =>
+                  this.change((table) => withKey(table, 'collapsible', on, defaults.collapsible)),
+              })
+            : nothing
+        }
+        ${
+          spec.overlay || spec.collapsible
+            ? listRow({
+                icon: 'chevronLeft',
+                title: say(hass, 'collapsed'),
+                trailing: 'switch',
+                on: spec.collapsed,
+                onToggle: (on) =>
+                  this.change((table) =>
+                    withKey(table, 'collapsed', on, spec.overlay || this.key === SECOND_KEY),
+                  ),
+              })
+            : nothing
+        }
+        ${
           // the tabs give way to a menu of the views: without one there is nothing to give way to
-          spec.menu?.items === 'views'
+          !spec.overlay && spec.menu?.items === 'views'
             ? listRow({
                 icon: 'tabsNone',
                 title: say(hass, 'hide_tabs'),
@@ -368,6 +414,37 @@ export class SidebarEditor {
             : nothing
         }
       </div>
+      ${
+        spec.menu && (spec.overlay || spec.collapsible)
+          ? html`<p class="fv-label pn-label">${say(hass, 'rail')} · px</p>
+              ${choice(
+                ctx,
+                (spec.overlay ? [0, 56, 60, 72] : [56, 60, 72]).map((value) => ({
+                  key: String(value),
+                  label: value ? String(value) : none,
+                  active:
+                    (spec.overlay && (spec.hiddenWhenFolded || !spec.collapsible)
+                      ? 0
+                      : spec.collapsedWidth) === value,
+                })),
+                (key) =>
+                  this.change((table) => {
+                    const width = Number(key);
+                    if (!spec.overlay)
+                      return withKey(table, 'collapsed_width', width, defaults.collapsedWidth);
+                    const changed = withKey(table, 'hidden_when_folded', !width, false);
+                    return width
+                      ? withKey(
+                          withKey(changed, 'collapsible', true, defaults.collapsible),
+                          'collapsed_width',
+                          width,
+                          defaults.collapsedWidth,
+                        )
+                      : changed;
+                  }),
+              )}`
+          : nothing
+      }
     </section>`;
   }
 
@@ -414,7 +491,7 @@ export class SidebarEditor {
   /** A dashboard kept in a file: what to write there, to copy. */
   private yaml(ctx: PanelContext, raw: Raw): TemplateResult {
     const { hass } = ctx;
-    const text = toYaml(SIDEBAR_KEY, raw);
+    const text = toYaml(this.key, raw);
     const copy = (): void => {
       void copyText(text).then((done) => {
         window.clearTimeout(this.copied);
@@ -443,6 +520,7 @@ export class SidebarEditor {
     this.ctx = ctx;
     if (urlPath !== this.urlPath) {
       this.urlPath = urlPath;
+      this.key = SIDEBAR_KEY;
       this.region = 'header';
       this.given = '';
       this.failed = false;
@@ -458,7 +536,7 @@ export class SidebarEditor {
         ${head({ icon: 'sidePanel', title, trailing: close })}
       </section>`;
     const raw = this.raw();
-    const kind = kindOf(raw, presetContent(firstWeather(hass)), this.own.has(urlPath));
+    const kind = kindOf(raw, presetContent(firstWeather(hass)), this.own.has(this.id));
     const all = this.dashboards();
     return html`<section class="fv-card pn-card">
         ${head({ icon: 'sidePanel', title, sub: dashboard.title, trailing: close })}
@@ -478,6 +556,23 @@ export class SidebarEditor {
                 )}`
             : nothing
         }
+        ${choice(
+          ctx,
+          [SIDEBAR_KEY, SECOND_KEY].map((key, i) => ({
+            key,
+            label: `${title} ${i + 1}`,
+            active: key === this.key,
+          })),
+          (key) => {
+            this.key = key as SidebarKey;
+            this.region = 'header';
+            this.failed = false;
+            this.given = '';
+            window.clearTimeout(this.copied);
+            this.copied = undefined;
+            this.host.requestUpdate();
+          },
+        )}
         ${this.mock(raw)}
         <div class="se-kinds">
           ${options(

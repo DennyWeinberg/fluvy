@@ -172,6 +172,24 @@ function host(toggles?: ReadonlySet<string>) {
 }
 
 describe('a key of the person’s own', () => {
+  it('matches the card device by default and follows an external condition even while hidden', () => {
+    const { rounds } = host();
+    const box = document.createElement('div');
+    const config = {
+      type: 'x',
+      entity: 'switch.quiet',
+      buttons: [
+        { entity: 'script.kitchen', show_when: { state: 'on' } },
+        { entity: 'button.bin', show_when: { entity: 'sensor.filter', above: 70 } },
+      ],
+    };
+    expect(partsEntities(config)).toContain('sensor.filter');
+    render(buttonsPart(rounds, config), box);
+    expect(box.textContent?.trim()).toBe('kitchen');
+    render(buttonsPart(rounds, { ...config, entity: 'script.kitchen' }), box);
+    expect(box.querySelector('.vh-control')).toBeNull();
+  });
+
   it('presses a button, runs a script and switches a switch, each by what it is, among a card’s keys', () => {
     const { rounds, ran, calls } = host();
     const box = document.createElement('div');

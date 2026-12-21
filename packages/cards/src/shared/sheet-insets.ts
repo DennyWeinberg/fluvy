@@ -44,7 +44,10 @@ export const sheetDialog = css`
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
+    /* Focus must not scroll the frame towards a control still sliding into view (#361).
+       Older engines keep the hidden fallback. Long content scrolls inside .fv-sheet. */
     overflow: hidden;
+    overflow: clip;
     padding: 0;
     border: 0;
     background: color-mix(in srgb, var(--fluvy-neutral-05) 48%, transparent);

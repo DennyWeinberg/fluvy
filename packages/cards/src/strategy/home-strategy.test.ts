@@ -1628,7 +1628,9 @@ describe('custom:fluvy-home strategy', () => {
     // person makes on it, written into Home Assistant from its sheet; the Thermostats card (#230), new and the
     // person's to place; the Rooms card (#225), whose rooms the dashboards draw as a Room card each; the Stack card
     // (#275), whose cards the person joins; and the Waste collection card (#282), whose types are the person's to name
+    // A Battery monitor compares one pack's sensors. Only its owner chooses the pack and cells (#364).
     const byHand = new Set([
+      'custom:fluvy-bms-card',
       'custom:fluvy-scene-card',
       'custom:fluvy-automations-card',
       'custom:fluvy-remote-card',

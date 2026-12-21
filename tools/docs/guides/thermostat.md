@@ -95,3 +95,9 @@ tiles:
 
 The room card takes `show_action` for its climate row; on the automatic dashboards it is
 [`thermostat_state: detailed`](../automatic-dashboard.md#options).
+
+### Modes in the details sheet
+
+The sheet follows the Thermostat card’s `modes` for the same device. On a Tile, Template or Tiles item, set
+`tap_action: { action: more-info, modes: [off, auto, continuous, clothes_dry] }`. The action takes precedence.
+Fluvy keeps the current mode visible and skips choices the device does not offer.

@@ -7,6 +7,7 @@ import {
   choiceField,
   colourFields,
   emptyFields,
+  editorWord,
   entitiesField,
   entityPictureField,
   fieldRow,
@@ -25,6 +26,7 @@ import {
   readingsField,
   rowItems,
   selectField,
+  sectionField,
   headFields,
   headSection,
   showsSection,
@@ -121,6 +123,11 @@ const STATE_ICON_FIELDS: readonly HaFormSchemaItem[] = [
 /** What a row's own say is shown with: empty until chosen, the card's then. */
 const ROW_OWN = { helper: 'editor.item_show_switch_helper' } as const;
 
+const SECONDARY = [
+  selectField('secondary_2', ['none', 'area', 'last-changed', 'state'], { custom: true }),
+  { name: 'secondary_colors', selector: { object: {} } },
+  { name: 'secondary_2_colors', selector: { object: {} } },
+];
 const ROWS = rowItems(true, true);
 /** A row's form, its values last: the names over them while it lists some. */
 const withValues = (
@@ -182,6 +189,9 @@ export const lists: readonly RowsListSpec[] = [
     ...ROWS,
     keys: [
       ...ROWS.keys!,
+      'secondary_2',
+      'secondary_colors',
+      'secondary_2_colors',
       'number_control',
       'state_display',
       'state_icons',
@@ -198,10 +208,17 @@ export const lists: readonly RowsListSpec[] = [
           ...STATE_ICON_FIELDS,
         ]),
       ),
+      sectionField('editor.secondary', SECONDARY),
       ...VALUES,
     ],
     // a number's row says how it ends (#218), a row that ends in its state how it says it (#234); a row whose entity
     // has a picture whether its circle is it (#341); every row its values (#302)
+    computeLabel: (field) => {
+      if (field.name === 'secondary_2') return `${editorWord('editor.secondary')} 2`;
+      if (field.name === 'secondary_colors' || field.name === 'secondary_2_colors')
+        return `${editorWord('editor.secondary')} ${field.name === 'secondary_colors' ? 1 : 2} · ${editorWord('editor.color')}`;
+      return undefined;
+    },
     schemaOf: (item, card, hass) => {
       const form = isNumberRow(item)
         ? NUMBER_ROW
@@ -210,10 +227,16 @@ export const lists: readonly RowsListSpec[] = [
             ? STATE_ICON_ROW
             : STATE_ROW
           : (ROWS.schemaOf?.(item) ?? ROWS.schema);
-      return withValues(
+      const chosen =
         item['show_entity_picture'] !== undefined || pictures(item['entity'], hass)
           ? withPicture(form)
-          : form,
+          : form;
+      const extra =
+        card?.['variant'] === 'compact'
+          ? []
+          : SECONDARY.slice(0, item['secondary_2'] && item['secondary_2'] !== 'none' ? 3 : 2);
+      return withValues(
+        extra.length ? [...chosen, sectionField('editor.secondary', extra)] : chosen,
         item,
       );
     },

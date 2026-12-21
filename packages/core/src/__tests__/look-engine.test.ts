@@ -42,6 +42,20 @@ function engine() {
 }
 
 describe('the look engine', () => {
+  it('updates both grid gaps in both modes and restores the theme default', () => {
+    const { look, text, page } = engine();
+    for (const gap of [8, 12, 20, 16] as const) {
+      look.apply(
+        settings({ scope: 'everywhere', cards: { ...HOUSE_DEFAULTS.cards, gridGap: gap } }),
+        false,
+      );
+      for (const sheet of [page(), look.themedSheet()]) {
+        for (const axis of ['row', 'column'])
+          expect(text(sheet)).toContain(`--ha-section-grid-${axis}-gap: ${gap}px`);
+      }
+    }
+  });
+
   it('covers the whole app in the everywhere scope, winning over an inline theme', () => {
     const { look, page, text, stored } = engine();
     look.apply(

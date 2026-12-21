@@ -531,6 +531,7 @@
     "dashboard.room_lights": "Lights on a room’s page",
     "cards.dialogs": "See-through dialogs",
     "cards.dialogs_sub": "Home Assistant’s dialogs and Fluvy’s sheets, never under {opacity}",
+    "cards.grid_gap": "Grid spacing (px)",
     "cards.stretch": "As tall as their row",
     "cards.stretch_sub": "Cards side by side in a section",
     "pref.sheets": "Sheets",

@@ -9,10 +9,11 @@ import { NAME_LINE, twoLines } from './shared/heights.js';
  */
 
 /**
- * The lines its words under the name may take (#352): one (the default), two or three (`secondary_lines`; Mushroom's
- * `multiline_secondary: true`, the most).
+ * One line by default, two or three if capped (#352). An unrestricted note uses the same wrapping
+ * as three lines and grows to fit its text, with a separate height calculation below (#363).
  */
 export const secondaryLines = (config: LovelaceCardConfig | undefined): number => {
+  if (config?.['secondary_lines'] === 'auto') return 3;
   const lines = Number(
     config?.['secondary_lines'] ?? (config?.['multiline_secondary'] === true ? 3 : 1),
   );
@@ -28,6 +29,20 @@ export const secondaryLines = (config: LovelaceCardConfig | undefined): number =
 export const templateHeight = (config: LovelaceCardConfig): number => {
   const variant =
     config['variant'] ?? config['layout'] ?? (config['vertical'] === true ? 'mini' : undefined);
+  // The full-width note sits below the 44 px heading with 12 px on each side of its rule.
+  // Reserve the written lines. Live answers and wrapped lines can grow beyond that estimate.
+  if (
+    (config['secondary_lines'] === 'auto' ||
+      (config['secondary_lines'] == null && config['multiline_secondary'] === true)) &&
+    (variant === undefined ||
+      variant === 'compact' ||
+      variant === 'card' ||
+      variant === 'horizontal')
+  ) {
+    const text = config['secondary'] ?? (config['entity'] ? 'state' : 'none');
+    const count = text && text !== 'none' ? String(text).split('\n').length : 0;
+    return (variant === 'card' ? 84 : 76) + (count ? 24 + count * 20 : 0);
+  }
   const lines = twoLines(config);
   const more = (secondaryLines(config) - 1) * (variant === 'large' ? 20 : 16);
   return (

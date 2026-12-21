@@ -20,6 +20,9 @@ active: "{{ states(entity) | float > 10 }}" # when the tile looks on
 - `secondary_lines` (1.29): `2` or `3` lets the line under the name take that many lines, wrapping where one is long
   and ending the last in an ellipsis; a line break in its words starts a line of its own. The tile is a line taller for
   each line past the first, whatever the line says (16 a small tile, 20 a large one).
+  Choose `auto` (1.30) for a block that grows past three lines and keeps blank lines. Use YAML's
+  literal block `|-` to keep line breaks. On compact and card layouts this puts the icon beside the title
+  and gives the text the full width below them. A folded block `>-` joins lines before Fluvy receives them.
 - `quick_actions` (1.29): a round's `name`, `icon` and `color` each take a template too, with the round's own entity
   as `entity`; until it answers, or where it gives nothing, the round keeps its own.
 
@@ -43,6 +46,8 @@ quick_actions:
     icon: "{{ 'mdi:snowflake' if states(entity) | float(0) < 5 else 'mdi:thermometer' }}"
 ```
 
+![A maintenance note in the same card on 1.29 and 1.30. The full note now fits below its heading.](../images/1.30/notes.webp)
+
 ### From Mushroom
 
 A Mushroom template card pastes in. Change its type, and keep it still if it should be: Fluvy's tile toggles a light
@@ -58,5 +63,5 @@ tap_action: { action: none } # as Mushroom: no tap until you give one
 hold_action: { action: none }
 ```
 
-`multiline_secondary: true` is read as `secondary_lines: 3`. `fill_container`, `multiline_secondary: false`,
+`multiline_secondary: true` is read as `secondary_lines: auto`. `fill_container`, `multiline_secondary: false`,
 `double_tap_action` and `entity_id` are dropped when the editor saves.

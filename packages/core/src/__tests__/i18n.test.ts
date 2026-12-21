@@ -116,6 +116,9 @@ describe('the language registry', () => {
     expect(resolveLanguage('en-AU')).toBe('en');
     // the code it is kept under, as Fluvy remembers it
     expect(resolveLanguage('en-US')).toBe('en-US');
+    expect(resolveLanguage('en_us')).toBe('en-US');
+    expect(resolveLanguage('en-US-u-hc-h12')).toBe('en-US');
+    expect(resolveLanguage('en_GB', 'US')).toBe('en');
     expect(isCardLanguage('en-US')).toBe(true);
     expect(LANGUAGES['en-US']).toMatchObject({ over: 'en', dayParts: LANGUAGES.en.dayParts });
   });

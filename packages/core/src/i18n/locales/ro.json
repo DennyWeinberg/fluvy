@@ -861,6 +861,7 @@
     "production": "Producție",
     "history-bars": "Bare de istoric",
     "batteries": "Baterii",
+    "bms": "Monitor baterie",
     "ev-charger": "Încărcător mașină",
     "energy-sankey": "Unde s-a dus",
     "energy-score": "Scor energetic",
@@ -1610,6 +1611,7 @@
     "production": "Bare orare de producție cu prognoza în spate, suprapuse pe șiruri când sunt mai multe.",
     "history-bars": "Ultimele zile, săptămâni sau luni ale unui senzor ca bare din statisticile pe termen lung: totalul și media în antet, valoarea peste fiecare bară și un rând de date dedesubt — maximul și minimul, sau echivalentul în CO₂, copaci, kilometri sau bani.",
     "batteries": "Bateriile casei ca una singură: nivelul de încărcare, când se umplu sau se golesc, rezerva pe riglă, un rând pe baterie și modul lor.",
+    "bms": "Nivelul de încărcare, valorile bateriei, tensiunea și rezistența fiecărei celule, cu tensiunile minimă și maximă evidențiate.",
     "ev-charger": "Mașina la încărcător: încărcarea față de țintă, gata până la ce oră, ce a adăugat sesiunea și cât a venit de la soare, modul de încărcare.",
     "energy-sankey": "O zi, o săptămână sau o lună de energie, de unde și până unde, în proporții reale: rețeaua, bateria și soarele în casă, încărcarea și exportul, și casa în dispozitivele ei.",
     "energy-score": "Autonomie, soare folosit și emisii reduse ca inele, indicatorii din panoul Energie, peste import, export și net.",
@@ -2589,6 +2591,15 @@
     "count_few": "{count} baterii",
     "title_few": "Baterii"
   },
+  "bms": {
+    "statuses": "Indicatoare",
+    "cells": "Celule",
+    "voltage": "Tensiunea celulei",
+    "resistance": "Rezistența celulei",
+    "low_color": "Tensiune minimă",
+    "high_color": "Tensiune maximă",
+    "show_delta": "Arată diferența de tensiune"
+  },
   "ev-charger": {
     "title": "Încărcător mașină",
     "target": "Țintă",
@@ -3402,6 +3413,7 @@
     "dashboard.room_lights": "Lumini pe pagina unei camere",
     "cards.dialogs": "Ferestre transparente",
     "cards.dialogs_sub": "Ferestrele Home Assistant și foile Fluvy, niciodată sub {opacity}",
+    "cards.grid_gap": "Spațiere în grilă (px)",
     "cards.stretch": "Cât rândul lor de înalte",
     "cards.stretch_sub": "Carduri unul lângă altul într-o secțiune",
     "pref.sheets": "Foi",
@@ -3578,7 +3590,12 @@
     "max_rooms": "Cel mult camere",
     "title_short": "Camere",
     "max_rows": "Camere înainte de „încă N”",
-    "count_few": "{count} camere"
+    "count_few": "{count} camere",
+    "when_lit": "Când se aprinde pictograma",
+    "active_states": "Stări pe domenii",
+    "states_help": "Folosește cover: [] pentru a ignora jaluzelele sau media_player: [playing] pentru a lua în calcul doar redarea.",
+    "active_template": "Șablon Jinja",
+    "template_help": "Înlocuiește stările. Pictograma se aprinde la valoarea true. Variabila area conține ID-ul camerei."
   },
   "rounds": {
     "rounds": "Cercuri",
@@ -3705,7 +3722,10 @@
     "copied": "YAML copiat",
     "copy_failed": "Nu s-a putut copia: selectează textul și copiază-l",
     "unit_screen": "% din ecran",
-    "unit_dashboard": "% din dashboard"
+    "unit_dashboard": "% din dashboard",
+    "overlay": "Deschide peste vedere",
+    "collapsed": "Pornește pliată",
+    "rail": "Lățime pliată"
   },
   "sidebar": {
     "label": "Bară laterală",

@@ -43,6 +43,7 @@
     "production": "Hourly production bars with the forecast behind, stacked per array when there are several.",
     "history-bars": "A sensor’s last days, weeks or months as bars from its long-term statistics: the total and the average in the head, the value over each bar, and a strip of facts under them — the highest and lowest, or what it comes to in CO₂, trees, kilometres or money.",
     "batteries": "The house’s batteries as one: their state of charge, full or empty in, the reserve on the ruler, a row per battery and their mode.",
+    "bms": "State of charge, pack readings and each cell’s voltage and resistance, with the highest and lowest voltages marked.",
     "ev-charger": "The car on its charger: its charge against the target, ready by when, what the session added and how much of it came from the sun, the charging mode.",
     "energy-sankey": "A day, week or month of energy from where to where, in true proportions: the grid, the battery and the sun into the house, the charge and the export, and the house into its devices.",
     "energy-score": "Self-powered, sun used and low-carbon as rings, the Energy dashboard’s own gauges, over imported, exported and net.",

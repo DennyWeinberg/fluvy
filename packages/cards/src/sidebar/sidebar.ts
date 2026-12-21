@@ -39,8 +39,6 @@ export interface MenuEntry {
   readonly current: boolean;
 }
 
-/** Folded to its icons, a sidebar is its circles between 8 a side. */
-const RAIL = 60;
 /** How long the drawer takes to leave. */
 const LEAVE = 200;
 
@@ -54,9 +52,9 @@ const foldedOn = (): Readonly<Record<string, unknown>> => {
     : {};
 };
 
-function keepFolded(key: string, folded: boolean): void {
+function keepFolded(key: string, folded: boolean, initial: boolean): void {
   const rest = Object.fromEntries(Object.entries(foldedOn()).filter(([own]) => own !== key));
-  const next = folded ? { ...rest, [key]: true } : rest;
+  const next = folded !== initial ? { ...rest, [key]: folded } : rest;
   writeStored(MEMORY, Object.keys(next).length ? next : undefined);
 }
 
@@ -117,7 +115,7 @@ export class FluvySidebar extends FluvyCard {
   private held: Record<Region, Held[]> = { header: [], cards: [], footer: [] };
   private built: Record<Region, string> = { header: '', cards: '', footer: '' };
   private leaving: number | undefined;
-  private remembered = '';
+  private remembered: string | undefined;
   /** What the column's room is read by, as each changes size: its own height, its head's, its foot's, its cards'. */
   private readonly sizes =
     typeof ResizeObserver === 'function' ? new ResizeObserver(() => this.fit()) : undefined;
@@ -147,7 +145,9 @@ export class FluvySidebar extends FluvyCard {
   /** The house, handed on to every card it holds: each change, not only what the sidebar itself reads. */
   override set hass(value: HomeAssistant | undefined) {
     super.hass = value;
-    for (const region of REGIONS) for (const card of this.held[region]) card.hass(value);
+    if (!this.drawer || this.open_) {
+      for (const region of REGIONS) for (const card of this.held[region]) card.hass(value);
+    }
   }
 
   /** Nothing it draws of its own reads a state: its cards are told the house themselves. */
@@ -165,7 +165,22 @@ export class FluvySidebar extends FluvyCard {
 
   /** Whether what it draws stands on a card's fill: its surface beside the views, and its drawer's. */
   private get carded(): boolean {
-    return this.presentation === 'drawer' || this.surface;
+    return this.drawer || this.surface;
+  }
+
+  private get drawer(): boolean {
+    return this.presentation === 'drawer' || this.presentation === 'overlay';
+  }
+
+  /** The rail keeps the same width behind its open drawer. No menu leaves just the round. */
+  private get icons(): boolean {
+    return (
+      this.presentation === 'overlay' &&
+      this.device !== 'phone' &&
+      !!this.spec?.collapsible &&
+      !this.spec.hiddenWhenFolded &&
+      !!this.entries.length
+    );
   }
 
   private get plain(): boolean {
@@ -194,7 +209,7 @@ export class FluvySidebar extends FluvyCard {
   /** The lists drawn now: the head's above the view, none folded to its icons or behind a closed drawer, else all. */
   private drawn(): readonly Region[] {
     if (this.presentation === 'top') return ['header'];
-    return this.rail || (this.presentation === 'drawer' && !this.open_) ? [] : REGIONS;
+    return this.rail || (this.drawer && !this.open_) ? [] : REGIONS;
   }
 
   /**
@@ -252,7 +267,6 @@ export class FluvySidebar extends FluvyCard {
     super.willUpdate(changed);
     const spec = this.spec;
     if (changed.has('spec') && spec) {
-      for (const region of REGIONS) this.build(region, spec[region]);
       const { opacity, blur } = spec;
       this.config = {
         type: TAG,
@@ -263,10 +277,23 @@ export class FluvySidebar extends FluvyCard {
     // how it was left on this device, read once a dashboard
     if (this.memory !== this.remembered) {
       this.remembered = this.memory;
-      this.folded_ = foldedOn()[this.memory] === true;
+      const saved = foldedOn()[this.memory];
+      this.folded_ = typeof saved === 'boolean' ? saved : !!spec?.collapsed;
+      this.open_ = this.presentation === 'overlay' && !spec?.collapsed && this.device !== 'phone';
     }
     // a drawer left open as the window grew has nothing to close
-    if (changed.has('presentation') && this.presentation !== 'drawer') this.settle();
+    if (changed.has('presentation') && !this.drawer) this.settle();
+    // A folded drawer fetches no card families until needed. Catch up on the house as it opens.
+    if (
+      spec &&
+      (!this.drawer || this.open_) &&
+      (changed.has('spec') || changed.has('presentation') || changed.has('open_'))
+    ) {
+      for (const region of REGIONS) {
+        this.build(region, spec[region]);
+        for (const card of this.held[region]) card.hass(this.rawHass);
+      }
+    }
     this.vacate();
   }
 
@@ -275,11 +302,17 @@ export class FluvySidebar extends FluvyCard {
     const spec = this.spec;
     if (spec) {
       // its width beside the views, from the checked figures alone: the page's rules read it off the element
-      const width = this.rail
-        ? this.plain || spec.style === 'card'
-          ? `calc(${RAIL}px + var(--ha-view-sections-column-gap, 32px))`
-          : `${RAIL}px`
-        : widthCss(spec.width[this.device]);
+      const full = widthCss(spec.width[this.device]);
+      this.toggleAttribute('data-icons', this.icons);
+      this.style.setProperty('--sb-rail', `${spec.collapsedWidth}px`);
+      this.style.setProperty('--sb-drawer', this.presentation === 'overlay' ? full : '320px');
+      const width = this.icons
+        ? `${spec.collapsedWidth}px`
+        : this.rail
+          ? this.plain || spec.style === 'card'
+            ? `calc(${spec.collapsedWidth}px + var(--ha-view-sections-column-gap, 32px))`
+            : `${spec.collapsedWidth}px`
+          : full;
       if (this.style.getPropertyValue('--fluvy-side-width') !== width)
         this.style.setProperty('--fluvy-side-width', width);
     }
@@ -301,7 +334,7 @@ export class FluvySidebar extends FluvyCard {
 
   private readonly fold = (): void => {
     this.folded_ = !this.folded_;
-    if (this.memory) keepFolded(this.memory, this.folded_);
+    if (this.memory) keepFolded(this.memory, this.folded_, !!this.spec?.collapsed);
     haptic(this, 'light');
   };
 
@@ -393,13 +426,13 @@ export class FluvySidebar extends FluvyCard {
   }
 
   /** The menu: a column of pages, or a row of them above the view; none where it has no page to show. */
-  private menu(row = false): TemplateResult | typeof nothing {
+  private menu(row = false, rail = this.rail): TemplateResult | typeof nothing {
     if (!this.spec?.menu || !this.entries.length) return nothing;
     return html`<nav
       class="sb-menu ${row ? 'sb-menu--row' : ''}"
       aria-label=${s(this.hass, 'pages')}
     >
-      ${this.entries.map((entry) => this.item(entry, !this.rail))}
+      ${this.entries.map((entry) => this.item(entry, !rail))}
     </nav>`;
   }
 
@@ -414,7 +447,9 @@ export class FluvySidebar extends FluvyCard {
 
   /** What scrolls (the middle, or the whole column) fades where it goes on: read off its scroll. */
   private readonly fade = (): void => {
-    const scroll = this.renderRoot.querySelector<HTMLElement>('.sb-scroll');
+    const scroll = this.renderRoot.querySelector<HTMLElement>(
+      this.drawer ? 'dialog .sb-scroll' : '.sb-scroll',
+    );
     if (!scroll) return;
     scroll.classList.toggle('is-under', scroll.scrollTop > 1);
     scroll.classList.toggle(
@@ -526,39 +561,51 @@ export class FluvySidebar extends FluvyCard {
     const spec = this.spec;
     if (!spec) return nothing;
     const hass = this.hass;
-    const label = s(hass, 'label');
+    const suffix = this.hasAttribute('data-secondary') ? ' 2' : '';
+    const label = s(hass, 'label') + suffix;
+    const open = s(hass, 'open') + suffix;
     if (this.presentation === 'top')
       return html`<aside class="sb sb--top" aria-label=${label}>
         ${this.cards('header')}${this.menu(true)}
       </aside>`;
-    if (this.presentation === 'drawer') {
+    if (this.drawer) {
       const shown = this.open_;
-      return html`<button
-          class="fv-round fv-round--on-page sb-open"
-          data-control
-          data-target
-          aria-label=${s(hass, 'open')}
-          aria-haspopup="dialog"
-          aria-expanded=${String(shown)}
-          title=${s(hass, 'open')}
-          @click=${this.open}
-        >
-          ${icon('sidePanel')}
-        </button>
-        ${
-          shown
-            ? html`<dialog
-                class=${this.leaving_ ? 'is-leaving' : ''}
-                aria-label=${label}
-                @click=${this.onScrim}
-                @cancel=${this.onCancel}
-              >
-                <aside class="sb sb--drawer" tabindex="-1" autofocus>
-                  ${this.column(spec, this.round('close', s(hass, 'close'), this.close))}
-                </aside>
-              </dialog>`
-            : nothing
-        }`;
+      const opener = this.icons
+        ? html`<aside class="sb sb--panel is-rail" aria-label=${label}>
+            <div class="sb-surface fv-card">
+              <div class="sb-body sb-scroll">${this.menu(false, true)}</div>
+              <div class="sb-foot is-ruled">
+                ${this.round(this.side === 'start' ? 'chevron' : 'chevronLeft', open, this.open, shown)}
+              </div>
+            </div>
+          </aside>`
+        : html`<button
+            class="fv-round fv-round--on-page sb-open"
+            data-control
+            data-target
+            aria-label=${open}
+            aria-haspopup="dialog"
+            aria-expanded=${String(shown)}
+            title=${open}
+            @click=${this.open}
+          >
+            ${icon('sidePanel')}
+          </button>`;
+      return html`${opener}
+      ${
+        shown
+          ? html`<dialog
+              class="${this.leaving_ ? 'is-leaving' : ''} ${this.presentation === 'overlay' ? spec.style : ''}"
+              aria-label=${label}
+              @click=${this.onScrim}
+              @cancel=${this.onCancel}
+            >
+              <aside class="sb sb--drawer" tabindex="-1" autofocus>
+                ${this.column(spec, this.round('close', s(hass, 'close'), this.close))}
+              </aside>
+            </dialog>`
+          : nothing
+      }`;
     }
     const rail = this.rail;
     const fold = spec.collapsible

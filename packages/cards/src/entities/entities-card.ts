@@ -7,6 +7,7 @@ import {
   stateText,
   toggleEntity,
   valueParts,
+  type ActionConfig,
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
@@ -34,6 +35,7 @@ import { isWorking, listTone, onBadge, worksIn } from '../shared/counted.js';
 import { statusToneOf, toneOf, type LightColours } from '../shared/colour.js';
 import { headless, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { lightLook, litColour, withMembers } from '../shared/light.js';
+import { inkOf } from '../shared/colour-word.js';
 import { stateLook } from '../shared/state-tint.js';
 import {
   buttonWidth,
@@ -45,7 +47,7 @@ import {
   wrapsInWords,
   type ValueFit,
 } from '../shared/row-end.js';
-import { rowLine, type RowLine } from '../shared/secondary.js';
+import { rowLine, secondaryText, type RowLine } from '../shared/secondary.js';
 import { sinceIds } from '../shared/since.js';
 import { TemplateTexts } from '../shared/templates.js';
 import { EMPTY, entryCount, HEAD, ROW_COMPACT, ROW, sectionsHeight } from '../shared/heights.js';
@@ -97,6 +99,10 @@ export type EntityRowConfig = RowConfig &
   StateIcons &
   ShowsNames & {
     number_control?: NumberControl;
+    /** A second secondary line and an ink per reading separated by a middle dot (#368). */
+    secondary_2?: RowConfig['secondary'];
+    secondary_colors?: string | readonly string[];
+    secondary_2_colors?: string | readonly string[];
     /**
      * Readings after the row's own, before what ends it (#302, #340): each an entity, an attribute, a template or words,
      * said in words, as an icon or both (`readings.ts`). A multiple-entity-row pasted in is read as it is written: its
@@ -271,7 +277,13 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     return (
       (headed(config) ? 92 : 24) +
       (config.variant === 'compact' ? ROW_COMPACT : ROW) * n +
-      sectionsHeight(config.rows ?? config.entities, 28, shown)
+      sectionsHeight(config.rows ?? config.entities, 28, shown) +
+      (config.variant === 'compact'
+        ? 0
+        : 16 *
+          itemsOf<EntityRowConfig>(config.rows ?? config.entities)
+            .slice(0, shown)
+            .filter((row) => row.secondary_2 && row.secondary_2 !== 'none').length)
     );
   }
 
@@ -280,6 +292,18 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     rowEndStyles,
     valueFitStyles,
     css`
+      .fv-row:has(.en-line) {
+        height: auto;
+        min-height: 60px;
+        padding-block: 12px;
+      }
+      .en-line {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .en-line [data-ink] {
+        color: var(--fv-ink);
+      }
       .fv-rows {
         margin-top: 8px;
       }
@@ -319,6 +343,50 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       title: localize(hass, 'entities.devices'),
       entities: entities.slice(0, 4),
     };
+  }
+
+  /** A bare toggle on the header acts on the visible on/off switches as one (#365).
+   * Never infer a lock, a moving cover, a siren, a group with unknown members or an action. */
+  private groupPress(views: readonly EntityView[]) {
+    const config = this.config;
+    const tap = config?.tap_action;
+    if (!config || config.entity || tap?.action !== 'toggle' || tap.entity || tap.target)
+      return this.headActions();
+    const switches = views.filter(
+      (view) =>
+        /^(light|switch|input_boolean|fan|humidifier)$/.test(view.domain) &&
+        (view.state === 'on' || view.state === 'off') &&
+        isUsable(view),
+    );
+    if (!switches.length) return this.headActions();
+    const action: ActionConfig = {
+      action: 'perform-action',
+      perform_action: switches.some((view) => view.state === 'on')
+        ? 'homeassistant.turn_off'
+        : 'homeassistant.turn_on',
+      target: { entity_id: [...new Set(switches.map((view) => view.id))] },
+      ...(tap.confirmation !== undefined ? { confirmation: tap.confirmation } : {}),
+    };
+    return {
+      ...this.pressOf({ ...config, tap_action: action }, undefined),
+      ...this.iconActions(undefined),
+    };
+  }
+
+  /** Render only text and palette inks. The template can never supply CSS or markup. */
+  private readingLine(text: string, colors: EntityRowConfig['secondary_colors'], id: string) {
+    if (!text) return nothing;
+    const parts = Array.isArray(colors) ? text.split('·') : [text];
+    return html`<span class="fv-row__sub en-line"
+      >${parts.map((word, i) => {
+        const color = Array.isArray(colors) ? colors[i] : colors;
+        const ink =
+          typeof color === 'string'
+            ? inkOf(this.accents, this.texts.resolve(color, id).trim())
+            : undefined;
+        return html`${i ? ' · ' : ''}<span data-ink=${ink ?? nothing}>${word.trim()}</span>`;
+      })}</span
+    >`;
   }
 
   private rows(): EntityRowConfig[] {
@@ -467,6 +535,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     // a lit light's row may wear its bulb's colour (`light_colors`, the house's where the card says none)
     const glows = this.config?.light_colors ?? lightDefaults().colors;
     const more = moreOf(this.config);
+    const visible = more ? drawn : this.folded(drawn, isRow);
     const panel = emptyPanel(this, !rows.length && !more, 'grid', 'common.no_entities');
     // the count gives way to the title, then the circle does, as every head's do (`HeadFit`); an empty list's panel
     // says what a count of nothing would
@@ -488,7 +557,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
             sub: fitted.sub,
             trailing: fitted.badge,
             // a card of many: its head answers only what its config says (a page to open, #179)
-            ...this.headActions(),
+            ...this.groupPress(views.slice(0, visible.filter(isRow).length)),
             hidden: !titled,
           })
         : nothing;
@@ -650,7 +719,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       ${header}
       <div class="fv-rows ${titled ? '' : 'fv-rows--bare'}">
         ${panel}
-        ${withSections(more ? drawn : this.folded(drawn, isRow), (row, i) => {
+        ${withSections(visible, (row, i) => {
           const { view, usable, trailing, title, value, number, glyph, values } = laid[i]!;
           const state = this.stateOf(view);
           // on as the head counts it (`worksIn`: a thermostat by what it is doing, never a value), in the state a tap
@@ -678,6 +747,11 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
           const fit = fits[i]!;
           const sub = line(i);
           const whole = laid[i]!.lines.forms[0];
+          const second =
+            !compact && row.secondary_2 && row.secondary_2 !== 'none' && usable
+              ? secondaryText(this.hass, view, row.secondary_2, false, this.texts, false, row.since)
+              : '';
+          const rich = !compact && usable && (second || (whole && row.secondary_colors));
           const menu = trailing === 'menu';
           // a row whose end sets its entity (a dropdown, a number's control) is no button of its own: its end is
           const control = menu || number !== null;
@@ -688,11 +762,14 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
             title,
             name: true,
             sub,
+            subContent: rich
+              ? html`${this.readingLine(whole, row.secondary_colors, view.id)}${this.readingLine(second, row.secondary_2_colors, view.id)}`
+              : undefined,
             stack: fit.stack,
             // a template's line is the owner's words and an area's the house's: names, that may end in their ellipsis
             subName: laid[i]!.lines.name,
             // a line said short or left out is read whole
-            ...(!compact && !menu && whole && sub !== whole
+            ...(!rich && !compact && !menu && whole && sub !== whole
               ? { label: [title, whole, value].filter(Boolean).join(' · ') }
               : {}),
             valueWidth: fit.width,

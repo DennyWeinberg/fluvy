@@ -62,7 +62,11 @@ describe('parsing stored settings', () => {
     // one more allowed value, no new version: a code a Fluvy does not know is Automatic to it, as `fi` is here
     expect(parsePersonal({ language: 'en-US' }).language).toBe('en-US');
     expect(parsePersonal({ language: 'en' }).language).toBe('en');
-    expect(parsePersonal({ language: 'en-GB' }).language).toBe('auto');
+    expect(parsePersonal({ language: 'en-GB' }).language).toBe('en');
+    expect(parsePersonal({ language: 'en_GB' }).language).toBe('en');
+    expect(parsePersonal({ language: 'en_us' }).language).toBe('en-US');
+    expect(parsePersonal({ language: 'en-US-u-hc-h12' }).language).toBe('en-US');
+    expect(parsePersonal({ language: 'en-unknown' }).language).toBe('auto');
   });
 
   it('keeps what is well formed', () => {

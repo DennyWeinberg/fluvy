@@ -50,3 +50,27 @@ rows:
   across the row, the last ones left out and read aloud. The card's height never changes for them.
 - A multiple-entity-row pastes in as it is: its `entities` are the row's values, `show_state: false` takes its own
   value out, `format: precision1` is `decimals: 1` and `template` is a `value`.
+
+### Group toggle and two lines of readings
+
+![Two lines of readings in the Study and Landing with just the high figures picked out](../images/1.30/readings.webp)
+
+With `tap_action: {action: toggle}` on the card, tap the title to switch the visible lights, switches, input
+booleans, fans and humidifiers together. If any is on, the tap turns them all off. Unavailable and hidden rows
+are skipped. The switches on the rows still work independently.
+
+In the regular layout, `secondary_2` takes the same keywords, attributes and templates as `secondary`.
+Set one colour for the line or give each reading its own colour, in order, splitting the text with a middle dot.
+Use `none` for the usual text colour. A template can change a colour as a reading crosses a threshold.
+
+```yaml
+type: custom:fluvy-entities-card
+title: Upstairs
+rows:
+  - entity: light.office
+    name: Office
+    secondary: "{{ states('sensor.office_temperature') }} °C · {{ states('sensor.office_humidity') }} %"
+    secondary_colors: [none, "{{ 'warning' if states('sensor.office_humidity') | float(0) > 70 else 'none' }}"]
+    secondary_2: "{{ states('sensor.office_co2') }} ppm"
+    secondary_2_colors: "{{ 'danger' if states('sensor.office_co2') | float(0) > 1000 else 'none' }}"
+```

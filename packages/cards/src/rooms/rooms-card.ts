@@ -3,6 +3,7 @@ import {
   areaIndex,
   climateAttribute,
   degree,
+  domainOf,
   formatNumber,
   holdsSomething,
   idsOf,
@@ -27,8 +28,10 @@ import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'li
 import { HeadFit } from '../energy/head.js';
 import { roomReading } from '../room/room-card.js';
 import { houseRooms, roomCount, roomEntries, roomsHeight } from '../rooms-family.js';
+import { activeOf } from '../shared/active-word.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf, type LightColours } from '../shared/colour.js';
+import { onOff } from '../shared/config.js';
 import { counted, isWorking, setTone } from '../shared/counted.js';
 import { fitLine } from '../shared/fit.js';
 import { withMembers } from '../shared/light.js';
@@ -43,6 +46,7 @@ import {
   type RoundSpec,
   type RoundsHost,
 } from '../shared/rounds.js';
+import { isTemplate } from '../shared/templates.js';
 import { roomsDashboard } from './pages.js';
 
 // a room is drawn by what it is for: the set's rooms join the glyphs as the card's chunk lands
@@ -52,8 +56,20 @@ addGlyphs(ROOM_GLYPHS);
 export type RoomsVariant = 'rows' | 'compact' | 'tiles';
 export const ROOMS_VARIANTS: readonly RoomsVariant[] = ['rows', 'compact', 'tiles'];
 
+/** What lights a room's icon (#379), independent of its device count and quick actions. */
+interface ActiveIcon {
+  /** Raw Home Assistant states, by domain. An empty list switches that domain off. */
+  active_states?: Readonly<Record<string, readonly string[]>>;
+  /** A live Home Assistant template with the room's area id as `area`. */
+  active_template?: string;
+}
+
+/** Does this tap open a page? Its own navigation takes the place of the automatic destination (#367). */
+const opensPage = (tap: ActionConfig | undefined, to: string | undefined): boolean =>
+  tap ? tap.action === 'navigate' && Boolean(tap.navigation_path) : Boolean(to);
+
 /** One room: its area, and its own name, icon, colour, readings, rounds, page and actions. */
-export interface RoomEntry {
+export interface RoomEntry extends ActiveIcon {
   area: string;
   name?: string;
   icon?: string;
@@ -78,7 +94,7 @@ export interface RoomEntry {
 }
 
 /** `max_rows`: the rooms shown before the rest folds behind "N more" (#323), within `max_rooms`. */
-export interface RoomsCardConfig extends FluvyCardConfig, LightColours, Folded {
+export interface RoomsCardConfig extends FluvyCardConfig, LightColours, Folded, ActiveIcon {
   /** The rooms, in order: areas' ids, or entries of their own; none, every area with something to show. */
   rooms?: readonly (string | RoomEntry)[];
   /** The rounds of every room that names none of its own (default: none). */
@@ -432,9 +448,38 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     ];
   }
 
-  /** Whether anything of a room's is on: its circle is lit. */
-  private lit(room: Room): boolean {
-    return (room.contents?.devices ?? []).some((id) => isWorking(this.entity(id)));
+  /**
+   * A room's rule wins over the card's. A template decides alone, neutral until the first answer. A room's
+   * domain list replaces just those domains of the card's, leaving everything else on the usual device rule.
+   * An explicit domain can also opt in a sensor or other entity that the room does not count as a device.
+   */
+  private lit({ own, contents }: Room): boolean {
+    if (!contents) return false;
+    const local = own.active_states;
+    const template = isTemplate(own.active_template)
+      ? own.active_template
+      : local && Object.keys(local).length
+        ? undefined
+        : this.config?.active_template;
+    if (isTemplate(template))
+      return activeOf(this.templates.answer(template, { area: own.area }) ?? '');
+
+    const defaults = this.config?.active_states;
+    const { devices, entities } = contents;
+    if (!local && !defaults) return devices.some((id) => isWorking(this.entity(id)));
+    const states = (id: string) => {
+      const domain = domainOf(id);
+      return local?.[domain] ?? defaults?.[domain];
+    };
+    return (
+      devices.some((id) => !Array.isArray(states(id)) && isWorking(this.entity(id))) ||
+      entities.some((id) => {
+        const listed = states(id);
+        if (!Array.isArray(listed) || !listed.length) return false;
+        const view = this.entity(id);
+        return isUsable(view) && listed.some((value) => onOff(value) === view.state);
+      })
+    );
   }
 
   /**
@@ -460,8 +505,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     const to = this.destination(room);
     return {
       ...this.pressOf(room.own, undefined, to ? () => navigate(to) : null, null, '', room.own.area),
-      // a chevron says where it opens: where it is the room's own tap
-      opens: Boolean(to) && !room.own.tap_action,
+      opens: opensPage(room.own.tap_action, to),
     };
   }
 
@@ -512,7 +556,9 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
       plural(this.hass, 'rooms-card.count', rooms.length, { count: rooms.length }),
       ...(average ? [this.t('rooms-card.average', { value: average })] : []),
     ].join(' · ');
-    const all = roomsDashboard(this.hass, () => this.requestUpdate())?.all;
+    const all = config?.tap_action
+      ? undefined
+      : roomsDashboard(this.hass, () => this.requestUpdate())?.all;
     const { onTap, onHold } = this.pressOf(
       config,
       undefined,
@@ -528,7 +574,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
         ...this.head.fit({ width: w, title, sub, trailing: chevron ? 36 : 0 }),
       }) as const;
     const fit = (title: string) => {
-      const asked = fitWith(title, Boolean(all) && arrows && !config?.tap_action);
+      const asked = fitWith(title, arrows && opensPage(config?.tap_action, all));
       return asked.chevron &&
         (asked.cut ||
           this.head.ruler.width('fv-card__sub', first) > w - (asked.icon ? CIRCLE : 0) - ARROW)
@@ -557,12 +603,8 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
       cut: fitted.cut,
       ...this.iconActions(undefined),
       trailing:
-        fitted.chevron && all
-          ? html`<button
-              class="fv-hit fv-head__open"
-              aria-label=${title}
-              @click=${() => navigate(all)}
-            >
+        fitted.chevron && onTap
+          ? html`<button class="fv-hit fv-head__open" aria-label=${title} @click=${() => onTap()}>
               ${icon('chevron')}
             </button>`
           : nothing,

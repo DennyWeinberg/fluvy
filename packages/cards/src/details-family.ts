@@ -87,6 +87,7 @@ export function openEntityDetails(
     readonly from?: unknown;
     readonly history?: unknown;
     readonly dial?: unknown;
+    readonly modes?: unknown;
     readonly members?: unknown;
     readonly buttons?: unknown;
     readonly browse?: unknown;
@@ -97,7 +98,7 @@ export function openEntityDetails(
   const node = own ?? document.querySelector('home-assistant');
   const hass = appHass() ?? (own as (HTMLElement & { hass?: HomeAssistant }) | undefined)?.hass;
   if (!hass || !isEntityId(entityId) || !(node instanceof HTMLElement)) return;
-  const { history, dial, members, buttons, browse } = options ?? {};
+  const { history, dial, members, buttons, browse, modes } = options ?? {};
   void runAction(
     node,
     hass,
@@ -106,6 +107,7 @@ export function openEntityDetails(
       ...(typeof history === 'boolean' ? { history } : {}),
       ...(typeof dial === 'boolean' ? { dial } : {}),
       ...(typeof members === 'boolean' ? { members } : {}),
+      ...(Array.isArray(modes) ? { modes } : {}),
       ...(Array.isArray(buttons) ? { buttons } : {}),
       ...(typeof browse === 'boolean' ? { browse } : {}),
     },

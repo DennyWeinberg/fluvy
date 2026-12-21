@@ -51,15 +51,15 @@ import { HOME_TEMPLATE, templateOf, type Template } from '../strategy/templates.
 import { knownPalettes, matchOf } from './palettes.js';
 
 import {
-  alike,
   changeLines,
   configWith,
   sameLook,
   SIDEBAR_KEY,
+  SECOND_KEY,
+  alike,
   TABS,
   unsaved,
   withEdit,
-  withSidebar,
   type DashboardEntry,
   type DashboardInfo,
   type HouseEdit,
@@ -67,6 +67,7 @@ import {
   type PersonalEdit,
   type StrategyEdit,
   type ShareDraft,
+  type SideEdit,
   type SideEdits,
   type StrategyEdits,
   type StringKey,
@@ -640,32 +641,34 @@ export class FluvyPanel extends LitElement {
         // the strategy is the panel's to edit; what stands beside it is kept as it is, for every save
         const { strategy, ...rest } = config ?? {};
         const template = templateOf(strategy?.['type']);
-        // its own sidebar (#187), beside `strategy:` or `views:`
-        const sidebar = rest[SIDEBAR_KEY];
         const info: DashboardInfo = {
           ...base,
-          ...(config ? { stored: true } : {}),
-          ...(sidebar === undefined ? {} : { sidebar }),
+          ...(config
+            ? {
+                stored: true,
+                sidebars: { [SIDEBAR_KEY]: rest[SIDEBAR_KEY], [SECOND_KEY]: rest[SECOND_KEY] },
+              }
+            : {}),
         };
         return strategy && template ? { ...info, strategy, template, rest } : info;
       }),
     );
     // the edits that still change something, dashboard by dashboard
     const edits: Record<string, StrategyEdit> = {};
-    for (const dashboard of this.dashboards) {
-      const edit = this.strategyEdits[dashboard.urlPath];
-      if (!edit || !dashboard.strategy) continue;
-      const kept = this.unsavedStrategy(edit, dashboard.strategy);
-      if (Object.keys(kept).length) edits[dashboard.urlPath] = kept;
+    const sides: Record<string, SideEdit> = {};
+    for (const { urlPath, strategy, sidebars } of this.dashboards) {
+      const side = this.sideEdits[urlPath];
+      if (side && sidebars) {
+        const pending = unsaved(side, sidebars, alike);
+        if (Object.keys(pending).length) sides[urlPath] = pending;
+      }
+      const edit = this.strategyEdits[urlPath];
+      if (!edit || !strategy) continue;
+      const kept = this.unsavedStrategy(edit, strategy);
+      if (Object.keys(kept).length) edits[urlPath] = kept;
     }
     this.strategyEdits = edits;
-    // and the sidebars that still differ from what their dashboard holds
-    this.sideEdits = Object.fromEntries(
-      Object.entries(this.sideEdits).filter(([urlPath, sidebar]) => {
-        const saved = this.dashboards.find((d) => d.urlPath === urlPath);
-        return saved && !alike(saved.sidebar ?? null, sidebar);
-      }),
-    );
+    this.sideEdits = sides;
   }
 
   /**
@@ -843,18 +846,19 @@ export class FluvyPanel extends LitElement {
         this.strategyEdits = next;
         this.lastEdited = urlPath;
       },
-      sidebarOf: (urlPath) =>
-        urlPath in this.sideEdits
-          ? (this.sideEdits[urlPath] ?? undefined)
-          : this.dashboards.find((d) => d.urlPath === urlPath)?.sidebar,
-      editSidebar: (urlPath, sidebar) => {
+      sidebarOf: (urlPath, key = SIDEBAR_KEY) => {
+        const pending = this.sideEdits[urlPath];
+        return pending && key in pending
+          ? pending[key]
+          : this.dashboards.find((d) => d.urlPath === urlPath)?.sidebars?.[key];
+      },
+      editSidebar: (urlPath, sidebar, key = SIDEBAR_KEY) => {
         const saved = this.dashboards.find((d) => d.urlPath === urlPath);
-        // written beside a configuration: a dashboard without one, or kept in a file, is not the panel's to save
         if (!saved?.stored || saved.yaml) return;
         const next = { ...this.sideEdits };
-        // back to what the dashboard holds is no edit
-        if (alike(sidebar ?? null, saved.sidebar ?? null)) delete next[urlPath];
-        else next[urlPath] = sidebar ?? null;
+        const pending = unsaved({ ...next[urlPath], [key]: sidebar }, saved.sidebars ?? {}, alike);
+        if (Object.keys(pending).length) next[urlPath] = pending;
+        else delete next[urlPath];
         this.sideEdits = next;
       },
       editDevice: (patch) => {
@@ -960,7 +964,7 @@ export class FluvyPanel extends LitElement {
   private async configOf(dashboard: DashboardInfo): Promise<Record<string, unknown> | undefined> {
     const { urlPath, strategy } = dashboard;
     const edit = this.strategyEdits[urlPath] ?? {};
-    const side = urlPath in this.sideEdits;
+    const side = this.sideEdits[urlPath];
     if (!side && !(strategy && Object.keys(edit).length)) return undefined;
     const now = await this.hass
       ?.callWS<Record<string, unknown>>({
@@ -970,7 +974,7 @@ export class FluvyPanel extends LitElement {
       })
       .catch(() => undefined);
     const config = strategy ? this.automatic(dashboard, strategy, edit, now) : now;
-    return config && side ? withSidebar(config, this.sideEdits[urlPath]) : config;
+    return config && side ? withEdit(config, side) : config;
   }
 
   /** An automatic dashboard's configuration to save: `now`, where it still holds a strategy of Fluvy's, else as read. */

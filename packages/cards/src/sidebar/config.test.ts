@@ -26,6 +26,10 @@ describe('a dashboard’s sidebar as its configuration writes it', () => {
       phone: 'none',
       style: 'panel',
       collapsible: false,
+      collapsed: false,
+      collapsedWidth: 60,
+      overlay: false,
+      hiddenWhenFolded: false,
       header: [],
       menu: undefined,
       cards: [],
@@ -37,6 +41,27 @@ describe('a dashboard’s sidebar as its configuration writes it', () => {
       opacity: undefined,
       blur: undefined,
     });
+  });
+
+  it('reads the second panel opposite the first, folded and over the view by default', () => {
+    const second = parseSidebar({}, 'start')!;
+    expect(second).toMatchObject({
+      position: 'end',
+      collapsed: true,
+      collapsible: true,
+      collapsedWidth: 56,
+    });
+    expect(presentationOf(second, 'tablet')).toBe('overlay');
+    expect(presentationOf(second, 'phone')).toBe('drawer');
+    expect(
+      parseSidebar({ overlay: false, collapsed_width: 4, phone: 'none' }, 'end'),
+    ).toMatchObject({ position: 'start', overlay: false, collapsedWidth: 52, phone: 'none' });
+    expect(parseSidebar({ collapsed_width: '56px;display:none' }, 'start')?.collapsedWidth).toBe(
+      56,
+    );
+    expect(parseSidebar({ collapsed_width: 888, hidden_when_folded: true }, 'start')).toMatchObject(
+      { collapsedWidth: 120, hiddenWhenFolded: true },
+    );
   });
 
   it('reads every field on its own, a word it does not know as the default', () => {

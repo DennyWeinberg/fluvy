@@ -99,6 +99,25 @@ check(
 );
 await home(page);
 
+/* ---------- active icons and a custom destination (#379, #367) ---------- */
+const icons = frame(page, 'Active icons').locator('fluvy-rooms-card');
+const office = icons.locator('.fv-row').last();
+check(
+  'the open blind leaves its room at rest while its own button stays lit',
+  (await office.locator(':scope > .fv-ico--neutral').count()) === 1 &&
+    (await office
+      .locator('.lt-bulb')
+      .last()
+      .evaluate((round) => round.classList.contains('is-on'))),
+);
+await press(page, icons.locator('.fv-head__open'));
+check(
+  'the header arrow opens its custom destination',
+  (await here(page)) === '/fluvy-rooms/floor-rs_ground',
+  await here(page),
+);
+await home(page);
+
 /* ---------- tiles ---------- */
 const tiles = frame(page, 'The house · tiles').locator('fluvy-rooms-card .rs-tile');
 await home(page);

@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Luces en la página de una habitación",
     "cards.dialogs": "Diálogos translúcidos",
     "cards.dialogs_sub": "Los diálogos de Home Assistant y los detalles de Fluvy, nunca por debajo del {opacity}",
+    "cards.grid_gap": "Espacio entre tarjetas (px)",
     "cards.stretch": "Tan altas como su fila",
     "cards.stretch_sub": "Tarjetas lado a lado en una sección",
     "pref.sheets": "Detalles",
@@ -2224,6 +2225,7 @@
     "production": "Barras de producción por horas con la previsión detrás, apiladas por string cuando hay varios.",
     "history-bars": "Los últimos días, semanas o meses de un sensor en barras de sus estadísticas a largo plazo: el total y la media en la cabecera, el valor sobre cada barra y debajo una franja de datos, el máximo y el mínimo, o lo que supone en CO₂, árboles, kilómetros o dinero.",
     "batteries": "Las baterías de la casa como una sola: su estado de carga, llenas o vacías en cuánto, la reserva en la regla, una fila por batería y su modo.",
+    "bms": "Carga, medidas de la batería y tensión y resistencia de cada celda, con la tensión máxima y mínima destacadas.",
     "ev-charger": "El coche en su cargador: su carga frente al objetivo, listo para cuándo, lo que añadió la sesión y cuánto vino del sol, el modo de carga.",
     "energy-sankey": "Un día, una semana o un mes de energía de dónde a dónde, en proporciones reales: la red, la batería y el sol hacia la casa, la carga y la exportación, y la casa hacia sus aparatos.",
     "energy-score": "Autonomía, sol usado y bajo en CO₂ como anillos, los indicadores del propio panel de Energía, sobre importado, exportado y neto.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Modo (una entidad de selección)",
     "charge": "Carga"
   },
+  "bms": {
+    "statuses": "Indicadores",
+    "cells": "Celdas",
+    "voltage": "Tensión de la celda",
+    "resistance": "Resistencia de la celda",
+    "low_color": "Tensión mínima",
+    "high_color": "Tensión máxima",
+    "show_delta": "Mostrar la diferencia de tensión"
+  },
   "ev-charger": {
     "title": "Cargador del coche",
     "target": "Objetivo",
@@ -2707,6 +2718,7 @@
     "production": "Producción",
     "history-bars": "Barras de historial",
     "batteries": "Baterías",
+    "bms": "Monitor de batería",
     "ev-charger": "Cargador del coche",
     "energy-sankey": "A dónde fue",
     "energy-score": "Nota energética",
@@ -3834,7 +3846,10 @@
     "copied": "YAML copiado",
     "copy_failed": "No se pudo copiar: selecciona el texto y cópialo",
     "unit_screen": "% de la pantalla",
-    "unit_dashboard": "% del panel"
+    "unit_dashboard": "% del panel",
+    "overlay": "Abrir sobre la vista",
+    "collapsed": "Empezar plegada",
+    "rail": "Ancho al plegar"
   },
   "compass": {
     "direction": "Dirección",
@@ -3949,7 +3964,12 @@
     "show_average": "Mostrar la temperatura media",
     "max_rooms": "Habitaciones como máximo",
     "title_short": "Habitaciones",
-    "max_rows": "Habitaciones antes de «N más»"
+    "max_rows": "Habitaciones antes de «N más»",
+    "when_lit": "Cuándo se ilumina el icono",
+    "active_states": "Estados por dominio",
+    "states_help": "Usa cover: [] para ignorar las persianas o media_player: [playing] para contar solo la reproducción.",
+    "active_template": "Plantilla Jinja",
+    "template_help": "Reemplaza los estados. Devuelve true para iluminar el icono. La variable area contiene el ID de la habitación."
   },
   "thermostats": {
     "title": "Termostatos",

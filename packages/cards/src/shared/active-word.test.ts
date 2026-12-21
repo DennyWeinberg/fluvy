@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeOf } from './values.js';
+import { activeOf } from './active-word.js';
 
 describe('activeOf: on by the house’s rule', () => {
   it.each([

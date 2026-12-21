@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Verlichting op de pagina van een kamer",
     "cards.dialogs": "Doorschijnende vensters",
     "cards.dialogs_sub": "Dialoogvensters van Home Assistant en details van Fluvy, nooit onder {opacity}",
+    "cards.grid_gap": "Rasterafstand (px)",
     "cards.stretch": "Even hoog als hun rij",
     "cards.stretch_sub": "Kaarten naast elkaar in een sectie",
     "pref.sheets": "Details",
@@ -2224,6 +2225,7 @@
     "production": "Opwekstaven per uur met de verwachting erachter, per string gestapeld als er meerdere zijn.",
     "history-bars": "De laatste dagen, weken of maanden van een sensor als staven uit zijn langetermijnstatistieken: het totaal en het gemiddelde in de kop, de waarde boven elke staaf, en daaronder een strook feiten: het hoogste en laagste, of wat het is in CO₂, bomen, kilometers of geld.",
     "batteries": "De batterijen van het huis als één: hun laadtoestand, vol of leeg over, de reserve op de liniaal, een rij per batterij en hun modus.",
+    "bms": "Lading, accugegevens en de spanning en weerstand per cel, met de hoogste en laagste spanning gemarkeerd.",
     "ev-charger": "De auto aan zijn laadpaal: zijn lading tegenover het doel, klaar om wanneer, wat de sessie toevoegde en hoeveel daarvan van de zon kwam, de laadmodus.",
     "energy-sankey": "Een dag, week of maand energie van waar naar waar, in ware verhoudingen: het net, de batterij en de zon het huis in, de lading en de teruglevering, en het huis naar zijn apparaten.",
     "energy-score": "Zelfvoorzienend, zon benut en CO₂-arm als ringen, de eigen meters van het Energie-dashboard, over afname, teruglevering en netto.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Modus (een selectie-entiteit)",
     "charge": "Lading"
   },
+  "bms": {
+    "statuses": "Indicatoren",
+    "cells": "Cellen",
+    "voltage": "Celspanning",
+    "resistance": "Celweerstand",
+    "low_color": "Laagste spanning",
+    "high_color": "Hoogste spanning",
+    "show_delta": "Spanningsverschil tonen"
+  },
   "ev-charger": {
     "title": "Laadpaal",
     "target": "Doel",
@@ -2707,6 +2718,7 @@
     "production": "Opwek",
     "history-bars": "Historiebalken",
     "batteries": "Batterijen",
+    "bms": "Accumonitor",
     "ev-charger": "Laadpaal",
     "energy-sankey": "Waar het heen ging",
     "energy-score": "Energiescore",
@@ -3834,7 +3846,10 @@
     "copied": "YAML gekopieerd",
     "copy_failed": "Kopiëren mislukt: selecteer de tekst en kopieer die",
     "unit_screen": "% van het scherm",
-    "unit_dashboard": "% van het dashboard"
+    "unit_dashboard": "% van het dashboard",
+    "overlay": "Over de weergave openen",
+    "collapsed": "Ingeklapt starten",
+    "rail": "Breedte ingeklapt"
   },
   "compass": {
     "direction": "Richting",
@@ -3949,7 +3964,12 @@
     "show_average": "Gemiddelde temperatuur tonen",
     "max_rooms": "Hoogstens zoveel kamers",
     "title_short": "Kamers",
-    "max_rows": "Kamers vóór “N meer”"
+    "max_rows": "Kamers vóór “N meer”",
+    "when_lit": "Wanneer het pictogram oplicht",
+    "active_states": "Statussen per domein",
+    "states_help": "Gebruik cover: [] om zonwering te negeren of media_player: [playing] om alleen afspelen te tellen.",
+    "active_template": "Jinja-sjabloon",
+    "template_help": "Vervangt de statussen. Bij true licht het pictogram op. De variabele area bevat de ID van de kamer."
   },
   "thermostats": {
     "title": "Thermostaten",

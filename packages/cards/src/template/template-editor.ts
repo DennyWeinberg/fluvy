@@ -125,7 +125,7 @@ export function getConfigForm(): LovelaceConfigForm {
         // its line, and the lines it may take where it has one (#352)
         fieldRow(
           selectField('secondary', KEYWORDS, { custom: true }),
-          onlyWhen(saysLine, selectField('secondary_lines', ['1', '2', '3'])),
+          onlyWhen(saysLine, selectField('secondary_lines', ['1', '2', '3', 'auto'])),
         ),
         // where the last change is read from: an entity's
         onlyWhen((data) => Boolean(data['entity']), sinceField()),

@@ -1267,6 +1267,7 @@
     "production": "発電",
     "history-bars": "履歴バー",
     "batteries": "バッテリー",
+    "bms": "バッテリーモニター",
     "ev-charger": "EV充電器",
     "energy-sankey": "行き先",
     "energy-score": "エネルギースコア",
@@ -1998,6 +1999,7 @@
     "production": "予報を背景にした時間別の発電バー。複数のアレイはアレイごとに積み上げ。",
     "history-bars": "センサーの直近の日・週・月を長期統計からバーで表示：上部に合計と平均、各バーの上に値、下に事実の帯（最高と最低、またはCO₂、木、キロメートル、金額への換算）。",
     "batteries": "家のバッテリーを1つとして：充電残量、満充電や空までの時間、ルーラー上の予備、バッテリーごとの行とモード。",
+    "bms": "充電率、バッテリーの測定値、各セルの電圧と抵抗を表示し、最高電圧と最低電圧を強調します。",
     "ev-charger": "充電中の車：目標に対する充電量、完了予定、今回追加した量とそのうち太陽光の分、充電モード。",
     "energy-sankey": "1日・1週・1か月のエネルギーをどこからどこへ、実際の比率で：電力網、バッテリー、太陽光から家へ、充電と売電、家から各デバイスへ。",
     "energy-score": "自給率、太陽光利用、低炭素をリングで。エネルギーダッシュボード自身のゲージを、買電・売電・正味で。",
@@ -2389,6 +2391,15 @@
     "editor_reserve": "予備 (%)：「空まで」の下限",
     "editor_mode": "モード（選択エンティティ）",
     "charge": "残量"
+  },
+  "bms": {
+    "statuses": "インジケーター",
+    "cells": "セル",
+    "voltage": "セル電圧",
+    "resistance": "セル抵抗",
+    "low_color": "最低電圧",
+    "high_color": "最高電圧",
+    "show_delta": "電圧差を表示"
   },
   "ev-charger": {
     "title": "EV充電器",
@@ -3150,6 +3161,7 @@
     "dashboard.room_lights": "部屋のページの照明",
     "cards.dialogs": "透けるダイアログ",
     "cards.dialogs_sub": "Home AssistantのダイアログとFluvyのシート（不透明度は{opacity}以上）",
+    "cards.grid_gap": "グリッドの間隔 (px)",
     "cards.stretch": "行と同じ高さ",
     "cards.stretch_sub": "セクション内で横に並んだカード",
     "pref.sheets": "シート",
@@ -3834,7 +3846,10 @@
     "copied": "YAMLをコピーしました",
     "copy_failed": "コピーできませんでした：テキストを選択してコピーしてください",
     "unit_screen": "画面の割合（%）",
-    "unit_dashboard": "ダッシュボードの割合（%）"
+    "unit_dashboard": "ダッシュボードの割合（%）",
+    "overlay": "ビューに重ねて開く",
+    "collapsed": "最初は折りたたむ",
+    "rail": "折りたたみ時の幅"
   },
   "compass": {
     "direction": "方位",
@@ -3949,7 +3964,12 @@
     "show_average": "平均温度を表示",
     "max_rooms": "部屋の最大数",
     "title_short": "部屋",
-    "max_rows": "「他N件」までの部屋数"
+    "max_rows": "「他N件」までの部屋数",
+    "when_lit": "アイコンが点灯する条件",
+    "active_states": "ドメイン別の状態",
+    "states_help": "ブラインドを無視するには cover: []、再生中のみを対象にするには media_player: [playing] を指定します。",
+    "active_template": "Jinja テンプレート",
+    "template_help": "状態の設定より優先されます。true を返すと点灯します。変数 area に部屋の ID が入ります。"
   },
   "thermostats": {
     "title": "サーモスタット",

@@ -377,6 +377,25 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // Blinds alone leave the office at rest. The row still counts the open blind (#379), and a custom
+    // destination for the head keeps its arrow (#367).
+    {
+      title: 'Active icons',
+      hass: house,
+      cards: [
+        {
+          type: ROOMS,
+          title: 'Downstairs',
+          show_average: false,
+          show_count: true,
+          show_climate: false,
+          active_states: { cover: [] },
+          default_actions: ['lights', 'covers'],
+          rooms: ['rs_kitchen', { area: 'rs_living', color: 'teal' }, 'rs_office'],
+          tap_action: { action: 'navigate', navigation_path: '/fluvy-rooms/floor-rs_ground' },
+        },
+      ],
+    },
     // half a section: the fold's row its chevron and "+3" where its words would not hold, as tall as it declares
     {
       title: 'Folded · halves',

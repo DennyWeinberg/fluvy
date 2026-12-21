@@ -711,6 +711,9 @@ show_quick_states: true
   `sources`, `buttons`, `rows`, `quick_actions` (the player and the hero; the mini row has none); the Humidity card's
   `head`, `value`, `band` (the comfort ruler or the liquid), `trend`, `humidifier`, `buttons`, `rows`,
   `quick_actions`. The Vehicle card's are in [its page](cards/vehicle.md).
+- Each button can have a `show_when` condition (1.30). On a Light card, `show_when: {state: 'on'}`
+  follows the light, even when the button itself runs a scene. Set `show_when: {entity: sensor.lux, below: 50}`
+  to follow another entity. The condition accepts the same comparisons as a row's below.
 - `buttons` are keys under the card's commands, each a round with its name: an entity is pressed, switched or run by
   what it is, an action runs as it says. Each takes `name`, `icon`, `color`, `confirm` and its own actions.
 - `quick_actions` are small rounds across the card, lit while on: a tap switches what is safe to switch, a hold opens

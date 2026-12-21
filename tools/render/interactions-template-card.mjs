@@ -242,6 +242,16 @@ const templates = () => page.evaluate(() => window.fluvyMock.templates());
 
 /* ---------- one subscription per template and entity of a card; none once the cards leave ---------- */
 {
+  // The neighbouring Entities card has its own five live expressions (#368). Check its
+  // subscriptions are released separately before counting those of the Template cards.
+  const readings = frame(page, 'Readings and notes').locator('fluvy-entities-card');
+  const withReadings = await templates();
+  await readings.evaluate((el) => el.remove());
+  await settle(page);
+  check(
+    'removing the readings releases all their subscriptions',
+    withReadings - (await templates()) === 5,
+  );
   // each card holds its own (two cards that ask the same template each keep theirs, as two rows of a card do not); a
   // quick action's (#356) with its own entity, in the card's feed of its rounds
   const pairs = await page.evaluate(() => {
@@ -273,6 +283,40 @@ const templates = () => page.evaluate(() => window.fluvyMock.templates());
   await settle(page);
   const left = await templates();
   check('removing the cards releases every subscription', left === 0, String(left));
+}
+
+// The long note must have the whole column even at half a phone section (#363).
+for (const width of [152, 172, 360]) {
+  const sample = await suite.sheet('template');
+  const note = card(sample, 'Readings and notes');
+  await note.evaluate((el, size) => {
+    el.style.width = `${size}px`;
+  }, width);
+  await settle(sample);
+  const layout = await note.evaluate((el) => {
+    const tile = el.shadowRoot.querySelector('.fv-tile');
+    const heading = tile.querySelector('.fv-tile__name');
+    const body = tile.querySelector('.fv-tile__state');
+    const style = getComputedStyle(tile);
+    return {
+      drawn: tile.clientWidth,
+      room: tile.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      width: body.clientWidth,
+      below: body.getBoundingClientRect().top > heading.getBoundingClientRect().bottom,
+      whole: body.scrollHeight === body.clientHeight && body.scrollWidth === body.clientWidth,
+      blank: body.innerText.includes('\n\n'),
+    };
+  });
+  check(
+    `${width}: the full note keeps the blank line and uses the whole width under its heading`,
+    layout.drawn === width &&
+      layout.below &&
+      layout.whole &&
+      layout.blank &&
+      Math.abs(layout.room - layout.width) < 1,
+    JSON.stringify(layout),
+  );
+  await sample.close();
 }
 
 await suite.finish();

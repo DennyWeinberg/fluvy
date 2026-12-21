@@ -187,11 +187,23 @@ export class LookEngine {
     const mode: PaletteMode = dark ? 'dark' : 'light';
     const { look, scope, statuses } = settings;
     const glass = dialogGlass(settings, lite);
-    const key = `${lookKey(look)}${statusesKey(statuses)}|${scope}|${mode}|${held}|${glass}`;
+    const gap = settings.cards.gridGap ?? 16;
+    const key = `${gap}|${lookKey(look)}${statusesKey(statuses)}|${scope}|${mode}|${held}|${glass}`;
     if (key === this.applied) return false;
     this.applied = key;
 
-    const declarations = declarationsOf(look, mode, statuses);
+    const forMode = (mode: PaletteMode): readonly CssDeclaration[] => {
+      const base = declarationsOf(look, mode, statuses);
+      return gap === 16
+        ? base
+        : base.map(([name, value]): CssDeclaration => [
+            name,
+            name === '--ha-section-grid-row-gap' || name === '--ha-section-grid-column-gap'
+              ? `${gap}px`
+              : value,
+          ]);
+    };
+    const declarations = forMode(mode);
     this.base = declarations.find(([name]) => name === '--ha-dialog-surface-background')?.[1] ?? '';
     // see-through, the plain colour goes on with the opacity and the blur once what draws them has landed; a chunk
     // that cannot land leaves the dialogs solid
@@ -224,10 +236,7 @@ export class LookEngine {
     );
     const other: PaletteMode = dark ? 'light' : 'dark';
     this.themedCss = () =>
-      themedRule(
-        [mode, declarations],
-        held ? undefined : [other, declarationsOf(look, other, statuses)],
-      );
+      themedRule([mode, declarations], held ? undefined : [other, forMode(other)]);
     this.themed?.replaceSync(this.themedCss());
     this.applyFallback(look, statuses);
     // on a page that does not wear Fluvy, the chrome is Home Assistant's, as its theme left it; on the apply that takes

@@ -25,6 +25,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import type { QuickStatePosition } from '../room/room-card.js';
 import type { PartsHost } from './base.js';
 import type { TextRuler } from './fit.js';
+import { holds, type RowWhen } from './lists.js';
 import { buttonsListed, statesUnder } from './parts.js';
 import {
   roundEntry,
@@ -46,6 +47,8 @@ import {
 
 /** A key of the person's own (`buttons`, a car's control of theirs): an entity's, or an action's. */
 export interface ButtonEntry {
+  /** Match the device's state, or another entity named in the condition. */
+  readonly show_when?: RowWhen;
   /** Its entity: its round lit while it is on, a tap that presses, switches or runs it by what it is. */
   readonly entity?: string;
   readonly name?: EntityName;
@@ -61,6 +64,7 @@ export interface ButtonEntry {
 /** What the quick actions and the keys read of a config: the lists and how the rounds say their states. */
 export interface PartsConfig extends LovelaceCardConfig {
   sections?: readonly string[];
+  entity?: string;
   buttons?: ReadonlyArray<string | ButtonEntry>;
   quick_actions?: ReadonlyArray<string | RoundSpec>;
   show_quick_states?: boolean;
@@ -449,7 +453,10 @@ export function buttonsPart(
   host: RoundsHost & KeysHost,
   config: PartsConfig,
 ): TemplateResult | typeof nothing {
-  const listed = buttonsListed(config);
+  const listed = buttonsListed(config).filter((raw) => {
+    const button = buttonEntry(raw);
+    return holds(host.hass, config.entity ?? button.entity ?? '', button.show_when);
+  });
   const keys = { ...host, toggles: TOGGLE_DOMAINS };
   if (listed.length) wearKeys(host.root, false);
   return listed.length
@@ -486,7 +493,10 @@ export function quickPart(
 /** The entities a config's keys and quick actions name: what the card follows besides its own. */
 export const partsEntities = (config: PartsConfig): string[] =>
   [
-    ...buttonsListed(config).map((raw) => buttonEntry(raw).entity),
+    ...buttonsListed(config).flatMap((raw) => {
+      const { entity, show_when } = buttonEntry(raw);
+      return [entity, typeof show_when === 'object' ? show_when?.entity : undefined];
+    }),
     ...(Array.isArray(config.quick_actions) ? config.quick_actions : []).map(
       (raw) => roundEntry(raw)?.entity,
     ),

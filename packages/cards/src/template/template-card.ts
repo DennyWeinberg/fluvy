@@ -22,6 +22,7 @@ import {
   type TileLook,
   type TileSize,
 } from '../tile/tile-card.js';
+import { activeOf } from '../shared/active-word.js';
 import type { CardEditor } from '../shared/base.js';
 import type { Tint } from '../shared/colour.js';
 import { colourOf, type WordColour } from '../shared/colour-word.js';
@@ -32,7 +33,6 @@ import { imageEntity, imageOf } from '../shared/picture.js';
 import { changedAt } from '../shared/since.js';
 import { iconRefOf, isTemplate, PENDING_LINE, TemplateTexts } from '../shared/templates.js';
 import { secondaryLines, templateHeight } from '../template-family.js';
-import { activeOf } from './values.js';
 
 const s = strings('template');
 
@@ -43,7 +43,7 @@ export type Active = 'auto' | 'always' | 'never' | (string & {});
 export type TemplateVariant = TileSize | 'card';
 
 /** The lines its line under the name may take (#352): YAML's figure, or the editor's word for it. */
-export type SecondaryLines = 1 | 2 | 3 | '1' | '2' | '3';
+export type SecondaryLines = 1 | 2 | 3 | '1' | '2' | '3' | 'auto';
 
 export interface TemplateCardConfig extends FluvyCardConfig {
   /**
@@ -135,7 +135,7 @@ type Field = 'name' | 'icon' | 'picture' | 'secondary' | 'active' | 'color';
  * tile of nothing (no entity) wears the live skin, toggles nothing, and is a button only for an action that runs
  * without an entity (navigate, a URL, an action, Assist). Mushroom's template card pastes in: `primary` is the name,
  * `icon_color` the colour, `layout: vertical` (or `vertical: true`) the mini tile, its `picture` the circle's (#341),
- * `multiline_secondary: true` its line in three lines at the most (#352); its badge is not drawn.
+ * `multiline_secondary: true` its whole line, blank lines included (#363); its badge is not drawn.
  */
 export class FluvyTemplateCard extends FluvyTileCard {
   /**
@@ -189,6 +189,45 @@ export class FluvyTemplateCard extends FluvyTileCard {
         white-space: pre-line;
         overflow-wrap: break-word;
       }
+      :host([secondary-lines='auto']) .fv-tile[data-card] {
+        height: auto;
+      }
+      :host([secondary-lines='auto']) .fv-tile__state {
+        display: block;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      /* An unrestricted note gets the full width under its heading. Keep any rocker or
+         quick actions in the heading, and the original hit areas and reading order. */
+      :host([secondary-lines='auto']) .fv-tile--compact {
+        flex-wrap: wrap;
+        align-content: start;
+      }
+      :host([secondary-lines='auto']) .fv-tile--compact .fv-tile__text {
+        display: contents;
+      }
+      :host([secondary-lines='auto']) .fv-tile--compact .fv-tile__name {
+        flex: 1 1 0;
+        min-width: 0;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+      :host([secondary-lines='auto']) .fv-tile--compact .fv-tile__state {
+        order: 1;
+        flex: 0 0 100%;
+        min-width: 0;
+        padding-top: 12px;
+        box-shadow: inset 0 1px color-mix(in srgb, currentColor 20%, transparent);
+        line-height: 20px;
+        text-wrap: pretty;
+      }
+      :host([secondary-lines='auto']) .fv-tile--compact .fv-tile__state:empty {
+        display: none;
+      }
       :host([secondary-lines='3']) .fv-tile__state {
         -webkit-line-clamp: 3;
       }
@@ -206,8 +245,7 @@ export class FluvyTemplateCard extends FluvyTileCard {
   /**
    * Mushroom's template card, as it is pasted: its words and its colour by their names here, its layout as a variant
    * (`layout: vertical`, or its later `vertical: true`, the mini tile), its entity's picture as the circle
-   * (`icon_type: entity-picture`, #341), its line as many lines as it writes (`multiline_secondary: true`) in the most
-   * it may take (#352), and what Fluvy has no part for let go (`LET_GO`); its badge stays in the config, not drawn. `active: true` is always and `false` never, as YAML may say.
+   * (`icon_type: entity-picture`, #341), its line as many lines as it writes (`multiline_secondary: true`) including blank lines (#363), and what Fluvy has no part for let go (`LET_GO`); its badge stays in the config, not drawn. `active: true` is always and `false` never, as YAML may say.
    */
   static override aliases: AliasSpec = {
     keys: [
@@ -224,7 +262,7 @@ export class FluvyTemplateCard extends FluvyTileCard {
         from: 'multiline_secondary',
         to: 'secondary_lines',
         when: (value) => value === true,
-        map: () => 3,
+        map: () => 'auto',
       },
       {
         from: 'icon_type',
@@ -293,7 +331,10 @@ export class FluvyTemplateCard extends FluvyTileCard {
     this.toggleAttribute('card-look', this.carded);
     // its line in more lines than one: the host says how many, and the height its config declares
     if (this.lines > 1) {
-      this.setAttribute('secondary-lines', String(this.lines));
+      this.setAttribute(
+        'secondary-lines',
+        this.own.secondary_lines === 'auto' ? 'auto' : String(this.lines),
+      );
       this.style.setProperty('--fv-tile-height', `${templateHeight(this.own)}px`);
     } else {
       this.removeAttribute('secondary-lines');
@@ -445,6 +486,7 @@ export class FluvyTemplateCard extends FluvyTileCard {
     if (secondary === 'last-changed') return changed;
     const words = isTemplate(secondary) ? this.answer('secondary', secondary) : secondary;
     // a blank line where a template's words will land; in more lines than one, a line of their own where they break
-    return words === undefined ? PENDING_LINE : this.lines > 1 ? inLines(words) : words;
+    if (words === undefined) return PENDING_LINE;
+    return this.lines > 1 && this.own.secondary_lines !== 'auto' ? inLines(words) : words;
   }
 }

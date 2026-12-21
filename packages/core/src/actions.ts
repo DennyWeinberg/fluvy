@@ -29,7 +29,10 @@ export type DetailsSheetsOpener = (
   node: HTMLElement,
   hass: HomeAssistant,
   entityId: string,
-  own: Pick<ActionConfig, 'details' | 'history' | 'dial' | 'members' | 'buttons' | 'browse'>,
+  own: Pick<
+    ActionConfig,
+    'details' | 'history' | 'dial' | 'members' | 'buttons' | 'browse' | 'modes'
+  >,
 ) => boolean;
 let detailsSheets: DetailsSheetsOpener | undefined;
 export const setDetailsSheets = (opener: DetailsSheetsOpener | undefined): void => {
@@ -104,6 +107,8 @@ export interface ActionConfig {
   history?: boolean;
   /** Whether Fluvy's sheet is built round its dial, or on a ruler (1.26, #258); unset, its card's, else the house's. */
   dial?: boolean;
+  /** The modes to offer on a thermostat's details sheet, in order. */
+  modes?: readonly string[];
   /** Whether Fluvy's sheet of a light group lists the group's lights (1.27, #280); unset, the house's. */
   members?: boolean;
   /** Buttons of the person's own under the controls of Fluvy's sheet (1.27, #299); none unset. */

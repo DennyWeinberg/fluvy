@@ -834,6 +834,7 @@
     "production": "Produktion",
     "history-bars": "Historikstaplar",
     "batteries": "Batterier",
+    "bms": "Batteriövervakning",
     "ev-charger": "Billaddare",
     "energy-sankey": "Energins väg",
     "energy-score": "Energipoäng",
@@ -1565,6 +1566,7 @@
     "production": "Produktionsstaplar per timme med prognosen bakom, staplade per anläggning när det finns flera.",
     "history-bars": "En sensors senaste dagar, veckor eller månader som staplar ur långtidsstatistiken: summan och medelvärdet i huvudet, värdet över varje stapel och en remsa med fakta under dem (högsta och lägsta, eller vad det motsvarar i CO₂, träd, kilometer eller pengar).",
     "batteries": "Hemmets batterier som ett: laddningsnivå, full eller tom om, reserven på linjalen, en rad per batteri och deras läge.",
+    "bms": "Laddningsnivå, batterivärden och varje cells spänning och resistans. Högsta och lägsta spänning markeras.",
     "ev-charger": "Bilen vid laddaren: laddningen mot målet, klar när, vad sessionen har tillfört och hur mycket som kom från solen, laddningsläget.",
     "energy-sankey": "En dag, vecka eller månad av energi från var till var, i sanna proportioner: elnätet, batteriet och solen in i hemmet, laddningen och exporten, och hemmet ut i dess enheter.",
     "energy-score": "Självförsörjning, använd solenergi och låga koldioxidutsläpp som ringar, energikontrollpanelens egna mätare, över importerat, exporterat och netto.",
@@ -2515,6 +2517,15 @@
     "editor_mode": "Läge (en val-entitet)",
     "charge": "Laddning"
   },
+  "bms": {
+    "statuses": "Indikatorer",
+    "cells": "Celler",
+    "voltage": "Cellspänning",
+    "resistance": "Cellresistans",
+    "low_color": "Lägsta spänning",
+    "high_color": "Högsta spänning",
+    "show_delta": "Visa spänningsskillnaden"
+  },
   "ev-charger": {
     "title": "Billaddare",
     "target": "Mål",
@@ -3322,6 +3333,7 @@
     "dashboard.room_lights": "Lampor på ett rums sida",
     "cards.dialogs": "Genomskinliga dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger och Fluvys ark, aldrig under {opacity}",
+    "cards.grid_gap": "Mellanrum i rutnätet (px)",
     "cards.stretch": "Lika höga som raden",
     "cards.stretch_sub": "Kort sida vid sida i en sektion",
     "pref.sheets": "Ark",
@@ -3524,7 +3536,10 @@
     "copied": "YAML kopierad",
     "copy_failed": "Kunde inte kopiera: markera texten och kopiera den",
     "unit_screen": "% av skärmen",
-    "unit_dashboard": "% av kontrollpanelen"
+    "unit_dashboard": "% av kontrollpanelen",
+    "overlay": "Öppna över vyn",
+    "collapsed": "Starta hopfälld",
+    "rail": "Bredd hopfälld"
   },
   "sidebar": {
     "label": "Sidofält",
@@ -3949,7 +3964,12 @@
     "show_average": "Visa medeltemperaturen",
     "max_rooms": "Högst så många rum",
     "title_short": "Rum",
-    "max_rows": "Rum före ”N till”"
+    "max_rows": "Rum före ”N till”",
+    "when_lit": "När ikonen lyser",
+    "active_states": "Tillstånd per domän",
+    "states_help": "Använd cover: [] för att ignorera persienner eller media_player: [playing] för att bara räkna uppspelning.",
+    "active_template": "Jinja-mall",
+    "template_help": "Ersätter tillstånden. Ikonen lyser vid true. Variabeln area innehåller rummets ID."
   },
   "thermostats": {
     "title": "Termostater",

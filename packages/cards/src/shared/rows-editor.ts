@@ -17,6 +17,7 @@ import {
   type MessageKey,
 } from '@fluvy/core';
 import { icon, type IconRef } from '@fluvy/ui';
+import { live } from 'lit/directives/live.js';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { normaliseConfig, type AliasSpec } from './config.js';
 import {
@@ -42,6 +43,8 @@ import { sectionOf } from './lists.js';
 
 /** One list of the config (`rows`, `tiles`, `entities`): ids or `{ entity, … }` items edited one form each. */
 export interface RowsListSpec {
+  /** Start each item as a single draggable line, opening its fields on request. */
+  readonly foldable?: boolean;
   readonly key: string;
   /** A second key the card reads the same list from (`entities` beside `rows`): read when `key` is empty, dropped once `key` is written. */
   readonly alias?: string;
@@ -892,6 +895,17 @@ export class FluvyRowsEditor extends LitElement {
       background: var(--card-background-color);
       box-shadow: inset 0 0 0 1px var(--divider-color);
     }
+    .item__fields {
+      flex: 1;
+      min-width: 0;
+    }
+    .item__fields summary {
+      line-height: 56px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
     .item ha-form {
       flex: 1 1 auto;
       min-width: 0;
@@ -1204,6 +1218,8 @@ export class FluvyRowsEditor extends LitElement {
     this.commit(withList(this.config, list, entries));
   }
 
+  private readonly expanded = new Map<string, boolean[]>();
+
   private onAdd(list: RowsListSpec, event: CustomEvent<{ value: Item }>): void {
     event.stopPropagation();
     const idKey = idKeyOf(list);
@@ -1214,6 +1230,7 @@ export class FluvyRowsEditor extends LitElement {
       list,
     );
     if (entry === null) return;
+    if (list.foldable) this.expanded.get(list.key)![this.written(list).length] = true;
     this.commit(withList(this.config, list, [...this.written(list), entry]));
     this.requestUpdate(); // the picker goes back to empty
   }
@@ -1224,6 +1241,9 @@ export class FluvyRowsEditor extends LitElement {
   ): void {
     event.stopPropagation();
     if (!this.config) return;
+    const open = this.expanded.get(list.key);
+    if (open)
+      this.expanded.set(list.key, moved(open, event.detail.oldIndex, event.detail.newIndex));
     this.commit(
       withList(
         this.config,
@@ -1234,6 +1254,7 @@ export class FluvyRowsEditor extends LitElement {
   }
 
   private removeItem(list: RowsListSpec, index: number): void {
+    this.expanded.get(list.key)?.splice(index, 1);
     if (!this.config) return;
     this.commit(
       withList(
@@ -1347,6 +1368,12 @@ export class FluvyRowsEditor extends LitElement {
     card: CardForm,
   ): TemplateResult {
     const items = this.items(list);
+    const open = this.expanded.get(list.key) ?? [];
+    if (list.foldable) {
+      while (open.length < items.length) open.push(false);
+      open.length = items.length;
+      this.expanded.set(list.key, open);
+    }
     const head = this.head(list, card.asked);
     const own = list.own && this.config ? list.own.entities(this.config, this.hass) : [];
     const scope = this.scope(list, items, own);
@@ -1397,6 +1424,14 @@ export class FluvyRowsEditor extends LitElement {
                 ? LABEL_FORM
                 : SECTION_FORM
               : this.itemSchema(list, item, card.asked, choices, key, scope);
+            const form = html`<ha-form
+              .hass=${this.hass}
+              .data=${worded(unfoldConditions(item, section ? [] : conditionsOf(list.schema), card.asked), selectsOf(schema))}
+              .schema=${schema}
+              .computeLabel=${section ? sectionLabels.computeLabel : this.labeler(list)}
+              .computeHelper=${this.helper(list, item)}
+              @value-changed=${(event: CustomEvent<{ value: Item }>) => this.onItem(list, index, event)}
+            ></ha-form>`;
             // an item's selects read a number its YAML holds as their word, as the card's form does (`decimals: 2`)
             return html`<div class="item ${pickedFirst(list) && !section ? 'item--entity' : ''}">
               <div class="handle" aria-hidden="true">
@@ -1406,14 +1441,18 @@ export class FluvyRowsEditor extends LitElement {
               ${
                 divider
                   ? html`<span class="item__divider">${this.t('editor.divider')}</span>`
-                  : html`<ha-form
-                      .hass=${this.hass}
-                      .data=${worded(unfoldConditions(item, section ? [] : conditionsOf(list.schema), card.asked), selectsOf(schema))}
-                      .schema=${schema}
-                      .computeLabel=${section ? sectionLabels.computeLabel : this.labeler(list)}
-                      .computeHelper=${this.helper(list, item)}
-                      @value-changed=${(event: CustomEvent<{ value: Item }>) => this.onItem(list, index, event)}
-                    ></ha-form>`
+                  : list.foldable
+                    ? html`<details
+                        class="item__fields"
+                        .open=${live(open[index] ?? false)}
+                        @toggle=${(event: Event) => {
+                          open[index] = (event.currentTarget as HTMLDetailsElement).open;
+                        }}
+                      >
+                        <summary>${item[idKeyOf(list)] ?? item['entity'] ?? index + 1}</summary>
+                        ${form}
+                      </details>`
+                    : form
               }
               <ha-icon-button
                 .label=${this.t('editor.remove')}

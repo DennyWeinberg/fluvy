@@ -362,6 +362,7 @@ const ROW_OWN = [
   fieldRow(textField('name'), iconField()),
   actionFields({ tap: null, hold: 'none' }),
 ];
+const rowColour = fieldRow(toneField(), accentField('color', { item: 'own' }));
 /**
  * A row of the person's own (#353): what it counts — the entities it names, the room's devices of its domains (those
  * the room has offered, `choices`) and with its labels — and its tone and colour while one is on.
@@ -377,9 +378,10 @@ const CUSTOM_ROW = [
     },
     { name: 'label', selector: { label: { multiple: true } } },
   ),
-  fieldRow(toneField(), accentField('color', { item: 'own' })),
+  rowColour,
   ROW_OWN[1]!,
 ];
+const OTHER_ROW = [rowField, ROW_OWN[0]!, rowColour, ROW_OWN[1]!];
 const SET_ROW = [rowField, ...ROW_OWN];
 
 /**
@@ -421,7 +423,8 @@ const rowsList: RowsListSpec = {
     return Object.keys(kept).length ? { row, ...kept } : String(row);
   },
   schema: CUSTOM_ROW,
-  schemaOf: (item) => (item['row'] === 'custom' ? CUSTOM_ROW : SET_ROW),
+  schemaOf: (item) =>
+    item['row'] === 'custom' ? CUSTOM_ROW : item['row'] === 'other' ? OTHER_ROW : SET_ROW,
   computeLabel: (schema) =>
     schema.name === 'domain'
       ? editorWord('room-editor.domains')

@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Oda sayfasındaki ışıklar",
     "cards.dialogs": "Yarı saydam pencereler",
     "cards.dialogs_sub": "Home Assistant’ın pencereleri ve Fluvy ayrıntıları, en az {opacity}",
+    "cards.grid_gap": "Izgara aralığı (px)",
     "cards.stretch": "Satırları kadar yüksek",
     "cards.stretch_sub": "Bir bölümde yan yana kartlar",
     "pref.sheets": "Ayrıntılar",
@@ -2224,6 +2225,7 @@
     "production": "Arkasında tahminle saatlik üretim çubukları, birden fazla dizi varsa diziye göre yığılmış.",
     "history-bars": "Bir sensörün son günleri, haftaları veya ayları uzun dönem istatistiklerinden çubuklar olarak: üstte toplam ve ortalama, her çubuğun üzerinde değeri ve altlarında bir bilgi şeridi: en yüksek ve en düşük ya da bunun CO₂, ağaç, kilometre veya para olarak karşılığı.",
     "batteries": "Evin bataryaları tek gibi: şarj durumları, ne zaman dolacakları veya biteceği, cetvelde rezerv, batarya başına bir satır ve modları.",
+    "bms": "Şarj düzeyi, batarya ölçümleri ve her hücrenin gerilimi ile direnci. En yüksek ve en düşük gerilimler işaretlenir.",
     "ev-charger": "Şarjdaki araç: hedefe karşı şarjı, ne zaman hazır, oturumun eklediği ve bunun ne kadarının güneşten geldiği, şarj modu.",
     "energy-sankey": "Bir günün, haftanın veya ayın enerjisi nereden nereye, gerçek oranlarla: şebeke, batarya ve güneş eve, şarj ve veriş, ve ev cihazlarına.",
     "energy-score": "Öz yeterli, öz tüketim ve düşük CO₂ halkalar olarak, Enerji panosunun kendi göstergeleri, alınan, verilen ve net üzerinden.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Mod (bir seçim varlığı)",
     "charge": "Şarj"
   },
+  "bms": {
+    "statuses": "Göstergeler",
+    "cells": "Hücreler",
+    "voltage": "Hücre gerilimi",
+    "resistance": "Hücre direnci",
+    "low_color": "En düşük gerilim",
+    "high_color": "En yüksek gerilim",
+    "show_delta": "Gerilim farkını göster"
+  },
   "ev-charger": {
     "title": "Araç şarjı",
     "target": "Hedef",
@@ -2707,6 +2718,7 @@
     "production": "Üretim",
     "history-bars": "Geçmiş çubukları",
     "batteries": "Bataryalar",
+    "bms": "Batarya izleyici",
     "ev-charger": "Araç şarjı",
     "energy-sankey": "Nereye gitti",
     "energy-score": "Enerji karnesi",
@@ -3834,7 +3846,10 @@
     "copied": "YAML kopyalandı",
     "copy_failed": "Kopyalanamadı: metni seçip kopyalayın",
     "unit_screen": "Ekranın yüzdesi",
-    "unit_dashboard": "Panelin yüzdesi"
+    "unit_dashboard": "Panelin yüzdesi",
+    "overlay": "Görünümün üzerinde aç",
+    "collapsed": "Daraltılmış başlat",
+    "rail": "Daraltılmış genişlik"
   },
   "compass": {
     "direction": "Yön",
@@ -3949,7 +3964,12 @@
     "show_average": "Ortalama sıcaklığı göster",
     "max_rooms": "En fazla oda",
     "title_short": "Odalar",
-    "max_rows": "\"N daha\" öncesindeki oda sayısı"
+    "max_rows": "\"N daha\" öncesindeki oda sayısı",
+    "when_lit": "Simge ne zaman yanar",
+    "active_states": "Alan adına göre durumlar",
+    "states_help": "Panjurları yok saymak için cover: [], yalnızca oynatmayı saymak için media_player: [playing] kullanın.",
+    "active_template": "Jinja şablonu",
+    "template_help": "Durumların yerini alır. Sonuç true ise simge yanar. area değişkeni odanın kimliğini içerir."
   },
   "thermostats": {
     "title": "Termostatlar",

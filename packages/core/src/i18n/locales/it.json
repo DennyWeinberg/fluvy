@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Luci sulla pagina di una stanza",
     "cards.dialogs": "Finestre trasparenti",
     "cards.dialogs_sub": "Le finestre di Home Assistant e i dettagli di Fluvy, mai sotto il {opacity}",
+    "cards.grid_gap": "Spaziatura griglia (px)",
     "cards.stretch": "Alte quanto la loro riga",
     "cards.stretch_sub": "Schede affiancate in una sezione",
     "pref.sheets": "Dettagli",
@@ -2224,6 +2225,7 @@
     "production": "Barre di produzione oraria con la previsione dietro, impilate per stringa quando sono più di una.",
     "history-bars": "Gli ultimi giorni, settimane o mesi di un sensore come barre dalle sue statistiche a lungo termine: totale e media nella testa, il valore sopra ogni barra e sotto una striscia di fatti, il più alto e il più basso, o quanto vale in CO₂, alberi, chilometri o denaro.",
     "batteries": "Le batterie della casa come una sola: lo stato di carica, tra quanto piene o vuote, la riserva sul righello, una riga per batteria e la loro modalità.",
+    "bms": "Carica, misure della batteria, tensione e resistenza di ogni cella, con la tensione minima e massima in evidenza.",
     "ev-charger": "L’auto in ricarica: la sua carica rispetto all’obiettivo, pronta per quando, quanto ha aggiunto la sessione e quanto veniva dal sole, la modalità di ricarica.",
     "energy-sankey": "Un giorno, una settimana o un mese di energia da dove a dove, in proporzioni reali: la rete, la batteria e il sole verso la casa, la carica e l’immissione, e la casa verso i suoi dispositivi.",
     "energy-score": "Autonomia, sole usato e basso CO₂ come anelli, gli indicatori della dashboard Energia stessa, su prelievo, immissione e netto.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Modalità (un’entità di selezione)",
     "charge": "Carica"
   },
+  "bms": {
+    "statuses": "Indicatori",
+    "cells": "Celle",
+    "voltage": "Tensione della cella",
+    "resistance": "Resistenza della cella",
+    "low_color": "Tensione minima",
+    "high_color": "Tensione massima",
+    "show_delta": "Mostra la differenza di tensione"
+  },
   "ev-charger": {
     "title": "Ricarica auto",
     "target": "Obiettivo",
@@ -2707,6 +2718,7 @@
     "production": "Produzione",
     "history-bars": "Barre dello storico",
     "batteries": "Batterie",
+    "bms": "Monitor batteria",
     "ev-charger": "Ricarica auto",
     "energy-sankey": "Dov’è andata",
     "energy-score": "Punteggio energetico",
@@ -3834,7 +3846,10 @@
     "copied": "YAML copiato",
     "copy_failed": "Copia non riuscita: seleziona il testo e copialo",
     "unit_screen": "% dello schermo",
-    "unit_dashboard": "% della dashboard"
+    "unit_dashboard": "% della dashboard",
+    "overlay": "Apri sopra la vista",
+    "collapsed": "Avvia chiusa",
+    "rail": "Larghezza da chiusa"
   },
   "compass": {
     "direction": "Direzione",
@@ -3949,7 +3964,12 @@
     "show_average": "Mostra la temperatura media",
     "max_rooms": "Stanze al massimo",
     "title_short": "Stanze",
-    "max_rows": "Stanze prima di “altri N”"
+    "max_rows": "Stanze prima di “altri N”",
+    "when_lit": "Quando si illumina l’icona",
+    "active_states": "Stati per dominio",
+    "states_help": "Usa cover: [] per ignorare le tapparelle o media_player: [playing] per contare solo la riproduzione.",
+    "active_template": "Modello Jinja",
+    "template_help": "Sostituisce gli stati. Con true l’icona si illumina. La variabile area contiene l’ID della stanza."
   },
   "thermostats": {
     "title": "Termostati",

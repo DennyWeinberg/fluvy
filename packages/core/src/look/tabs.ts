@@ -136,6 +136,7 @@ export type RootElement = HTMLElement & {
       background?: unknown;
       /** The dashboard's own sidebar (1.21, #187), beside `views:` or `strategy:`: read by its own file. */
       fluvy_sidebar?: unknown;
+      fluvy_secondary_sidebar?: unknown;
       views?: ReadonlyArray<
         | {
             subview?: boolean;
@@ -359,7 +360,11 @@ export const setSidebar = (load: SidebarLoader | undefined): void => {
 /** A root's update, told to who draws its dashboard's sidebar: fetched by the first one whose configuration has the key. */
 function sidebar(root: RootElement): void {
   if (drawSidebar) guard(SIDEBAR_PATCH, () => drawSidebar?.(root), root.ownerDocument);
-  else if (loadSidebar && !askedSidebar && root.lovelace?.config?.fluvy_sidebar) {
+  else if (
+    loadSidebar &&
+    !askedSidebar &&
+    (root.lovelace?.config?.fluvy_sidebar || root.lovelace?.config?.fluvy_secondary_sidebar)
+  ) {
     askedSidebar = true;
     void loadSidebar().then(
       ({ sync }) => {

@@ -233,6 +233,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_when` | A condition under which the item shows. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |
@@ -361,6 +362,12 @@ tiles:
 
 The room card takes `show_action` for its climate row; on the automatic dashboards it is
 [`thermostat_state: detailed`](../automatic-dashboard.md#options).
+
+### Modes in the details sheet
+
+The sheet follows the Thermostat card’s `modes` for the same device. On a Tile, Template or Tiles item, set
+`tap_action: { action: more-info, modes: [off, auto, continuous, clothes_dry] }`. The action takes precedence.
+Fluvy keeps the current mode visible and skips choices the device does not offer.
 
 <details>
 <summary>Older names the card still reads</summary>

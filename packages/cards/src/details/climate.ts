@@ -92,10 +92,12 @@ const sameTarget = (a: DialChangeDetail | null, b: DialChangeDetail | null): boo
  * Thermostats card's thermostat says of its window where its config says it (`show_window`, the sensors it names,
  * #354), and the sensor it reads its room by (`current_entity`, #306). Nothing where the card asks nothing.
  */
-function askOf(card: unknown, entityId: string | undefined): ReadingsAsk {
+type ClimateAsk = ReadingsAsk & { modes?: readonly string[] };
+function askOf(card: unknown, entityId: string | undefined): ClimateAsk {
   const config = configOf(card);
   if (!config) return {};
-  if (String(config['type']).endsWith('fluvy-thermostat-card')) return config;
+  if (String(config['type']).endsWith('fluvy-thermostat-card'))
+    return !config['entity'] || config['entity'] === entityId ? config : {};
   const items: readonly unknown[] = [config['tiles'], config['thermostats']].flatMap((list) =>
     Array.isArray(list) ? list : [],
   );
@@ -140,7 +142,7 @@ export class FluvyDetailsClimate extends DetailsSheet {
   /** What its own config asks to be said of the thermostat (docked, the playground's). */
   private own: ReadingsAsk = {};
   /** What the card that opened the sheet asks (`askOf`); opened by none, or docked, what its own config asks. */
-  private ask: ReadingsAsk = {};
+  private ask: ClimateAsk = {};
 
   override setConfig(config: DetailsConfig & ReadingsAsk): void {
     super.setConfig(config);
@@ -472,7 +474,8 @@ export class FluvyDetailsClimate extends DetailsSheet {
     const shown = this.target(m);
     const idle = unusable || m.off || !shown;
     const target = this.t('climate.target');
-    const modes = modesDrawn(m);
+    const requested = this.config?.modes ?? this.ask.modes;
+    const modes = modesDrawn(m, Array.isArray(requested) ? requested : undefined);
     return html`${
       this.dial
         ? html`<div class="dt-hero">

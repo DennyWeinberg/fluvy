@@ -143,6 +143,7 @@ export const CARD_GROUPS: readonly CardGroup[] = [
       'energy-balance',
       'grid',
       'batteries',
+      'bms',
       'ev-charger',
       'energy-sankey',
       'energy-score',

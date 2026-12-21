@@ -192,6 +192,8 @@ show_compare: true              # Compare: the period before beside the span, on
 - **Batteries** — one state of charge for several batteries (weighted by capacity, so give each its `capacity`),
   full in / empty in while they all go the same way, the reserve, each battery on its own row, and the mode, when
   there is a select for it.
+- [**Battery monitor**](cards/bms.md) shows one battery management system’s charge, indicators and measurements.
+  Each cell pairs its voltage with its resistance. Arrows mark the lowest and highest voltages.
 - **Car charger** — the car's charge against its target and the time it should be ready, the session's energy and
   time, how much came from the sun, the charging mode; a car that powers the house says so.
 - **Where it went (sankey)** — a period from where to where, in true proportions: the grid, the battery and the sun

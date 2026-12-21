@@ -17,6 +17,7 @@ import {
   TABLET_FROM,
   type Presentation,
   type SidebarSpec,
+  type SidebarPosition,
 } from './config.js';
 import { isIcon } from '../shared/icon-name.js';
 import { TAG, type FluvySidebar, type MenuEntry } from './sidebar.js';
@@ -24,9 +25,9 @@ import { rootCss, SIDE_ATTRIBUTE } from './styles.js';
 
 /*
  * A dashboard's own sidebar in Home Assistant's page (1.21, #187). This file is its own chunk, fetched by the first
- * dashboard whose configuration holds `fluvy_sidebar:` (`core/look/tabs.ts`), and `sync` is then told of every
+ * dashboard whose configuration holds either sidebar key (`core/look/tabs.ts`), and `sync` is then told of every
  * `hui-root` as it updates — no clock asks. Home Assistant swaps only the last child of its view row (`#view`) when the
- * view changes, so one element put first there stays through every view: it is put there, kept there (put back should
+ * view changes, so each sidebar stays before it through every view (put back should
  * Home Assistant empty the row), told the house and the open view, and taken away where the dashboard asks for none,
  * in the edit mode (the view is edited at its whole width), on a view or for a person it is not for, and on a device
  * that hides dashboard sidebars. The root carries a mark and one sheet whose every rule hangs on it. What throws
@@ -47,11 +48,17 @@ interface Kept {
   laid: string;
   /** The configuration as last read, and what it asks for. */
   raw: unknown;
+  opposite: SidebarPosition | undefined;
   json: string;
-  spec: SidebarSpec | undefined;
+  spec: SidebarSpec;
 }
 
-const kept = new Map<RootElement, Kept>();
+interface Pair {
+  first?: Kept;
+  second?: Kept;
+}
+
+const kept = new Map<RootElement, Pair>();
 
 /** The sheet every root with a sidebar adopts: one for the page. */
 let sheet: CSSStyleSheet | undefined;
@@ -73,13 +80,19 @@ function mark(root: RootElement, words: string | null): void {
   else root.setAttribute(SIDE_ATTRIBUTE, words);
 }
 
-/** The sidebar out of the page, its root unmarked: the view has its whole width. */
-function leave(root: RootElement, state: Kept): void {
+/** Remove this panel only. Its neighbour may remain visible. */
+function leave(state: Kept): void {
   for (const watch of state.watch) watch.disconnect();
   state.watch = [];
   state.view = undefined;
   state.laid = '';
   state.side.remove();
+}
+
+function clear(root: RootElement, pair: Pair): void {
+  if (pair.first) leave(pair.first);
+  if (pair.second) leave(pair.second);
+  kept.delete(root);
   mark(root, null);
 }
 
@@ -87,11 +100,30 @@ function leave(root: RootElement, state: Kept): void {
  * What the configuration asks for. A strategy hands Home Assistant a new configuration whenever the house changes: one
  * that reads the same keeps the sidebar it had, so nothing is built again.
  */
-function specOf(root: RootElement, state: Kept | undefined): Partial<Kept> {
-  const raw = root.lovelace?.config?.fluvy_sidebar;
-  if (state && state.raw === raw) return state;
+function read(pair: Pair, key: keyof Pair, raw: unknown, opposite?: SidebarPosition): void {
+  const state = pair[key];
+  if (state && state.raw === raw && state.opposite === opposite) return;
   const json = JSON.stringify(raw) ?? '';
-  return { raw, json, spec: state && state.json === json ? state.spec : parseSidebar(raw) };
+  if (state && state.json === json && state.opposite === opposite) {
+    state.raw = raw;
+    return;
+  }
+  const spec = parseSidebar(raw, opposite);
+  if (!spec) {
+    if (state) leave(state);
+    delete pair[key];
+    return;
+  }
+  const update = { raw, opposite, json, spec };
+  if (state) Object.assign(state, update);
+  else
+    pair[key] = {
+      side: document.createElement(TAG) as FluvySidebar,
+      view: undefined,
+      watch: [],
+      laid: '',
+      ...update,
+    };
 }
 
 const viewsOf = (root: RootElement): readonly View[] => root.lovelace?.config?.views ?? [];
@@ -229,50 +261,64 @@ function listen(): void {
 }
 
 function draw(root: RootElement): void {
-  // a root that left the page is forgotten
-  for (const [other, state] of kept)
-    if (other !== root && !other.isConnected) {
-      leave(other, state);
-      kept.delete(other);
-    }
-  let state = kept.get(root);
-  const read = specOf(root, state);
-  const spec = read.spec;
-  if (!spec) {
-    if (state) {
-      leave(root, state);
-      kept.delete(root);
-    }
-    return;
-  }
-  if (!state) {
-    state = {
-      side: document.createElement(TAG) as FluvySidebar,
-      view: undefined,
-      watch: [],
-      laid: '',
-      raw: undefined,
-      json: '',
-      spec: undefined,
-    };
-    kept.set(root, state);
-  }
-  Object.assign(state, read);
+  for (const [other, pair] of kept) if (other !== root && !other.isConnected) clear(other, pair);
+  const pair = kept.get(root) ?? {};
+  const config = root.lovelace?.config;
+  read(pair, 'first', config?.fluvy_sidebar);
+  read(pair, 'second', config?.fluvy_secondary_sidebar, pair.first?.spec.position ?? 'start');
+  if (!pair.first && !pair.second) return clear(root, pair);
+  kept.set(root, pair);
   const view = root.shadowRoot?.querySelector('#view') ?? undefined;
-  const shown = view ? presentation(root, spec) : undefined;
-  if (!view || !shown) return leave(root, state);
-  const { side } = state;
+  const visible: { state: Kept; shown: Presentation }[] = [];
+  for (const state of [pair.first, pair.second]) {
+    if (!state) continue;
+    const shown = view && presentation(root, state.spec);
+    if (!shown) leave(state);
+    else visible.push({ state, shown });
+  }
+  if (!view || !visible.length) return mark(root, null);
   wear(root);
+  const marks = visible.map(({ state, shown }, index) => {
+    // Two explicit phone columns, or one beside a top menu, leave no room for the dashboard.
+    if (
+      shown === 'beside' &&
+      (visible.some((item) => item.shown === 'top') ||
+        (index === 1 && deviceOf(window.innerWidth) === 'phone'))
+    )
+      shown = 'drawer';
+    // Even an explicit pair of drawers on the same side needs two reachable openers.
+    state.side.toggleAttribute(
+      'data-stacked',
+      index === 1 && state.spec.position === visible[0]?.state.spec.position,
+    );
+    return place(root, view, state, shown, index);
+  });
+  if (visible.length === 2 && visible.every((item) => item.shown === 'beside')) marks.push('pair');
+  mark(root, marks.join(' '));
+}
+
+function place(
+  root: RootElement,
+  view: Element,
+  state: Kept,
+  shown: Presentation,
+  index: number,
+): string {
+  const { spec, side } = state;
   side.spec = spec;
   side.device = deviceOf(window.innerWidth);
   side.presentation = shown;
   side.side = spec.position;
-  side.memory = root.hass?.panelUrl ?? '';
+  const panel = root.hass?.panelUrl ?? '';
+  const secondary = state.opposite !== undefined;
+  side.toggleAttribute('data-secondary', secondary);
+  side.memory = secondary ? `${panel}/secondary` : panel;
   side.hass = root.hass as unknown as HomeAssistant | undefined;
   const entries = entriesOf(root, spec);
   if (JSON.stringify(entries) !== JSON.stringify(side.entries)) side.entries = entries;
-  // first in the row: Home Assistant swaps the last child alone, and one it emptied gets it back
-  if (view.firstElementChild !== side) view.prepend(side);
+  // Keep the sidebars first without disconnecting either as the house updates.
+  const before = view.children.item(index);
+  if (before !== side) view.insertBefore(side, before);
   if (state.view !== view) {
     for (const watch of state.watch) watch.disconnect();
     state.view = view;
@@ -291,11 +337,15 @@ function draw(root: RootElement): void {
   // the row's paddings move with the view shown (a wall's subview takes a header): read again before the next frame
   const laid = `${root._curView}|${shown}`;
   if (state.laid !== laid) {
-    if (state.laid) requestAnimationFrame(() => measure(state));
+    if (state.laid) {
+      side.close();
+      requestAnimationFrame(() => measure(state));
+    }
     state.laid = laid;
   }
-  const tabs = spec.hideTabs && spec.menu?.items === 'views' && shown !== 'drawer';
-  mark(root, `${spec.position} ${shown}${tabs ? ' no-tabs' : ''}`);
+  const tabs =
+    spec.hideTabs && spec.menu?.items === 'views' && shown !== 'drawer' && shown !== 'overlay';
+  return `${spec.position} ${shown}${tabs ? ' no-tabs' : ''}`;
 }
 
 /**
@@ -306,8 +356,7 @@ export function sync(root: RootElement): void {
   try {
     draw(root);
   } catch (error) {
-    for (const [other, state] of kept) leave(other, state);
-    kept.clear();
+    for (const [other, pair] of kept) clear(other, pair);
     throw error;
   } finally {
     listen();

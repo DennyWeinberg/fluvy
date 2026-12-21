@@ -59,6 +59,8 @@ rooms:
   - rm_living
   - rm_kitchen
   - rm_bedroom
+# active_states:
+# active_template:
 # tone:
 # color:
 # card_color:
@@ -101,6 +103,9 @@ rooms:
 | `max_rows` |  | How many rooms show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room. 1 to 99. |
 | `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players, its robot vacuum cleaning it. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media` · `vacuum`. |
 | `vacuum` | none | The robot vacuum a room’s `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area. |
+| **When the icon lights up** |  |  |
+| `active_states` |  | States that light a room’s icon, by domain. An empty list ignores that domain. Other domains keep their usual behaviour. |
+| `active_template` |  | A live Jinja expression for each room. Its answer decides whether the icon lights up. The variable `area` holds the room’s ID. |
 | **Appearance** |  |  |
 | `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
@@ -154,6 +159,9 @@ An item is a map with `area` and any of these fields.
 | `quick_actions` | The rounds at the room’s end: its lights, thermostat, blinds, fans, players or robot vacuum by their words, or any entity; `defaults` puts the card’s default actions in its place. Left out, the card’s default actions. |
 | `vacuum` | The robot vacuum the room’s `vacuum` quick action sends to clean it; left out, the card’s. |
 | `path` | Where a tap on the room goes, before its page on the automatic dashboard. |
+| **When the icon lights up** |  |
+| `active_states` | Overrides the listed domains for this room and takes precedence over the card’s template. |
+| `active_template` | A live Jinja expression that decides when this room’s icon lights up, ahead of all other rules. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |
@@ -187,6 +195,8 @@ rooms: # left out: every area, in the house's order
   another.
 - A tap opens the room's own `path`, else its page on the Rooms dashboard (or Home's Rooms view) where the house has
   one, else the area's settings for an administrator; a room's own `tap_action` and `hold_action` come first.
+- The header and room arrows follow a `navigate` tap, including a custom `navigation_path`. Set `show_arrow: false`
+  to hide them.
 - `variant`: `rows`, `compact` (48 px rows, the temperature at their end) or `tiles` (two a row from a phone's width).
 - The rooms' quick actions stand in columns, the lights under the lights: a room without blinds or a thermostat
   leaves that place empty. Where a quick action says its state (`show_state`), they stand packed.
@@ -207,6 +217,50 @@ rooms: # left out: every area, in the house's order
 - To fold the card away under a head, put it in an [Expander](expander.md): it remembers whether it was open.
 
 ![The Rooms card folded after three rooms: in light, Kitchen, Living room and Office, then a row saying 3 more; in dark the same card opened in place, all six rooms down to the Kids room and a Show less row. The head says 6 rooms and a 20.9° average either way](../images/1.28/rooms-fold.webp)
+
+### When the icon lights up
+
+![Downstairs in light and dark with activity highlighted in the living room](../images/1.30/rooms.webp)
+
+The room icon normally lights up if any of its devices is active. Open **When the icon lights up** in the
+card editor or in an individual room to change this. The header lights up if any room does, including folded
+rooms. Counts and quick actions keep showing what the devices are doing.
+
+```yaml
+type: custom:fluvy-rooms-card
+active_states:
+  cover: [] # ignore open blinds
+  media_player: [playing] # ignore a paused player
+rooms:
+  - kitchen
+  - area: living_room
+    active_states:
+      cover: [opening, closing] # here, show the blinds moving
+    color: teal
+  - area: bedroom
+    active_template: >-
+      {{ is_state('cover.bedroom_screen', 'closed')
+         and is_state('weather.home', 'sunny') }}
+```
+
+Use Home Assistant state names, such as `light: ['on']`. Each domain you name follows your list of states.
+You can include sensors, for example `binary_sensor: ['on']`. Unlisted domains keep their usual behaviour.
+A room can replace individual lists and inherit the others.
+
+A template decides on its own. Return `true` to light the icon or `false` to keep it neutral. Home Assistant
+updates the result live. The icon stays neutral while waiting for an answer or on an error. On the card,
+a template runs once per room with the area ID in `area`. For example, to light up rooms with a light on,
+use the following.
+
+```yaml
+type: custom:fluvy-rooms-card
+active_template: >-
+  {{ expand(area_entities(area)) | selectattr('domain', 'eq', 'light')
+     | selectattr('state', 'eq', 'on') | list | count > 0 }}
+```
+
+A room's template comes first. If the room has its own state lists instead, it uses those lists in place of
+the card's template. Rooms with neither setting follow the card.
 
 <details>
 <summary>Older names the card still reads</summary>

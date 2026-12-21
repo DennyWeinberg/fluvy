@@ -204,7 +204,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `low` | Below this value the row turns to a warning: a figure, an entity or a template. |
 | `high` | Above this value the row turns to a warning: a figure, an entity or a template. |
 | `plain` | Draws the row without a bar, its value at the end. `true` or `false`. |
-| `show_when` | A condition under which the row shows. |
+| `show_when` | A condition under which the item shows. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

@@ -717,6 +717,7 @@
     "production": "Hodinové sloupce výroby s předpovědí za nimi, při více stringech skládané po stringech.",
     "history-bars": "Poslední dny, týdny nebo měsíce senzoru jako sloupce z jeho dlouhodobých statistik: součet a průměr nahoře, hodnota nad každým sloupcem a pod nimi pruh faktů, nejvyšší a nejnižší, nebo kolik to dělá v CO₂, stromech, kilometrech či penězích.",
     "batteries": "Baterie domu jako jedna: stav nabití, za jak dlouho plné nebo prázdné, rezerva na pravítku, řádek pro každou baterii a jejich režim.",
+    "bms": "Stav nabití, údaje baterie, napětí a odpor každého článku se zvýrazněným nejvyšším a nejnižším napětím.",
     "ev-charger": "Auto na nabíječce: nabití proti cíli, kdy bude připravené, co relace dodala a kolik z toho bylo ze slunce, režim nabíjení.",
     "energy-sankey": "Den, týden nebo měsíc energie odkud kam, ve skutečných poměrech: síť, baterie a slunce do domu, nabíjení a dodávka, a dům do jeho zařízení.",
     "energy-score": "Soběstačnost, využití FV a nízkouhlíkovost jako kruhy, ukazatele samotného energetického panelu, za odběr, dodávku a čistou bilanci.",
@@ -2019,6 +2020,7 @@
     "production": "Výroba",
     "history-bars": "Sloupce historie",
     "batteries": "Baterie",
+    "bms": "Monitor baterie",
     "ev-charger": "Nabíječka auta",
     "energy-sankey": "Kam energie šla",
     "energy-score": "Energetické skóre",
@@ -2464,6 +2466,15 @@
     "editor_reserve": "Rezerva (%): kde končí „vybito za“",
     "editor_mode": "Režim (entita výběru)",
     "charge": "Nabití"
+  },
+  "bms": {
+    "statuses": "Indikátory",
+    "cells": "Články",
+    "voltage": "Napětí článku",
+    "resistance": "Odpor článku",
+    "low_color": "Nejnižší napětí",
+    "high_color": "Nejvyšší napětí",
+    "show_delta": "Zobrazit rozdíl napětí"
   },
   "ev-charger": {
     "title": "Nabíječka auta",
@@ -3246,6 +3257,7 @@
     "dashboard.room_lights": "Světla na stránce místnosti",
     "cards.dialogs": "Průsvitné dialogy",
     "cards.dialogs_sub": "Dialogy Home Assistanta a panely Fluvy, nikdy pod {opacity}",
+    "cards.grid_gap": "Mezery v mřížce (px)",
     "cards.stretch": "Vysoké jako řádek",
     "cards.stretch_sub": "Karty vedle sebe v sekci",
     "pref.sheets": "Panely",
@@ -3898,7 +3910,10 @@
     "copied": "YAML zkopírován",
     "copy_failed": "Kopírování se nezdařilo: označte text a zkopírujte jej",
     "unit_screen": "% obrazovky",
-    "unit_dashboard": "% panelu"
+    "unit_dashboard": "% panelu",
+    "overlay": "Otevřít nad pohledem",
+    "collapsed": "Začít sbalené",
+    "rail": "Šířka po sbalení"
   },
   "compass": {
     "direction": "Směr",
@@ -4014,7 +4029,12 @@
     "show_average": "Zobrazit průměrnou teplotu",
     "max_rooms": "Nejvýše místností",
     "title_short": "Místnosti",
-    "max_rows": "Místností, než se zobrazí „dalších N“"
+    "max_rows": "Místností, než se zobrazí „dalších N“",
+    "when_lit": "Kdy se ikona rozsvítí",
+    "active_states": "Stavy podle domény",
+    "states_help": "Pomocí cover: [] vynecháte žaluzie, pomocí media_player: [playing] zohledníte jen přehrávání.",
+    "active_template": "Šablona Jinja",
+    "template_help": "Nahradí stavy. Při hodnotě true se ikona rozsvítí. Proměnná area obsahuje ID místnosti."
   },
   "thermostats": {
     "title": "Termostaty",

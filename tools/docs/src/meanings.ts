@@ -462,6 +462,16 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'bars.badge':
     'The head’s badge whatever the rows say: your own words, an entity’s state or a template; {count} is how many rows are outside their range. Where it says nothing, `badge_ok` or `badge_warn` does.',
   'bars.chart': 'The bars’ style.',
+  'bms.columns':
+    'The most cells in one row. A narrow card draws fewer so each voltage stays legible.',
+  'bms.entity': 'The battery’s state of charge, in percent.',
+  'bms.statuses[]': 'Binary indicators for the pack, such as charging, discharging and balancing.',
+  'bms.cells[]': 'One voltage sensor per cell, in pack order.',
+  'bms.cells[].entity': 'The cell’s voltage in V or mV.',
+  'bms.cells[].resistance': 'The resistance sensor belonging to this cell.',
+  'bms.low_color': 'The colour of the lowest cell voltage.',
+  'bms.high_color': 'The colour of the highest cell voltage.',
+  'bms.show_delta': 'Shows the difference between the highest and lowest cell voltages in mV.',
   'batteries.mode': 'A select entity of the batteries’ mode, shown as tiles to choose from.',
   'calendar.days': 'How many days ahead the agenda shows.',
   'cameras.aspect_ratio': 'Every picture’s shape, so that a row of pictures is level.',
@@ -655,6 +665,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The robot vacuum the `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area.',
   'room.temperature_entity':
     'The room’s temperature sensor, or a thermostat; left out, the area’s.',
+  'rooms.active_states':
+    'States that light a room’s icon, by domain. An empty list ignores that domain. Other domains keep their usual behaviour.',
+  'rooms.active_template':
+    'A live Jinja expression for each room. Its answer decides whether the icon lights up. The variable `area` holds the room’s ID.',
   'rooms.default_actions':
     'The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players, its robot vacuum cleaning it.',
   'rooms.max_rooms': 'Draws this many rooms at most, the first in their order.',
@@ -729,7 +743,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'swipe.remember': 'Where the page it was left on is kept: this tab while it is open, or nowhere.',
   'template.secondary': 'The line under the name: a keyword, your own words, or a template.',
   'template.secondary_lines':
-    'Lets the line under the name take two or three lines, a break in its words a line of its own, the tile a line taller for each.',
+    'Choose two or three lines, or auto for the whole block of text, blank lines included.',
   'thermostat.focus':
     'The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it.',
   'thermostat.image':
@@ -1104,6 +1118,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].row_button': 'A button on each of the alert’s rows.',
   '[].row_double_tap_action': 'What two taps on one of the alert’s rows do.',
   '[].row_hold_action': 'What a long press on one of the alert’s rows does.',
+  '[].secondary_2': 'An optional second line of secondary text, including a template.',
+  '[].secondary_colors':
+    'A colour or template per reading on the first line, separated in the text by ·.',
+  '[].secondary_2_colors': 'The colours for the readings on the second line.',
   '[].secondary': 'The line under the item’s name.',
   '[].severity': 'How grave the alert is: critical, a warning, or information.',
   '[].show': 'When the item is drawn.',
@@ -1112,7 +1130,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Draws its entity’s own picture in its circle, or not, whatever the card says.',
   '[].show_stepper': 'Gives the number its − and + on its tile, or not, whatever the card says.',
   '[].show_switch': 'Shows the tile’s switch, hides it, or shows its level in its place.',
-  '[].show_when': 'A condition under which the row shows.',
+  '[].show_when': 'A condition under which the item shows.',
   '[].since': 'Where the time of the last change is read from.',
   '[].slider': 'Makes the compact tile its own slider, or not, whatever the card says.',
   '[].snooze': 'Lets the alert be snoozed.',
@@ -1251,6 +1269,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'More window and door sensors it reads: "Window open" while any is open.',
   'room.readouts[].readout':
     'What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading.',
+  'rooms.rooms[].active_states':
+    'Overrides the listed domains for this room and takes precedence over the card’s template.',
+  'rooms.rooms[].active_template':
+    'A live Jinja expression that decides when this room’s icon lights up, ahead of all other rules.',
   'rooms.rooms[].area': 'The room: its area.',
   'rooms.rooms[].humidity_entity':
     'The room’s humidity sensor, or a thermostat or a humidifier; left out, the area’s.',

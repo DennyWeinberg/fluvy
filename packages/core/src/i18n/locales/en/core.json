@@ -834,6 +834,7 @@
     "production": "Production",
     "history-bars": "History bars",
     "batteries": "Batteries",
+    "bms": "Battery monitor",
     "ev-charger": "Car charger",
     "energy-sankey": "Where it went",
     "energy-score": "Energy score",

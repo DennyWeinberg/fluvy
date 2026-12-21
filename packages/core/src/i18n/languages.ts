@@ -313,7 +313,8 @@ function variantOf(own: LanguageCode, tag: string): boolean {
  */
 export function resolveLanguage(tag: string | undefined, country?: string | null): LanguageCode {
   if (!tag) return 'en';
-  const code = tag.replace('_', '-');
+  const code = tag.replaceAll('_', '-');
+  if (/^en-US(?:-|$)/i.test(code)) return 'en-US';
   const local = LANGUAGE_CODES.find(
     (own) => LANGUAGES[own].over === code && LANGUAGES[own].countries?.includes(country ?? ''),
   );

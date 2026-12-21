@@ -717,6 +717,7 @@
     "production": "Hodinové stĺpce výroby s predpoveďou za nimi, pri viacerých stringoch skladané po stringoch.",
     "history-bars": "Posledné dni, týždne alebo mesiace snímača ako stĺpce z jeho dlhodobých štatistík: súčet a priemer hore, hodnota nad každým stĺpcom a pod nimi pruh faktov, najvyššia a najnižšia hodnota, alebo koľko to robí v CO₂, stromoch, kilometroch či peniazoch.",
     "batteries": "Batérie domu ako jedna: stav nabitia, za ako dlho plné alebo prázdne, rezerva na stupnici, riadok pre každú batériu a ich režim.",
+    "bms": "Stav nabitia, údaje batérie, napätie a odpor každého článku so zvýrazneným najvyšším a najnižším napätím.",
     "ev-charger": "Auto na nabíjačke: nabitie oproti cieľu, kedy bude pripravené, čo relácia dodala a koľko z toho bolo zo slnka, režim nabíjania.",
     "energy-sankey": "Deň, týždeň alebo mesiac energie odkiaľ kam, v skutočných pomeroch: sieť, batéria a slnko do domu, nabíjanie a dodávka, a dom do jeho zariadení.",
     "energy-score": "Sebestačnosť, využité slnko a nízke emisie ako kruhy, meradlá samotného energetického panela, za odber, dodávku a čistú bilanciu.",
@@ -2019,6 +2020,7 @@
     "production": "Výroba",
     "history-bars": "Historické stĺpce",
     "batteries": "Batérie",
+    "bms": "Monitor batérie",
     "ev-charger": "Nabíjačka auta",
     "energy-sankey": "Kam to išlo",
     "energy-score": "Energetické skóre",
@@ -2464,6 +2466,15 @@
     "editor_reserve": "Rezerva (%): hranica výpočtu času do vybitia",
     "editor_mode": "Režim (entita výberu)",
     "charge": "Nabitie"
+  },
+  "bms": {
+    "statuses": "Indikátory",
+    "cells": "Články",
+    "voltage": "Napätie článku",
+    "resistance": "Odpor článku",
+    "low_color": "Najnižšie napätie",
+    "high_color": "Najvyššie napätie",
+    "show_delta": "Zobraziť rozdiel napätí"
   },
   "ev-charger": {
     "title": "Nabíjačka auta",
@@ -3246,6 +3257,7 @@
     "dashboard.room_lights": "Svetlá na stránke miestnosti",
     "cards.dialogs": "Priesvitné dialógy",
     "cards.dialogs_sub": "Dialógy Home Assistant a podrobnosti Fluvy, nikdy pod {opacity}",
+    "cards.grid_gap": "Medzery v mriežke (px)",
     "cards.stretch": "Vysoké ako rad",
     "cards.stretch_sub": "Karty vedľa seba v sekcii",
     "pref.sheets": "Podrobnosti",
@@ -3898,7 +3910,10 @@
     "copied": "YAML skopírovaný",
     "copy_failed": "Kopírovanie zlyhalo: označte text a skopírujte ho",
     "unit_screen": "% obrazovky",
-    "unit_dashboard": "% panela"
+    "unit_dashboard": "% panela",
+    "overlay": "Otvoriť nad zobrazením",
+    "collapsed": "Začať zbalené",
+    "rail": "Šírka po zbalení"
   },
   "compass": {
     "direction": "Smer",
@@ -4014,7 +4029,12 @@
     "show_average": "Zobraziť priemernú teplotu",
     "max_rooms": "Najviac miestností",
     "title_short": "Izby",
-    "max_rows": "Počet miestností pred „Ešte N“"
+    "max_rows": "Počet miestností pred „Ešte N“",
+    "when_lit": "Kedy sa ikona rozsvieti",
+    "active_states": "Stavy podľa domény",
+    "states_help": "Ak chcete ignorovať žalúzie, použite cover: []. Iba prehrávanie zohľadníte pomocou media_player: [playing].",
+    "active_template": "Šablóna Jinja",
+    "template_help": "Nahradí stavy. Pri hodnote true sa ikona rozsvieti. Premenná area obsahuje ID miestnosti."
   },
   "thermostats": {
     "title": "Termostaty",

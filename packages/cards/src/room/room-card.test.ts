@@ -2091,6 +2091,23 @@ describe('a room’s Other devices row and rows of its own (#353, requested by @
     ]);
   });
 
+  it('lights Other devices only for a device left in that row (#366)', async () => {
+    const card = await room(
+      { area: 'office', variant: 'tile', rows: ['lights', 'climate', 'covers', 'media', 'other'] },
+      office(),
+    );
+    expect(rows(card).at(-1)?.querySelector('.fv-ico--accent')).toBeTruthy();
+    card.hass = office(OFFICE.filter(([id]) => id !== 'fan.office_desk'));
+    await card.updateComplete;
+    expect(rows(card).at(-1)?.querySelector('.fv-ico--neutral')).toBeTruthy();
+    const own = await room(
+      { area: 'office', variant: 'tile', rows: [{ row: 'other', tone: 'cool', color: 'teal' }] },
+      office(),
+    );
+    expect(rows(own)[0]?.querySelector('.fv-ico--cool')).toBeTruthy();
+    expect(rows(own)[0]?.getAttribute('data-accent')).toBeTruthy();
+  });
+
   it('is not drawn where the rest count everything, and says what cannot be read as every device’s row does', async () => {
     const every = ['lights', 'climate', 'covers', 'fans', 'media', 'other'] as const;
     const covered = office(
@@ -2193,6 +2210,7 @@ describe('a room’s Other devices row and rows of its own (#353, requested by @
     const names = (item: Record<string, unknown>): string[] =>
       shownNames(list.schemaOf!(item) ?? list.schema);
     expect(names({ row: 'other' })).not.toContain('entities');
+    expect(names({ row: 'other' })).toEqual(expect.arrayContaining(['tone', 'color']));
     expect(names({ row: 'custom' })).toEqual(
       expect.arrayContaining(['entities', 'domain', 'label', 'tone', 'color', 'name', 'icon']),
     );

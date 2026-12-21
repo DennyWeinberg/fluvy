@@ -1,9 +1,12 @@
 import { FluvyBatteriesCard } from '../../../../packages/cards/src/batteries/batteries-card.js';
+import { FluvyBmsCard } from '../../../../packages/cards/src/bms/bms-card.js';
+import { packConfig } from '../../../../packages/cards/src/bms/model.js';
 import { FluvyEvChargerCard } from '../../../../packages/cards/src/ev-charger/ev-charger-card.js';
 import type { SheetSpec } from '../scenes.js';
 
 if (!customElements.get('fluvy-batteries-card'))
   customElements.define('fluvy-batteries-card', FluvyBatteriesCard);
+if (!customElements.get('fluvy-bms-card')) customElements.define('fluvy-bms-card', FluvyBmsCard);
 if (!customElements.get('fluvy-ev-charger-card'))
   customElements.define('fluvy-ev-charger-card', FluvyEvChargerCard);
 
@@ -64,8 +67,39 @@ const wallbox = {
   _now: NOW,
 };
 
+const pack: [string, string, Attributes][] = [
+  ['sensor.pack_state_of_charge', '72', level('Garage battery')],
+  ['sensor.pack_total_runtime_formatted', '2 y 195 d 15 h', { friendly_name: 'Runtime' }],
+  ['binary_sensor.pack_charging', 'on', { friendly_name: 'Charge' }],
+  ['binary_sensor.pack_discharging', 'off', { friendly_name: 'Discharge' }],
+  ['binary_sensor.pack_balancing', 'on', { friendly_name: 'Balance' }],
+  ['sensor.pack_total_voltage', '19.574', { friendly_name: 'Voltage', unit_of_measurement: 'V' }],
+  ['sensor.pack_current', '12.4', { friendly_name: 'Current', unit_of_measurement: 'A' }],
+  ['sensor.pack_power', '242.7', power('Power')],
+  [
+    'sensor.pack_temperature_sensor_1',
+    '23.6',
+    { friendly_name: 'Temperature', unit_of_measurement: '°C' },
+  ],
+];
+for (const [i, mv] of [3262, 3259, 3262, 3263, 3266, 3262].entries()) {
+  pack.push(
+    [
+      'sensor.pack_cell_voltage_' + (i + 1),
+      String(mv / 1000),
+      { friendly_name: 'Cell ' + (i + 1), unit_of_measurement: 'V' },
+    ],
+    [
+      'sensor.pack_cell_resistance_' + (i + 1),
+      String((49 + i) / 1000),
+      { friendly_name: 'Resistance ' + (i + 1), unit_of_measurement: 'Ω' },
+    ],
+  );
+}
+
 export const sheet: SheetSpec = {
   states: [
+    ...pack,
     /* two batteries */
     ['sensor.st_garage', '-2200', power('Garage battery power')],
     ['sensor.st_garage_level', '72', level('Garage battery')],
@@ -180,6 +214,10 @@ export const sheet: SheetSpec = {
   },
 
   frames: [
+    {
+      title: 'Battery management',
+      cards: [{ ...packConfig(pack.map(([id]) => id)), name: 'Garage battery' }],
+    },
     /* ---------------------------------------------------------------- batteries */
     {
       title: 'Batteries',

@@ -24,6 +24,7 @@ import {
   numberField,
   onlyWhen,
   orderedField,
+  sectionField,
   selectField,
   showsSection,
   TEMPERATURE_BASE,
@@ -142,6 +143,23 @@ const roundsField = (): HaFormSchemaItem => {
   };
 };
 
+const ACTIVE_LABELS = {
+  active_states: 'rooms-card.active_states',
+  active_template: 'rooms-card.active_template',
+} as const;
+
+/** Keep the optional rules folded and let Home Assistant edit the domain map and Jinja in their native fields. */
+const activeIcon = (): HaFormSchemaItem =>
+  sectionField('rooms-card.when_lit', [
+    { name: 'active_states', selector: { object: {} }, helper: 'rooms-card.states_help' },
+    // The card preview supplies `area`. The selector's own test has no area and would report a false error.
+    {
+      name: 'active_template',
+      selector: { template: { preview: false } },
+      helper: 'rooms-card.template_help',
+    },
+  ]);
+
 /**
  * A room's form: its area, then its own name, icon and colour, its readings, its rounds — and the robot they send to
  * clean it, where one of them is its robot's (#322) — where it opens, its actions.
@@ -150,6 +168,7 @@ const roomItem = (robot: boolean): readonly HaFormSchemaItem[] => [
   areaField(),
   fieldRow(textField('name'), iconField()),
   fieldRow(toneField(), accentField('color', { item: 'card' })),
+  activeIcon(),
   fieldRow(
     readingField('temperature', 'climate'),
     readingField('humidity', 'climate', 'humidifier'),
@@ -247,6 +266,8 @@ export const keys = configKeys<RoomsCardConfig>()([
   'show_climate',
   'show_count',
   'show_arrow',
+  'active_states',
+  'active_template',
   'max_rooms',
   'max_rows',
   'default_actions',
@@ -269,6 +290,8 @@ export const lists: readonly RowsListSpec[] = [
       'icon',
       'tone',
       'color',
+      'active_states',
+      'active_template',
       'temperature_entity',
       'humidity_entity',
       'quick_actions',
@@ -284,6 +307,7 @@ export const lists: readonly RowsListSpec[] = [
     read: readRoom,
     write: writeRoom,
     ...formLabels({
+      ...ACTIVE_LABELS,
       temperature_entity: 'editor.temperature_entity',
       humidity_entity: 'editor.humidity_entity',
       quick_actions: 'room-editor.quick_actions',
@@ -336,6 +360,7 @@ export function getConfigForm(): LovelaceConfigForm {
         // the list is edited item by item (the rows editor takes the field out of the form)
         { name: 'rooms', selector: { object: {} } },
       ),
+      activeIcon(),
       // a light's colours where a room's rounds may hold one
       appearanceSection(
         ...colourFields({ degrees: 'always' }),
@@ -346,6 +371,7 @@ export function getConfigForm(): LovelaceConfigForm {
       onlyWhen(headed, actionFields({ icon: true, many: true, tap: null })),
     ],
     ...formLabels({
+      ...ACTIVE_LABELS,
       show_head: 'rooms-card.show_head',
       show_average: 'rooms-card.show_average',
       show_arrow: 'room-editor.show_arrow',

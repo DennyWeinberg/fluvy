@@ -117,7 +117,7 @@ export type RoomRow =
 /**
  * A row a room lists with more to say of it: its own name and icon, and what its tap, hold and double tap do; a row of
  * its own (`custom`) what it counts — the entities it names, the room's devices of its domains and with its labels,
- * each a list or one — and its tone and colour while one is on.
+ * each a list or one. A custom row or Other devices can set its tone and colour while one device is on.
  */
 export interface RoomRowSpec {
   row: RoomRow;
@@ -1106,7 +1106,9 @@ export class FluvyRoomCard extends FluvyTileCard {
           icon: keep ? glyph : null,
           tone,
           accent: this.accents.item(entry?.color),
-          ...(tone === 'light' ? { tone: lightsTone, accent: this.accents.item(colour) } : {}),
+          ...(row === 'lights' && tone === 'light'
+            ? { tone: lightsTone, accent: this.accents.item(colour) }
+            : {}),
           title,
           name: Boolean(entry?.name),
           // its line in the longest form whose first part holds, the rest of its parts giving way

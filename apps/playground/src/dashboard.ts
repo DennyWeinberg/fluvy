@@ -91,6 +91,7 @@ import { sidebarFor } from './side.js';
  *                 (&pageimage=/backgrounds/dunes.svg, the design's picture by default; &pagedim=40 &pageblur=1);
  *                 &own={"type":"color","colors":["#1d4ed8"]} the dashboard's own in its strategy; on a wall
  *                 (&wall=1) the wall's own wins unless &bg=dashboard lets the dashboard's through
+ *   &secondary={…} a second dashboard sidebar as JSON, with or without the first
  *   &side=menu    the dashboard's own sidebar (1.21, #187): `fluvy_sidebar:` in its configuration, as `side.ts` writes
  *                 it for the page (menu | long | cards | drawer | tallhead | tallfoot | folded | pages, and what
  *                 follows them there), drawn by the bundle's own file, fetched as the root first updates with the
@@ -158,6 +159,7 @@ export interface DashboardOptions {
   readonly dark: boolean;
   /** The dashboard's own sidebar (`fluvy_sidebar:`, #187), as its configuration writes it; undefined: none. */
   readonly side: unknown;
+  readonly secondary: unknown;
 }
 
 /** A JSON parameter, nothing where it is not one. */
@@ -241,6 +243,7 @@ export function dashboardOptions(params: URLSearchParams): DashboardOptions {
     },
     dark: params.get('mode') === 'dark',
     side: sidebarFor(params),
+    secondary: json(params.get('secondary')),
   };
 }
 
@@ -526,6 +529,7 @@ class MockRoot extends LitElement {
       title?: string;
       views?: ReadonlyArray<{ title: string; path: string; icon?: string; subview?: boolean }>;
       fluvy_sidebar?: unknown;
+      fluvy_secondary_sidebar?: unknown;
     };
     rawConfig?: { strategy?: unknown };
   };
@@ -762,7 +766,7 @@ class MockRoot extends LitElement {
               // a page that draws its views itself (the automatic dashboard's) draws this one
               this.dispatchEvent(new CustomEvent('view-opened', { detail: view.path }));
               // beside a sidebar a tab goes by the address, as Home Assistant's does: its menu reads the page from it
-              if (this.options.side !== undefined) {
+              if (this.options.side !== undefined || this.options.secondary !== undefined) {
                 history.pushState(null, '', `/${this.hass.panelUrl}/${view.path}`);
                 dispatchEvent(new Event('location-changed'));
               }
@@ -1315,6 +1319,7 @@ export function mountDashboard(
         subview: subview === true,
       })),
       ...(options.side === undefined ? {} : { fluvy_sidebar: options.side }),
+      ...(options.secondary === undefined ? {} : { fluvy_secondary_sidebar: options.secondary }),
     },
     // the strategy as the dashboard saved it: its own background, where the page names one
     rawConfig: {
@@ -1325,7 +1330,7 @@ export function mountDashboard(
     },
   };
   // a dashboard with a sidebar of its own: its root holds the house, every change of it, and follows the address
-  if (options.side !== undefined) {
+  if (options.side !== undefined || options.secondary !== undefined) {
     const { panelUrl, panels } = root.hass;
     const held = (next: HomeAssistant): MockRoot['hass'] =>
       ({ ...next, panelUrl, panels }) as unknown as MockRoot['hass'];

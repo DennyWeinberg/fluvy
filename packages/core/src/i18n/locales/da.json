@@ -834,6 +834,7 @@
     "production": "Produktion",
     "history-bars": "Historikbjælker",
     "batteries": "Batterier",
+    "bms": "Batteriovervågning",
     "ev-charger": "Elbillader",
     "energy-sankey": "Energiens vej",
     "energy-score": "Energiscore",
@@ -1565,6 +1566,7 @@
     "production": "Produktionsbjælker time for time med prognosen bagved, stablet pr. anlæg, når der er flere.",
     "history-bars": "En sensors seneste dage, uger eller måneder som bjælker fra dens langtidsstatistik: totalen og gennemsnittet i hovedet, værdien over hver bjælke og et faktabånd under dem med det højeste og laveste, eller hvad det svarer til i CO₂, træer, kilometer eller penge.",
     "batteries": "Husets batterier som ét: deres ladeniveau, fuld eller tom om, reserven på linealen, en række pr. batteri og deres tilstand.",
+    "bms": "Ladeniveau, batterimålinger og hver celles spænding og modstand. Den højeste og laveste spænding er markeret.",
     "ev-charger": "Bilen ved laderen: dens ladning mod målet, hvornår den er klar, hvad sessionen har tilført, hvor meget af det der kom fra solen, og ladetilstanden.",
     "energy-sankey": "En dag, uge eller måned med energi fra hvor til hvor, i sande proportioner: elnettet, batteriet og solen ind i huset, opladningen og eksporten, og huset ud i dets enheder.",
     "energy-score": "Selvforsyning, egenforbrug og lav-CO₂ som ringe, de samme målere som i betjeningspanelet Energi, over importeret, eksporteret og netto.",
@@ -2515,6 +2517,15 @@
     "editor_mode": "Tilstand (en valg-entitet)",
     "charge": "Oplad"
   },
+  "bms": {
+    "statuses": "Indikatorer",
+    "cells": "Celler",
+    "voltage": "Cellespænding",
+    "resistance": "Cellemodstand",
+    "low_color": "Laveste spænding",
+    "high_color": "Højeste spænding",
+    "show_delta": "Vis spændingsforskellen"
+  },
   "ev-charger": {
     "title": "Elbillader",
     "target": "Mål",
@@ -3322,6 +3333,7 @@
     "dashboard.room_lights": "Lys på et rums side",
     "cards.dialogs": "Gennemsigtige dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger og Fluvys ark, aldrig under {opacity}",
+    "cards.grid_gap": "Afstand i gitteret (px)",
     "cards.stretch": "Lige så høje som rækken",
     "cards.stretch_sub": "Kort side om side i et afsnit",
     "pref.sheets": "Ark",
@@ -3524,7 +3536,10 @@
     "copied": "YAML kopieret",
     "copy_failed": "Kunne ikke kopiere: markér teksten, og kopiér den",
     "unit_screen": "% af skærmen",
-    "unit_dashboard": "% af betjeningspanelet"
+    "unit_dashboard": "% af betjeningspanelet",
+    "overlay": "Åbn over visningen",
+    "collapsed": "Start sammenfoldet",
+    "rail": "Bredde sammenfoldet"
   },
   "sidebar": {
     "label": "Sidepanel",
@@ -3949,7 +3964,12 @@
     "show_average": "Vis gennemsnitstemperaturen",
     "max_rooms": "Højst antal rum",
     "title_short": "Rum",
-    "max_rows": "Rum før »N flere«"
+    "max_rows": "Rum før »N flere«",
+    "when_lit": "Hvornår ikonet lyser",
+    "active_states": "Tilstande pr. domæne",
+    "states_help": "Brug cover: [] for at ignorere gardiner eller media_player: [playing] for kun at tælle afspilning.",
+    "active_template": "Jinja-skabelon",
+    "template_help": "Erstatter tilstandene. Ikonet lyser ved true. Variablen area indeholder rummets ID."
   },
   "thermostats": {
     "title": "Termostater",

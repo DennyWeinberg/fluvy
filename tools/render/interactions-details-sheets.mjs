@@ -84,6 +84,8 @@ const sheetOf = (page) =>
       tag: sheet.localName,
       open: dialog?.open === true,
       modal: dialog?.matches(':modal') === true,
+      stableFrame: dialog?.scrollTop === 0 && getComputedStyle(dialog).overflow === 'clip',
+      innerOverflow: style.overflowY,
       labelled: root
         .getElementById(dialog?.getAttribute('aria-labelledby') ?? '')
         ?.textContent.trim(),
@@ -127,6 +129,11 @@ const knobOf = (page) => page.locator('body > fluvy-details-light fluvy-dial [da
         sheet.labelled === name &&
         (await moreInfo(page)).length === 0,
       JSON.stringify([sheet, await moreInfo(page), entity]),
+    );
+    check(
+      `${name}: focusing Close leaves the dialog fixed and only the sheet can scroll (#361)`,
+      sheet?.stableFrame && sheet.innerOverflow === 'auto',
+      JSON.stringify(sheet),
     );
     check(
       `${name}: on a phone the sheet stands at the foot of the screen, as wide as it, and nothing in it scrolls`,

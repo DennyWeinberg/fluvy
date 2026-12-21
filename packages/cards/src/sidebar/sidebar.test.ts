@@ -158,6 +158,75 @@ describe('a dashboard’s own sidebar in Home Assistant’s page', () => {
     expect(view.firstElementChild).toBe(before);
   });
 
+  it('keeps the first sidebar still while the second opens, changes page or leaves (#362)', async () => {
+    const first = { position: 'end', menu: 'views', header: [CLOCK] };
+    const second = { menu: 'views', cards: [TILE], users: ['marta'], views: ['home', 'lights'] };
+    const { root, view, side, settle, shown } = mount(first);
+    root.lovelace = {
+      editMode: false,
+      config: { views: VIEWS, fluvy_sidebar: first, fluvy_secondary_sidebar: second },
+    };
+    sync(root);
+    await settle();
+    const original = side();
+    const next = view.querySelector<FluvySidebar>('fluvy-sidebar[data-secondary]')!;
+    expect(next.side).toBe('start');
+    expect(next.presentation).toBe('overlay');
+    expect(next.style.getPropertyValue('--fluvy-side-width')).toBe('56px');
+    expect(next.children).toHaveLength(0);
+    expect(Wrapper.built).toHaveLength(1);
+    expect(view.lastElementChild).toBe(shown);
+    const trigger = next.shadowRoot!.querySelector<HTMLElement>('.is-rail .sb-fold button')!;
+    trigger.click();
+    await settle();
+    expect(next.open_).toBe(true);
+    expect(next.children).toHaveLength(1);
+    expect(original?.children).toHaveLength(1);
+    sync(root);
+    await settle();
+    expect(next.open_).toBe(true);
+    root._curView = 1;
+    sync(root);
+    await settle();
+    expect(next.leaving_ || !next.open_).toBe(true);
+    Object.assign(root, { hass: house('guest') });
+    sync(root);
+    expect(next.isConnected).toBe(false);
+    expect(side()).toBe(original);
+    expect(root.getAttribute(SIDE_ATTRIBUTE)).toBe('end beside');
+    Object.assign(root, { hass: house() });
+    root._curView = 5;
+    sync(root);
+    expect(next.isConnected).toBe(false);
+    root._curView = 0;
+    sync(root);
+    expect(next.isConnected).toBe(true);
+    expect(next.open_).toBe(false);
+  });
+
+  it('allows the second sidebar on its own and lets a phone show just its header and menu', async () => {
+    const { root, side, settle } = mount(undefined);
+    const second = {
+      menu: 'views',
+      hidden_when_folded: true,
+      phone: 'top',
+      header: [CLOCK],
+      cards: [TILE],
+    };
+    root.lovelace = { editMode: false, config: { views: VIEWS, fluvy_secondary_sidebar: second } };
+    sync(root);
+    await settle();
+    expect(side()?.side).toBe('end');
+    expect(side()?.shadowRoot?.querySelector('.sb-open')).not.toBeNull();
+    expect(side()?.hasAttribute('data-icons')).toBe(false);
+    width(375);
+    sync(root);
+    await settle();
+    expect(side()?.presentation).toBe('top');
+    expect(side()?.children).toHaveLength(1);
+    expect(side()?.firstElementChild?.slot).toBe('header');
+  });
+
   it('draws nothing for a dashboard without the key, and leaves when the key goes', async () => {
     const { root, view, side } = mount(undefined);
     sync(root);

@@ -38,6 +38,98 @@ async function mount(
   return card.shadowRoot as ShadowRoot;
 }
 
+describe('a group toggle and readings on separate lines', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  const switches = (state: string) => {
+    const states = { ...hass.states };
+    for (const [id, value] of Object.entries({
+      'switch.a': state,
+      'switch.b': 'off',
+      'switch.c': 'unavailable',
+      'switch.hidden': 'on',
+    })) {
+      states[id] = {
+        ...hass.states['lock.front_door']!,
+        entity_id: id,
+        state: value,
+        attributes: { friendly_name: id, first: '20 °C · 80 %', second: '923 ppm' },
+      };
+    }
+    return {
+      ...hass,
+      states,
+      callService: vi.fn(async () => undefined),
+    } as unknown as HomeAssistant;
+  };
+
+  it.each([
+    ['off', 'turn_on'],
+    ['on', 'turn_off'],
+  ])('one call for the visible switches, first %s', async (state, service) => {
+    const home = switches(state!);
+    const root = await mount(
+      {
+        title: 'Office',
+        tap_action: { action: 'toggle' },
+        rows: [
+          'switch.a',
+          'switch.b',
+          'switch.c',
+          'switch.a',
+          'lock.front_door',
+          { entity: 'switch.hidden', show_when: { state: 'off' } },
+        ],
+      },
+      home,
+    );
+    root.querySelector<HTMLElement>('.fv-card__tap')!.click();
+    expect(home.callService).toHaveBeenCalledExactlyOnceWith(
+      'homeassistant',
+      service,
+      {},
+      { entity_id: ['switch.a', 'switch.b'] },
+    );
+  });
+
+  it('lets Home Assistant confirm a group toggle before it runs', async () => {
+    const home = switches('off');
+    const root = await mount(
+      { title: 'Office', tap_action: { action: 'toggle', confirmation: true }, rows: ['switch.a'] },
+      home,
+    );
+    const confirm = vi.fn();
+    root.host.addEventListener('hass-action', confirm);
+    root.querySelector<HTMLElement>('.fv-card__tap')!.click();
+    expect(home.callService).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledOnce();
+  });
+
+  it('colours one reading at a time and ignores invalid inks', async () => {
+    const root = await mount(
+      {
+        rows: [
+          {
+            entity: 'switch.a',
+            secondary: 'first',
+            secondary_2: 'second',
+            secondary_colors: ['none', 'warning'],
+            secondary_2_colors: 'url(invalid)',
+          },
+        ],
+      },
+      switches('on'),
+    );
+    expect([...root.querySelectorAll('.en-line')].map((line) => line.textContent)).toEqual([
+      '20 °C · 80 %',
+      '923 ppm',
+    ]);
+    expect(
+      [...root.querySelectorAll('.en-line [data-ink]')].map((word) => word.textContent),
+    ).toEqual(['80 %']);
+  });
+});
+
 describe('the entities card’s "N more" row (#78)', () => {
   it('ends the rows with the house’s fold row, how many more, the chevron to where they are', async () => {
     const root = await mount({

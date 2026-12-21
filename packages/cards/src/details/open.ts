@@ -154,7 +154,7 @@ export function openDetails(
   dial: boolean | readonly SheetKind[] = SHEET_KINDS,
   members = false,
   devices: true | readonly DeviceSheetKind[] = [],
-  asked: Pick<ActionConfig, 'buttons' | 'browse'> = {},
+  asked: Pick<ActionConfig, 'buttons' | 'browse' | 'modes'> = {},
 ): void {
   const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
   // the unit of temperatures the card that asked shows them in, its own (#316): the sheet shows them in it too
@@ -174,6 +174,7 @@ export function openDetails(
       ...(day ? {} : { show_history: false }),
       ...(dialled ? {} : { show_dial: false }),
       ...(members ? { show_members: true } : {}),
+      ...(kind === 'climate' && Array.isArray(asked.modes) ? { modes: asked.modes } : {}),
       ...extra,
     });
     return;

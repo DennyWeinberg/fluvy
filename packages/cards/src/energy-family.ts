@@ -621,6 +621,29 @@ export function usageHeight(config: LovelaceCardConfig): number {
   return head + periodChips(config) + 44 + plot + (rows && 4 + rows * 52);
 }
 
+/** The requested number of cells per row, limited by the room for a voltage and a resistance. */
+export function cellColumns(config: LovelaceCardConfig | undefined, width: number): number {
+  const max = Math.floor(Number(config?.['columns']));
+  return Math.max(1, Math.min(max >= 1 ? max : Infinity, Math.floor((width + 8) / 104)));
+}
+
+/** The battery pack at 360: a head and 24 charge line, then indicators and cells in threes,
+ * readings in pairs. A resistance adds one line to every cell, keeping the rows level. */
+export function bmsHeight(config: LovelaceCardConfig): number {
+  const block = (n: number, columns: number) => (n ? 8 + rowsOf(n, columns) * 64 : 0);
+  const cells = listLength(config, ['cells']);
+  const paired =
+    cells && (config['cells'] as { resistance?: string }[]).some((cell) => cell?.resistance);
+  return (
+    HEAD +
+    24 -
+    headlessOf(config, noLine(config), 16) +
+    block(listLength(config, ['statuses']), 3) +
+    block(listLength(config, ['readouts']), 2) +
+    (cells ? 36 + rowsOf(cells, cellColumns(config, COLUMN)) * (paired ? 84 : 64) : 0)
+  );
+}
+
 /** A card of a family: its tag and how tall it is at a 360 column (its name and what it is are the catalogue's). */
 export type FamilyEntry = readonly [tag: string, height: (config: LovelaceCardConfig) => number];
 
@@ -634,6 +657,7 @@ export const ENERGY_FAMILY: readonly FamilyEntry[] = [
   ['fluvy-production-card', productionHeight],
   ['fluvy-history-bars-card', historyBarsHeight],
   ['fluvy-batteries-card', batteriesHeight],
+  ['fluvy-bms-card', bmsHeight],
   ['fluvy-ev-charger-card', chargerHeight],
   ['fluvy-energy-sankey-card', sankeyHeight],
   ['fluvy-energy-score-card', scoreHeight],

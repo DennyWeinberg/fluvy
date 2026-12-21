@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Licht auf der Seite eines Raums",
     "cards.dialogs": "Durchscheinende Dialoge",
     "cards.dialogs_sub": "Dialoge von Home Assistant und Detailansichten von Fluvy, nie unter {opacity}",
+    "cards.grid_gap": "Rasterabstand (px)",
     "cards.stretch": "So hoch wie ihre Reihe",
     "cards.stretch_sub": "Karten nebeneinander in einem Abschnitt",
     "pref.sheets": "Detailansichten",
@@ -2224,6 +2225,7 @@
     "production": "Stündliche Erzeugungsbalken mit der Vorhersage dahinter, bei mehreren Strings je String gestapelt.",
     "history-bars": "Die letzten Tage, Wochen oder Monate eines Sensors als Balken aus seiner Langzeitstatistik: Summe und Mittel im Kopf, der Wert über jedem Balken und darunter ein Streifen mit Fakten, Höchst- und Tiefstwert oder was es an CO₂, Bäumen, Kilometern oder Geld ausmacht.",
     "batteries": "Die Batterien des Hauses als eine: ihr Ladezustand, wann voll oder leer, die Reserve auf der Skala, eine Zeile je Batterie und ihr Modus.",
+    "bms": "Ladestand, Messwerte der Batterie sowie Spannung und Widerstand jeder Zelle. Die höchste und niedrigste Spannung sind markiert.",
     "ev-charger": "Das Auto an seiner Ladestation: Ladung gegen Ziel, bereit um wann, was die Sitzung geladen hat und wie viel davon von der Sonne kam, der Lademodus.",
     "energy-sankey": "Ein Tag, eine Woche oder ein Monat Energie von wo nach wo, in echten Proportionen: Netz, Batterie und Sonne ins Haus, Ladung und Einspeisung, und das Haus in seine Geräte.",
     "energy-score": "Autark, PV genutzt und CO₂-arm als Ringe, die Anzeigen des Energie-Dashboards selbst, über Bezug, Einspeisung und Saldo.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Modus (eine Auswahl-Entität)",
     "charge": "Ladung"
   },
+  "bms": {
+    "statuses": "Anzeigen",
+    "cells": "Zellen",
+    "voltage": "Zellspannung",
+    "resistance": "Zellwiderstand",
+    "low_color": "Niedrigste Spannung",
+    "high_color": "Höchste Spannung",
+    "show_delta": "Spannungsdifferenz anzeigen"
+  },
   "ev-charger": {
     "title": "Ladestation",
     "target": "Ziel",
@@ -2707,6 +2718,7 @@
     "production": "Erzeugung",
     "history-bars": "Verlaufsbalken",
     "batteries": "Batterien",
+    "bms": "Batteriemonitor",
     "ev-charger": "Ladestation",
     "energy-sankey": "Wohin es ging",
     "energy-score": "Energie-Score",
@@ -3834,7 +3846,10 @@
     "copied": "YAML kopiert",
     "copy_failed": "Kopieren nicht möglich: Text markieren und kopieren",
     "unit_screen": "% des Bildschirms",
-    "unit_dashboard": "% des Dashboards"
+    "unit_dashboard": "% des Dashboards",
+    "overlay": "Über der Ansicht öffnen",
+    "collapsed": "Eingeklappt starten",
+    "rail": "Eingeklappte Breite"
   },
   "compass": {
     "direction": "Richtung",
@@ -3949,7 +3964,12 @@
     "show_average": "Durchschnittstemperatur anzeigen",
     "max_rooms": "Höchstens so viele Räume",
     "title_short": "Räume",
-    "max_rows": "Räume vor „N weitere“"
+    "max_rows": "Räume vor „N weitere“",
+    "when_lit": "Wann das Symbol leuchtet",
+    "active_states": "Zustände je Domäne",
+    "states_help": "Mit cover: [] werden Rollläden ignoriert, mit media_player: [playing] zählt nur die Wiedergabe.",
+    "active_template": "Jinja-Vorlage",
+    "template_help": "Ersetzt die Zustände. Bei true leuchtet das Symbol. Die Variable area enthält die Raum-ID."
   },
   "thermostats": {
     "title": "Thermostate",

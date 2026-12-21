@@ -12,6 +12,11 @@
     "show_average": "Show the average temperature",
     "max_rooms": "Rooms at most",
     "title_short": "Rooms",
-    "max_rows": "Rooms before “N more”"
+    "max_rows": "Rooms before “N more”",
+    "when_lit": "When the icon lights up",
+    "active_states": "States by domain",
+    "states_help": "Use cover: [] to ignore blinds, or media_player: [playing] for playback only.",
+    "active_template": "Jinja template",
+    "template_help": "Overrides the states. Return true to light the icon. The area variable holds the room’s ID."
   }
 }

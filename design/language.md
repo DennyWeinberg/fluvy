@@ -1767,6 +1767,10 @@ beside `views:` or `strategy:`): what belongs to the whole dashboard and to no o
 pages, what needs a look. It is the dashboard's own chrome, as the header is, and it must read as if Home Assistant
 had always had it: it stands in Home Assistant's view row, under the header, and the views keep the rest.
 
+- **A second panel (1.30, #362).** `fluvy_secondary_sidebar:` opens over the opposite edge. Its folded menu keeps a
+  fixed 56 px strip, with a 44 px circle centred in each row and a round at its foot. With no menu or with
+  `hidden_when_folded` only the floating round stays. Opening or closing the drawer never changes the width of
+  the dashboard. On phones the drawer keeps the floating round alone.
 - **Three parts.** A head and a foot that stay, a middle that scrolls between them when it holds more than the
   window: the one place where a column scrolls beside the page, because a clock and an alert must stay in sight. The
   middle shows no scrollbar; it fades 24 px only where it goes on, under the head once scrolled and over the foot

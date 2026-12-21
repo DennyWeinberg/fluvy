@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { drawEditor, type FormStub } from '../shared/fixtures/editor.js';
 import { FluvyChipsCard } from './chips-card.js';
 
 if (!customElements.get('fluvy-chips-card'))
@@ -222,4 +223,38 @@ describe('a tab’s content, look and name (#241)', () => {
     const standard = await draw(tabs, hass);
     expect(partsOf(standard).map((part) => part.plain)).toEqual([false, false, true]);
   });
+});
+
+it('folds existing chips in the editor and opens a newly added one', async () => {
+  const element = await FluvyChipsCard.getConfigElement();
+  Object.assign(element, { hass: house().hass });
+  const editor = await drawEditor(element, {
+    type: 'custom:fluvy-chips-card',
+    chips: ['First', 'Second'],
+  });
+  const root = editor.shadowRoot!;
+  const opened = () =>
+    [...root.querySelectorAll('details[open] summary')].map((el) => el.textContent);
+  expect(root.querySelectorAll('details')).toHaveLength(2);
+  expect(opened()).toEqual([]);
+  root.querySelector<FormStub>('.add ha-form')!.change('name', 'Third');
+  await editor.updateComplete;
+  expect(opened()).toEqual(['Third']);
+  root
+    .querySelector('ha-sortable')!
+    .dispatchEvent(new CustomEvent('item-moved', { detail: { oldIndex: 2, newIndex: 0 } }));
+  await editor.updateComplete;
+  expect(root.querySelector('summary')?.textContent).toBe('Third');
+  expect(opened()).toEqual(['Third']);
+  const details = root.querySelectorAll('details');
+  details[0]!.open = false;
+  details[0]!.dispatchEvent(new Event('toggle'));
+  details[1]!.open = true;
+  details[1]!.dispatchEvent(new Event('toggle'));
+  root
+    .querySelector('ha-sortable')!
+    .dispatchEvent(new CustomEvent('item-moved', { detail: { oldIndex: 2, newIndex: 0 } }));
+  await editor.updateComplete;
+  expect(opened()).toEqual(['First']);
+  editor.remove();
 });

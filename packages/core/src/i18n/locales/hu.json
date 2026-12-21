@@ -1267,6 +1267,7 @@
     "production": "Termelés",
     "history-bars": "Előzményoszlopok",
     "batteries": "Akkuk",
+    "bms": "Akkumulátorfigyelő",
     "ev-charger": "Autótöltő",
     "energy-sankey": "Hová ment",
     "energy-score": "Energiapontszám",
@@ -1998,6 +1999,7 @@
     "production": "Óránkénti termelési oszlopok mögöttük az előrejelzéssel, több string esetén stringenként halmozva.",
     "history-bars": "Egy érzékelő elmúlt napjai, hetei vagy hónapjai oszlopokként a hosszú távú statisztikáiból: összeg és átlag a fejben, érték minden oszlop fölött, alattuk pedig tények sávja: a legmagasabb és a legalacsonyabb, vagy mennyi ez CO₂-ben, fában, kilométerben vagy pénzben.",
     "batteries": "A ház akkui egyként: töltöttségi szintjük, mikor lesznek tele vagy üresek, a tartalék a vonalzón, akkunként egy sor és az üzemmódjuk.",
+    "bms": "Töltöttség, az akkumulátor mért értékei, a cellák feszültsége és ellenállása, a legnagyobb és a legkisebb feszültség kiemelésével.",
     "ev-charger": "Az autó a töltőjén: töltöttsége a célhoz képest, mikorra kész, mennyit adott a munkamenet és ebből mennyi jött a napból, a töltési mód.",
     "energy-sankey": "Egy nap, hét vagy hónap energiája honnan hová, valós arányokban: a hálózat, az akku és a nap a házba, a töltés és a betáplálás, a ház pedig az eszközeibe.",
     "energy-score": "Önellátás, napenergia és CO₂-szegénység gyűrűkként, maga az Energia irányítópult mérői, vételezésre, betáplálásra és nettóra.",
@@ -2498,6 +2500,15 @@
     "editor_reserve": "Tartalék (%): ahol a „lemerül” számítás megáll",
     "editor_mode": "Üzemmód (egy select entitás)",
     "charge": "Töltés"
+  },
+  "bms": {
+    "statuses": "Jelzők",
+    "cells": "Cellák",
+    "voltage": "Cellafeszültség",
+    "resistance": "Cellaellenállás",
+    "low_color": "Legkisebb feszültség",
+    "high_color": "Legnagyobb feszültség",
+    "show_delta": "Feszültségkülönbség megjelenítése"
   },
   "ev-charger": {
     "title": "Autótöltő",
@@ -3273,6 +3284,7 @@
     "dashboard.room_lights": "Világítás a szoba oldalán",
     "cards.dialogs": "Áttetsző párbeszédablakok",
     "cards.dialogs_sub": "A Home Assistant párbeszédablakai és a Fluvy részletei, sosem {opacity} alatt",
+    "cards.grid_gap": "Rácsköz (px)",
     "cards.stretch": "Olyan magasak, mint a soruk",
     "cards.stretch_sub": "Egymás melletti kártyák egy szakaszban",
     "pref.sheets": "Részletek",
@@ -3834,7 +3846,10 @@
     "copied": "A YAML átmásolva",
     "copy_failed": "Nem sikerült másolni: jelöld ki a szöveget, és másold ki",
     "unit_screen": "A képernyő %-a",
-    "unit_dashboard": "A vezérlőpult %-a"
+    "unit_dashboard": "A vezérlőpult %-a",
+    "overlay": "Megnyitás a nézet felett",
+    "collapsed": "Indulás összecsukva",
+    "rail": "Szélesség összecsukva"
   },
   "compass": {
     "direction": "Irány",
@@ -3949,7 +3964,12 @@
     "show_average": "Az átlaghőmérséklet megjelenítése",
     "max_rooms": "Legfeljebb ennyi szoba",
     "title_short": "Szobák",
-    "max_rows": "Szobák száma az „N további” előtt"
+    "max_rows": "Szobák száma az „N további” előtt",
+    "when_lit": "Mikor világít az ikon",
+    "active_states": "Állapotok tartományonként",
+    "states_help": "A cover: [] figyelmen kívül hagyja a redőnyöket, a media_player: [playing] csak a lejátszást veszi figyelembe.",
+    "active_template": "Jinja-sablon",
+    "template_help": "Felülírja az állapotokat. Az ikon true értéknél világít. Az area változó a szoba azonosítóját tartalmazza."
   },
   "thermostats": {
     "title": "Termosztátok",

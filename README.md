@@ -122,7 +122,8 @@ and colour are Home Assistant templates (the Template card; a Mushroom template 
 **Energy** — the energy flow, read the way your meters are: one sensor, import and export apart, or each phase — so
 a house that imports and exports at once shows both, every lane in the colour of where its energy came from, with
 the Energy dashboard's own sources when you give it none. Beside it: the balance of what comes in and goes out, the
-grid by phase, batteries, a car charger, where a day's energy went (a sankey), the score, water and gas, the house's
+grid by phase, batteries, a [battery monitor](docs/cards/bms.md) with charge, cell voltages and resistance,
+a car charger, where a day's energy went (a sankey), the score, water and gas, the house's
 power by source, the whole house on one chart with its batteries' charge (a power scale and gridlines on both), solar
 by array, consumption by device, gauges for anything, and a sensor's last days, weeks or months as bars from its
 long-term statistics — a counter read by its own readings when Home Assistant's sum is not the truth, today live.

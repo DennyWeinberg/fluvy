@@ -123,6 +123,7 @@ import {
   type TemplateOption,
 } from '../strategy/templates.js';
 import {
+  SECOND_KEY,
   ACCENTS,
   accentFor,
   backgroundWord,
@@ -1108,6 +1109,16 @@ function cardsCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
   const { opacity } = shown.cards;
   const width = ctx.fit?.width ?? 0;
+  const surfaceSwitch = (field: 'blur' | 'border' | 'native' | 'stretch', icon: string) =>
+    listRow({
+      icon,
+      title: ctx.t(`cards.${field}`),
+      sub: ctx.t(`cards.${field}_sub`),
+      trailing: 'switch',
+      on: shown.cards[field],
+      readonly: !admin,
+      onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, [field]: on } }),
+    });
   const set = rulerEdit(opacity, (value) =>
     ctx.editHouse({ cards: { ...shown.cards, opacity: value } }),
   );
@@ -1145,15 +1156,7 @@ function cardsCard(ctx: PanelContext): TemplateResult {
         : nothing
     }
     <div class="pn-rows">
-      ${listRow({
-        icon: 'eye',
-        title: ctx.t('cards.blur'),
-        sub: ctx.t('cards.blur_sub'),
-        trailing: 'switch',
-        on: shown.cards.blur,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, blur: on } }),
-      })}
+      ${surfaceSwitch('blur', 'eye')}
       ${
         shown.scope === 'everywhere' && opacity < 100
           ? listRow({
@@ -1170,52 +1173,42 @@ function cardsCard(ctx: PanelContext): TemplateResult {
             })
           : nothing
       }
-      ${listRow({
-        icon: 'shapeSoft',
-        title: ctx.t('cards.border'),
-        sub: ctx.t('cards.border_sub'),
-        trailing: 'switch',
-        on: shown.cards.border,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, border: on } }),
-      })}
-      ${listRow({
-        icon: 'ha',
-        title: ctx.t('cards.native'),
-        sub: ctx.t('cards.native_sub'),
-        trailing: 'switch',
-        on: shown.cards.native,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, native: on } }),
-      })}
-      ${listRow({
-        icon: 'updown',
-        title: ctx.t('cards.stretch'),
-        sub: ctx.t('cards.stretch_sub'),
-        trailing: 'switch',
-        on: shown.cards.stretch,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, stretch: on } }),
-      })}
-      ${listRow({
-        icon: 'battery',
-        title: ctx.t('cards.levels'),
-        sub: ctx.t('cards.levels_sub'),
-        trailing: 'switch',
-        on: shown.levelIcons,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ levelIcons: on }),
-      })}
-      ${listRow({
-        icon: 'palette',
-        title: ctx.t('cards.exact'),
-        sub: ctx.t('cards.exact_sub'),
-        trailing: 'switch',
-        on: shown.exactColors,
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ exactColors: on }),
-      })}
+      ${surfaceSwitch('border', 'shapeSoft')} ${surfaceSwitch('native', 'ha')}
+      ${surfaceSwitch('stretch', 'updown')}
+      ${(
+        [
+          ['levelIcons', 'levels', 'battery'],
+          ['exactColors', 'exact', 'palette'],
+        ] as const
+      ).map(([field, word, icon]) =>
+        listRow({
+          icon,
+          title: ctx.t(`cards.${word}`),
+          sub: ctx.t(`cards.${word}_sub`),
+          trailing: 'switch',
+          on: shown[field],
+          readonly: !admin,
+          onToggle: (on) => ctx.editHouse({ [field]: on }),
+        }),
+      )}
     </div>
+    <p class="fv-label pn-label">${ctx.t('cards.grid_gap')}</p>
+    ${choice(
+      ctx,
+      ([8, 12, 16, 20] as const).map((gap) => ({
+        key: String(gap),
+        label: String(gap),
+        active: (shown.cards.gridGap ?? 16) === gap,
+      })),
+      admin
+        ? (key) => {
+            const cards = { ...shown.cards };
+            if (key === '16') delete cards.gridGap;
+            else cards.gridGap = Number(key) as 8 | 12 | 20;
+            ctx.editHouse({ cards });
+          }
+        : null,
+    )}
     <p class="fv-label pn-label">${ctx.t('cards.unavailable')}</p>
     ${choice(
       ctx,
@@ -2108,7 +2101,10 @@ function sidebarRow(
   actions: DashboardActions,
   others = false,
 ): TemplateResult {
-  const has = !others && ctx.sidebarOf(dashboard.urlPath) !== undefined;
+  const has =
+    !others &&
+    (ctx.sidebarOf(dashboard.urlPath) !== undefined ||
+      ctx.sidebarOf(dashboard.urlPath, SECOND_KEY) !== undefined);
   return listRow({
     icon: 'sidePanel',
     tone: has ? 'accent' : 'neutral',

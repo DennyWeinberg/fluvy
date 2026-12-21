@@ -56,8 +56,8 @@ type Host = ReactiveControllerHost & {
   readonly isConnected: boolean;
 };
 
-const keyOf = (template: string, entityId: string | undefined): string =>
-  `${entityId ?? ''}\n${template}`;
+/** A room supplies its area as data, never interpolated into Jinja or used as an entity filter. */
+type Scope = string | { readonly area: string };
 
 /**
  * A row's text rendered by Home Assistant, live. During its render a card asks `text(template, entityId)` and gets
@@ -72,8 +72,8 @@ const keyOf = (template: string, entityId: string | undefined): string =>
  */
 export class TemplateTexts implements ReactiveController {
   private readonly feeds = new Map<string, Feed>();
-  /** What this render asked for, by key: the template and the row's entity. */
-  private readonly asked = new Map<string, readonly [template: string, entityId?: string]>();
+  /** What this render asked for, by key: the template and its entity or area. */
+  private readonly asked = new Map<string, readonly [template: string, scope?: Scope]>();
   private connection: HassConnection | undefined;
 
   constructor(private readonly host: Host) {
@@ -86,8 +86,8 @@ export class TemplateTexts implements ReactiveController {
   }
 
   /** What a template last rendered to for a row: undefined until Home Assistant answers, '' after an error. */
-  answer(template: string, entityId?: string): string | undefined {
-    const feed = this.ask(template, entityId);
+  answer(template: string, scope?: Scope): string | undefined {
+    const feed = this.ask(template, scope);
     return feed?.answered ? feed.text : undefined;
   }
 
@@ -105,9 +105,12 @@ export class TemplateTexts implements ReactiveController {
   }
 
   /** Notes that this render asks for the pair, and finds its feed when it has one. */
-  private ask(template: string, entityId: string | undefined): Feed | undefined {
-    const key = keyOf(template, entityId);
-    this.asked.set(key, entityId === undefined ? [template] : [template, entityId]);
+  private ask(template: string, scope: Scope | undefined): Feed | undefined {
+    const key =
+      typeof scope === 'object' && scope
+        ? `area:${scope.area}\n${template}`
+        : `${scope ?? ''}\n${template}`;
+    this.asked.set(key, scope === undefined ? [template] : [template, scope]);
     return this.feeds.get(key);
   }
 
@@ -139,10 +142,10 @@ export class TemplateTexts implements ReactiveController {
         this.feeds.delete(key);
       }
     if (!connection) return;
-    for (const [key, [template, entityId]] of this.asked) {
+    for (const [key, [template, scope]] of this.asked) {
       const feed = this.feeds.get(key) ?? { text: '', answered: false };
       this.feeds.set(key, feed);
-      if (!feed.subscription) this.subscribe(connection, feed, template, entityId);
+      if (!feed.subscription) this.subscribe(connection, feed, template, scope);
     }
   }
 
@@ -150,8 +153,11 @@ export class TemplateTexts implements ReactiveController {
     connection: HassConnection,
     feed: Feed,
     template: string,
-    entityId: string | undefined,
+    scope: Scope | undefined,
   ): void {
+    const entityId = typeof scope === 'string' ? scope : undefined;
+    const variables =
+      typeof scope === 'object' && scope ? { area: scope.area } : { entity: entityId };
     const subscription: Subscription = { cancelled: false };
     feed.subscription = subscription;
     const answer = (text: string): void => {
@@ -171,7 +177,7 @@ export class TemplateTexts implements ReactiveController {
         {
           type: 'render_template',
           template,
-          variables: { entity: entityId, user: this.host.hass?.user?.name },
+          variables: { ...variables, user: this.host.hass?.user?.name },
           entity_ids: entityId ? [entityId] : undefined,
           timeout: 3,
           report_errors: true,

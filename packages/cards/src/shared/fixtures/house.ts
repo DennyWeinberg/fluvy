@@ -77,6 +77,7 @@ const STATES = [
     state_class: 'total_increasing',
   }),
   state('sensor.phone_battery', '64', { unit_of_measurement: '%', device_class: 'battery' }),
+  state('sensor.bms_state_of_charge', '72', { unit_of_measurement: '%', device_class: 'battery' }),
   state('sun.sun', 'above_horizon'),
 ];
 

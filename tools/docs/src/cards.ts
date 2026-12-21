@@ -221,6 +221,7 @@ export const SECTIONS: ReadonlyArray<readonly [title: string, tags: readonly str
       'fluvy-energy-balance-card',
       'fluvy-grid-card',
       'fluvy-batteries-card',
+      'fluvy-bms-card',
       'fluvy-ev-charger-card',
       'fluvy-energy-sankey-card',
       'fluvy-energy-score-card',

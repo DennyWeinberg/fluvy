@@ -233,6 +233,15 @@
     "editor_mode": "Mode (a select entity)",
     "charge": "Charge"
   },
+  "bms": {
+    "statuses": "Indicators",
+    "cells": "Cells",
+    "voltage": "Cell voltage",
+    "resistance": "Cell resistance",
+    "low_color": "Lowest voltage",
+    "high_color": "Highest voltage",
+    "show_delta": "Show the voltage spread"
+  },
   "ev-charger": {
     "title": "Car charger",
     "target": "Target",

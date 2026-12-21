@@ -155,7 +155,7 @@ const ENERGY_PERIOD =
  * fetches it.
  */
 const ENERGY =
-  /\/packages\/(cards\/src\/(energy-cards\.ts|energy\/(?!head\.ts)|energy-flow\/|energy-model\/|energy-devices\/|production\/|history-bars\/|balance\/|grid\/|batteries\/|ev-charger\/|sankey\/|score\/|meters\/)|ui\/src\/styles\/(generated\/)?energy\.ts|core\/src\/i18n\/locales\/en\/energy\.json)/;
+  /\/packages\/(cards\/src\/(energy-cards\.ts|energy\/(?!head\.ts)|energy-flow\/|energy-model\/|energy-devices\/|production\/|history-bars\/|balance\/|grid\/|batteries\/|bms\/|ev-charger\/|sankey\/|score\/|meters\/)|ui\/src\/styles\/(generated\/)?energy\.ts|core\/src\/i18n\/locales\/en\/energy\.json)/;
 
 /** The cameras' sheet: fetched the first time a Cameras card's round opens it, never by a dashboard that only shows them. */
 const CAMERAS_SHEET = /\/packages\/cards\/src\/camera\/sheet\//;
@@ -204,7 +204,7 @@ const ALERTS =
   /\/packages\/(cards\/src\/(alerts-cards\.ts|alerts\/)|core\/src\/i18n\/locales\/en\/alerts\.json)/;
 
 /**
- * The template card (its card, the parsers of its templates' answers, and its English): fetched when first wanted
+ * The template card (its card and its English): fetched when first wanted
  * and defined as it lands, as the weather card is (`template-family.ts` stays in core: the tag, the height).
  */
 const TEMPLATE =
@@ -288,7 +288,7 @@ const FAMILY_FORMS = {
   'chart-card': /\/packages\/cards\/src\/chart\/chart-editor\.ts$/,
   'energy-period': /\/packages\/cards\/src\/(energy-period|energy-usage)\/\1-editor\.ts$/,
   energy:
-    /\/packages\/cards\/src\/((balance|batteries|energy-devices|ev-charger|grid|meters|production|sankey|score)\/\2-editor|energy\/sources-editor)\.ts$/,
+    /\/packages\/cards\/src\/((balance|batteries|bms|energy-devices|ev-charger|grid|meters|production|sankey|score)\/\2-editor|energy\/sources-editor)\.ts$/,
   devices: /\/packages\/cards\/src\/(camera\/cameras?|printer\/printer)-editor\.ts$/,
   appliances: /\/packages\/cards\/src\/appliance\/(appliances?-editor|form)\.ts$/,
   automations: /\/packages\/cards\/src\/automations\/automations-editor\.ts$/,
@@ -552,12 +552,12 @@ const READINGS =
  * room's quick actions, the Rounds card's and a row's; and a card's keys and its line of rounds (#284: the Vehicle
  * card's controls, the keys of the person's own and the quick actions on a card of one device, `shared/buttons.ts`).
  * Fetched as the bundle starts, so a room card draws them from its first render (`room-card.ts`
- * asks for them itself where it is drawn first). And a colour said in words (`colour-word`, 1.27, #272), which a
- * round's templated colour reads (1.29, #356) as the template card's answers and the Items card's values do: here, it
- * keeps the shared chunk off a page as it starts.
+ * asks for them itself where it is drawn first). The Entities card reads colours on every page now, so
+ * `colour-word` belongs to core (#368). The Rooms and Template cards also share how a template says on
+ * (`active-word`) here, so neither card has to fetch the other.
  */
 const QUICK_ACTIONS =
-  /\/packages\/cards\/src\/(room\/quick-actions|shared\/(rounds(-row)?|buttons|colour-word))\.ts/;
+  /\/packages\/cards\/src\/(room\/quick-actions|shared\/(rounds(-row)?|buttons|active-word))\.ts/;
 
 /** The icons a view's name says, for a tab row asked for icons whose views have none: fetched the first time it is. */
 const VIEW_ICONS = /\/packages\/core\/src\/look\/view-icons\.ts/;

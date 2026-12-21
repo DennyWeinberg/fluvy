@@ -24,7 +24,7 @@ import {
   type Chrome,
   type ViewTabs,
 } from '../look/tabs.js';
-import { isCardLanguage, type CardLanguage } from '../i18n/languages.js';
+import { isCardLanguage, resolveLanguage, type CardLanguage } from '../i18n/languages.js';
 import {
   CHART_DEFAULTS,
   parseChartSettings,
@@ -218,6 +218,8 @@ export interface CardSurface {
   readonly unavailable: UnavailableLook;
   readonly border: boolean;
   readonly stretch: boolean;
+  /** Spacing in a Home Assistant section. Omitted for the original 16 px. */
+  readonly gridGap?: 8 | 12 | 16 | 20;
   readonly restIcon: RestIcon;
   readonly native: boolean;
 }
@@ -536,6 +538,7 @@ export function parseCards(raw: unknown): CardSurface {
   const value = isRecord(raw) ? raw : {};
   const d = HOUSE_DEFAULTS.cards;
   const opacity = value['opacity'];
+  const gap = value['gridGap'];
   return {
     opacity:
       typeof opacity === 'number' && opacity >= 0 && opacity <= 100 && opacity % 5 === 0
@@ -547,6 +550,7 @@ export function parseCards(raw: unknown): CardSurface {
       : d.unavailable,
     border: typeof value['border'] === 'boolean' ? value['border'] : d.border,
     stretch: value['stretch'] === true,
+    ...(gap === 8 || gap === 12 || gap === 20 ? { gridGap: gap } : {}),
     restIcon: oneOf(value['restIcon'], REST_ICONS) ? value['restIcon'] : d.restIcon,
     native: value['native'] === true,
   };
@@ -648,6 +652,7 @@ export function parsePersonal(raw: unknown): PersonalSettings {
   const palette = parsePalette(value['palette']);
   const tabs = parseTabs(value['tabs']);
   const chrome = parseChrome(value['chrome']);
+  const language = value['language'];
   return {
     version: SETTINGS_VERSION,
     ...(palette ? { palette } : {}),
@@ -655,7 +660,11 @@ export function parsePersonal(raw: unknown): PersonalSettings {
     ...(isPillName(value['pills']) ? { pills: value['pills'] } : {}),
     ...(tabs ? { tabs } : {}),
     ...(chrome ? { chrome } : {}),
-    language: isCardLanguage(value['language']) ? value['language'] : d.language,
+    language: isCardLanguage(language)
+      ? language
+      : typeof language === 'string' && /^en[-_](?:GB|US)(?:[-_]|$)/i.test(language)
+        ? resolveLanguage(language)
+        : d.language,
     motion: oneOf(value['motion'], ['system', 'reduced'] as const) ? value['motion'] : d.motion,
     haptics: typeof value['haptics'] === 'boolean' ? value['haptics'] : d.haptics,
     activityCard:

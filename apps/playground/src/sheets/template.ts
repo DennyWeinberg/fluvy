@@ -596,6 +596,42 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    {
+      title: 'Readings and notes',
+      cards: [
+        {
+          type: 'custom:fluvy-entities-card',
+          title: 'Upstairs',
+          icon: 'fluvy:home',
+          tap_action: { action: 'toggle' },
+          rows: [
+            {
+              entity: 'light.tp_desk',
+              name: 'Study',
+              secondary: "{{ states('sensor.tp_temperature') }} °C · 72 %",
+              secondary_colors: ['none', 'warning'],
+              secondary_2: "{{ '1 140 ppm' }}",
+              secondary_2_colors: "{{ 'danger' }}",
+            },
+            {
+              entity: 'light.tp_hall',
+              name: 'Landing',
+              secondary: "{{ '20.5 °C · 49 %' }}",
+              secondary_2: "{{ '620 ppm' }}",
+            },
+          ],
+        },
+        {
+          type: TEMPLATE,
+          variant: 'card',
+          icon: 'fluvy:radiator',
+          name: 'Heating service',
+          secondary:
+            'Next visit\nThursday, 24 September\n09:00 to 11:00\n\nCheck the radiator valves\nReplace the filter',
+          secondary_lines: 'auto',
+        },
+      ],
+    },
     // Mushroom's template card as the issue pastes it (`multiline_secondary: true`): its three lines whole
     {
       title: 'Mushroom’s multiline_secondary (#352)',

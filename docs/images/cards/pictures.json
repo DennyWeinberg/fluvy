@@ -734,6 +734,11 @@
     "width": 784,
     "height": 880
   },
+  "bms": {
+    "example": "314f1ddcb873",
+    "width": 784,
+    "height": 1136
+  },
   "ev-charger": {
     "example": "873d69d1b67e",
     "width": 784,

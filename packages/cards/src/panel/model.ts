@@ -193,13 +193,13 @@ export interface ShareDraft {
 export type StrategyEdit = Readonly<Record<string, unknown>>;
 /** The pending edits of every dashboard, by its url path. */
 export type StrategyEdits = Readonly<Record<string, StrategyEdit>>;
-/**
- * The dashboards' own sidebars waiting to be saved (#187), by url path: the `fluvy_sidebar` each is to hold, `null`
- * where it is to hold none.
- */
-export type SideEdits = Readonly<Record<string, unknown>>;
-/** The key a dashboard's configuration keeps its sidebar under, beside `views:` or `strategy:`. */
+/** Each dashboard can have two independent panels, saved together beside its views or strategy. */
 export const SIDEBAR_KEY = 'fluvy_sidebar';
+export const SECOND_KEY = 'fluvy_secondary_sidebar';
+export type SidebarKey = typeof SIDEBAR_KEY | typeof SECOND_KEY;
+/** Omitted keys are untouched. An undefined edit removes just that panel. */
+export type SideEdit = Partial<Record<SidebarKey, unknown>>;
+export type SideEdits = Readonly<Record<string, SideEdit>>;
 
 /**
  * What every section renders from, and the panel's actions it may call. Nothing a tab changes is saved at once:
@@ -258,9 +258,9 @@ export interface PanelContext {
   editPersonal(edit: PersonalEdit): void;
   editStrategy(urlPath: string, edit: StrategyEdit): void;
   /** A dashboard's own sidebar (`fluvy_sidebar`, #187) as saved, with its edit on top; undefined: it has none. */
-  sidebarOf(urlPath: string): unknown;
+  sidebarOf(urlPath: string, key?: SidebarKey): unknown;
   /** Gives a dashboard a sidebar, or none (undefined): an edit, saved from the bar with the rest. */
-  editSidebar(urlPath: string, sidebar: unknown): void;
+  editSidebar(urlPath: string, sidebar: unknown, key?: SidebarKey): void;
   /** This device's own settings — a wall panel or not, its size (its own memory, saved from the apply bar like the rest). */
   editDevice(patch: DevicePatch): void;
   /** The screensaver as the wall would show it now, over this page until a tap. */
@@ -298,7 +298,7 @@ export interface DashboardInfo {
    */
   readonly stored?: boolean;
   /** Its own sidebar as saved (`fluvy_sidebar`, #187), whatever kind of dashboard it is. */
-  readonly sidebar?: unknown;
+  readonly sidebars?: SideEdit;
   /** It is kept in a YAML file: the panel cannot save it, and says what to write there. */
   readonly yaml?: boolean;
   /** Its id in the dashboards collection and whether the sidebar lists it: what an administrator's list says. */
@@ -427,10 +427,10 @@ const ordered = (value: unknown): string =>
 export const alike = (a: unknown, b: unknown): boolean => ordered(a) === ordered(b);
 
 /** The part of an edit that differs from what is saved (an edit back to the saved value is no edit). */
-export function unsaved<T extends object>(edit: T, saved: object): T {
+export function unsaved<T extends object>(edit: T, saved: object, equal = same): T {
   const kept: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(edit))
-    if (!same(value, (saved as Record<string, unknown>)[key])) kept[key] = value;
+    if (!equal(value, (saved as Record<string, unknown>)[key])) kept[key] = value;
   return kept as T;
 }
 
@@ -463,16 +463,7 @@ export const configWith = (
   strategy: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> => ({ ...dashboard?.rest, strategy });
 
-/** A configuration with this sidebar, or with none (`null`): the rest of it as it was. */
-export function withSidebar(
-  config: Readonly<Record<string, unknown>>,
-  sidebar: unknown,
-): Record<string, unknown> {
-  const rest = Object.fromEntries(Object.entries(config).filter(([key]) => key !== SIDEBAR_KEY));
-  return sidebar === null || sidebar === undefined ? rest : { ...rest, [SIDEBAR_KEY]: sidebar };
-}
-
-/** A strategy with its edits on top (an `undefined` edit takes the key away). */
+/** A configuration with its edits on top (an `undefined` edit takes the key away). */
 export function withEdit(
   strategy: Readonly<Record<string, unknown>>,
   edit: StrategyEdit,
@@ -611,19 +602,17 @@ export function changeLines(ctx: PanelContext): string[] {
   if (ctx.dirty) lines.push(changeTitle(ctx.settings.look, ctx.draft, t, knownPalettes(ctx.saved)));
   const house = ctx.houseEdit;
   if (house.cards) {
-    const { opacity, blur, border, native, stretch, unavailable, restIcon } = house.cards;
+    const { opacity, unavailable, restIcon } = house.cards;
     if (opacity !== ctx.settings.cards.opacity)
       lines.push(
         `${t('cards.title')} · ${t('cards.opacity')} · ${t('wall.percent', { count: opacity })}`,
       );
-    if (blur !== ctx.settings.cards.blur)
-      lines.push(`${t('cards.title')} · ${t('cards.blur')} · ${onOff(blur)}`);
-    if (border !== ctx.settings.cards.border)
-      lines.push(`${t('cards.title')} · ${t('cards.border')} · ${onOff(border)}`);
-    if (native !== ctx.settings.cards.native)
-      lines.push(`${t('cards.title')} · ${t('cards.native')} · ${onOff(native)}`);
-    if (stretch !== ctx.settings.cards.stretch)
-      lines.push(`${t('cards.title')} · ${t('cards.stretch')} · ${onOff(stretch)}`);
+    for (const field of ['blur', 'border', 'native', 'stretch'] as const) {
+      if (house.cards[field] !== ctx.settings.cards[field])
+        lines.push(`${t('cards.title')} · ${t(`cards.${field}`)} · ${onOff(house.cards[field])}`);
+    }
+    if (house.cards.gridGap !== ctx.settings.cards.gridGap)
+      lines.push(`${t('cards.title')} · ${t('cards.grid_gap')} · ${house.cards.gridGap ?? 16}`);
     if (unavailable !== ctx.settings.cards.unavailable)
       lines.push(
         `${t('cards.title')} · ${t('cards.unavailable')} · ${localize(ctx.hass, `option.${unavailable}`)}`,
@@ -718,11 +707,13 @@ export function changeLines(ctx: PanelContext): string[] {
     for (const place of ICON_PLACES)
       if (house.icons[place] !== ctx.settings.icons[place])
         lines.push(`${t(`scope.icons_${place}`)} · ${onOff(house.icons[place])}`);
-  if (house.activity !== undefined) lines.push(`${t('scope.activity')} · ${onOff(house.activity)}`);
-  if (house.activityWho !== undefined)
-    lines.push(`${t('scope.activity_who')} · ${onOff(house.activityWho)}`);
-  if (house.history !== undefined) lines.push(`${t('scope.history')} · ${onOff(house.history)}`);
-  if (house.details !== undefined) lines.push(`${t('scope.details')} · ${onOff(house.details)}`);
+  for (const field of ['activity', 'activityWho', 'history', 'details'] as const) {
+    const value = house[field];
+    if (value !== undefined)
+      lines.push(
+        `${t(field === 'activityWho' ? 'scope.activity_who' : `scope.${field}`)} · ${onOff(value)}`,
+      );
+  }
   const device = ctx.deviceEdit;
   if (device.wall !== undefined)
     lines.push(`${t('tab.wall')} · ${t('wall.use')} · ${onOff(device.wall)}`);
@@ -770,11 +761,13 @@ export function changeLines(ctx: PanelContext): string[] {
       `${t('pref.temperatures')} · ${temperatureWord(ctx.hass, personal.temperatureUnit)}`,
     );
   if (personal.motion) lines.push(`${t('pref.reduce')} · ${onOff(personal.motion === 'reduced')}`);
-  if (personal.holdToSlide !== undefined)
-    lines.push(`${t('pref.hold')} · ${onOff(personal.holdToSlide)}`);
-  if (personal.haptics !== undefined)
-    lines.push(`${t('pref.haptics')} · ${onOff(personal.haptics)}`);
-  if (personal.activityCard !== undefined)
-    lines.push(`${t('pref.activity_card')} · ${onOff(personal.activityCard)}`);
+  for (const [field, label] of [
+    ['holdToSlide', 'pref.hold'],
+    ['haptics', 'pref.haptics'],
+    ['activityCard', 'pref.activity_card'],
+  ] as const) {
+    const value = personal[field];
+    if (value !== undefined) lines.push(`${t(label)} · ${onOff(value)}`);
+  }
   return lines;
 }

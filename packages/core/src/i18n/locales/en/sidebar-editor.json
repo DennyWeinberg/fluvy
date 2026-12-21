@@ -32,6 +32,9 @@
     "copied": "YAML copied",
     "copy_failed": "Could not copy: select the text and copy it",
     "unit_screen": "% of the screen",
-    "unit_dashboard": "% of the dashboard"
+    "unit_dashboard": "% of the dashboard",
+    "overlay": "Open over the view",
+    "collapsed": "Start folded",
+    "rail": "Folded width"
   }
 }

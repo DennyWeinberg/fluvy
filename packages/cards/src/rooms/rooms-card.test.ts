@@ -191,6 +191,104 @@ describe('the Rooms card (#225)', () => {
     expect(text(root(card), 'fv-card__sub')).toBe('3 rooms · 20.1° average');
   });
 
+  it('changes only the chosen domains and room icons, leaving counts and rounds alone (#379)', async () => {
+    const card = await drawn({
+      active_states: { light: [], climate: [] },
+      show_count: true,
+      show_climate: false,
+      default_actions: ['lights'],
+      rooms: [
+        'living',
+        { area: 'living', active_states: { cover: [] } },
+        { area: 'living', active_states: { cover: [], light: [true] } },
+        { area: 'kitchen', active_states: { sensor: ['57'] } },
+      ],
+    });
+    expect(rows(card).map((row) => !!row.querySelector(':scope > .fv-ico--neutral'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    const quiet = rows(card)[1]!;
+    expect(text(quiet, 'fv-row__sub')).toBe('3 of 3 on');
+    expect(quiet.querySelector('.lt-bulb.is-on')).toBeTruthy();
+    const tiles = await drawn({
+      variant: 'tiles',
+      rooms: ['living'],
+      active_states: { cover: [], light: ['off'], climate: ['cool'] },
+    });
+    expect(root(tiles).querySelector('.rs-tile.is-on')).toBeNull();
+    expect(root(tiles).querySelector('.fv-card__head .fv-ico--neutral')).toBeTruthy();
+  });
+
+  it('subscribes by area, gives local rules precedence, and releases live templates (#379)', async () => {
+    const feeds: {
+      template: string;
+      variables: { area: string };
+      answer: (value: unknown) => void;
+      released: boolean;
+    }[] = [];
+    const hass = {
+      ...house().hass,
+      connection: {
+        subscribeMessage(
+          answer: (value: unknown) => void,
+          message: { template: string; variables: { area: string } },
+        ) {
+          const feed = { ...message, answer, released: false };
+          feeds.push(feed);
+          return Promise.resolve(() => {
+            feed.released = true;
+          });
+        },
+      },
+    } as unknown as HomeAssistant;
+    const template = "{{ area == 'living' }}";
+    const own = "{{ is_state('weather.home', 'sunny') }}";
+    const card = await drawn(
+      {
+        active_template: template,
+        rooms: [
+          'living',
+          'kitchen',
+          { area: 'bedroom', active_template: own },
+          { area: 'living', active_states: { light: [], climate: [], cover: [] } },
+        ],
+      },
+      hass,
+    );
+    expect(feeds.map(({ template, variables }) => [template, variables.area])).toEqual([
+      [template, 'living'],
+      [template, 'kitchen'],
+      [own, 'bedroom'],
+    ]);
+    const lit = () => rows(card).map((row) => !row.querySelector('.fv-ico--neutral'));
+    expect(lit()).toEqual([false, false, false, false]);
+    feeds[0]!.answer({ result: true });
+    feeds[1]!.answer({ result: 'False' });
+    feeds[2]!.answer({ result: 'on' });
+    await card.updateComplete;
+    expect(lit()).toEqual([true, false, true, false]);
+    feeds[0]!.answer({ result: false });
+    feeds[2]!.answer({ error: 'failed' });
+    await card.updateComplete;
+    expect(lit()).toEqual([false, false, false, false]);
+    expect(feeds).toHaveLength(3);
+    card.setConfig({
+      type: 'custom:fluvy-rooms-card',
+      rooms: ['living', 'kitchen'],
+      active_template: template,
+    });
+    await card.updateComplete;
+    expect(feeds.map((feed) => feed.released)).toEqual([false, false, true]);
+    feeds[1]!.answer({ result: 'True' });
+    await card.updateComplete;
+    expect(lit()).toEqual([false, true]);
+    card.remove();
+    expect(feeds.every((feed) => feed.released)).toBe(true);
+  });
+
   it('draws the rounds asked for every room, and a room’s own over them, its climate its thermostat', async () => {
     const card = await drawn({
       default_actions: ['lights', 'climate', 'covers'],
@@ -291,6 +389,29 @@ describe('the Rooms card (#225)', () => {
     expect(store!.getAttribute('role')).toBeNull();
     expect(await tapped(kitchen!)).toBe('/lovelace/kitchen');
     expect(root(card).querySelector('.fv-head__open')).toBeNull();
+  });
+
+  it('keeps the chevron for custom navigation with or without a Rooms dashboard (#367)', async () => {
+    const tap_action = { action: 'navigate', navigation_path: '/lovelace/floor' };
+    for (const hass of [
+      house({ admin: false }).hass,
+      house({ dashboards: { 'fluvy-rooms': { type: 'custom:fluvy-rooms' } } }).hass,
+    ]) {
+      const config = { title: 'Downstairs', tap_action, rooms: [{ area: 'living', tap_action }] };
+      const card = await drawn(config, hass);
+      expect(await tapped(root(card).querySelector<Pressed>('.fv-head__open')!)).toBe(
+        '/lovelace/floor',
+      );
+      expect(rows(card)[0]!.querySelector('.fv-row__chevron svg')).toBeTruthy();
+      for (const changes of [
+        { show_arrow: false },
+        { tap_action: { action: 'none' } },
+        { tap_action: { action: 'navigate' } },
+      ]) {
+        const quiet = await drawn({ ...config, ...changes }, hass);
+        expect(root(quiet).querySelector('.fv-head__open')).toBeNull();
+      }
+    }
   });
 
   it('runs a room’s own tap and hold in their place; a chevron only where it opens a page', async () => {
@@ -478,6 +599,15 @@ describe('the Rooms card (#225)', () => {
     expect(shown({})).toEqual(
       expect.arrayContaining(['variant', 'title', 'show_average', 'show_count', 'tap_action']),
     );
+    const active = ['active_states', 'active_template'];
+    expect(shown({})).toEqual(expect.arrayContaining(active));
+    expect(shownNames(roomsEditor.lists[0]!.schema)).toEqual(expect.arrayContaining(active));
+    const own = {
+      area: 'kitchen',
+      active_states: { cover: [] },
+      active_template: "{{ area == 'kitchen' }}",
+    };
+    expect(entryOf(itemOf(own, roomsEditor.lists[0]!)!, roomsEditor.lists[0]!)).toEqual(own);
     expect(shown({ show_head: false })).not.toContain('title');
     expect(shown({ show_head: false })).not.toContain('tap_action');
     expect(shown({ variant: 'compact' })).not.toContain('show_count');

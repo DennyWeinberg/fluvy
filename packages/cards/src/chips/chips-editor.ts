@@ -44,6 +44,7 @@ const styleField = (): HaFormSchemaItem =>
 export const lists: readonly RowsListSpec[] = [
   {
     key: 'chips',
+    foldable: true,
     idKey: 'name',
     title: 'editor.tabs',
     keys: [

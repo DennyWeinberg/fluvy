@@ -186,7 +186,7 @@ describe('a Mushroom template card pastes in', () => {
       color: 'amber',
       variant: 'mini',
       // its line as many lines as it writes, in the most it may take (#352)
-      secondary_lines: 3,
+      secondary_lines: 'auto',
       // its double tap is the tile's own since 1.20 (#179)
       double_tap_action: { action: 'toggle' },
       // not drawn this cycle, and kept for when they are
@@ -254,7 +254,9 @@ describe('heights: a tile as the tile card draws it', () => {
     [{ variant: 'large', secondary_lines: 2 }, 188],
     [{ variant: 'large', secondary_lines: 3 }, 208],
     // Mushroom's, pasted as it is: the most; nonsense is one
-    [{ multiline_secondary: true }, 108],
+    [{ multiline_secondary: true }, 76],
+    [{ multiline_secondary: true, secondary: 'Day\n\nTime' }, 160],
+    [{ variant: 'card', secondary_lines: 'auto', secondary: 'Day\nTime' }, 148],
     [{ layout: 'vertical', multiline_secondary: true }, 140],
     [{ multiline_secondary: false }, 76],
     [{ secondary_lines: 4 }, 76],
@@ -594,7 +596,7 @@ describe('its line under the name in more lines than one (#352)', () => {
     expect(sheet).toContain('height: var(--fv-tile-height)');
   });
 
-  it('a `\n` of its words is a line of its own, a blank one never; Mushroom’s pastes in', async () => {
+  it('a `\n` of its words is a line of its own, including blank lines in Mushroom’s unbounded text', async () => {
     const wire = socket();
     const template = "{{ states('sensor.car_state') }}\n\n{{ states('sensor.car_place') }}";
     const { card, tile } = await drawn(
@@ -607,8 +609,8 @@ describe('its line under the name in more lines than one (#352)', () => {
     expect(raw(tile(), '.fv-tile__state')).toBe(' ');
     wire.say(template, { result: '  Parked\n\n  221B Baker Street, London  ' });
     await settled(card);
-    expect(raw(tile(), '.fv-tile__state')).toBe('Parked\n221B Baker Street, London');
-    expect(card.getAttribute('secondary-lines')).toBe('3');
+    expect(raw(tile(), '.fv-tile__state')).toContain('Parked\n\n  221B Baker Street, London');
+    expect(card.getAttribute('secondary-lines')).toBe('auto');
   });
 
   it('keeps each `·` to the part before it, so no line starts with one, and never leaves a part out', async () => {

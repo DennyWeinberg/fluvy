@@ -3,16 +3,16 @@
 A dashboard can keep a panel beside its views that stays the same on every view: the time and the weather, a menu of
 the dashboard's own pages, whatever cards belong to the whole dashboard and not to one view. It stands **beside** the
 views (they keep the rest of the width, nothing is covered), its head and its foot stay in sight, and only its middle
-scrolls when it holds more than the window. It is one key in the dashboard's configuration, `fluvy_sidebar:`, and a
-dashboard without the key is exactly as it was.
+scrolls when it holds more than the window. Give it the key `fluvy_sidebar:`. A second, independent panel can open over the
+opposite edge on demand. A dashboard without either key stays as it was.
 
 It is not Home Assistant's own sidebar (the one that lists the dashboards), and not a card: it belongs to one
 dashboard, and it holds cards. On a wall tablet it is the column that never changes.
 
 ## In the settings panel
 
-No YAML is needed. *Fluvy › Dashboards*, in each automatic dashboard's card: **Sidebar** (an administrator's). Three
-choices, and a small picture of the dashboard that follows them:
+No YAML is needed. *Fluvy › Dashboards*, in each automatic dashboard's card: **Sidebar** (an administrator's). Choose
+**Sidebar 1** or **Sidebar 2**. Each has three choices and a picture that follows them.
 
 - **None**: the dashboard as it was. The key is taken out.
 - **Clock and pages**: a clock at the head (with the weather where the house has any), the dashboard's views as a
@@ -27,7 +27,7 @@ With a sidebar chosen, *Place* says where it stands: its side, its surface (a pa
 a tablet and on a desktop (in px, as a share of the screen, or as a share of the dashboard, each a row of figures), what
 a phone gets (none, above the view, or a drawer), whether it folds to its icons and
 whether the header's tabs give way to its menu. Every change waits in the bar with the panel's others, and **Save**
-writes `fluvy_sidebar:` beside the dashboard's `strategy:`. Only what you chose is written: a choice that is the
+writes the selected sidebars beside the dashboard's `strategy:`. Only what you chose is written: a choice that is the
 default leaves no key behind, and whatever else the configuration holds stays as it was.
 
 The dashboards of your own take one the same way: *Dashboards › Other dashboards*, or a dashboard's chip at the top of
@@ -75,6 +75,58 @@ views:
 
 That is a complete sidebar: a clock at the head, the dashboard's views as its menu, what needs a look at the foot.
 
+## A second sidebar for room controls
+
+![A second sidebar open above the dashboard, with room links, music, switches and blinds](images/1.30/sidebar.webp)
+
+Choose **Sidebar 2** in the editor or add `fluvy_secondary_sidebar:` alongside the first one. Each sidebar has
+its own cards, menu, view and user restrictions, width, surface and phone layout. You can also use the second
+sidebar on its own.
+
+On a tablet or desktop it starts folded at the opposite edge. Its menu icons stay visible in a narrow strip.
+Tap the round at its foot to open the full panel over the dashboard. The cards underneath stay in place.
+Tap outside the panel, choose a page or press Escape to close it. Without a menu only the round appears.
+For the same effect with a menu, set **Folded width** to **None** or use `hidden_when_folded: true`.
+
+```yaml
+fluvy_sidebar:
+  header:
+    cards:
+      - type: custom:fluvy-clock-card
+  menu: views
+
+fluvy_secondary_sidebar:
+  width: { tablet: 280, desktop: 340 }
+  phone: drawer
+  views: [home, lights]
+  header:
+    cards:
+      - type: custom:fluvy-heading-card
+        title: Rooms
+  menu:
+    items:
+      - title: Kitchen
+        icon: mdi:countertop
+        path: kitchen
+      - title: Office
+        icon: mdi:desk
+        path: office
+  cards:
+    - type: custom:fluvy-room-card
+      area: kitchen
+    - type: custom:fluvy-room-card
+      area: office
+  footer:
+    cards:
+      - type: custom:fluvy-alerts-card
+        alerts:
+          - preset: open
+```
+
+On a phone, Sidebar 2 starts as a drawer. Set `phone: none` to hide it or `phone: top` for the head and menu
+above the view. To keep both panels beside the view on larger screens, turn off **Open over the view** on
+Sidebar 2 and choose widths that leave room for the dashboard. Set `collapsed: false` to start expanded.
+
 ## Every key
 
 ```yaml
@@ -86,7 +138,11 @@ fluvy_sidebar:
     desktop: 320
   phone: none                 # none | top | drawer
   style: panel                # panel | card | plain
-  collapsible: false
+  collapsible: false          # true for Sidebar 2
+  overlay: false              # true for Sidebar 2
+  collapsed: false            # true for Sidebar 2 and overlays
+  collapsed_width: 60         # 56 for Sidebar 2
+  hidden_when_folded: false
   header:
     cards: []                 # stay at the top
   menu:
@@ -110,6 +166,10 @@ fluvy_sidebar:
 | `phone` | What a phone gets while its width is 0: `none`; `top`, the head's cards and the menu as a row of pills above the view; `drawer`, the whole sidebar in a drawer over the view, opened by a round at the foot of its side and closed by a tap beside it, by Escape or by choosing a page. |
 | `style` | `panel`: from edge to edge on the card's fill, a hairline at its inner edge, under the header as Home Assistant's own sidebar is beside it. `card`: one card, with the view's gap round it. `plain`: no surface, each card on its own. On a surface (`panel`, `card`) the cards draw none of their own and stand in one column, a hairline between them, as in the [Expander](cards/expander.md#guide). |
 | `collapsible` | A round at its foot folds it to a rail of the menu's icons, and unfolds it; each device remembers how it left each dashboard. |
+| `overlay` | On a tablet or desktop, open over the view. The open panel uses the device's width, leaving space to tap outside. Drawers use a solid surface for legibility. |
+| `collapsed` | Start folded. A panel beside the view remembers the last fold on this device. An overlay uses the configured starting state each time the dashboard opens. |
+| `collapsed_width` | Width of the folded menu in pixels, from 52 to 120. |
+| `hidden_when_folded` | On an overlay, keep only the round in sight while closed. The menu appears inside the open panel. |
 | `header`, `cards`, `footer` | Lists of cards, any card: Fluvy's, Home Assistant's own, a custom one. The head and the foot stay in sight while they fit the screen together; taller, the whole sidebar scrolls as one (below, *How it behaves*). |
 | `menu` | `items: views` lists the dashboard's own views: not its subviews, and not a view Home Assistant hides from the person (`visible`). The open view is marked, and inside a subview the view it goes back to. A view without an icon takes the one its name says. |
 | `views`, `subviews` | Where it shows: only beside the views named by their paths, and not in subviews when `subviews: false`. |

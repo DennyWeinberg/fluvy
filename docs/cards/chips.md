@@ -108,6 +108,8 @@ An item is a map with `name` and any of these fields.
 A chip's `name`, `icon` and `color` may each be a Home Assistant template, rendered live. The chip's `entity` is
 `entity` in them.
 
+In the visual editor, drag a collapsed tab by its handle. Open its name to edit the fields. New tabs open as you add them.
+
 ```yaml
 type: custom:fluvy-chips-card
 chips:

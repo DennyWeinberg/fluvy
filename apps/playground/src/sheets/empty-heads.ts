@@ -83,6 +83,7 @@ const QUIET: ReadonlyArray<readonly [frame: string, quiet: Record<string, unknow
   ['automations', { subtitle: '', show_add: false }],
   ['bars', { subtitle: '', show_badge: false }],
   ['batteries', { show_badge: false, subtitle: '' }],
+  ['bms', { subtitle: '' }],
   ['compass', { subtitle: '', show_badge: false }],
   ['compass · compact', { subtitle: '', show_badge: false }],
   ['cover', { subtitle: '', show_badge: false }],

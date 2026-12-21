@@ -771,6 +771,7 @@
     "production": "Godzinowe słupki produkcji z prognozą w tle, przy kilku stringach skumulowane według stringów.",
     "history-bars": "Ostatnie dni, tygodnie lub miesiące czujnika jako słupki z jego długoterminowych statystyk: suma i średnia u góry, wartość nad każdym słupkiem, a pod nimi pasek faktów, najwyższa i najniższa wartość albo ile to daje w CO₂, drzewach, kilometrach lub pieniądzach.",
     "batteries": "Baterie domu jako jedna: stan naładowania, za ile pełne lub puste, rezerwa na linijce, wiersz na baterię i ich tryb.",
+    "bms": "Poziom naładowania, pomiary akumulatora oraz napięcie i rezystancja każdego ogniwa. Najwyższe i najniższe napięcia są wyróżnione.",
     "ev-charger": "Samochód przy ładowarce: naładowanie wobec celu, gotowy na kiedy, co dodała sesja i ile z tego dało słońce, tryb ładowania.",
     "energy-sankey": "Dzień, tydzień lub miesiąc energii skąd dokąd, w prawdziwych proporcjach: sieć, bateria i słońce do domu, ładowanie i oddanie, a dom do jego urządzeń.",
     "energy-score": "Samowystarczalność, zużycie PV i niska emisja jako pierścienie, wskaźniki samego pulpitu Energia, za pobór, oddanie i bilans netto.",
@@ -1674,6 +1675,15 @@
     "flows_grid": "Pobór z sieci",
     "editor_color_helper": "Puste: własny kolor danej energii. Kolory z palety zmieniają się razem z nią; nazwa koloru lub #hex zostaje jak wpisano",
     "editor_shade_helper": "Puste: odcień koloru wody lub gazu. Kolory z palety zmieniają się razem z nią; nazwa koloru lub #hex zostaje jak wpisano"
+  },
+  "bms": {
+    "statuses": "Wskaźniki",
+    "cells": "Ogniwa",
+    "voltage": "Napięcie ogniwa",
+    "resistance": "Rezystancja ogniwa",
+    "low_color": "Najniższe napięcie",
+    "high_color": "Najwyższe napięcie",
+    "show_delta": "Pokaż różnicę napięć"
   },
   "ev-charger": {
     "title": "Ładowarka samochodu",
@@ -2918,6 +2928,7 @@
     "dashboard.room_lights": "Światła na stronie pomieszczenia",
     "cards.dialogs": "Przezroczyste okna",
     "cards.dialogs_sub": "Okna Home Assistant i szczegóły Fluvy, nigdy poniżej {opacity}",
+    "cards.grid_gap": "Odstępy w siatce (px)",
     "cards.stretch": "Tak wysokie jak rząd",
     "cards.stretch_sub": "Karty obok siebie w sekcji",
     "pref.sheets": "Szczegóły",
@@ -3614,6 +3625,7 @@
     "production": "Produkcja",
     "history-bars": "Słupki historii",
     "batteries": "Baterie",
+    "bms": "Monitor akumulatora",
     "ev-charger": "Ładowarka samochodu",
     "energy-sankey": "Dokąd poszła",
     "energy-score": "Wynik energetyczny",
@@ -3965,7 +3977,10 @@
     "copied": "YAML skopiowany",
     "copy_failed": "Nie udało się skopiować: zaznacz tekst i skopiuj go",
     "unit_screen": "% ekranu",
-    "unit_dashboard": "% pulpitu"
+    "unit_dashboard": "% pulpitu",
+    "overlay": "Otwórz nad widokiem",
+    "collapsed": "Zwiń przy starcie",
+    "rail": "Szerokość po zwinięciu"
   },
   "compass": {
     "direction": "Kierunek",
@@ -4082,7 +4097,12 @@
     "show_average": "Pokaż średnią temperaturę",
     "max_rooms": "Najwyżej tyle pomieszczeń",
     "title_short": "Pokoje",
-    "max_rows": "Pomieszczenia przed „Jeszcze N”"
+    "max_rows": "Pomieszczenia przed „Jeszcze N”",
+    "when_lit": "Kiedy ikona się podświetla",
+    "active_states": "Stany według domeny",
+    "states_help": "Użyj cover: [], aby pominąć rolety, lub media_player: [playing], aby uwzględnić tylko odtwarzanie.",
+    "active_template": "Szablon Jinja",
+    "template_help": "Zastępuje stany. Wartość true podświetla ikonę. Zmienna area zawiera identyfikator pokoju."
   },
   "thermostats": {
     "title": "Termostaty",

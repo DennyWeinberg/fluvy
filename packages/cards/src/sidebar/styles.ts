@@ -10,7 +10,7 @@ const has = (word: string): string => `:host([${SIDE_ATTRIBUTE}~="${word}"])`;
 const SIDE = '#view > fluvy-sidebar';
 
 /**
- * What the dashboard's root wears for its sidebar: the place of the one element in Home Assistant's view row. Every
+ * What the dashboard's root wears for its sidebar: the place of each element in Home Assistant's view row. Every
  * rule hangs on the root's mark, so a dashboard without a sidebar reads none of it. Beside the views it keeps its
  * width (`--fluvy-side-width`, written on the element from checked figures) and stays in the window while the page
  * scrolls, from under the header to the view's foot (the view's own paddings, read off it: `--fluvy-side-top` and
@@ -20,13 +20,14 @@ const SIDE = '#view > fluvy-sidebar';
  * actions keeping the bar's end.
  */
 export const rootCss = `${MARK} ${SIDE} { display: block; box-sizing: border-box; min-width: 0; max-width: none; zoom: var(--fluvy-zoom, 1); }
-${has('beside')} ${SIDE} { flex: 0 0 var(--fluvy-side-width, 280px); position: sticky; top: calc(var(--fluvy-side-top, 0px) / var(--fluvy-zoom, 1)); align-self: flex-start; height: calc((100vh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); height: calc((100dvh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); }
-${has('beside')} #view > :not(fluvy-sidebar, hui-view-background) { min-width: 0; }
-${has('end')} ${SIDE} { order: 1; }
+${MARK} ${SIDE}:is([presentation="beside"],[data-icons]) { flex: 0 0 var(--fluvy-side-width, 280px); position: sticky; top: calc(var(--fluvy-side-top, 0px) / var(--fluvy-zoom, 1)); align-self: flex-start; height: calc((100vh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); height: calc((100dvh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); }
+${MARK} #view > :not(fluvy-sidebar, hui-view-background) { min-width: 0; }
+${has('pair')} ${SIDE}[presentation="beside"] { max-width: max(160px, 50% - 80px); }
+${MARK} ${SIDE}[side="end"]:not([presentation="top"]) { order: 1; }
 ${has('top')} #view { flex-direction: column; }
-${has('top')} ${SIDE} { flex: none; }
+${MARK} ${SIDE}[presentation="top"] { flex: none; }
 ${has('top')} #view > :not(fluvy-sidebar, hui-view-background) { flex: 1 1 auto; }
-${has('drawer')} ${SIDE} { flex: none; width: 0; height: 0; }
+${MARK} ${SIDE}:is([presentation="drawer"],[presentation="overlay"]):not([data-icons]) { flex: none; width: 0; height: 0; }
 ${has('no-tabs')} .toolbar > ha-tab-group { display: none; }
 ${has('no-tabs')} .toolbar > .action-items { margin-inline-start: auto; }`;
 
@@ -309,6 +310,9 @@ export const sidebarStyles = css`
   :host([side='end']) .sb-fold {
     justify-content: flex-start;
   }
+  .is-rail :is(.sb-head, .sb-body, .sb-foot) {
+    padding-inline: calc((var(--sb-rail, 60px) - 44px) / 2);
+  }
   .is-rail .sb-fold {
     justify-content: center;
   }
@@ -361,6 +365,9 @@ export const sidebarStyles = css`
       var(--fluvy-shadow-knob);
     color: var(--fluvy-text-secondary);
   }
+  :host([data-stacked]) .sb-open {
+    inset-block-end: calc(68px + ${inset('bottom')});
+  }
   :host([side='end']) .sb-open {
     inset-inline: auto calc(16px + ${inset('right')});
   }
@@ -374,7 +381,7 @@ export const sidebarStyles = css`
     margin: 0;
     padding: 0;
     border: 0;
-    overflow: hidden;
+    overflow: clip;
     background: color-mix(in srgb, var(--fluvy-neutral-05) 48%, transparent);
     color: inherit;
     overscroll-behavior: contain;
@@ -392,7 +399,7 @@ export const sidebarStyles = css`
   /* the drawer takes the focus as it opens (the keyboard's next stop is its first page), and shows no ring for it */
   .sb--drawer {
     --sb-from: -100%;
-    width: min(320px, 100% - 56px);
+    width: min(var(--sb-drawer, 320px), 100% - 56px);
     outline: none;
     animation: sb-in 320ms var(--fv-ease-out) both;
   }
@@ -429,6 +436,16 @@ export const sidebarStyles = css`
   }
   :host([side='end']) .sb--drawer .sb-fold {
     justify-content: flex-end;
+  }
+  dialog.card .sb--drawer {
+    padding: 16px;
+  }
+  dialog.card .sb--drawer > .sb-surface {
+    border-radius: var(--fluvy-radius-xl);
+  }
+  dialog.plain .sb--drawer > .sb-surface {
+    border-radius: 0;
+    box-shadow: none;
   }
   dialog.is-leaving {
     animation: sb-out 200ms var(--fv-ease) both;

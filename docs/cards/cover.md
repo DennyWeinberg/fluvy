@@ -220,6 +220,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_when` | A condition under which the item shows. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

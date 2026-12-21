@@ -12,6 +12,7 @@ import {
   nameIconFields,
   onlyWhen,
   orderedField,
+  whenField,
 } from './form.js';
 import type { RowsListSpec } from './rows-editor.js';
 
@@ -91,6 +92,7 @@ const BUTTON: readonly HaFormSchemaItem[] = [
   entityField(undefined, 'entity', false),
   nameIconFields(),
   fieldRow(accentField('color', { item: 'card' }), boolField('confirm')),
+  whenField('show_when'),
   actionFields({ tap: null }),
 ];
 
@@ -105,6 +107,7 @@ export const buttonsList = (when: When = always): RowsListSpec => ({
     'icon',
     'color',
     'confirm',
+    'show_when',
     'tap_action',
     'hold_action',
     'double_tap_action',

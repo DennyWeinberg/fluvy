@@ -1784,6 +1784,7 @@
     "dashboard.room_lights": "Lumières sur la page d’une pièce",
     "cards.dialogs": "Dialogues translucides",
     "cards.dialogs_sub": "Boîtes de dialogue de Home Assistant et détails de Fluvy, jamais sous {opacity}",
+    "cards.grid_gap": "Espacement de la grille (px)",
     "cards.stretch": "Aussi hautes que leur rangée",
     "cards.stretch_sub": "Cartes côte à côte dans une section",
     "pref.sheets": "Détails",
@@ -2224,6 +2225,7 @@
     "production": "Des barres de production horaire avec la prévision derrière, empilées par champ quand il y en a plusieurs.",
     "history-bars": "Les derniers jours, semaines ou mois d’un capteur en barres tirées de ses statistiques à long terme : le total et la moyenne dans la tête, la valeur au-dessus de chaque barre, et dessous une bande de faits, le plus haut et le plus bas, ou ce que cela représente en CO₂, arbres, kilomètres ou argent.",
     "batteries": "Les batteries de la maison comme une seule : leur état de charge, pleines ou vides dans combien de temps, la réserve sur la règle, une ligne par batterie et leur mode.",
+    "bms": "Charge, mesures de la batterie, tension et résistance de chaque cellule, avec les tensions minimale et maximale en évidence.",
     "ev-charger": "La voiture sur sa borne : sa charge face à la cible, prête pour quand, ce que la session a ajouté et combien venait du soleil, le mode de charge.",
     "energy-sankey": "Un jour, une semaine ou un mois d’énergie, d’où à où, en vraies proportions : le réseau, la batterie et le soleil vers la maison, la charge et l’injection, et la maison vers ses appareils.",
     "energy-score": "Autonome, soleil gardé et bas carbone en anneaux, les jauges mêmes du tableau Énergie, sur le soutirage, l’injection et le net.",
@@ -2524,6 +2526,15 @@
     "editor_mode": "Mode (une entité de sélection)",
     "charge": "Charge"
   },
+  "bms": {
+    "statuses": "Indicateurs",
+    "cells": "Cellules",
+    "voltage": "Tension de la cellule",
+    "resistance": "Résistance de la cellule",
+    "low_color": "Tension minimale",
+    "high_color": "Tension maximale",
+    "show_delta": "Afficher l’écart de tension"
+  },
   "ev-charger": {
     "title": "Borne de recharge",
     "target": "Cible",
@@ -2707,6 +2718,7 @@
     "production": "Production",
     "history-bars": "Barres d’historique",
     "batteries": "Batteries",
+    "bms": "Suivi de la batterie",
     "ev-charger": "Borne de recharge",
     "energy-sankey": "Où elle est allée",
     "energy-score": "Score énergétique",
@@ -3834,7 +3846,10 @@
     "copied": "YAML copié",
     "copy_failed": "Copie impossible : sélectionnez le texte et copiez-le",
     "unit_screen": "% de l’écran",
-    "unit_dashboard": "% du tableau de bord"
+    "unit_dashboard": "% du tableau de bord",
+    "overlay": "Ouvrir par-dessus la vue",
+    "collapsed": "Replier au démarrage",
+    "rail": "Largeur repliée"
   },
   "compass": {
     "direction": "Direction",
@@ -3949,7 +3964,12 @@
     "show_average": "Afficher la température moyenne",
     "max_rooms": "Pièces au maximum",
     "title_short": "Pièces",
-    "max_rows": "Pièces avant « N de plus »"
+    "max_rows": "Pièces avant « N de plus »",
+    "when_lit": "Quand l’icône s’allume",
+    "active_states": "États par domaine",
+    "states_help": "Utilisez cover: [] pour ignorer les volets ou media_player: [playing] pour ne compter que la lecture.",
+    "active_template": "Modèle Jinja",
+    "template_help": "Remplace les états. Renvoyez true pour allumer l’icône. La variable area contient l’identifiant de la pièce."
   },
   "thermostats": {
     "title": "Thermostats",

@@ -48,6 +48,7 @@ export interface DetailsConfig extends FluvyCardConfig {
   show_history?: boolean;
   /** false: its one control on a ruler across the sheet, in its dial's place (#258: an action's, its card's, the house's). */
   show_dial?: boolean;
+  modes?: readonly string[];
   /** true: a light group lists its lights under its own controls (#280: an action's, or the house's). */
   show_members?: boolean;
   /** Buttons of the person's own under its controls (#299: the action's that opened it). */

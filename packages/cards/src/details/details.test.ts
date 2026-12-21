@@ -657,6 +657,35 @@ describe('a thermostat’s sheet', () => {
     expect(rowTitles(sheet)).toEqual([]);
   });
 
+  it.each([
+    [undefined, undefined, 3],
+    [['off', 'sleep'], undefined, 2],
+    [['off', 'normal', 'sleep'], ['sleep', 'unsupported'], 1],
+  ] as const)(
+    'uses the thermostat modes %j unless the action asks for %j',
+    async (modes, override, count) => {
+      const hass = house(HUMIDIFIER);
+      const from = Object.assign(document.createElement('div'), {
+        rawHass: hass,
+        config: { type: 'custom:fluvy-thermostat-card', entity: HUMIDIFIER.entity_id, modes },
+      });
+      document.body.append(from);
+      openDetails(
+        from,
+        hass,
+        HUMIDIFIER.entity_id,
+        false,
+        true,
+        false,
+        [],
+        override ? { modes: override } : {},
+      );
+      const sheet = document.querySelector('fluvy-details-climate') as Sheet;
+      await sheet.updateComplete;
+      expect(root(sheet).querySelectorAll('.fv-chips .fv-chip')).toHaveLength(count);
+    },
+  );
+
   it('reads a water heater and a humidifier as the thermostat card does', async () => {
     const tank = house(TANK);
     const heater = await docked('fluvy-details-climate', TANK, tank);

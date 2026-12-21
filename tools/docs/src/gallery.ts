@@ -762,6 +762,29 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       reserve: 20,
     },
   },
+  'fluvy-bms-card': {
+    config: {
+      type: 'custom:fluvy-bms-card',
+      name: 'Garage battery',
+      entity: 'sensor.pack_state_of_charge',
+      subtitle: 'sensor.pack_total_runtime_formatted',
+      statuses: [
+        'binary_sensor.pack_charging',
+        'binary_sensor.pack_discharging',
+        'binary_sensor.pack_balancing',
+      ],
+      readouts: [
+        'sensor.pack_total_voltage',
+        'sensor.pack_current',
+        'sensor.pack_power',
+        'sensor.pack_temperature_sensor_1',
+      ],
+      cells: Array.from({ length: 6 }, (_, i) => ({
+        entity: 'sensor.pack_cell_voltage_' + (i + 1),
+        resistance: 'sensor.pack_cell_resistance_' + (i + 1),
+      })),
+    },
+  },
   'fluvy-ev-charger-card': {
     config: {
       type: 'custom:fluvy-ev-charger-card',

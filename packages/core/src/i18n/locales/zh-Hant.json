@@ -834,6 +834,7 @@
     "production": "發電量",
     "history-bars": "歷史長條圖",
     "batteries": "電池",
+    "bms": "電池監測",
     "ev-charger": "電動車充電器",
     "energy-sankey": "能源去向",
     "energy-score": "能源評分",
@@ -1565,6 +1566,7 @@
     "production": "每小時發電長條圖，背後襯著預報；有多組陣列時依陣列堆疊。",
     "history-bars": "感測器過去幾天、幾週或幾個月的長期統計長條圖：標題列顯示總計與平均，每根長條上標出數值，下方一排資訊——最高與最低，或換算成 CO₂、樹木、公里數或金額。",
     "batteries": "家中所有電池合而為一：充電狀態、多久充滿或放完、標尺上的保留電量、每顆電池一列及其模式。",
+    "bms": "查看電量、電池組讀數以及各電芯的電壓和內阻，並標示最高和最低電壓。",
     "ev-charger": "充電中的汽車：目前電量對照目標、何時充好、本次充入多少以及其中多少來自太陽能、充電模式。",
     "energy-sankey": "一天、一週或一個月的能源從哪裡到哪裡，依真實比例：電網、電池與太陽能流入家中，充電與匯出，以及家中流向各裝置。",
     "energy-score": "自給率、太陽能使用率與低碳比例以圓環呈現，即能源儀表板自己的量表，並附匯入、匯出與淨值。",
@@ -2535,6 +2537,15 @@
     "editor_mode": "模式（選擇實體）",
     "charge": "充電"
   },
+  "bms": {
+    "statuses": "狀態指示",
+    "cells": "電芯",
+    "voltage": "電芯電壓",
+    "resistance": "電芯內阻",
+    "low_color": "最低電壓",
+    "high_color": "最高電壓",
+    "show_delta": "顯示電壓差"
+  },
   "ev-charger": {
     "title": "電動車充電器",
     "target": "目標",
@@ -3342,6 +3353,7 @@
     "dashboard.room_lights": "房間頁面上的燈光",
     "cards.dialogs": "半透明對話框",
     "cards.dialogs_sub": "Home Assistant 的對話框與 Fluvy 的彈出視窗，不低於 {opacity}",
+    "cards.grid_gap": "網格間距 (px)",
     "cards.stretch": "與所在列等高",
     "cards.stretch_sub": "同一區段中並排的卡片",
     "pref.sheets": "彈出視窗",
@@ -3509,7 +3521,12 @@
     "show_average": "顯示平均溫度",
     "max_rooms": "最多房間數",
     "title_short": "房間",
-    "max_rows": "收進「還有 N 個」前的房間數"
+    "max_rows": "收進「還有 N 個」前的房間數",
+    "when_lit": "圖示亮起的條件",
+    "active_states": "各網域的狀態",
+    "states_help": "使用 cover: [] 忽略窗簾，或使用 media_player: [playing] 僅計入播放中的裝置。",
+    "active_template": "Jinja 範本",
+    "template_help": "取代狀態設定。傳回 true 時圖示亮起。變數 area 包含房間 ID。"
   },
   "rounds": {
     "rounds": "圓形按鈕",
@@ -3636,7 +3653,10 @@
     "copied": "已複製 YAML",
     "copy_failed": "無法複製：請選取文字後再複製",
     "unit_screen": "螢幕佔比（%）",
-    "unit_dashboard": "儀表板佔比（%）"
+    "unit_dashboard": "儀表板佔比（%）",
+    "overlay": "在檢視上方開啟",
+    "collapsed": "預設摺疊",
+    "rail": "摺疊寬度"
   },
   "sidebar": {
     "label": "側邊欄",

@@ -698,6 +698,7 @@
     "production": "每小时发电柱状图，背后是对比预报；多阵列时按阵列堆叠。",
     "history-bars": "传感器最近数日、数周或数月的长期统计柱状图：头部总计与平均、每根柱上的数值，下面一排事实——最高最低，或折算成碳排、树木、里程、金额。",
     "batteries": "全屋电池合为一张：荷电状态、充满或放空时间、标尺上的保留量、每块电池一行及其模式。",
+    "bms": "查看荷电状态、电池组读数及各电芯的电压和内阻，突出显示最高和最低电压。",
     "ev-charger": "充电中的车：当前电量对比目标、预计就绪时间、本次充入多少、其中多少来自光伏，以及充电模式。",
     "energy-sankey": "一天、一周或一月的能量从哪到哪，按真实比例：电网、电池与光伏进入全屋，充入电池与上网，全屋再分流到各设备。",
     "energy-score": "自给比例、光伏利用率与低碳程度三个圆环，即能源面板自己的仪表，覆盖输入、输出与净额。",
@@ -1633,6 +1634,7 @@
     "production": "发电量",
     "history-bars": "历史柱状图",
     "batteries": "电池组",
+    "bms": "电池监测",
     "ev-charger": "汽车充电器",
     "energy-sankey": "能量去向",
     "energy-score": "能源评分",
@@ -2410,6 +2412,15 @@
     "editor_mode": "模式（一个选择实体）",
     "charge": "充电"
   },
+  "bms": {
+    "statuses": "状态指示",
+    "cells": "电芯",
+    "voltage": "电芯电压",
+    "resistance": "电芯内阻",
+    "low_color": "最低电压",
+    "high_color": "最高电压",
+    "show_delta": "显示电压差"
+  },
   "ev-charger": {
     "title": "汽车充电器",
     "target": "目标",
@@ -3184,6 +3195,7 @@
     "dashboard.room_lights": "房间页面上的灯光",
     "cards.dialogs": "半透明对话框",
     "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",
+    "cards.grid_gap": "网格间距 (px)",
     "cards.stretch": "与所在行等高",
     "cards.stretch_sub": "同一分节中并排的卡片",
     "pref.sheets": "详情面板",
@@ -3834,7 +3846,10 @@
     "copied": "YAML 已复制",
     "copy_failed": "无法复制：选中文本后手动复制",
     "unit_screen": "屏幕占比（%）",
-    "unit_dashboard": "仪表盘占比（%）"
+    "unit_dashboard": "仪表盘占比（%）",
+    "overlay": "在视图上方打开",
+    "collapsed": "默认折叠",
+    "rail": "折叠宽度"
   },
   "compass": {
     "direction": "方向",
@@ -3949,7 +3964,12 @@
     "show_average": "显示平均温度",
     "max_rooms": "最多房间数",
     "title_short": "房间",
-    "max_rows": "收进“还有 N 个”前的房间数"
+    "max_rows": "收进“还有 N 个”前的房间数",
+    "when_lit": "图标亮起的条件",
+    "active_states": "各域的状态",
+    "states_help": "使用 cover: [] 忽略窗帘，或使用 media_player: [playing] 仅计入播放中的设备。",
+    "active_template": "Jinja 模板",
+    "template_help": "替代状态设置。返回 true 时图标亮起。变量 area 包含房间 ID。"
   },
   "thermostats": {
     "title": "温控器",

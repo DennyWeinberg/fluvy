@@ -53,6 +53,7 @@ const EMPTIED: ReadonlyArray<
   ['automations', {}, { subtitle: '', show_add: false }, 60],
   ['bars', {}, { show_badge: false }, 60],
   ['batteries', {}, { subtitle: '', show_badge: false }, 60],
+  ['bms', {}, { subtitle: '' }, 60],
   ['compass', {}, { subtitle: '', show_badge: false }, 60],
   ['compass', { variant: 'compact' }, { subtitle: '', show_badge: false }, 60],
   ['cover', {}, { subtitle: '', show_badge: false }, 68],

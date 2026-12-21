@@ -334,6 +334,8 @@ rows:
 lamps and the thermostats, a fan or a plug no row shows among them, and no row where that is none. A row of your own,
 `custom`, counts the entities it names (from anywhere in the house) and the room's devices of its `domain` and with
 its `label` (their own or their device's); `other` then leaves them out too. The head's count stays every device.
+The **Other devices** icon lights up while any of those devices is on. Set its `tone` or `color` in the
+row editor to choose the highlight. It returns to neutral when all are off.
 
 ```yaml
 type: custom:fluvy-room-card

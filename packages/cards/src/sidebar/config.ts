@@ -74,6 +74,10 @@ export interface SidebarSpec {
   readonly phone: SidebarPhone;
   readonly style: SidebarStyle;
   readonly collapsible: boolean;
+  readonly collapsed: boolean;
+  readonly collapsedWidth: number;
+  readonly overlay: boolean;
+  readonly hiddenWhenFolded: boolean;
   readonly header: readonly LovelaceCardConfig[];
   readonly menu: SidebarMenu | undefined;
   readonly cards: readonly LovelaceCardConfig[];
@@ -190,21 +194,30 @@ const words = (raw: unknown, known: (value: unknown) => value is string): string
 const isId = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
 /** The sidebar a configuration asks for; undefined where it asks for none (the key left out, `false`, no object). */
-export function parseSidebar(raw: unknown): SidebarSpec | undefined {
+export function parseSidebar(raw: unknown, opposite?: SidebarPosition): SidebarSpec | undefined {
   if (!isRecord(raw)) return undefined;
   const position = raw['position'];
+  const second = opposite !== undefined;
+  const rail = raw['collapsed_width'];
+  const flag = (key: string, fallback: boolean) =>
+    typeof raw[key] === 'boolean' ? raw[key] : fallback;
   const opacity = raw['card_opacity'];
   const blur = raw['card_blur'];
   return {
     position: oneOf(
       POSITIONS,
       typeof position === 'string' ? (SIDES[position] ?? position) : position,
-      'start',
+      opposite === 'start' ? 'end' : 'start',
     ),
     width: parseWidths(raw['width']),
-    phone: oneOf(PHONES, raw['phone'], 'none'),
+    phone: oneOf(PHONES, raw['phone'], second ? 'drawer' : 'none'),
     style: oneOf(STYLES, raw['style'], 'panel'),
-    collapsible: raw['collapsible'] === true,
+    collapsible: flag('collapsible', second),
+    collapsed: flag('collapsed', flag('overlay', second) || second),
+    collapsedWidth:
+      typeof rail === 'number' && Number.isFinite(rail) ? hold(rail, [52, 120]) : second ? 56 : 60,
+    overlay: flag('overlay', second),
+    hiddenWhenFolded: flag('hidden_when_folded', false),
     header: parseCards(raw['header']),
     menu: parseMenu(raw['menu']),
     cards: parseCards(raw['cards']),
@@ -226,10 +239,10 @@ export const deviceOf = (width: number): SidebarDevice =>
   width < TABLET_FROM ? 'phone' : width < DESKTOP_FROM ? 'tablet' : 'desktop';
 
 /** How a sidebar stands on a device: beside the views, above them, in a drawer over them, or not at all. */
-export type Presentation = 'beside' | 'top' | 'drawer';
+export type Presentation = 'beside' | 'top' | 'drawer' | 'overlay';
 
 export function presentationOf(spec: SidebarSpec, device: SidebarDevice): Presentation | undefined {
-  if (spec.width[device].value > 0) return 'beside';
+  if (spec.width[device].value > 0) return spec.overlay ? 'overlay' : 'beside';
   return device === 'phone' && spec.phone !== 'none' ? spec.phone : undefined;
 }
 
