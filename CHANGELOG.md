@@ -9,6 +9,7 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ### Visible on upgrade
 
+- Light and Slider cards with live updates send the final value only once when a drag ends.
 - Details sheets now scroll inside the sheet during opening. This keeps focus from scrolling the frame and making
   the sheet jump on an iPhone (#361, thanks @ASX9).
 - The Entities card's header can switch the visible lights, switches, input booleans, fans and humidifiers as one

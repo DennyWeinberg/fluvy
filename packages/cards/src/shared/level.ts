@@ -25,6 +25,8 @@ export class Level implements ReactiveController {
   private heldTimer = 0;
   private sendTimer = 0;
   private lastSend = 0;
+  /** Only the last value actually sent during this drag. The lamp may already have acknowledged it. */
+  private liveValue: number | null = null;
   private drawn = 0;
 
   constructor(
@@ -35,6 +37,8 @@ export class Level implements ReactiveController {
   }
 
   hostDisconnected(): void {
+    this.liveValue = null;
+    this.preview = null;
     clearTimeout(this.heldTimer);
     clearTimeout(this.sendTimer);
   }
@@ -62,14 +66,17 @@ export class Level implements ReactiveController {
 
   /** From the ruler: the choice is final, sent now. */
   set(value: number): void {
+    const sent = this.liveValue === value;
+    this.liveValue = null;
     this.preview = null;
     this.pin(value);
     clearTimeout(this.sendTimer);
-    this.send(value);
+    if (!sent) this.send(value);
   }
 
   /** From the stepper: every tap counts from what is on screen (`current`), and a burst of taps is one call. */
   step(next: number): void {
+    this.liveValue = null;
     this.pin(next);
     clearTimeout(this.sendTimer);
     this.sendTimer = window.setTimeout(() => this.send(next), BURST_MS);
@@ -79,10 +86,15 @@ export class Level implements ReactiveController {
   input(value: number, live: boolean): void {
     this.preview = value;
     this.host.requestUpdate();
-    if (!live) return;
+    if (!live) {
+      this.liveValue = null;
+      return;
+    }
+    if (this.liveValue === value) return;
     const now = performance.now();
     if (now - this.lastSend <= LIVE_MS) return;
     this.lastSend = now;
+    this.liveValue = value;
     this.pin(value);
     clearTimeout(this.sendTimer);
     this.send(value);
@@ -90,6 +102,7 @@ export class Level implements ReactiveController {
 
   /** The drag was taken away before its release (the page's scroll): nothing was chosen, the preview goes. */
   cancel(): void {
+    this.liveValue = null;
     this.preview = null;
     this.host.requestUpdate();
   }
