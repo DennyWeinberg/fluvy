@@ -44,6 +44,7 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ### Maintenance
 
+- The demo's docked colour sheet uses the column width from its first frame on a phone.
 - Updated the build and test tools (#377) and the test environment's transitive `ws` dependency to 8.23.4.
 
 ## [1.29.0] — 2026-12-13

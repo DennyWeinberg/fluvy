@@ -300,11 +300,12 @@ export class FluvyLightsColourSheet extends LitElement {
     if (performance.now() - this.openedAt >= GUARD_MS) this.close();
   }
 
-  /** The sheet's content width (its 16 sides off), the design's 360 before it is laid out. */
+  /** A docked sheet fills an existing column. Use it on the first frame too, before
+   * the sheet itself exists, so a narrow page never gets a 360 px colour ruler. */
   private get room(): number {
     const sheet = this.renderRoot.querySelector<HTMLElement>('.fv-sheet');
-    const laid = sheet?.clientWidth ?? 0;
-    return laid > 0 ? laid - 32 : 360;
+    const laid = sheet?.clientWidth || (this.docked ? this.clientWidth : 0);
+    return laid > 32 ? laid - 32 : 360;
   }
 
   /** A swatch, the ruler or the wheel: the colour is held for five seconds, as a level is, and the room wakes to it. */

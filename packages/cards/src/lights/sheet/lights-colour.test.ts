@@ -162,7 +162,7 @@ type Sheet = FluvyLightsColourSheet & { updateComplete: Promise<boolean> };
 /** The sheet docked (no dialog) on a room, opened; what the room was sent is kept. */
 async function open(
   ids: (keyof typeof STATES)[],
-  options: { control?: 'ruler' | 'wheel' } = {},
+  options: { control?: 'ruler' | 'wheel'; width?: number } = {},
 ): Promise<{ sheet: Sheet; sent: Record<string, unknown>[]; state: { flips: number } }> {
   const sent: Record<string, unknown>[] = [];
   const state = { flips: 0 };
@@ -187,6 +187,7 @@ async function open(
   };
   const sheet = document.createElement('fluvy-lights-colour-sheet') as Sheet;
   sheet.docked = true;
+  if (options.width) Object.defineProperty(sheet, 'clientWidth', { value: options.width });
   sheet.hass = hass;
   sheet.card = host;
   document.body.append(sheet);
@@ -205,6 +206,12 @@ afterEach(() => {
 });
 
 describe('the room’s colour sheet', () => {
+  it('uses the docked column on the first frame before the inner sheet reports a width', async () => {
+    const { sheet } = await open(['light.ceiling', 'light.floor'], { width: 281 });
+    const ruler = root(sheet).querySelector<HTMLElement & { length: number }>('fluvy-ruler');
+    expect(ruler?.length).toBe(249);
+  });
+
   it('heads with the room’s name over the card’s line and the room’s switch, then the light card’s controls', async () => {
     const { sheet, state } = await open(['light.ceiling', 'light.floor', 'light.reading']);
     expect(text(sheet, '.fv-sheet__title')).toBe('Living room');

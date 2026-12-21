@@ -92,9 +92,13 @@ const open = (sheet, options) => suite.sheet(sheet, options);
     c.length === 1 && c[0].s === 'light.turn_off',
     JSON.stringify(c.map((x) => x.s)),
   );
-  await reset(page);
+  await page.close();
+}
 
-  // live update: while dragging the lamp follows (throttled), and the release does not repeat the last value
+{
+  // Both examples control light.ceiling. Start with the lamp at 70% so this relative
+  // drag cannot catch the spring settling at zero after the previous test turned it off.
+  const page = await open('slider');
   const live = frame(page, 'Live update').locator('fluvy-light-card');
   const lr = live.locator('fluvy-ruler').first().locator('.fv-ruler');
   const lb = await lr.boundingBox();
@@ -107,7 +111,7 @@ const open = (sheet, options) => suite.sheet(sheet, options);
   await page.waitForTimeout(220);
   await page.mouse.up();
   await settle(page, 200);
-  c = await calls(page);
+  const c = await calls(page);
   const values = c.map((x) => x.d.brightness_pct);
   check(
     'light: live_update sends while dragging, throttled',
