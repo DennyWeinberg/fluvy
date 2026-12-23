@@ -1600,6 +1600,11 @@
     "stack": "Valfria kort som ett block på en yta: under varandra eller sida vid sida, utan avstånd emellan."
   },
   "chart-card": {
+    "next24h": "Kommande 24 timmar",
+    "next7d": "Kommande 7 dagar",
+    "editor.history_all": "Öppna historik för alla entiteter",
+    "editor.legend_actions": "Öppna detaljer från teckenförklaringen",
+    "editor.day_marks": "Markera midnatt och helger",
     "title": "Diagram",
     "today_tomorrow": "I dag och i morgon",
     "cheapest": "Billigaste {window}",

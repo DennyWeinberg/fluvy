@@ -2033,6 +2033,11 @@
     "stack": "Bármilyen kártyák egy blokkban, egy felületen: egymás alatt vagy egymás mellett, köztük távolság nélkül."
   },
   "chart-card": {
+    "next24h": "Következő 24 óra",
+    "next7d": "Következő 7 nap",
+    "editor.history_all": "Az összes entitás előzményeinek megnyitása",
+    "editor.legend_actions": "Részletek megnyitása a jelmagyarázatból",
+    "editor.day_marks": "Éjfél és hétvégék jelölése",
     "title": "Diagram",
     "today_tomorrow": "Ma és holnap",
     "cheapest": "Legolcsóbb {window}",

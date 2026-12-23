@@ -94,6 +94,7 @@ export const keys = configKeys<CoverCardConfig>()([
   'show_rows',
   'max_rows',
   'sheet_dial',
+  'confirm',
   'sections',
   'buttons',
   'quick_actions',
@@ -132,6 +133,7 @@ export const defaults: EditorDefaults = (config, hass) => ({
   direction: 'up',
   invert_position: false,
   invert_tilt: false,
+  confirm: false,
   show_rows: true,
   sheet_dial: sheetDialDefault('cover'),
   sections: coverSections({ ...config, type: '', sections: undefined }, sets(config, hass)).filter(
@@ -268,7 +270,8 @@ export function getConfigForm(): LovelaceConfigForm {
         // its position ruler's style, where the full card draws one
         ...sliderFields().map((row) => onlyWhen(full, row)),
       ),
-      actionFields({ icon: true, dial: sets }),
+      // what sends it somewhere asks first where asked (#384), as a tile's switch
+      actionFields({ icon: true, dial: sets, asks: () => true }),
     ],
     ...stateLabels(
       editorLabels(coverStrings, { tilt_angle: 'tilt_angle' }, PARTS_LABELS),

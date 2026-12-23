@@ -732,6 +732,11 @@
     "stack": "把任意卡片合成一块，放在同一个底面上：上下排列或并排，中间不留间隙。"
   },
   "chart-card": {
+    "next24h": "未来24小时",
+    "next7d": "未来7天",
+    "editor.history_all": "打开所有实体的历史记录",
+    "editor.legend_actions": "从图例打开详情",
+    "editor.day_marks": "标记午夜和周末",
     "title": "图表",
     "today_tomorrow": "今天和明天",
     "cheapest": "{window} 最便宜",

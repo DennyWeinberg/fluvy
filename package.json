@@ -1,6 +1,6 @@
 {
   "name": "fluvy",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "A premium theme and card library for Home Assistant: a card for every part of the house, a light and dark theme in palettes to choose from, automatic dashboards built from your home, a wall panel and kiosk mode for tablets, and a settings panel, one design for all of Home Assistant, installed through HACS",
   "license": "GPL-3.0-only",
@@ -17,11 +17,11 @@
     "url": "https://github.com/acosta290/fluvy/issues"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
-  "packageManager": "pnpm@11.22.0",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "build": "pnpm --filter @fluvy/tokens build && pnpm --filter @fluvy/theme build && pnpm --filter @fluvy/ui build:styles && pnpm --filter @fluvy/i18n build && pnpm --filter @fluvy/bundle build",
     "test": "pnpm -r test",
@@ -53,6 +53,6 @@
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   }
 }

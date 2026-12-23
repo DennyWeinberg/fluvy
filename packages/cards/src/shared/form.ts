@@ -1415,6 +1415,21 @@ export const SECTION_FORM: readonly HaFormSchemaItem[] = [
 ];
 /** A section that is its label alone: one among tiles or scenes, which stand on the page (no hairline there, #189). */
 export const LABEL_FORM: readonly HaFormSchemaItem[] = [textField('label')];
+/** An entity badge uses the same translated fields as a card. Load these labels with the editor only. */
+export const badgeForm = (): LovelaceConfigForm => ({
+  ...formLabels({ show_state: 'editor.when_state' }),
+  schema: [
+    entityField(undefined, 'entity', false),
+    textField('name'),
+    iconField(),
+    accentField('color', { none: true }),
+    boolField('show_name'),
+    boolField('show_state'),
+    boolField('show_icon'),
+    actionField('tap_action', 'more-info'),
+  ],
+});
+
 export const sectionLabels = formLabels({ label: 'editor.section', line: 'editor.line' });
 
 /** How a condition is asked: not at all, a number above one, below one or between two, a state that is a word or is not. */

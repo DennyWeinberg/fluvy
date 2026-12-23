@@ -139,7 +139,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `rest_icon` | The colour of the tile’s icon while it is at rest, whatever the card says. `accent` · `neutral`. |
 | `show_switch` | Shows the tile’s switch, hides it, or shows its level in its place. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
-| `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` (On) · `false` (Off). |
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `show_stepper` | Gives the number its − and + on its tile, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `quick_actions` | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s. |

@@ -156,6 +156,7 @@ An item is a map with `group` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Shows this round’s state beside its icon. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it. |
 | `max` | The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage. |

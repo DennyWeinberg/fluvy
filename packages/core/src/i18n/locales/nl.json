@@ -3429,6 +3429,11 @@
     "colour.notice": "Melding"
   },
   "chart-card": {
+    "next24h": "Komende 24 uur",
+    "next7d": "Komende 7 dagen",
+    "editor.history_all": "Geschiedenis van alle entiteiten openen",
+    "editor.legend_actions": "Details openen via de legenda",
+    "editor.day_marks": "Middernacht en weekenden markeren",
     "title": "Grafiek",
     "today_tomorrow": "Vandaag en morgen",
     "cheapest": "Goedkoopst {window}",

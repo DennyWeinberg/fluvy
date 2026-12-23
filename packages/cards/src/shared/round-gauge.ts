@@ -9,7 +9,7 @@ import {
 import type { Tone } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { fractionOf } from '../gauge/signed.js';
-import { figureForms, type RoundSpec, type RoundsHost } from './rounds.js';
+import { figureForms, levelIn, type RoundSpec, type RoundsHost } from './rounds.js';
 import type { Band } from './thresholds.js';
 
 /*
@@ -72,16 +72,39 @@ function attributeUnit(hass: HomeAssistant | undefined, view: EntityView, name: 
 export function readGauge(host: RoundsHost, item: RoundSpec, view: EntityView): GaugeReading {
   const { hass } = host;
   const name = typeof item.attribute === 'string' && item.attribute ? item.attribute : undefined;
-  const raw = name ? numberOf(view.attr(name)) : (view.number ?? NaN);
+  // A light's state is on/off. Its level, like a blind's position, is already a percentage.
+  // An explicitly named attribute keeps its raw scale (brightness is 0–255).
+  const brightness = view.attr<number>('brightness');
+  const level =
+    name || view.number !== null
+      ? undefined
+      : view.domain === 'light' && typeof brightness === 'number'
+        ? brightness / 2.55
+        : view.domain === 'light' && host.state(view) === 'off'
+          ? 0
+          : levelIn(view);
+  const raw = name
+    ? numberOf(view.attr(name))
+    : (view.number ?? (level === undefined ? NaN : host.state(view) === 'off' ? 0 : level));
   const value = Number.isFinite(raw) ? raw : undefined;
   const digits = digitsOf(item.decimals);
-  const unit = name ? attributeUnit(hass, view, name) : view.unit;
+  const unit = name ? attributeUnit(hass, view, name) : level === undefined ? view.unit : '%';
   let said: string[] | undefined;
-  if (value !== undefined && (name || digits !== undefined)) {
+  if (value !== undefined && (name || digits !== undefined || level !== undefined)) {
     const exact = digits === undefined ? {} : { digits, minDigits: digits };
-    const worded = name
-      ? { value: withMinus(formatNumber(hass, value, exact)), unit }
-      : valueParts(hass, view, exact);
+    const worded =
+      name || level !== undefined
+        ? {
+            value: withMinus(
+              formatNumber(
+                hass,
+                value,
+                level !== undefined && digits === undefined ? { digits: 0 } : exact,
+              ),
+            ),
+            unit,
+          }
+        : valueParts(hass, view, exact);
     said = figureForms(unsigned(worded.value), worded.unit, hass);
   }
   const own = (figure: unknown): number | undefined =>

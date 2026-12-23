@@ -1600,6 +1600,11 @@
     "stack": "把任意卡片合成一塊，放在同一個底面上：上下排列或並排，中間不留間隙。"
   },
   "chart-card": {
+    "next24h": "未來24小時",
+    "next7d": "未來7天",
+    "editor.history_all": "開啟所有實體的歷史記錄",
+    "editor.legend_actions": "從圖例開啟詳細資料",
+    "editor.day_marks": "標示午夜和週末",
     "title": "圖表",
     "today_tomorrow": "今天和明天",
     "cheapest": "最便宜 {window}",

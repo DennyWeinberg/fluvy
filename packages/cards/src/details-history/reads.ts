@@ -263,3 +263,23 @@ export function timeOn(
     ms: active.reduce((sum, stretch) => sum + stretch.to - stretch.from, 0),
   };
 }
+
+/** Read the nearest point actually drawn, even when several recorder samples made one point.
+ * A null point stays a gap. Do not shift a short peak into the next time bucket.
+ */
+export function plottedPoint(line: Laid, start: number, end: number, fraction: number) {
+  let index = 0;
+  let distance = Infinity;
+  line.at.forEach((at, i) => {
+    const gap = Math.abs(at - fraction);
+    if (gap < distance) {
+      index = i;
+      distance = gap;
+    }
+  });
+  const v = line.values[index];
+  const at = line.at[index];
+  return v == null || at === undefined
+    ? null
+    : { fraction: at, v, t: Math.round(start + at * (end - start)) };
+}

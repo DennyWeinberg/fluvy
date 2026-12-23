@@ -67,3 +67,22 @@ items:
   the reading.
 - The gauge is the round's, so it draws wherever rounds do: a room's `quick_actions`, the Rooms card, a thermostat's
   `rounds`, a car's small icons. A round that says its state draws it on its key.
+
+### Lights and climate
+
+Select a gauge to show brightness as a percentage. With an explicit `attribute: brightness` you get the raw
+0–255 value, so set `max: 255`. Leaving the gauge out keeps the usual ring.
+
+A thermostat shows its selected mode by default. Choose `show_action: true` on that item for the current activity,
+icon and colour. A thermostat without a recognised `hvac_action` keeps its mode. Explicit icons and colours win.
+
+```yaml
+type: custom:fluvy-rounds-card
+variant: labels
+items:
+  - entity: light.desk
+    gauge: arc
+  - entity: climate.office
+    show_state: true
+    show_action: true
+```

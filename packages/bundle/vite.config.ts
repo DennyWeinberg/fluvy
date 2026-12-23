@@ -147,7 +147,11 @@ export default defineConfig({
         codeSplitting: {
           // the groups of `groups.mjs`: a group holds what its test names, nothing it imports (the old Rollup rule)
           includeDependenciesRecursively: false,
-          groups: GROUPS.map((group, index) => ({ ...group, priority: GROUPS.length - index })),
+          groups: GROUPS.map((group, index) => ({
+            ...group,
+            ...(typeof group.name === 'function' ? { debugName: String(group.test) } : {}),
+            priority: GROUPS.length - index,
+          })),
         },
         banner: `/*! Fluvy v${version} · a theme and card library for Home Assistant · SPDX-License-Identifier: ${license} · https://github.com/acosta290/fluvy */`,
       },

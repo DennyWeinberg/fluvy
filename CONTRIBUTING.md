@@ -15,7 +15,7 @@ rules below keep every change at the same level.
 
 ## Prerequisites
 
-- Node 24 (`.nvmrc`) and pnpm 11 — `corepack enable` installs the version `package.json` names.
+- Node 26 (`.nvmrc`) and pnpm 12 — install the pinned version with `npm install -g pnpm@12.30.1`.
 - Python 3.13 or newer and `ruff` (`pipx install ruff`) for the integration.
 - Chromium for the visual tools: `pnpm --filter @fluvy/render exec playwright install chromium`. The browser
   download is deliberately not part of `pnpm install` (`pnpm-workspace.yaml`); this is the one manual step.
@@ -92,6 +92,10 @@ configuration folder you can write to. The integration's Python is checked with 
 and `ruff format custom_components`.
 
 ## Conventions
+
+- Make new dashboard features opt-in. Existing configurations must retain their layout, labels, actions and
+  device behaviour when the new key is absent. Test both the old configuration and explicit activation. Document
+  any visible bug fixes in the upgrade notes.
 
 - TypeScript strict as `tsconfig.base.json` sets it; Lit pinned to Home Assistant's version; no literal colours,
   tokens only; design decisions follow `design/language.md`.

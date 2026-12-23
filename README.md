@@ -302,6 +302,7 @@ each with a page of its options.
 | [The theme](docs/theme.md) | palettes, custom accents, shapes, the tokens |
 | [The cards](docs/cards.md) | every card with its picture, and a page a card: its YAML and what every option does |
 | [Customising the cards](docs/customising.md) | the options every card takes, details sheets, templates, conditions, thresholds |
+| [Dashboard headers, badges and popups](docs/dashboard-tools.md) | optional shortcuts, room controls and status indicators |
 | [The automatic dashboards](docs/automatic-dashboard.md) | what the templates build from your home, and how to steer them |
 | [Wall mode](docs/wall.md) | a tablet on the wall: the kiosk, the screensaver, day and night |
 | [Activity and History](docs/pages.md) | the two pages |

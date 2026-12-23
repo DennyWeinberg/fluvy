@@ -112,9 +112,12 @@ show_axis: true
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | **What it shows** |  |  |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
-| `span` | `12h` | The window of time the chart shows. `4h` (Last 4 h) · `12h` (Last 12 h) · `24h` (Last 24 h) · `today` · `today+tomorrow` (Today and tomorrow) · `48h` (Last 48 h) · `7d` (Last 7 days) · `30d` (Last 30 days), or your own. |
+| `span` | `12h` | The window of time the chart shows. `4h` (Last 4 h) · `12h` (Last 12 h) · `24h` (Last 24 h) · `today` · `today+tomorrow` (Today and tomorrow) · `next24h` · `next7d` · `48h` (Last 48 h) · `7d` (Last 7 days) · `30d` (Last 30 days), or your own. |
 | `show_head` | `true` | Shows the value now, large, over the chart. |
 | `show_legend` | `true` | Shows the legend under the chart. |
+| `history_all` | `false` | Opens History for all distinct entities over the chart window. Custom actions take priority. |
+| `legend_actions` | `false` | Makes each legend entry a full-size button that opens that entity’s details. |
+| `day_marks` | `false` | Marks midnight in an hourly forecast or shades the weekend in a daily forecast. |
 | `readouts` | `false` | Gives each series a readout over the chart, in place of the legend. |
 | `highlight` | `none` | Marks the windows to come: the cheapest, the dearest, or both. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest). |
 | `highlight_hours` | `1` | How many hours each marked window lasts. 1 to 12. |
@@ -350,6 +353,43 @@ y_max: 100
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's
 ([charts](../customising.md#charts)).
+
+### Looking ahead
+
+Use `span: next24h` for the current hour and the following 23 hours, or `span: next7d` for today and the next
+six calendar days in Home Assistant's time zone. Other lengths such as `next12h` and `next3d` work too, up to 90
+days. Forecasts and lists in attributes use the same window. Available values depend on your provider.
+
+```yaml
+type: custom:fluvy-chart-card
+title: Weekly forecast
+span: next7d
+day_marks: true
+series:
+  - entity: weather.home
+    value_key: temperature
+    name: High
+  - entity: weather.home
+    value_key: precipitation
+    kind: columns
+    name: Rain
+```
+
+With `day_marks: true` hourly windows mark midnight and daily windows shade weekends. Leave it out to keep
+the plot plain. Existing `24h` and `7d` windows still look back from now. A statistics series with `stat: change`
+shows the change in the current slot at rest. A missing change is left blank.
+
+### Tap
+
+A tap or hold on the head opens the first entity's details, as does the more button. Choose either or both options
+independently when you have several series.
+
+- `history_all: true` opens Home Assistant's History over the chart window for all distinct entities. It needs
+  at least two available entity IDs. A custom tap or hold action still takes priority for that gesture.
+- `legend_actions: true` gives each entity in the full card's legend a 44 px button that opens its details.
+  The legend needs to be visible. Separate readouts still take priority.
+
+To choose one series for a tap, use `tap_action: { action: more-info, entity: sensor.cellar }`.
 
 <details>
 <summary>Older names the card still reads</summary>

@@ -806,6 +806,7 @@ export const GROUPS = [
   { name: 'expander', test: EXPANDER },
   { name: 'swipe', test: SWIPE },
   { name: 'stack', test: STACK },
+  { name: 'dashboard-tools', test: /\/packages\/cards\/src\/sidebar\/dashboard\.ts/ },
   { name: 'sidebar', test: SIDEBAR },
   { name: 'slider', test: SLIDER },
   { name: 'ring', test: RING },

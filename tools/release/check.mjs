@@ -214,6 +214,8 @@ const BUDGETS = {
   // Home Assistant's view row, its three ways of standing (beside the views, above them, a drawer), its English;
   // fetched by the first dashboard that asks for one. Measured at 7.6 KB
   sidebar: 10_240,
+  // Header and card popups. Only requested by dashboards with one of those options.
+  'dashboard-tools': 4096,
   // the Slider card: its card on the tile's and its English, its editor with the forms (1.11.1, #77)
   slider: 8192,
   // the Cover card (1.22: it left core): the blind's, the garage door's, the gate's and the valve's card and its sheet,

@@ -116,21 +116,31 @@ export function personBattery(
  * The charging sensor beside a battery on its device: a `battery_charging` binary sensor, as Android's companion app
  * has, or a battery-state sensor ("Charging"), as iOS's has.
  */
-const chargerOf = onItsDevice(
+const chargeSignal = onItsDevice(
+  (id, hass) =>
+    id.startsWith('binary_sensor.') &&
+    hass.states[id]?.attributes.device_class === 'battery_charging',
+);
+
+const deviceCharger = onItsDevice(
   (id, hass) =>
     (id.startsWith('binary_sensor.') &&
       hass.states[id]?.attributes.device_class === 'battery_charging') ||
     id.endsWith('_battery_state'),
 );
 
-/**
- * Whether that battery is charging: its device's charging sensor (`chargerOf`), or the tracker's own word for it.
- */
+/** For a gauge, prefer the dedicated binary signal when both sensors exist. */
+export function chargerOf(hass: HomeAssistant | undefined, id: string): string | undefined {
+  const match = deviceCharger(hass, id);
+  return match?.startsWith('sensor.') ? (chargeSignal(hass, id) ?? match) : match;
+}
+
+/** Whether a tracker reports charging, on its own or through its existing device sensor. */
 export function charging(hass: HomeAssistant | undefined, battery: BatterySource): boolean {
   const said = (value: unknown): boolean =>
     typeof value === 'string' && /^charging$/i.test(value.trim());
   if (said(hass?.states[battery.entity]?.attributes['battery_status'])) return true;
-  const sensor = chargerOf(hass, battery.entity);
+  const sensor = deviceCharger(hass, battery.entity);
   const state = sensor ? hass?.states[sensor] : undefined;
   if (!sensor || !state) return false;
   return sensor.startsWith('binary_sensor.') ? state.state === 'on' : said(state.state);

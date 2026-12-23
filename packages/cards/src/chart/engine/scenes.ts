@@ -677,11 +677,11 @@ const mark = (
 function battery(o: GaugeOptions, room: Room): TemplateResult {
   const share = shareOf(o);
   const climb = climbOf(o);
-  const charging = share !== null && climb > CLIMBING;
+  const charging = share !== null && (o.charging ?? climb > CLIMBING);
   const { read, tall, gap } = underMark(
     room,
     textOf(o, share),
-    charging ? say(o.hass, 'gauge.charging') : (o.label ?? ''),
+    charging && !o.explicitLabel ? say(o.hass, 'gauge.charging') : (o.label ?? ''),
   );
   const nub = room.small ? 4 : 6;
   const bodyH = tall - nub;

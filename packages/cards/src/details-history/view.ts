@@ -12,6 +12,7 @@
 import './english.js';
 import {
   chartDefaults,
+  formatNumber,
   dateFormat,
   formatTime,
   localize,
@@ -93,6 +94,7 @@ import {
   lastState,
   linePeriod,
   meansOf,
+  plottedPoint,
   PERIOD,
   reachOf,
   resetsOf,
@@ -743,6 +745,7 @@ export class FluvyDetailsHistory extends LitElement {
       width,
       style: base.style,
       hass: this.hass,
+      keepBuckets: true,
       finest,
     });
     if (live !== null) line.values[line.values.length - 1] = live;
@@ -751,10 +754,24 @@ export class FluvyDetailsHistory extends LitElement {
       style: line.style,
       frame,
       series: [line],
+      bounded: true,
       zero: added.zero,
       id: 'dh',
     };
-    return { sub, lead, body: this.readLine(spec, line, view, hours, ticks), stats };
+    // Bucket timestamps name the start of the period. When condensed, the point
+    // represents several means and the original bucket under the pointer can be different.
+    const read = (fraction: number) => {
+      const point = plottedPoint(line, start, now, fraction);
+      if (!point || !finest || line.mean || point.fraction === 1) return point;
+      const bucket = line.read(point.fraction);
+      return bucket ? { ...point, t: bucket.t } : point;
+    };
+    return {
+      sub,
+      lead,
+      body: this.readLine(spec, { read }, view, hours, ticks, [], finest > 0),
+      stats,
+    };
   }
 
   /** A line read by hand: the reading at the time the line snaps to, the bubble saying when. */
@@ -769,13 +786,23 @@ export class FluvyDetailsHistory extends LitElement {
     hours: number,
     ticks: (width: number) => readonly (readonly [number, string])[],
     cuts: readonly number[] = [],
+    means = false,
   ): TemplateResult {
     const fraction = this.cursor(spec);
     const timed = fraction === null ? null : line.read(fraction);
     return this.chart(
       { ...spec, cursor: timed?.fraction ?? fraction },
       timed
-        ? { value: this.figures(view)(timed.v), unit: view.unit, time: this.moment(timed.t, hours) }
+        ? {
+            value:
+              means && !Number.isInteger(timed.v)
+                ? formatNumber(this.hass, timed.v, {
+                    digits: Math.max(1, precisionOf(this.hass, view) ?? 1),
+                  })
+                : this.figures(view)(timed.v),
+            unit: view.unit,
+            time: this.moment(timed.t, hours),
+          }
         : null,
       ticks,
       cuts,

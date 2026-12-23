@@ -3429,6 +3429,11 @@
     "colour.notice": "Bilgi"
   },
   "chart-card": {
+    "next24h": "Önümüzdeki 24 saat",
+    "next7d": "Önümüzdeki 7 gün",
+    "editor.history_all": "Tüm varlıkların geçmişini aç",
+    "editor.legend_actions": "Açıklamalardan ayrıntıları aç",
+    "editor.day_marks": "Gece yarısını ve hafta sonlarını işaretle",
     "title": "Grafik",
     "today_tomorrow": "Bugün ve yarın",
     "cheapest": "En ucuz {window}",

@@ -1,5 +1,8 @@
 import {
+  type ActionConfig,
   formatDate,
+  houseZone,
+  wallClock,
   formatNumber,
   formatTime,
   isPaletteRef,
@@ -38,13 +41,19 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { chartHeight, chartPlot, readsEach } from '../chart-family.js';
+import { chartHeight, chartPlot, legendSpace, readsEach } from '../chart-family.js';
 import { CollectionFollower, collectionKeyOf } from '../energy-model/collection.js';
 import { fullDays, stepFor } from '../energy-model/period.js';
 import { bucketWords, grainOf, houseDates, rangeWords } from '../energy-model/range-words.js';
 import { HeadFit } from '../energy/head.js';
 import { axisHolds } from '../shared/axis.js';
-import { Card, type CardEditor, type HeadConfig } from '../shared/base.js';
+import {
+  Card,
+  MORE_INFO,
+  type CardEditor,
+  type HeadActions,
+  type HeadConfig,
+} from '../shared/base.js';
 import type { ChartKeys, Curve } from '../shared/chart-config.js';
 import { toneOf } from '../shared/colour.js';
 import { byState } from '../shared/config.js';
@@ -189,6 +198,10 @@ export interface ChartCardConfig
   /** How long a marked window is: one hour by default. */
   highlight_hours?: number;
   show_legend?: boolean;
+  legend_actions?: boolean;
+  /** Open History for all distinct entities. Default: first entity's details. */
+  history_all?: boolean;
+  day_marks?: boolean;
   /** The value now, big, over the chart, with its change on the period before. */
   show_head?: boolean;
   variant?: ChartVariant;
@@ -360,6 +373,7 @@ interface Strip {
 /** A series as the legend, the value row and the spoken label say it: its place, name and colour, what it reads. */
 interface Named {
   readonly index: number;
+  readonly entity: string;
   readonly name: string;
   readonly colour: SeriesColour;
   readonly accent: string | undefined;
@@ -767,6 +781,44 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         display: flex;
         height: ${LEGEND_LINE}px;
       }
+      .ch-lines .fc-legend.is-interactive .fc-legend__item {
+        height: 44px;
+        position: relative;
+        padding-inline: 8px;
+        background: var(--fluvy-inset, var(--fluvy-page));
+        border-radius: var(--fluvy-radius-control);
+      }
+      .fc-legend__open {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border: 0;
+        cursor: pointer;
+        background: none;
+        border-radius: inherit;
+        color: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-inline-end: 10px;
+      }
+      .fc-legend__open > * {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      :host(:dir(rtl)) .fc-legend__open > * {
+        transform: scaleX(-1);
+      }
+      .fc-legend__open:focus-visible {
+        outline: 2px solid var(--fluvy-accent);
+      }
+      .fc-legend__open:hover {
+        background: color-mix(in srgb, currentColor 5%, transparent);
+      }
+      .ch-lines .fc-legend.is-interactive .fc-legend__item:has(.fc-legend__open) {
+        padding-inline-end: 32px;
+      }
       .ch-lines .fc-legend__name {
         flex: 1;
       }
@@ -1164,6 +1216,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   /** What a forecast is subscribed as: by the hour through two days, by the day beyond. */
   private get forecastType(): ForecastType {
+    if (!this.picked() && this.span.kind === 'days') return 'daily';
+    if (!this.picked() && this.span.kind === 'ahead') return 'hourly';
     const window = this.windowAt(this.now(), Infinity);
     return window.end - window.start > 48 * HOUR ? 'daily' : 'hourly';
   }
@@ -1292,10 +1346,17 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       if (entries === undefined) return view.stateObj ? undefined : [];
       // its temperatures in the unit the card shows (#316)
       const shown = shownIn(this.hass);
-      return forecastReadings(
+      const forecast = forecastReadings(
         entries && shown ? shown.forecast(item.entity, entries) : (entries ?? []),
         item,
       );
+      // Providers often use noon for a day's high. Keep each value on that calendar day, including DST.
+      if (this.picked() || this.span.kind !== 'days') return forecast;
+      return forecast.map((r) => ({
+        ...r,
+        t: dayStart(this.hass, new Date(r.t)),
+        end: dayStart(this.hass, new Date(r.t), 1),
+      }));
     }
     const answer = this.answers_[index];
     return answer?.id === this.idOf(item, source) ? answer.readings : undefined;
@@ -1331,6 +1392,19 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     style: ResolvedStyle,
   ): Grid {
     const length = window.end - window.start;
+    if (!this.picked() && this.span.kind === 'days') {
+      const days = this.span.hours / 24;
+      const stride = Math.ceil(days / MOST_BARS);
+      return {
+        edges: Array.from({ length: Math.ceil(days / stride) + 1 }, (_, i) =>
+          dayStart(this.hass, new Date(window.start), Math.min(days, i * stride)),
+        ),
+        round: true,
+        running: false,
+      };
+    }
+    if (!this.picked() && this.span.kind === 'ahead' && this.span.hours <= MOST_BARS)
+      return { edges: evenEdges(window, this.span.hours), round: true, running: false };
     const drawn = this.roundOf(items, style);
     const columns = drawn?.columns ?? false;
     const round = drawn !== undefined;
@@ -1585,9 +1659,21 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       // what its readings reached across each slot or point the engine draws: a line through time's around its points,
       // else across its slots or between them — a statistic's buckets' own lowest and highest — and the reading now in
       // the one that holds it, where it is one of its readings (the recorder's answer may lag it) and is drawn there
+      const ahead =
+        !recorded && !this.picked() && (this.span.kind === 'days' || this.span.kind === 'ahead');
       const even =
-        !bars && kind !== 'columns' && !(grid.round && (kind === 'band' || curve === 'step'));
-      const now = live === null || live === undefined ? null : live / scale.divisor;
+        !ahead &&
+        !bars &&
+        kind !== 'columns' &&
+        !(grid.round && (kind === 'band' || curve === 'step'));
+      // These figures already have their display units. A meter's state is a different quantity.
+      const current = grid.edges.findIndex((edge) => edge > window.now) - 1;
+      const now =
+        stat === 'change' || stat === 'sum' || gaining || ahead
+          ? (slots[current < 0 && window.now >= window.end ? slots.length - 1 : current] ?? null)
+          : live == null
+            ? null
+            : live / scale.divisor;
       const reached = (end: 'low' | 'high'): Array<number | null> => {
         const rule = end === 'low' ? 'min' : 'max';
         const values = line
@@ -1637,7 +1723,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
           cover,
           at: line
             ? line.at.map((f) => f * cover)
-            : grid.round && kind === 'band' && curve !== 'step'
+            : grid.round && (kind === 'band' || ahead) && curve !== 'step'
               ? middles
               : undefined,
           band: banded ? { low: lows as number[], high: highs as number[] } : undefined,
@@ -1735,6 +1821,16 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         { start: new Date(window.start), end: new Date(window.end) },
         this.now(),
       );
+    if (span.kind === 'days' && span.hours === 168) return s(this.hass, 'next7d');
+    if (span.kind === 'ahead' && span.hours === 24) return s(this.hass, 'next24h');
+    if (span.kind === 'days' || span.kind === 'ahead')
+      return (
+        rangeWords(
+          this.hass,
+          { start: new Date(window.start), end: new Date(window.end) },
+          this.now(),
+        ) + (span.kind === 'ahead' ? ` · +${span.hours} ${this.t('time.unit_h')}` : '')
+      );
     if (span.kind !== 'rolling')
       return window.end - window.start > DAY * 1.5
         ? s(this.hass, 'today_tomorrow')
@@ -1808,6 +1904,17 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         ruler.width('fv-axis', items[items.length - 1]?.[1] ?? '') +
         12 <=
         width;
+    if (!this.picked() && span.kind === 'days') {
+      const count = grid.edges.length - 1;
+      for (let stride = 1; stride <= count; stride++) {
+        const items = grid.edges
+          .slice(0, -1)
+          .flatMap((t, i): [number, string][] =>
+            i % stride ? [] : [[(i + 0.5) / count, i === 0 ? this.t('common.today') : weekday(t)]],
+          );
+        if (holds(items)) return items;
+      }
+    }
     const length = window.end - window.start;
     const at = (fraction: number): number => window.start + fraction * length;
     const midnight = (t: number): boolean => dayStart(this.hass, new Date(t)) === t;
@@ -2138,7 +2245,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     // columns would cut its names (a narrow card), the value row's lines, one a row, each reading at its end — and over
     // them, the points of the first series that marks them, on one line (#268)
     const cols = legendColumns(total, width, showHead);
-    const inRow = (legendShown && !reads && (total <= 3 || cols === 0)) || (reads && !readouts);
+    const interactive = legendShown && !reads && config?.legend_actions === true;
+    const inRow =
+      (legendShown && !reads && (interactive || total <= 3 || cols === 0)) || (reads && !readouts);
     const pointed = inRow ? drawn.find(marking) : undefined;
     const row = full && (showHead || marks.length > 0 || peaked || inRow);
     const under = full && legendShown && !reads && !inRow;
@@ -2146,12 +2255,16 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     // legend under the axis, or of readouts) is the plot's where they take less, and what they take more of — a third
     // line under the axis, lines past the value row's — the plot gives; the value row's room is the chart's where the
     // row has nothing to say
-    const room = full && total > 3 && (legendShown || reads) ? UNDER + linesTall(2) : 0;
+    const room = full && config ? legendSpace(config) : 0;
     const lines = total > 3 ? 2 : 1;
     const rowTall = readouts
       ? Math.max(TOP, lines * (READOUT + (tall ? POINTS_LINE : 0)) + (lines - 1) * READOUTS_GAP)
       : inRow
-        ? Math.max(TOP, linesTall(total) + (pointed ? POINTS_LINE + POINTS_OVER : 0))
+        ? Math.max(
+            TOP,
+            (interactive ? total * 48 - 4 : linesTall(total)) +
+              (pointed ? POINTS_LINE + POINTS_OVER : 0),
+          )
         : TOP;
     const legendMore = under ? UNDER + linesTall(Math.ceil(total / cols)) : row ? rowTall - TOP : 0;
     // drawn to the room its row gives it besides (`more`), its element asking its own height alone: what it draws in
@@ -2248,9 +2361,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         name: true,
         sub: fitted.sub,
         cut: fitted.cut,
-        ...this.headActions(view.id),
+        ...this.chartHead(drawn, strips, window, view.id),
         trailing: round('dots', 'quiet', this.t('common.more'), () =>
-          this.tap(view.id, { action: 'more-info' }),
+          this.tap(view.id, this.allHistory(drawn, strips, window) ?? MORE_INFO),
         ),
       })}
       ${
@@ -2337,6 +2450,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     return [
       ...drawn.map((d, i) => ({
         index: d.index,
+        entity: d.view.id,
         name: d.name,
         colour: d.colour,
         accent: d.accent,
@@ -2345,6 +2459,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       })),
       ...strips.map((d) => ({
         index: d.index,
+        entity: d.view.id,
         name: d.name,
         ...this.inkOf(d),
         value: this.stateThen(d, at),
@@ -2573,6 +2688,31 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     };
     const bars = isBars(style.preset);
     const stretches: Stretch[] = marks.map((m) => ({ from: m.from, to: m.to, colour: m.tone }));
+    if (
+      this.config?.day_marks === true &&
+      !this.picked() &&
+      (this.span.kind === 'ahead' || this.span.kind === 'days')
+    ) {
+      const length = window.end - window.start;
+      const date = new Date(window.start);
+      const weekend = (start: number) => {
+        const { year, month, day } = wallClock(new Date(start), houseZone(this.hass));
+        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+        return weekday === 0 || weekday === 6;
+      };
+      for (let i = 0; i <= 90; i++) {
+        const start = dayStart(this.hass, date, i);
+        if (start >= window.end) break;
+        const end = dayStart(this.hass, date, i + 1);
+        if (this.span.kind === 'days' ? !weekend(start) : start <= window.start) continue;
+        const from = (start - window.start) / length;
+        stretches.push({
+          from,
+          to: this.span.kind === 'days' ? (end - window.start) / length : from + 1 / frame.width,
+          colour: toneOf(this.config, 'accent'),
+        });
+      }
+    }
     const columned = bars ? drawn : drawn.filter((d) => d.kind === 'columns');
     const lined = bars ? [] : drawn.filter((d) => d.kind !== 'columns');
     // each series in the unit its figures are written in, its scale from zero where its quantity starts there: series of
@@ -2755,7 +2895,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     // (#273), the cursor on the slot's middle where their points stand (a band is read per slot); a line where the
     // cursor is — a line through time at the round time nearest it, as Home Assistant reads it (each line there, every
     // reading its own)
-    const banded = drawn.every((d) => d.kind === 'band' && d.at);
+    const banded = drawn.every((d) => d.at && !d.line);
     const slotwise = specs.main.kind === 'bars' || banded || drawn.every((d) => d.curve === 'step');
     const timed = slotwise ? undefined : drawn.find((d) => d.line);
     // what has happened, that is: past now on a calendar day a list or a forecast is read where it is pointed at
@@ -2795,7 +2935,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       values: drawn.map((d) => {
         if (d.kind === 'columns' || d.kind === 'band' || d.curve === 'step' || !d.points.length)
           return d.slots[slot] ?? null;
-        if (!d.line) return between(d.points, f);
+        if (!d.line) return d.at ? (d.slots[slot] ?? null) : between(d.points, f);
         // read by slot, the slot that holds now reads what it has so far, as its column does
         const at = slotwise && slot / count < d.cover ? Math.min(cursor, d.cover) : cursor;
         const v = at > d.cover ? undefined : d.line.read(at / d.cover)?.v;
@@ -3107,11 +3247,63 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     >`;
   }
 
+  /**
+   * The head's tap and hold: a chart of one entity opens its details; one of several opens them all, Home
+   * Assistant's History of every entity it draws over the chart's window (`allHistory`), where the details told of the
+   * first series alone. The card's own `tap_action` and `hold_action` still win.
+   */
+  private chartHead(
+    drawn: readonly Drawn[],
+    strips: readonly Strip[],
+    window: Window,
+    entityId: string,
+  ): HeadActions {
+    const all = this.allHistory(drawn, strips, window);
+    return all
+      ? {
+          ...this.pressOf(this.config, entityId, all, all),
+          ...this.iconActions(entityId),
+          hidden: this.headless,
+        }
+      : this.headActions(entityId);
+  }
+
+  /**
+   * History of every entity the chart draws, in its order, from the window's start to its end (`?entity_id=a,b`, as
+   * Home Assistant's own links write it): none where it draws fewer than two, a statistic of no entity left out.
+   */
+  private allHistory(
+    drawn: readonly Drawn[],
+    strips: readonly Strip[],
+    window: Window,
+  ): ActionConfig | undefined {
+    if (this.config?.history_all !== true) return undefined;
+    const ids = [
+      ...new Set(
+        [...drawn, ...strips]
+          .sort((a, b) => a.index - b.index)
+          .map((series) => series.view.id)
+          .filter((id) => this.hass?.states[id]),
+      ),
+    ];
+    if (ids.length < 2) return undefined;
+    const at = (t: number): string => encodeURIComponent(new Date(t).toISOString());
+    return {
+      action: 'navigate',
+      navigation_path: `/history?entity_id=${ids.map(encodeURIComponent).join(',')}&start_date=${at(window.start)}&end_date=${at(window.end)}&back=1`,
+    };
+  }
+
   /** The legend: each series' swatch in its colour, its name, its reading where it says it (`values`). */
   private legendOf(named: readonly Named[], values: boolean): TemplateResult {
     return legend(
       named.map((d) => ({
         name: d.name,
+        ...(this.config?.legend_actions === true &&
+        !readsEach(this.config) &&
+        this.hass?.states[d.entity]
+          ? { open: () => this.tap(d.entity, MORE_INFO) }
+          : {}),
         ...(d.accent ? { accent: d.accent } : {}),
         ...(ownInk(d.colour)
           ? { paint: seriesPaint(d.colour) }
@@ -3198,7 +3390,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         : [],
     );
     // the tile is the card's button; its circle answers of its own where the card says so (#179)
-    const { onTap, onHold, onIconTap, onIconHold, iconLabel } = this.headActions(view.id);
+    const { onTap, onHold, onIconTap, onIconHold, iconLabel } = this.chartHead(
+      drawn,
+      strips,
+      window,
+      view.id,
+    );
     return html`<article
       class="fv-tile fv-tile--tap ${usable ? '' : 'is-unavailable is-off'}"
       data-card

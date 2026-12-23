@@ -19,14 +19,17 @@ const SIDE = '#view > fluvy-sidebar';
  * no room at all (its drawer and its round are over the page). `no-tabs`: the header's tabs give way to its menu, the
  * actions keeping the bar's end.
  */
-export const rootCss = `${MARK} ${SIDE} { display: block; box-sizing: border-box; min-width: 0; max-width: none; zoom: var(--fluvy-zoom, 1); }
+export const rootCss = `
+#view > fluvy-dashboard-tools[has-header] + * {margin-block-start:var(--fluvy-bar-height,0px);}
+#view > fluvy-dashboard-tools {flex:none;min-width:0;max-width:none;zoom:1;}
+${MARK} ${SIDE} { display: block; box-sizing: border-box; min-width: 0; max-width: none; zoom: var(--fluvy-zoom, 1); }
 ${MARK} ${SIDE}:is([presentation="beside"],[data-icons]) { flex: 0 0 var(--fluvy-side-width, 280px); position: sticky; top: calc(var(--fluvy-side-top, 0px) / var(--fluvy-zoom, 1)); align-self: flex-start; height: calc((100vh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); height: calc((100dvh - var(--fluvy-side-top, 0px) - var(--fluvy-side-bottom, 0px)) / var(--fluvy-zoom, 1)); }
 ${MARK} #view > :not(fluvy-sidebar, hui-view-background) { min-width: 0; }
 ${has('pair')} ${SIDE}[presentation="beside"] { max-width: max(160px, 50% - 80px); }
 ${MARK} ${SIDE}[side="end"]:not([presentation="top"]) { order: 1; }
 ${has('top')} #view { flex-direction: column; }
 ${MARK} ${SIDE}[presentation="top"] { flex: none; }
-${has('top')} #view > :not(fluvy-sidebar, hui-view-background) { flex: 1 1 auto; }
+${has('top')} #view > :not(fluvy-sidebar, fluvy-dashboard-tools, hui-view-background) { flex: 1 1 auto; }
 ${MARK} ${SIDE}:is([presentation="drawer"],[presentation="overlay"]):not([data-icons]) { flex: none; width: 0; height: 0; }
 ${has('no-tabs')} .toolbar > ha-tab-group { display: none; }
 ${has('no-tabs')} .toolbar > .action-items { margin-inline-start: auto; }`;

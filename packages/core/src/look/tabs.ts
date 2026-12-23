@@ -137,6 +137,8 @@ export type RootElement = HTMLElement & {
       /** The dashboard's own sidebar (1.21, #187), beside `views:` or `strategy:`: read by its own file. */
       fluvy_sidebar?: unknown;
       fluvy_secondary_sidebar?: unknown;
+      fluvy_header?: unknown;
+      fluvy_popups?: unknown;
       views?: ReadonlyArray<
         | {
             subview?: boolean;
@@ -363,7 +365,10 @@ function sidebar(root: RootElement): void {
   else if (
     loadSidebar &&
     !askedSidebar &&
-    (root.lovelace?.config?.fluvy_sidebar || root.lovelace?.config?.fluvy_secondary_sidebar)
+    (root.lovelace?.config?.fluvy_sidebar ||
+      root.lovelace?.config?.fluvy_secondary_sidebar ||
+      root.lovelace?.config?.fluvy_header ||
+      root.lovelace?.config?.fluvy_popups)
   ) {
     askedSidebar = true;
     void loadSidebar().then(

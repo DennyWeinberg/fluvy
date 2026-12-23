@@ -39,6 +39,7 @@ import { ChartLoader } from '../shared/chart-load.js';
 
 import { Card, type CardEditor } from '../shared/base.js';
 
+import { chargerOf } from '../shared/battery.js';
 import { classWord, iconOf, stateWord } from '../shared/domain.js';
 import type { TextRuler } from '../shared/fit.js';
 import { headlessOf, muted } from '../shared/head-lines.js';
@@ -572,6 +573,13 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
       dial === 'ticks'
         ? undefined
         : engine?.resolveGauge(dial, this.config ?? {}, undefined, reads);
+    const charger = style?.preset === 'battery' ? chargerOf(this.hass, view.id) : undefined;
+    this.follows(charger);
+    const status = charger ? this.hass?.states[charger]?.state.toLowerCase() : undefined;
+    const charging =
+      !status || status === 'unavailable' || status === 'unknown'
+        ? undefined
+        : status === 'on' || status === 'charging';
     // a reading past a threshold (1.22, #204): the whole gauge in its band's colour, its badge the band's words
     const band = unusable ? undefined : this.band(this.config, view);
     const tone: Tone = band?.tone ?? toneOf(this.config, style?.tone ?? 'solar');
@@ -700,6 +708,9 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
                       reads,
                       // how fast it moves an hour, over the window's last two slots (an hour of a day's), in the
                       // sensor's unit: a volume's or a percentage's, which no unit is scaled from
+                      charging,
+                      explicitLabel:
+                        typeof this.config?.label === 'string' && !!this.config.label.trim(),
                       rise:
                         series &&
                         ((series.values.at(-1)! - series.values.at(-3)!) * 24) / this.hours,

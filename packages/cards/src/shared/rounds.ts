@@ -13,7 +13,6 @@ import {
   textName,
   valueParts,
   type ActionConfig,
-  type ActionConfirmation,
   type EntityName,
   type EntityView,
   type HomeAssistant,
@@ -21,6 +20,9 @@ import {
 } from '@fluvy/core';
 import type { Tone } from '@fluvy/ui';
 import { css, html, nothing, type ReactiveControllerHost, type TemplateResult } from 'lit';
+import { askFirst } from './confirmation.js';
+export { askFirst, answered } from './confirmation.js';
+import { ACTION_TONE } from '../thermostat/tones.js';
 import { statusToneOf, type Coloured, type LightColours } from './colour.js';
 import { colourOf } from './colour-word.js';
 import { switchable, worksIn } from './counted.js';
@@ -86,6 +88,8 @@ export interface RoundSpec {
   confirm?: boolean;
   /** Its state beside or under its glyph (#205); default: its card's. */
   show_state?: boolean;
+  /** Use a climate entity's current activity for its state, icon and tone. Default: mode. */
+  show_action?: boolean;
   /**
    * Its reading drawn on it as a gauge (1.26, #257): an arc round its edge, an arc from zero, a sector, a flood; none
    * by default. An entity's round alone: a set has no one reading.
@@ -253,7 +257,7 @@ export const roundsOf = (room: RoundsRoom, entries: readonly unknown[]): RoundSp
  * Where an entity stands, 0–100, where it says: a light's brightness (where it dims), a blind's position, a fan's
  * speed, a player's volume.
  */
-function levelIn(view: EntityView): number | undefined {
+export function levelIn(view: EntityView): number | undefined {
   const raw =
     view.domain === 'light'
       ? (view.attr<string[]>('supported_color_modes') ?? []).some((mode) => DIMMABLE.has(mode))
@@ -447,52 +451,6 @@ function perform(host: RoundsHost, flip: Flip): void {
 }
 
 /**
- * The rounds Home Assistant's dialog asks about, each by the very action handed to it: its yes hands that action back.
- * An action answered no is Home Assistant's to drop, and the question goes with it.
- */
-const asked = new WeakMap<object, () => void>();
-/** Whether the window hears the yes Home Assistant fires from its root: from the first question on, once. */
-let hearing = false;
-
-/**
- * Home Assistant's yes: its `fire-dom-event` comes back as `ll-custom`, from its root on 2026.9 (it bubbles to the
- * window, never through the card) and from the card that asked on later frontends (which hears it on itself, in the
- * page or drawn anew since); only the action it asked about moves its round, and only once.
- */
-export function answered(event: Event): void {
-  // any other `ll-custom` (a frontend integration's, a page's) is no question of the rounds'
-  const action = (event as CustomEvent<object>).detail;
-  const yes = asked.get(action);
-  if (!yes) return;
-  asked.delete(action);
-  yes();
-}
-
-/**
- * Asks Home Assistant's own dialog before `yes` runs, in the words `confirmation` says, else `text`: one
- * `fire-dom-event` it hands back once answered yes (`answered`), nothing moving before — what several calls are asked
- * about as one with (a round's members, a card's All off).
- */
-export function askFirst(
-  host: Pick<RoundsHost, 'run'>,
-  confirmation: true | ActionConfirmation,
-  text: string,
-  yes: () => void,
-): void {
-  const own = typeof confirmation === 'object' ? confirmation : {};
-  const action: ActionConfig = {
-    action: 'fire-dom-event',
-    confirmation: { ...own, text: own.text ?? text },
-  };
-  asked.set(action, yes);
-  if (!hearing) {
-    window.addEventListener('ll-custom', answered);
-    hearing = true;
-  }
-  host.run(action, undefined);
-}
-
-/**
  * Runs a round's on and off: every call at once; or, asked first (`confirmation`), once Home Assistant's own dialog
  * has its answer, nothing moving before. One call goes to it whole (its words, where the tap says none, name its
  * service); several are asked about as one (`askFirst`), so every member is (a blind that only tilts beside blinds that
@@ -679,9 +637,16 @@ export function roundOf(host: RoundsHost, spec: RoundSpec): Round {
         ? meanHex(lamps, look?.light_whites)
         : litColour(first, true, look?.light_whites, hass)
       : undefined;
+  const action =
+    item.show_action === true && !group && first.domain === 'climate' && isUsable(first)
+      ? first.attr<string>('hvac_action')
+      : undefined;
+  const doing = action && ACTION_TONE.get(action);
+  const symbol =
+    doing === 'heat' ? 'flame' : doing === 'cool' ? 'snow' : doing === 'fan' ? 'fan' : undefined;
   const [colour, tone] = light
     ? lightLook(item, look, glow)
-    : [item.color, statusToneOf(item, toneFor(first))];
+    : [item.color, statusToneOf(item, doing || toneFor(first))];
   const single = ids.length === 1 ? ids[0] : undefined;
   // what its actions are for: its own entity, else its one member; a set of several has none
   const own = item.entity ?? single;
@@ -730,10 +695,15 @@ export function roundOf(host: RoundsHost, spec: RoundSpec): Round {
   const toned =
     says && !gauge && isUsable(first) && !switchable(first) && Boolean(item.tone ?? item.color);
   const states =
-    says || gauge ? (gauge?.said ?? saidOf(host, views, levelled ? ring : undefined)) : undefined;
+    says || gauge
+      ? (gauge?.said ??
+        (doing
+          ? [localize(hass, `climate.action.${action}` as MessageKey)]
+          : saidOf(host, views, levelled ? ring : undefined)))
+      : undefined;
   return {
     name,
-    glyph: band?.icon ?? item.icon ?? (group && !single ? SETS[group][1] : iconOf(first)),
+    glyph: band?.icon ?? item.icon ?? symbol ?? (group && !single ? SETS[group][1] : iconOf(first)),
     usable: views.some(isUsable),
     on: on || toned,
     level: ring,

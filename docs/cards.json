@@ -625,6 +625,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
+            },
+            {
               "key": "gauge",
               "label": "Gauge",
               "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
@@ -1280,7 +1286,7 @@
             {
               "key": "show_action",
               "label": "Show what it is doing",
-              "does": "Says what a climate is doing on the tile’s line.",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
               "helper": "Empty: the card’s",
               "type": "choice",
               "values": {
@@ -1929,6 +1935,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
+            },
+            {
               "key": "gauge",
               "label": "Gauge",
               "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
@@ -2453,6 +2465,13 @@
           "default": "more-info"
         },
         {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks before switching, changing brightness, colour or temperature, or applying an effect. Sliders ask once on release and suspend live updates.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "double_tap_action",
           "label": "Double tap action",
           "does": "What two taps on the card do.",
@@ -2821,6 +2840,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -4815,6 +4840,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
+            },
+            {
               "key": "gauge",
               "label": "Gauge",
               "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
@@ -6436,6 +6467,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -8166,6 +8203,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -9920,6 +9963,13 @@
           "default": "more-info"
         },
         {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks before opening, closing, changing position or tilt, or applying a preset or favourite. Stop always works immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "double_tap_action",
           "label": "Double tap action",
           "does": "What two taps on the card do.",
@@ -10248,6 +10298,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -11037,6 +11093,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -12091,6 +12153,12 @@
               "default_in_words": "each appliance’s own"
             },
             {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
+            },
+            {
               "key": "gauge",
               "label": "Gauge",
               "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
@@ -12811,6 +12879,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -13583,6 +13657,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -17743,6 +17823,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -22342,7 +22428,7 @@
             {
               "key": "show_action",
               "label": "Show what it is doing",
-              "does": "Says what a climate is doing on the tile’s line.",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
               "helper": "Empty: the card’s",
               "type": "choice",
               "values": {
@@ -22511,6 +22597,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -23974,6 +24066,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",
@@ -36799,6 +36897,8 @@
             "24h": "Last 24 h",
             "today": "Today",
             "today+tomorrow": "Today and tomorrow",
+            "next24h": "Next 24 hours",
+            "next7d": "Next 7 days",
             "48h": "Last 48 h",
             "7d": "Last 7 days",
             "30d": "Last 30 days"
@@ -36817,6 +36917,27 @@
           "does": "Shows the legend under the chart.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "history_all",
+          "label": "Open history for all entities",
+          "does": "Opens History for all distinct entities over the chart window. Custom actions take priority.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "legend_actions",
+          "label": "Open details from the legend",
+          "does": "Makes each legend entry a full-size button that opens that entity’s details.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "day_marks",
+          "label": "Mark midnight and weekends",
+          "does": "Marks midnight in an hourly forecast or shades the weekend in a daily forecast.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "readouts",
@@ -39123,6 +39244,12 @@
               "does": "Asks before the control acts.",
               "type": "boolean",
               "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "show_action",
+              "label": "Show what it is doing",
+              "does": "Shows what a climate entity is doing. Falls back to the selected mode.",
+              "type": "boolean"
             },
             {
               "key": "gauge",

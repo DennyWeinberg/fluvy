@@ -5,6 +5,42 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.31.0] — 2026-12-23
+
+### Fixed on upgrade
+
+- Battery gauges keep the label you wrote. A charging sensor on the same device takes priority over an
+  estimate from recent readings (#380, thanks @lourencorodrigo).
+- Rounds with a chosen gauge draw a dimmer's actual brightness. A named attribute still uses its own
+  scale (#381, thanks @zokmedov).
+- A Tile or Template with no action loses the hand cursor and press effect (#385, by @DennyWeinberg).
+- A meter chart showing changes reads the period's gain at rest, including the value above the plot,
+  without substituting the lifetime total (#391, thanks @DennyWeinberg).
+- Measurement curves in History stay within their data and their tooltips follow the plotted points.
+  Short windows keep the five-minute means at the time of each bucket (#393, thanks @DennyWeinberg).
+
+### Added
+
+New controls are opt-in. Existing dashboards keep their layout, climate mode labels and chart actions.
+
+- Add a fixed dashboard header and native Fluvy badges. The title, subtitle and badges can use templates.
+  Badges support individual alignment and state colours (#382, thanks @Kaulhaaz).
+- Open a dashboard popup containing your own cards on the device you tap. Choose its width, spacing,
+  colours, visibility and optional closing time (#383, thanks @sebfrie).
+- Set `confirm: true` on a Light or Cover card to ask before changing it. Sliders ask once on release.
+  Stop always works immediately (#384, based on @DennyWeinberg's PR).
+- Chart options `history_all` and `legend_actions` open the history of the displayed entities together or
+  an individual entity's details. Existing actions take priority (#388, based on @DennyWeinberg's PR).
+- A climate round can show its current activity with `show_action: true`. Without a reported action it
+  uses the selected mode (#390, thanks @Gnomi2).
+- Chart windows `next24h` and `next7d` start with the current hour and today. Optional `day_marks`
+  distinguish midnight or the weekend (#392, thanks @DennyWeinberg).
+
+### Development
+
+- Updated Node, pnpm, TypeScript, Vite, Playwright and lint tooling. See [development](docs/development.md)
+  for compiler compatibility and local checks.
+
 ## [1.30.0] — 2026-12-21
 
 ### Visible on upgrade

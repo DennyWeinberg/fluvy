@@ -402,6 +402,8 @@ export interface TimeLineOptions<S extends LineStyle> {
    * which its mean averages away.
    */
   readonly extremes?: boolean;
+  /** Keep short recorder windows at their original resolution in the details sheet. */
+  readonly keepBuckets?: boolean;
 }
 
 /**
@@ -414,7 +416,10 @@ export function timeLine<S extends LineStyle>(o: TimeLineOptions<S>): TimeLine<S
   const length = o.end - o.start;
   const finest = o.finest ?? 0;
   const blurred = o.style.glow.kind === 'blur';
-  const step = stepOf(o.style.every, length, o.width, leastGap(o.style.line, blurred), finest);
+  const step =
+    o.keepBuckets && finest > 0 && o.style.every === 'auto' && length <= finest * 288
+      ? finest
+      : stepOf(o.style.every, length, o.width, leastGap(o.style.line, blurred), finest);
   const origin = midnightOf(o.hass, o.end);
   const grain = grainOf(length, o.width, finest);
   const buckets = finest > 0 && step === finest;

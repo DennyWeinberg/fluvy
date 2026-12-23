@@ -1,6 +1,6 @@
 {
   "name": "@fluvy/docs",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "The documentation generated from the code and held to it: a page a card in docs/cards/ with its picture, its layouts, its YAML, every option it takes and its guide, the index in docs/cards.md, cards.json and llms.txt, from the catalogue, the editors' contract and the gallery, and the facts guard that keeps the prose free of counts of the cards, the languages and the dashboards, and holds the palettes, the tabs and the budgets it names to the code",
   "license": "GPL-3.0-only",
@@ -18,8 +18,8 @@
     "url": "https://github.com/acosta290/fluvy/issues"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
   "scripts": {
@@ -35,9 +35,9 @@
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.8.1"
   }

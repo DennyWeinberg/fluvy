@@ -8,6 +8,7 @@ import {
   startFamilies,
 } from '@fluvy/core';
 import '@fluvy/ui';
+import './badge.js';
 import { FluvyActionsCard } from './actions/actions-card.js';
 import { FluvyBarsCard } from './bars/bars-card.js';
 import { FluvyChipsCard } from './chips/chips-card.js';

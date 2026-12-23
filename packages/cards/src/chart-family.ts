@@ -42,12 +42,23 @@ export function chartPlot(config: LovelaceCardConfig): number {
  * chart, the axis); each 16 more a series drawn as its states (its 12 strip and the 4 over it), and what a
  * `plot_height` adds to the chart's 120; the tile 168. At every width, empty, loading or out of reach, it keeps them.
  */
+export function legendSpace(config: LovelaceCardConfig): number {
+  const count = seriesCount(config);
+  if (
+    config['legend_actions'] === true &&
+    count > 1 &&
+    config['show_legend'] !== false &&
+    !readsEach(config)
+  )
+    return count * 48 - 4 - 64;
+  return count >= 4 && (config['show_legend'] !== false || readsEach(config)) ? 44 : 0;
+}
+
 export function chartHeight(config: LovelaceCardConfig): number {
   if (config['variant'] === 'tile') return 168;
   const more = 16 * stripCount(config) + chartPlot(config) - 120;
   if (config['variant'] === 'compact') return 240 + more;
-  const lines = config['show_legend'] !== false || readsEach(config);
-  return (seriesCount(config) >= 4 && lines ? 364 : 320) + more;
+  return 320 + legendSpace(config) + more;
 }
 
 export const CHART_FAMILY: readonly FamilyEntry[] = [['fluvy-chart-card', chartHeight]];

@@ -186,11 +186,12 @@ function house(asked: Asked = { messages: [], subscriptions: [] }): HomeAssistan
     connection: {
       subscribeMessage: (answer: (event: unknown) => void, message: Record<string, unknown>) => {
         asked.subscriptions.push(message);
-        const first = Date.parse(NOW) + 13 * 60_000;
+        const daily = message['forecast_type'] === 'daily';
+        const first = daily ? MIDNIGHT + 12 * HOUR : Date.parse(NOW) + 13 * 60_000;
         setTimeout(() =>
           answer({
-            forecast: Array.from({ length: 24 }, (_unused, h) => ({
-              datetime: new Date(first + h * HOUR).toISOString(),
+            forecast: Array.from({ length: daily ? 7 : 24 }, (_unused, h) => ({
+              datetime: new Date(first + h * (daily ? 24 : 1) * HOUR).toISOString(),
               temperature: 15 + h / 4,
             })),
           }),
@@ -321,7 +322,36 @@ describe('the window', () => {
     expect(span([{ entity: 'sensor.temperature' }], '30d').hours).toBe(30 * 24);
   });
 
+  it('follows the house clock through short and long calendar days and zones with half hours', () => {
+    const zone = (time_zone: string) => ({ ...hass, config: { ...hass.config, time_zone } });
+    const madrid = zone('Europe/Madrid');
+    for (const [date, length] of [
+      ['2026-03-29T13:00:00Z', 23],
+      ['2026-10-25T13:00:00Z', 25],
+    ] as const) {
+      const day = windowOf(spanOf('next1d'), new Date(date), madrid);
+      expect(day.end - day.start).toBe(length * HOUR);
+      const hours = windowOf(spanOf('next24h'), new Date(date), madrid);
+      expect(hours.end - hours.start).toBe(24 * HOUR);
+    }
+    const kathmandu = windowOf(
+      spanOf('next12h'),
+      new Date('2026-09-17T10:43:59.899Z'),
+      zone('Asia/Kathmandu'),
+    );
+    expect(new Date(kathmandu.start).toISOString()).toBe('2026-09-17T10:15:00.000Z');
+  });
+
   it('rolls up to now, or runs over the house’s day — today and tomorrow once tomorrow is published', () => {
+    const hour = Math.floor(now.getTime() / HOUR) * HOUR;
+    expect(windowOf(spanOf('next24h'), now, hass)).toMatchObject({
+      start: hour,
+      end: hour + 24 * HOUR,
+    });
+    expect(windowOf(spanOf('next7d'), now, hass)).toMatchObject({
+      start: MIDNIGHT,
+      end: MIDNIGHT + 7 * 24 * HOUR,
+    });
     expect(windowOf(spanOf('24h'), now, hass)).toEqual({
       start: now.getTime() - 24 * HOUR,
       end: now.getTime(),
@@ -1163,6 +1193,21 @@ describe('bars, a band and a step on the house’s round times (1.18)', () => {
 
   const hourOf = (t: number) => new Date(t).getUTCHours();
 
+  it('reads the last compiled change at rest, never the meter state', async () => {
+    const card = await draw(
+      {
+        _now: AT,
+        chart: 'bars',
+        span: '12h',
+        series: [
+          { entity: 'sensor.new_meter', source: 'statistics', stat: 'change', period: 'hour' },
+        ],
+      },
+      recorder('sensor.new_meter', () => ({ change: 3 })),
+    );
+    expect(texts(card, '.fv-readout__value').join('')).toContain('3');
+  });
+
   it('a bar labelled 12:00 reads Home Assistant’s 12:00, where a slot from 11:37 blended two of its hours', async () => {
     const card = await draw(
       {
@@ -1287,6 +1332,28 @@ describe('bars, a band and a step on the house’s round times (1.18)', () => {
 });
 
 describe('a weather’s forecast', () => {
+  it('requests daily data and puts a button over each legend entry only when asked', async () => {
+    const asked: Asked = { messages: [], subscriptions: [] };
+    const card = await draw(
+      {
+        series: ['weather.home', 'sensor.temperature'],
+        span: 'next7d',
+        legend_actions: true,
+        day_marks: true,
+      },
+      house(asked),
+    );
+    expect(asked.subscriptions).toContainEqual({
+      type: 'weather/subscribe_forecast',
+      forecast_type: 'daily',
+      entity_id: 'weather.home',
+    });
+    expect(texts(card, '.ch-axis .fv-axis > *')[0]).toBe('Today');
+    const plain = await draw({ series: ['sensor.cellar', 'sensor.temperature'] });
+    expect(root(plain).querySelector('button.fc-legend__open')).toBeNull();
+    expect(root(card).querySelectorAll('button.fc-legend__open')).toHaveLength(2);
+    expect(root(card).textContent).toContain('Next 7 days');
+  });
   it('is subscribed by the hour and drawn as what is to come', async () => {
     const asked: Asked = { messages: [], subscriptions: [] };
     const card = await draw(
@@ -2652,6 +2719,15 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
       .forEach(([, y], i) => expect(Math.abs(y - (tops[i] as number))).toBeLessThan(0.2));
   });
 
+  it('uses the daily change in the resting bubble when the head is hidden (#391)', async () => {
+    const card = await draw(
+      { _now: AT, span: '14d', show_head: false, series: [series[0]!] },
+      recorder(),
+    );
+    expect(texts(card, '.fv-bubble').join('').replace(/\s/g, '')).toContain('13.296m³');
+    expect(root(card).textContent).not.toContain('4521');
+  });
+
   it('keys the columns’ readout with a column and the line’s with its line, both drawings told they stand together', async () => {
     const card = await reporter();
     expect(
@@ -2891,5 +2967,74 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
     expect(last).toMatch(/22/);
     expect(last).toMatch(/Nov/);
     expect(await when(card, (count - 1 + 0.5) / count)).toEqual(['This week']);
+  });
+});
+
+describe('the head of a chart of several entities', () => {
+  type Pressable = HTMLElement & { fvHold?: () => void };
+  const press = (card: Inner): void => {
+    const button = root(card).querySelector<Pressable>('.fv-card__tap');
+    button?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
+    );
+    window.dispatchEvent(new PointerEvent('pointerup'));
+    button?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1 }),
+    );
+  };
+  const went = async (config: Record<string, unknown>, act: (card: Inner) => void) => {
+    const paths: string[] = [];
+    const heard = (): void => void paths.push(window.location.pathname + window.location.search);
+    window.addEventListener('location-changed', heard);
+    try {
+      const card = await draw(config);
+      act(card);
+      return paths;
+    } finally {
+      window.removeEventListener('location-changed', heard);
+    }
+  };
+
+  it('opens History of all its entities over its window, where the details told of the first alone', async () => {
+    const series = ['sensor.temperature', 'sensor.cellar'];
+    expect(await went({ series }, press)).toEqual([]);
+    expect(await went({ series, history_all: false }, press)).toEqual([]);
+    const tapped = await went({ series, span: '24h', history_all: true }, press);
+    expect(tapped).toHaveLength(1);
+    const url = new URL(tapped[0]!, 'http://h');
+    expect(url.pathname).toBe('/history');
+    expect(url.searchParams.get('entity_id')).toBe('sensor.temperature,sensor.cellar');
+    const start = Date.parse(url.searchParams.get('start_date')!);
+    const end = Date.parse(url.searchParams.get('end_date')!);
+    expect(end - start).toBeGreaterThanOrEqual(24 * HOUR);
+    expect(end).toBeGreaterThanOrEqual(Date.parse(NOW));
+    // its hold and its "more" round go there too
+    const held = await went({ series, span: '24h', history_all: true }, (card) =>
+      root(card).querySelector<Pressable>('.fv-card__head')?.fvHold?.(),
+    );
+    expect(held[0]).toMatch(/^\/history\?entity_id=sensor\.temperature,sensor\.cellar&/);
+  });
+
+  it('keeps one entity’s details for a chart of one, and the card’s own tap where it names one', async () => {
+    expect(await went({ series: ['sensor.temperature'] }, press)).toEqual([]);
+    const own = await went(
+      {
+        series: ['sensor.temperature', 'sensor.cellar'],
+        history_all: true,
+        tap_action: { action: 'navigate', navigation_path: '/own' },
+      },
+      press,
+    );
+    expect(own).toEqual(['/own']);
+    // one entity drawn twice is a chart of one
+    expect(
+      await went(
+        {
+          history_all: true,
+          series: ['sensor.temperature', { entity: 'sensor.temperature', stat: 'max' }],
+        },
+        press,
+      ),
+    ).toEqual([]);
   });
 });

@@ -480,6 +480,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.highlight': 'Marks the windows to come: the cheapest, the dearest, or both.',
   'chart.readouts': 'Gives each series a readout over the chart, in place of the legend.',
   'chart.show_head': 'Shows the value now, large, over the chart.',
+  'chart.history_all':
+    'Opens History for all distinct entities over the chart window. Custom actions take priority.',
+  'chart.legend_actions':
+    'Makes each legend entry a full-size button that opens that entity’s details.',
+  'chart.day_marks':
+    'Marks midnight in an hourly forecast or shades the weekend in a daily forecast.',
   'chart.show_legend': 'Shows the legend under the chart.',
   'chart.y_max':
     'The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.',
@@ -590,6 +596,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.',
   'items.sort': 'Sorts the items by one of their fields.',
   'items.subtitle': 'The line under the title.',
+  'light.confirm':
+    'Asks before switching, changing brightness, colour or temperature, or applying an effect. Sliders ask once on release and suspend live updates.',
   'light.effects_style':
     'How the effects are drawn: chips that fill their row, content-sized chips, or the one running, whose list opens from it. Left out, chips for six or fewer listed on a whole card, the dropdown for the rest.',
   'light.show_effects':
@@ -926,6 +934,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.series[]': 'The series the chart draws, an entity each.',
   'chart.thresholds[]': 'Values from which the line takes another tone.',
   'chips.chips[]': 'The chips, each a tab that opens a path or runs an action.',
+  'cover.confirm':
+    'Asks before opening, closing, changing position or tilt, or applying a preset or favourite. Stop always works immediately.',
   'cover.favorites[]': 'Favourite positions, each a chip that moves the cover there.',
   'distribution.entities[]': 'The parts of the whole, a row and a share of the bar each.',
   'energy.legend[]': 'The rows of figures under the chart.',
@@ -1125,7 +1135,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].secondary': 'The line under the item’s name.',
   '[].severity': 'How grave the alert is: critical, a warning, or information.',
   '[].show': 'When the item is drawn.',
-  '[].show_action': 'Says what a climate is doing on the tile’s line.',
+  '[].show_action': 'Shows what a climate entity is doing. Falls back to the selected mode.',
   '[].show_entity_picture':
     'Draws its entity’s own picture in its circle, or not, whatever the card says.',
   '[].show_stepper': 'Gives the number its − and + on its tile, or not, whatever the card says.',

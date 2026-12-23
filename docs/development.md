@@ -1,6 +1,6 @@
 # Development
 
-The repository is a pnpm workspace (Node 24, pnpm 11) with a Python integration beside it. `CONTRIBUTING.md` has the
+The repository is a pnpm workspace (Node 26, pnpm 12) with a Python integration beside it. `CONTRIBUTING.md` has the
 setup and the conventions; this page is the map.
 
 ## Layout
@@ -43,7 +43,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,todo-arrange,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,light-effects,quick-actions,doing,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons-rest,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,dashboard-tools,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,todo-arrange,room-strip,room-square,room-rows,hello-more,people-compact,fold,readings,light-colour,light-effects,quick-actions,doing,editor,fields,forms,shared-fields,alerts-forms,appliances-forms,automations-forms,chart-card-forms,devices-forms,energy-forms,energy-period-forms,items-forms,media-forms,weather-forms,web-forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,tile-level,temperatures,background,dock,groups,icons-rest,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -128,6 +128,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `swipe` | 9 KB | the Swipe card (1.22, #206): what remembers where it was left, what a finger's drag is theirs on, its English; it holds its cards with the Expander's chunk |
 | `stack` | 4 KB | the Stack card (1.27, #275) and its English; it holds its cards with the Expander's chunk |
 | `sidebar` | 10 KB | a dashboard's own sidebar (1.21, #187): the element beside the views, what reads `fluvy_sidebar:` and puts it in Home Assistant's view row, its English; fetched by the first dashboard whose configuration asks for one |
+| `dashboard-tools` | 4 KB | Optional dashboard headers and popups (#382, #383). Only dashboards with `fluvy_header` or `fluvy_popups` load this chunk. |
 | `slider` | 8 KB | the Slider card on the tile's, its English |
 | `cover` | 8 KB | the Cover card: the blind's, the garage door's, the gate's and the valve's (1.22: it left core), the tilt's slats, its presets, its numbers turned round (#203) |
 | `vacuum` | 8 KB | the Vacuum card: the robot's and the mower's (1.20: it left core), which robots a hand can drive and how (#178), the drive pad's English |
@@ -672,3 +673,9 @@ Python 3.13+, checked with `ruff check custom_components` and `ruff format custo
 Its tests (`tests/`, `unittest`) run in Home Assistant's own image, as the Hassfest workflow runs them (the command is
 in each file's head). `tools/dev/README.md` runs it in a throwaway Home Assistant; `pnpm ha:install --config <folder>`
 puts a build into any configuration folder.
+
+### TypeScript versions
+
+Application packages use TypeScript 7. The root keeps TypeScript 6 for the supported peer range of
+typescript-eslint. The bundle checks and the translation tools also use 6 for its JavaScript compiler API
+(`createSourceFile` and syntax visitors). Upgrade these three together when the tools support the newer API.

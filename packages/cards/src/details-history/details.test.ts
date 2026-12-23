@@ -460,3 +460,36 @@ describe('our history in place of Home Assistant’s', () => {
     expect(resolveSettings(parseHouse({ details: false }), PERSONAL_DEFAULTS).details).toBe(false);
   });
 });
+
+describe('a measurement with very brief spikes (#393)', () => {
+  it('preserves both five-minute means and their bucket times on a narrow twelve-hour plot', async () => {
+    const { timeLine } = await import('../chart/engine/timeline.js');
+    const { plottedPoint } = await import('./reads.js');
+    const readings = Array.from({ length: 144 }, (_, i) => ({
+      t: i * 5 * MINUTE,
+      v: i === 115 ? 5.6 : i === 119 ? 9.3 : 0,
+    }));
+    const line = timeLine({
+      readings,
+      start: 0,
+      end: 12 * HOUR,
+      width: 211,
+      style: { every: 'auto', line: 2, glow: { kind: 'none', opacity: 0, offset: 0 } },
+      hass: undefined,
+      finest: 5 * MINUTE,
+      keepBuckets: true,
+    });
+    for (const i of [115, 119]) {
+      const point = plottedPoint(line, 0, 12 * HOUR, (i + 0.5) / 144);
+      expect(point?.v).toBe(readings[i]!.v);
+      expect(line.read(point!.fraction)?.t).toBe(i * 5 * MINUTE);
+    }
+  });
+  it('reads the value actually drawn, including a condensed point and a gap', async () => {
+    const { plottedPoint } = await import('./reads.js');
+    const line = { values: [0, 5.6, 0, null, 9.3, 0], at: [0, 0.2, 0.4, 0.6, 0.8, 1] };
+    expect(plottedPoint(line, 0, 100, 0.79)).toEqual({ v: 9.3, t: 80, fraction: 0.8 });
+    expect(plottedPoint(line, 0, 100, 0.21)?.v).toBe(5.6);
+    expect(plottedPoint(line, 0, 100, 0.61)).toBeNull();
+  });
+});

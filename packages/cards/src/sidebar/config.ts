@@ -94,7 +94,7 @@ export interface SidebarSpec {
   readonly blur: boolean | undefined;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const oneOf = <T extends string>(values: readonly T[], value: unknown, fallback: T): T =>
@@ -135,7 +135,7 @@ function parseWidths(raw: unknown): SidebarWidths {
 }
 
 /** A list of cards: every entry that is a card's config (an object naming its type). */
-const parseCards = (raw: unknown): LovelaceCardConfig[] =>
+export const parseCards = (raw: unknown): LovelaceCardConfig[] =>
   (Array.isArray(raw)
     ? raw
     : isRecord(raw) && Array.isArray(raw['cards'])

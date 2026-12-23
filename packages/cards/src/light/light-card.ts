@@ -27,6 +27,7 @@ import {
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 
 import { Card, type CardEditor } from '../shared/base.js';
+import { confirmControl } from '../shared/confirmation.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 
 import { iconOf, stateWord } from '../shared/domain.js';
@@ -130,6 +131,11 @@ export interface LightCardConfig extends RowsCardConfig, PartsConfig {
    * across the sheet; unset, as the house's sheets are.
    */
   sheet_dial?: boolean;
+  /**
+   * Whether its switch asks first (#384, a tile's `confirm`): Home Assistant's own dialog before the light turns on or
+   * off, nothing moving before the answer; rulers ask once on release and suppress live sends.
+   */
+  confirm?: boolean;
   /** The light's effects under its colours (D#312), the one running marked: off unless asked for. */
   show_effects?: boolean;
   /** The effects offered, in this order, each with a name of the person's own where given; none: every one the light lists. */
@@ -440,6 +446,28 @@ export class FluvyLightCard extends Card<LightCardConfig> {
       : { columns: 12, rows: 'auto', min_columns: 6 };
   }
 
+  private asking(what: string, go: () => void): void {
+    if (this.config?.confirm !== true) return go();
+    const view = this.entity();
+    confirmControl(
+      this.hass,
+      this.nameFor(view, this.config.name),
+      what,
+      (asked) => this.tap(view.id, asked),
+      () => {
+        if (this.isConnected && this.entity().id === view.id && isUsable(this.entity())) go();
+      },
+    );
+  }
+
+  private brightness(value: number, step = false): void {
+    if (this.config?.confirm === true) this.level.cancel();
+    this.asking(`${this.t('light.brightness')} ${value}%`, () => {
+      if (step && this.config?.confirm !== true) this.level.step(value);
+      else this.level.set(value);
+    });
+  }
+
   private send(value: number): void {
     if (value <= 0) this.call('light', 'turn_off');
     else this.call('light', 'turn_on', { brightness_pct: value });
@@ -506,7 +534,7 @@ export class FluvyLightCard extends Card<LightCardConfig> {
         unit="K"
         .label=${`${name} · ${this.t('light.temperature')}`}
         .format=${(v: number) => formatNumber(this.hass, v, { digits: 0 })}
-        @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.call('light', 'turn_on', { color_temp_kelvin: e.detail.value })}
+        @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.asking(`${words} ${e.detail.value} K`, () => this.call('light', 'turn_on', { color_temp_kelvin: e.detail.value }))}
       ></fluvy-ruler>
       ${rulerLabels(
         sliderWordsOf(
@@ -546,7 +574,7 @@ export class FluvyLightCard extends Card<LightCardConfig> {
       disabled: unusable,
       decrease: this.t('common.decrease'),
       increase: this.t('common.increase'),
-      onStep: (d) => this.level.step(Math.min(100, Math.max(0, this.level.current + d))),
+      onStep: (d) => this.brightness(Math.min(100, Math.max(0, this.level.current + d)), true),
       tap: () => this.readoutTap(entityId, `${name} · ${label} ${value} ${unit}`),
     });
   }
@@ -708,7 +736,8 @@ export class FluvyLightCard extends Card<LightCardConfig> {
             row: compact,
             only,
             host: this,
-            pick: (picked, data) => this.pickColour(picked, data),
+            pick: (picked, data) =>
+              this.asking(this.t('light.color'), () => this.pickColour(picked, data)),
           })
         : nothing;
     // what each part draws (#284); the compact layout asked for keeps the head and the ruler, one of a colour bulb by
@@ -727,6 +756,10 @@ export class FluvyLightCard extends Card<LightCardConfig> {
             on,
             tone,
             (next) => {
+              // asked first (`confirm`, #384), the switch runs as a tile's that asks: Home Assistant's dialog, then
+              // its toggle, nothing held before the answer
+              if (this.config?.confirm === true)
+                return this.tap(view.id, { action: 'toggle', confirmation: true });
               this.expect(view.id, next ? 'on' : 'off');
               this.call('light', next ? 'turn_on' : 'turn_off');
             },
@@ -758,8 +791,11 @@ export class FluvyLightCard extends Card<LightCardConfig> {
                 .label=${`${name} · ${this.t('light.brightness')}`}
                 .format=${(v: number) => formatNumber(this.hass, v, { digits: 0 })}
                 @fluvy-input=${(e: CustomEvent<RulerChangeDetail>) =>
-                  this.level.input(e.detail.value, this.config?.live_update === true)}
-                @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.level.set(e.detail.value)}
+                  this.level.input(
+                    e.detail.value,
+                    this.config?.live_update === true && this.config.confirm !== true,
+                  )}
+                @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.brightness(e.detail.value)}
                 @fluvy-cancel=${() => this.level.cancel()}
                 @fluvy-window=${(e: CustomEvent<RulerWindowDetail>) => this.level.zoom(e.detail)}
               ></fluvy-ruler>
@@ -774,10 +810,12 @@ export class FluvyLightCard extends Card<LightCardConfig> {
       colors: () => (colours ? colourControls('swatches') : nothing),
       // its effects (D#312), a choice waking the lamp in it
       effects: () =>
-        effects?.effectsPart(this, view, w, this.head.ruler, (effect) => {
-          this.expect(view.id, 'on');
-          this.call('light', 'turn_on', { effect });
-        }) ?? nothing,
+        effects?.effectsPart(this, view, w, this.head.ruler, (effect) =>
+          this.asking(`${this.t('light.effect')} ${effect}`, () => {
+            this.expect(view.id, 'on');
+            this.call('light', 'turn_on', { effect });
+          }),
+        ) ?? nothing,
       ...this.sharedParts(this.head, variant !== 'compact'),
     };
     const order = this.config ? lightSections(this.config) : [];

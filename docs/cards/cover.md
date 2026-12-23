@@ -91,6 +91,7 @@ slider_style: house
 #   action: more-info
 # hold_action:
 #   action: more-info
+confirm: false
 # double_tap_action:
 #   action: none
 # icon_tap_action:
@@ -144,6 +145,7 @@ slider_style: house
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | **Interactions** |  |  |
+| `confirm` | `false` | Asks before opening, closing, changing position or tilt, or applying a preset or favourite. Stop always works immediately. |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
 <details>
@@ -239,6 +241,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Empty: the card’s. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of the row’s bar: a figure, an entity or a template. |
 | `max` | The top of the row’s bar: a figure, an entity or a template. |

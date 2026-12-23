@@ -1,4 +1,4 @@
-import { chartDefaults, type HomeAssistant } from '@fluvy/core';
+import { houseZone, wallClock, chartDefaults, type HomeAssistant } from '@fluvy/core';
 import type { Window } from '../engine/model.js';
 import { midnightOf } from '../engine/timeline.js';
 import type { Reading } from './attribute.js';
@@ -23,7 +23,7 @@ const LONGEST_COARSE = 2 * 365 * 24;
 
 /** A span as a card says it: rolling hours, or the house's day (`today`), or today and tomorrow. */
 export interface Span {
-  readonly kind: 'rolling' | 'today' | 'today+tomorrow';
+  readonly kind: 'ahead' | 'days' | 'rolling' | 'today' | 'today+tomorrow';
   /** The rolling window's hours; a calendar span's whole length (24, 48). */
   readonly hours: number;
 }
@@ -43,6 +43,14 @@ export function spanOf(raw: unknown, coarse?: (hours: number) => boolean): Span 
   const word = raw.trim().toLowerCase().replace(/\s+/g, '');
   if (word === 'today') return { kind: 'today', hours: 24 };
   if (word === 'today+tomorrow') return { kind: 'today+tomorrow', hours: 48 };
+  const next = /^next(\d+)([hd])$/.exec(word);
+  if (next && Number(next[1]) > 0) {
+    const daily = next[2] === 'd';
+    return {
+      kind: daily ? 'days' : 'ahead',
+      hours: Math.min(LONGEST, Number(next[1]) * (daily ? 24 : 1)),
+    };
+  }
   const match = ROLLING.exec(word);
   if (!match) return houseSpan();
   const hours = Number(match[1]) * ((match[2] ?? 'h').toLowerCase() === 'd' ? 24 : 1);
@@ -72,7 +80,13 @@ export function windowOf(
 ): Window {
   const at = now.getTime();
   if (span.kind === 'rolling') return { start: at - span.hours * HOUR, end: at, now: at };
+  if (span.kind === 'ahead') {
+    const wall = wallClock(now, houseZone(hass));
+    const start = at - (wall.minute * 60 + wall.second) * 1000 - now.getMilliseconds();
+    return { start, end: start + span.hours * HOUR, now: at };
+  }
   const start = dayStart(hass, now);
+  if (span.kind === 'days') return { start, end: dayStart(hass, now, span.hours / 24), now: at };
   const today = dayStart(hass, now, 1);
   const end =
     span.kind === 'today+tomorrow' && latest !== undefined && latest >= today

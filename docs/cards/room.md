@@ -187,7 +187,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `since` | Where the time of the last change is read from. |
 | `rest_icon` | The colour of the tile’s icon while it is at rest, whatever the card says. `accent` · `neutral`. |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
-| `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` (On) · `false` (Off). |
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` (On) · `false` (Off). |
 | **Interactions** |  |
@@ -212,6 +212,7 @@ An item is a map with `group` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Shows this quick action’s state in its round, or hides it, whatever the card says. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it. |
 | `max` | The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage. |

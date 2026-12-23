@@ -751,6 +751,11 @@
     "stack": "Libovolné karty jako jeden blok na jedné ploše: pod sebou nebo vedle sebe, bez mezery mezi nimi."
   },
   "chart-card": {
+    "next24h": "Příštích 24 hodin",
+    "next7d": "Příštích 7 dní",
+    "editor.history_all": "Otevřít historii všech entit",
+    "editor.legend_actions": "Otevřít podrobnosti z legendy",
+    "editor.day_marks": "Vyznačit půlnoc a víkendy",
     "title": "Graf",
     "today_tomorrow": "Dnes a zítra",
     "cheapest": "Nejlevnější {window}",

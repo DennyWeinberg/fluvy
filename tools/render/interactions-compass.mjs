@@ -339,7 +339,8 @@ const near = (a, b, within = 1.5) => Math.abs(((a - b + 540) % 360) - 180) <= wi
 
 /* ---------- its other layouts: compact and the row ---------- */
 {
-  const page = await suite.sheet('ambient', { width: 360 });
+  // Measure the settled layout. During fv-enter a 76 px row starts at 74.86 px.
+  const page = await suite.page('sheet=ambient&width=360&lang=en', { reducedMotion: 'reduce' });
   const compact = compass(page, 'Compass · compact');
   await compact.scrollIntoViewIfNeeded();
   const laid = await compact.evaluate((c) => {

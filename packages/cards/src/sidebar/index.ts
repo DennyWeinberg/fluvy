@@ -352,9 +352,34 @@ function place(
  * Draws, moves or takes away a root's sidebar, as its dashboard and its view stand now. What throws takes every
  * sidebar off the page before it goes on to the wrap's guard, which steps the patch aside.
  */
+let dashboard: Promise<typeof import('./dashboard.js')> | undefined;
+let ready: typeof import('./dashboard.js') | undefined;
+
+function extras(root: RootElement): void {
+  const config = root.lovelace?.config;
+  if (config?.fluvy_header || config?.fluvy_popups) {
+    wear(root);
+    if (!ready) {
+      dashboard ??= import('./dashboard.js');
+      void dashboard
+        .then((module) => {
+          ready = module;
+          if (root.isConnected)
+            guard(SIDEBAR_PATCH, () => module.syncDashboard(root), root.ownerDocument);
+        })
+        .catch(() => {
+          dashboard = undefined;
+        });
+      return;
+    }
+  }
+  ready?.syncDashboard(root);
+}
+
 export function sync(root: RootElement): void {
   try {
     draw(root);
+    extras(root);
   } catch (error) {
     for (const [other, pair] of kept) clear(other, pair);
     throw error;

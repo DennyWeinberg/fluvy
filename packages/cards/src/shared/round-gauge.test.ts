@@ -131,6 +131,31 @@ describe('a round’s gauge reads its range', () => {
     expect(read({ entity: 'input_number.volume', gauge: 'arc', max: 4 }).fraction).toBe(1);
   });
 
+  it.each(GAUGES)('uses the lamp’s brightness for %s without naming an attribute', (gauge) => {
+    expect(read({ entity: 'light.desk', gauge }).fraction).toBeCloseTo(0.6);
+  });
+
+  it.each([
+    ['heating', 'Heating', 'heat', 'flame', true],
+    ['cooling', 'Cooling', 'cool', 'snow', true],
+    ['idle', 'Idle', 'neutral', 'thermo', false],
+    ['off', 'Off', 'neutral', 'thermo', false],
+  ] as const)('shows %s instead of the mode', (hvac_action, label, tone, glyph, on) => {
+    const entity = 'climate.lounge';
+    const local = {
+      ...hass,
+      states: { ...hass.states, [entity]: state(entity, 'heat', { hvac_action }) },
+    };
+    const card = { ...host, hass: local };
+    expect(roundOf(card, { entity, show_state: true }).said).toEqual(['Heat']);
+    expect(roundOf(card, { entity, show_state: true, show_action: true })).toMatchObject({
+      said: [label],
+      tone,
+      glyph,
+      on,
+    });
+  });
+
   it('a range as the card reads a figure of its own: a number, words that are one, an entity in the reading’s unit', () => {
     expect(read({ entity: 'sensor.tank', gauge: 'fill', max: 2700 }).fraction).toBe(0.5);
     expect(read({ entity: 'sensor.tank', gauge: 'fill', max: '2700' }).fraction).toBe(0.5);

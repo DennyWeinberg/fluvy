@@ -251,6 +251,17 @@ describe('a moving gauge drawn', () => {
     expect(
       count(gauge('tank', { value: 580, max: 1000, rise: 720 }), '.fc-bubble'),
     ).toBeGreaterThan(count(gauge('tank', { value: 580, max: 1000, rise: 240 }), '.fc-bubble'));
+    const labelled = gauge('battery', {
+      value: 62,
+      rise: 18,
+      label: 'Charge',
+      explicitLabel: true,
+    });
+    expect(host(drawGauge(labelled)).querySelector('.fc-reading__word')?.textContent).toBe(
+      'Charge',
+    );
+    expect(count(gauge('battery', { value: 62, rise: 18, charging: false }), '.fc-bolt')).toBe(0);
+    expect(count(gauge('battery', { value: 62, rise: 0, charging: true }), '.fc-bolt')).toBe(1);
     expect(count(gauge('battery', { value: 96, rise: 0 }), '.fc-bubble, .fc-bolt')).toBe(0);
     expect(count(gauge('battery', { value: 62, rise: 18 }), '.fc-bolt')).toBe(1);
   });

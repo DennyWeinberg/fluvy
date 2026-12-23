@@ -1600,6 +1600,11 @@
     "stack": "Alle slags kort som én blok på én flade: under hinanden eller side om side, uden afstand imellem."
   },
   "chart-card": {
+    "next24h": "Næste 24 timer",
+    "next7d": "Næste 7 dage",
+    "editor.history_all": "Åbn historik for alle entiteter",
+    "editor.legend_actions": "Åbn detaljer fra signaturforklaringen",
+    "editor.day_marks": "Markér midnat og weekender",
     "title": "Graf",
     "today_tomorrow": "I dag og i morgen",
     "cheapest": "Billigste {window}",

@@ -157,6 +157,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Shows this round’s state under its icon, or hides it, whatever the layout says. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it. |
 | `max` | The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage. |
@@ -239,6 +240,25 @@ items:
   the reading.
 - The gauge is the round's, so it draws wherever rounds do: a room's `quick_actions`, the Rooms card, a thermostat's
   `rounds`, a car's small icons. A round that says its state draws it on its key.
+
+### Lights and climate
+
+Select a gauge to show brightness as a percentage. With an explicit `attribute: brightness` you get the raw
+0–255 value, so set `max: 255`. Leaving the gauge out keeps the usual ring.
+
+A thermostat shows its selected mode by default. Choose `show_action: true` on that item for the current activity,
+icon and colour. A thermostat without a recognised `hvac_action` keeps its mode. Explicit icons and colours win.
+
+```yaml
+type: custom:fluvy-rounds-card
+variant: labels
+items:
+  - entity: light.desk
+    gauge: arc
+  - entity: climate.office
+    show_state: true
+    show_action: true
+```
 
 <details>
 <summary>Older names the card still reads</summary>

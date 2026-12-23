@@ -155,6 +155,12 @@ An item is a map with `tone` and any of these fields.
 | `label` | What the band is called, said beside the reading so that colour is never all that says it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 
+## Guide
+
+With `gauge: battery`, an explicit `label` stays in place even during charging. A charging signal on the same
+device drives the animation. In its absence the gauge estimates charging from the recent increase. Without a
+label, a charging battery still shows its charging status.
+
 <details>
 <summary>Older names the card still reads</summary>
 

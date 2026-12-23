@@ -9,6 +9,8 @@ opposite edge on demand. A dashboard without either key stays as it was.
 It is not Home Assistant's own sidebar (the one that lists the dashboards), and not a card: it belongs to one
 dashboard, and it holds cards. On a wall tablet it is the column that never changes.
 
+You can also [add a fixed header, badges and room popups](dashboard-tools.md) with or without a sidebar.
+
 ## In the settings panel
 
 No YAML is needed. *Fluvy › Dashboards*, in each automatic dashboard's card: **Sidebar** (an administrator's). Choose

@@ -1305,6 +1305,7 @@ export function mountDashboard(
   const root = document.createElement('hui-root') as MockRoot;
   root.options = options;
   root.hass = {
+    ...hass,
     panelUrl: 'fluvy-home',
     panels: { 'fluvy-home': { title: options.title } },
     localize: (key) => key,

@@ -933,3 +933,62 @@ describe('the tile’s editor offers its switch where it has one (#160)', () => 
     expect((await next)['show_switch']).toBe('value');
   });
 });
+
+describe('a tile with nothing to run is read, never pressed (#385)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  const NONE = { action: 'none' } as const;
+  const pressed = (tile: HTMLElement): boolean => tile.classList.contains('fv-tile--tap');
+  const cover = (tile: HTMLElement): Element | null => tile.querySelector('.fv-tile__tap');
+
+  it('a tap and a hold of none: no pointer, no press, no cover, in every size', async () => {
+    for (const size of sizes) {
+      const [tile] = await drawn(
+        {
+          type: 'custom:fluvy-tile-card',
+          entity: 'switch.washer',
+          size,
+          tap_action: NONE,
+          hold_action: NONE,
+        },
+        LIVE,
+      );
+      expect(pressed(tile!), size).toBe(false);
+      expect(cover(tile!), size).toBeNull();
+      document.body.replaceChildren();
+    }
+  });
+
+  it('an unavailable one with nothing to run is not pressed either', async () => {
+    const [tile] = await drawn(
+      {
+        type: 'custom:fluvy-tile-card',
+        entity: 'switch.washer',
+        tap_action: NONE,
+        hold_action: NONE,
+      },
+      DEAD,
+    );
+    expect(pressed(tile!)).toBe(false);
+  });
+
+  it('pressed as before where its tap or its hold runs something', async () => {
+    const configs = [
+      {},
+      { tap_action: NONE },
+      { hold_action: NONE },
+      { tap_action: NONE, hold_action: { action: 'more-info' } },
+    ];
+    for (const size of sizes) {
+      for (const extra of configs) {
+        const [tile] = await drawn(
+          { type: 'custom:fluvy-tile-card', entity: 'switch.washer', size, ...extra },
+          LIVE,
+        );
+        expect(pressed(tile!), `${size} ${JSON.stringify(extra)}`).toBe(true);
+        expect(cover(tile!), `${size} ${JSON.stringify(extra)}`).not.toBeNull();
+        document.body.replaceChildren();
+      }
+    }
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "@fluvy/demo",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "The public demo: the real cards, pages and settings panel on a simulated home, published to GitHub Pages",
   "license": "GPL-3.0-only",
@@ -18,8 +18,8 @@
     "url": "https://github.com/acosta290/fluvy/issues"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
   "scripts": {
@@ -40,8 +40,8 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }

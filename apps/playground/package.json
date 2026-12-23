@@ -1,6 +1,6 @@
 {
   "name": "@fluvy/playground",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "The cards running outside Home Assistant against a simulated `hass`: visual comparison with the design sheets, the alignment measurer and interaction tests",
   "license": "GPL-3.0-only",
@@ -18,8 +18,8 @@
     "url": "https://github.com/acosta290/fluvy/issues"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
   "exports": {
@@ -54,7 +54,7 @@
     "@mdi/js": "7.4.47",
     "@types/sortablejs": "1.15.9",
     "sortablejs": "1.15.7",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.4"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }

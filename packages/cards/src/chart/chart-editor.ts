@@ -111,6 +111,8 @@ function spanField(): HaFormSchemaItem {
           { value: '24h', label: windows(24, 'sensor.window_hours') },
           { value: 'today', label: editorWord('common.today') },
           { value: 'today+tomorrow', label: s(editorLanguage(), 'today_tomorrow') },
+          { value: 'next24h', label: s(editorLanguage(), 'next24h') },
+          { value: 'next7d', label: s(editorLanguage(), 'next7d') },
           { value: '48h', label: windows(48, 'sensor.window_hours') },
           { value: '7d', label: windows(7, 'sensor.window_days') },
           { value: '30d', label: windows(30, 'sensor.window_days') },
@@ -290,14 +292,12 @@ const SERIES_KEYS = [
   'thresholds',
 ];
 
+type EditorField<K> = K extends `editor.${infer Name}` ? Name : never;
+const labelsFor = (...names: EditorField<Parameters<typeof s>[1]>[]) =>
+  Object.fromEntries(names.map((name) => [name, `editor.${name}` as const]));
+
 const seriesLabels = editorLabels(s, {
-  source: 'editor.source',
-  attribute: 'editor.attribute',
-  time_key: 'editor.time_key',
-  value_key: 'editor.value_key',
-  stat: 'editor.stat',
-  period: 'editor.period',
-  kind: 'editor.kind',
+  ...labelsFor('source', 'attribute', 'time_key', 'value_key', 'stat', 'period', 'kind'),
   highlight: 'editor.extremes',
 }).computeLabel;
 
@@ -390,6 +390,9 @@ export const keys = configKeys<ChartCardConfig>()([
   'y_max',
   'show_head',
   'show_legend',
+  'history_all',
+  'legend_actions',
+  'day_marks',
   'readouts',
   'highlight',
   'highlight_hours',
@@ -423,6 +426,9 @@ export const defaults: EditorDefaults = (config, hass) => {
     plot_height: chartPlot(config),
     show_head: true,
     show_legend: true,
+    history_all: false,
+    legend_actions: false,
+    day_marks: false,
     readouts: false,
     highlight: defaultWindows(config['chart']),
     highlight_hours: 1,
@@ -478,6 +484,15 @@ export function getConfigForm(): LovelaceConfigForm {
         fieldRow(collectionField(), onlyWhen(own, spanField())),
         // the value now over the chart, and what names its series
         fieldRow(boolField('show_head'), onlyWhen(legended, boolField('show_legend'))),
+        onlyWhen((data) => !lone(data), boolField('history_all')),
+        onlyWhen(
+          (data) => legended(data) && data['show_legend'] !== false,
+          boolField('legend_actions'),
+        ),
+        onlyWhen(
+          (data) => own(data) && String(data['span']).startsWith('next'),
+          boolField('day_marks'),
+        ),
         onlyWhen(reads, boolField('readouts')),
         fieldRow(
           onlyWhen(
@@ -498,15 +513,18 @@ export function getConfigForm(): LovelaceConfigForm {
     ],
     ...editorLabels(
       s,
-      {
-        series: 'editor.series',
-        span: 'editor.span',
-        highlight_hours: 'editor.highlight_hours',
-        plot_height: 'editor.plot_height',
-        show_legend: 'editor.show_legend',
-        show_head: 'editor.show_head',
-        readouts: 'editor.readouts',
-      },
+      labelsFor(
+        'series',
+        'span',
+        'highlight_hours',
+        'plot_height',
+        'show_legend',
+        'history_all',
+        'legend_actions',
+        'day_marks',
+        'show_head',
+        'readouts',
+      ),
       { ...COLLECTION_LABEL, y_min: 'editor.min', y_max: 'editor.max' },
     ),
     computeHelper: helper,

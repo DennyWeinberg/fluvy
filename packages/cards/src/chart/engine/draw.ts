@@ -110,6 +110,8 @@ export interface ChartSpec {
    * line's marks, their bands behind the columns (`lines`); no cursor line, the lit column and the marks on the lines
    * say where the chart is read.
    */
+  /** Keep a measurement inside the interval between consecutive samples. */
+  readonly bounded?: boolean;
   readonly combined?: boolean;
   /** The columns' drawing told of the lines drawn over it (`combined`): it draws their bands, behind its columns. */
   readonly lines?: ChartSpec;
@@ -164,7 +166,7 @@ const finite = (values: ReadonlyArray<number | null>): number[] =>
  */
 const curveOf = (spec: ChartSpec, index: number): Join => {
   const curve = spec.series[index]?.curve ?? spec.style.curve;
-  return spec.combined && curve === 'smooth' ? 'monotone' : curve;
+  return (spec.combined || spec.bounded) && curve === 'smooth' ? 'monotone' : curve;
 };
 const fillOf = (spec: ChartSpec, index: number): NonNullable<ChartSeries['fill']> =>
   spec.series[index]?.fill ?? (spec.combined ? 'none' : spec.style.fill);

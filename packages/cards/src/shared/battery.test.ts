@@ -1,7 +1,7 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
 import { windowSensor } from '../thermostat/doing.js';
-import { batteryOf, charging } from './battery.js';
+import { batteryOf, chargerOf, charging } from './battery.js';
 import { motionOf } from './motion.js';
 
 /*
@@ -174,6 +174,20 @@ describe('a sensor on a device of the entity’s own', () => {
     );
     expect(windowSensor(hass, 'climate.radiator')).toBe('binary_sensor.trv_e1_window');
     expect(motionOf(hass, 'camera.front')).toBe('binary_sensor.reolink_motion');
+  });
+
+  it('prefers a dedicated charge signal for gauges without changing how trackers resolve an older sensor', () => {
+    const hass = house(
+      [
+        ['sensor.battery', 'laptop'],
+        ['sensor.laptop_battery_state', 'laptop'],
+        ['binary_sensor.plugged', 'laptop'],
+      ],
+      { 'sensor.battery': 'battery', 'binary_sensor.plugged': 'battery_charging' },
+    );
+    (hass.states['sensor.laptop_battery_state'] as { state: string }).state = 'Charging';
+    expect(chargerOf(hass, 'sensor.battery')).toBe('binary_sensor.plugged');
+    expect(charging(hass, { entity: 'sensor.battery' })).toBe(true);
   });
 
   it('says a phone charging by the charging sensor beside its battery', () => {

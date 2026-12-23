@@ -528,6 +528,7 @@ const ROUND_HEAD: readonly HaFormSchemaItem[] = [
   entityField(undefined, 'entity', false),
   nameIconFields(),
   ...ROUND_LOOK,
+  boolField('show_action'),
   gaugeField,
 ];
 /** …with what a gauge takes once one is chosen, and without. */
@@ -554,6 +555,7 @@ const ROUND_KEYS: readonly string[] = [
   'tone',
   'color',
   'show_state',
+  'show_action',
   'confirm',
   'gauge',
   'min',
@@ -568,13 +570,15 @@ const ROUND_KEYS: readonly string[] = [
 const roundLabel = (schema: HaFormSchemaItem): string | undefined =>
   schema.name === 'group'
     ? editorWord('room-editor.group')
-    : schema.name === 'show_state'
-      ? editorWord('room-editor.show_state')
-      : schema.name === 'confirm'
-        ? editorWord('editor.confirm')
-        : schema.name === 'attribute'
-          ? editorWord(GAUGE_LABELS.attribute)
-          : undefined;
+    : schema.name === 'show_action'
+      ? editorWord('editor.show_state')
+      : schema.name === 'show_state'
+        ? editorWord('room-editor.show_state')
+        : schema.name === 'confirm'
+          ? editorWord('editor.confirm')
+          : schema.name === 'attribute'
+            ? editorWord(GAUGE_LABELS.attribute)
+            : undefined;
 /** Under a gauge once one is chosen: the range it needs. */
 const roundHelper: NonNullable<RowsListSpec['computeHelper']> = (schema, _localize, item) =>
   schema.name === 'gauge' && item && gauged(item)
@@ -587,6 +591,11 @@ const roundHelper: NonNullable<RowsListSpec['computeHelper']> = (schema, _locali
  * a tile's own controls, 1.27), one of those by its word as well — one alone written as its word, an entity alone as
  * its id, an entity's kind never beside it.
  */
+const fieldsFor = (item: Readonly<Record<string, unknown>>, fields: readonly HaFormSchemaItem[]) =>
+  String(item['entity']).startsWith('climate.')
+    ? fields
+    : fields.filter((f) => f.name !== 'show_action');
+
 export const roundsList = (
   key: string,
   title: MessageKey,
@@ -599,7 +608,7 @@ export const roundsList = (
       title,
       keys: ROUND_KEYS,
       schema: ROUND_ITEM,
-      schemaOf: (item) => (gauged(item) ? ROUND_ITEM : ROUND_PLAIN),
+      schemaOf: (item) => fieldsFor(item, gauged(item) ? ROUND_ITEM : ROUND_PLAIN),
       computeLabel: roundLabel,
       computeHelper: roundHelper,
       when,
@@ -628,7 +637,7 @@ export const roundsList = (
     },
     schema: entityItem,
     schemaOf: (item) =>
-      item['group'] !== 'entity' ? form : gauged(item) ? entityItem : entityPlain,
+      item['group'] !== 'entity' ? form : fieldsFor(item, gauged(item) ? entityItem : entityPlain),
     when,
   };
 };

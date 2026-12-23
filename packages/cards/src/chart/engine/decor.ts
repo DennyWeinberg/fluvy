@@ -1,4 +1,4 @@
-import { textWidth, type Tone } from '@fluvy/ui';
+import { glyph, textWidth, type Tone } from '@fluvy/ui';
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 import type { SeriesPaint } from './palette.js';
 
@@ -138,6 +138,7 @@ export const highlightPill = (tone: Tone, text: string): TemplateResult =>
   >`;
 
 export interface LegendItem {
+  readonly open?: () => void;
   readonly name: string;
   /** The swatch's tone, or a colour of its own as the card's accent sheet keys it. */
   readonly tone?: Tone;
@@ -151,7 +152,7 @@ export interface LegendItem {
 
 /** A legend under a chart of several series: a 12 px swatch (radius 3) and the name, 12/500, the value beside it. */
 export const legend = (items: readonly LegendItem[]): TemplateResult =>
-  html`<ul class="fc-legend">
+  html`<ul class="fc-legend${items.some((item) => item.open) ? ' is-interactive' : ''}">
     ${items.map(
       (item) =>
         html`<li
@@ -170,6 +171,7 @@ export const legend = (items: readonly LegendItem[]): TemplateResult =>
                 >`
               : nothing
           }
+          ${item.open ? html`<button type="button" class="fc-legend__open" data-target aria-label=${item.name} @click=${item.open}>${glyph('chevron')}</button>` : nothing}
         </li>`,
     )}
   </ul>`;

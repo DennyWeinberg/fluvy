@@ -125,6 +125,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Shows this quick action’s state in its round, or hides it, whatever the card says. `true` (On) · `false` (Off). |
 | `confirm` | Asks before the control acts. `true` or `false`. |
+| `show_action` | Shows what a climate entity is doing. Falls back to the selected mode. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of the row’s bar: a figure, an entity or a template. |
 | `max` | The top of the row’s bar: a figure, an entity or a template. |

@@ -1645,6 +1645,11 @@
     "stack": "Orice carduri ca un singur bloc pe o suprafață: unul sub altul sau unul lângă altul, fără spațiu între ele."
   },
   "chart-card": {
+    "next24h": "Următoarele 24 de ore",
+    "next7d": "Următoarele 7 zile",
+    "editor.history_all": "Deschide istoricul tuturor entităților",
+    "editor.legend_actions": "Deschide detaliile din legendă",
+    "editor.day_marks": "Marchează miezul nopții și weekendurile",
     "title": "Grafic",
     "today_tomorrow": "Azi și mâine",
     "cheapest": "Cele mai ieftine {window}",

@@ -7,6 +7,7 @@ import {
 } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sync } from './index.js';
+import { headerOf, popupsOf, syncDashboard } from './dashboard.js';
 import type { FluvySidebar } from './sidebar.js';
 import { SIDE_ATTRIBUTE, sidebarStyles } from './styles.js';
 
@@ -676,5 +677,67 @@ describe('a dashboard’s own sidebar in Home Assistant’s page', () => {
     expect(() => sync(root)).toThrow('reshaped');
     expect(view.querySelector('fluvy-sidebar')).toBeNull();
     expect(root.hasAttribute(SIDE_ATTRIBUTE)).toBe(false);
+  });
+});
+
+describe('opt-in dashboard controls', () => {
+  it('keeps an existing dashboard free of extra elements and styles', () => {
+    const { root, view, shown } = mount({ position: 'start' });
+    syncDashboard(root);
+    expect(view.querySelector('fluvy-dashboard-tools')).toBeNull();
+    expect(view.lastElementChild).toBe(shown);
+    expect(view.style.getPropertyValue('--fluvy-bar-height')).toBe('');
+    expect(headerOf({}, root)).toBeUndefined();
+    expect(
+      popupsOf([null, {}, { id: 'empty', cards: [] }, { id: 'invalid/id', cards: [TILE] }], root),
+    ).toEqual([]);
+  });
+  it('filters before creating badges or cards and ignores unsafe colour syntax', () => {
+    const { root } = mount(undefined);
+    expect(headerOf({ title: 'Away', views: ['lights'] }, root)).toBeUndefined();
+    expect(headerOf({ title: 'Home', users: ['other'] }, root)).toBeUndefined();
+    const h = headerOf(
+      {
+        title: 'Home',
+        views: ['home'],
+        background: 'url(https://example.invalid)',
+        title_color: '#123456',
+        badges: [
+          null,
+          {},
+          'sensor.battery',
+          { name: 'Rooms', align: 'left' },
+          { name: 'Private', users: ['other'] },
+        ],
+      },
+      root,
+    );
+    expect(h?.start.map((b) => b.name)).toEqual(['Rooms']);
+    expect(h?.end.map((b) => b.entity)).toEqual(['sensor.battery']);
+    expect(h?.background).toBe('var(--fluvy-card)');
+    expect(h?.titleColor).toBe('#123456');
+    const config = { id: 'lights', width: 2000, close_after: -3, cards: [TILE] };
+    expect(
+      popupsOf([config, config, { ...config, id: 'other', views: ['guests'] }], root),
+    ).toMatchObject([{ id: 'lights', cards: [TILE], width: 1120, seconds: 0 }]);
+    root._curView = 3;
+    expect(headerOf({ title: 'Home', subviews: false }, root)).toBeUndefined();
+  });
+  it('mounts before the view without building dormant cards, then cleans up in edit mode', async () => {
+    const { root, view, shown, settle } = mount(undefined);
+    Object.assign(root.lovelace!.config!, {
+      fluvy_header: { title: 'Rooms' },
+      fluvy_popups: [{ id: 'lamp', cards: [TILE] }],
+    });
+    syncDashboard(root);
+    await settle();
+    const tools = shown.previousElementSibling;
+    expect(tools?.shadowRoot?.querySelector('h2')?.textContent).toBe('Rooms');
+    expect(Wrapper.built).toHaveLength(0);
+    expect(view.lastElementChild).toBe(shown);
+    Object.assign(root.lovelace!, { editMode: true });
+    syncDashboard(root);
+    expect(tools?.isConnected).toBe(false);
+    expect(view.style.getPropertyValue('--fluvy-bar-height')).toBe('');
   });
 });

@@ -46,6 +46,8 @@ export interface GaugeOptions {
   /** What the sensor reads: its device class and the unit `value` is in (a °F, a W, an m/s a moving gauge reads). */
   readonly reads?: Reads;
   /** How fast the reading moves, in its unit an hour (the card's last hour): a tank filling, a battery charging. */
+  readonly charging?: boolean | undefined;
+  readonly explicitLabel?: boolean | undefined;
   readonly rise?: number | null | undefined;
   /** The house, for the words a moving gauge says (the comfort, the wind) in its language. */
   readonly hass?: HomeAssistant | undefined;

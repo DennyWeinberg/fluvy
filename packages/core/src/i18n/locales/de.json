@@ -3429,6 +3429,11 @@
     "colour.notice": "Hinweis"
   },
   "chart-card": {
+    "next24h": "Nächste 24 Stunden",
+    "next7d": "Nächste 7 Tage",
+    "editor.history_all": "Verlauf aller Entitäten öffnen",
+    "editor.legend_actions": "Details über die Legende öffnen",
+    "editor.day_marks": "Mitternacht und Wochenenden markieren",
     "title": "Diagramm",
     "today_tomorrow": "Heute und morgen",
     "cheapest": "Am günstigsten {window}",

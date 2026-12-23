@@ -3429,6 +3429,11 @@
     "colour.notice": "通知"
   },
   "chart-card": {
+    "next24h": "今後24時間",
+    "next7d": "今後7日間",
+    "editor.history_all": "すべてのエンティティの履歴を開く",
+    "editor.legend_actions": "凡例から詳細を開く",
+    "editor.day_marks": "午前0時と週末を強調",
     "title": "グラフ",
     "today_tomorrow": "今日と明日",
     "cheapest": "最安{window}",

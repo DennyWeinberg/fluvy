@@ -1,6 +1,6 @@
 {
   "name": "@fluvy/demo-home",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "The demo home: one fictional house in the registry form Home Assistant hands a dashboard strategy, shared by the strategy's tests, the playground and the documentation",
   "license": "GPL-3.0-only",
@@ -18,8 +18,8 @@
     "url": "https://github.com/acosta290/fluvy/issues"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
   "exports": {
@@ -32,7 +32,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

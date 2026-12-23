@@ -284,6 +284,7 @@ export interface CustomCardEntry {
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];
+    customBadges?: CustomCardEntry[];
     loadCardHelpers?: () => Promise<unknown>;
   }
 }

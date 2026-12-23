@@ -1,5 +1,10 @@
 {
   "chart-card": {
+    "next24h": "Next 24 hours",
+    "next7d": "Next 7 days",
+    "editor.history_all": "Open history for all entities",
+    "editor.legend_actions": "Open details from the legend",
+    "editor.day_marks": "Mark midnight and weekends",
     "title": "Chart",
     "today_tomorrow": "Today and tomorrow",
     "cheapest": "Cheapest {window}",

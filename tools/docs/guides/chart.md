@@ -141,3 +141,40 @@ y_max: 100
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's
 ([charts](../customising.md#charts)).
+
+### Looking ahead
+
+Use `span: next24h` for the current hour and the following 23 hours, or `span: next7d` for today and the next
+six calendar days in Home Assistant's time zone. Other lengths such as `next12h` and `next3d` work too, up to 90
+days. Forecasts and lists in attributes use the same window. Available values depend on your provider.
+
+```yaml
+type: custom:fluvy-chart-card
+title: Weekly forecast
+span: next7d
+day_marks: true
+series:
+  - entity: weather.home
+    value_key: temperature
+    name: High
+  - entity: weather.home
+    value_key: precipitation
+    kind: columns
+    name: Rain
+```
+
+With `day_marks: true` hourly windows mark midnight and daily windows shade weekends. Leave it out to keep
+the plot plain. Existing `24h` and `7d` windows still look back from now. A statistics series with `stat: change`
+shows the change in the current slot at rest. A missing change is left blank.
+
+### Tap
+
+A tap or hold on the head opens the first entity's details, as does the more button. Choose either or both options
+independently when you have several series.
+
+- `history_all: true` opens Home Assistant's History over the chart window for all distinct entities. It needs
+  at least two available entity IDs. A custom tap or hold action still takes priority for that gesture.
+- `legend_actions: true` gives each entity in the full card's legend a 44 px button that opens its details.
+  The legend needs to be visible. Separate readouts still take priority.
+
+To choose one series for a tap, use `tap_action: { action: more-info, entity: sensor.cellar }`.

@@ -941,6 +941,11 @@
     "colour.notice": "Uwaga"
   },
   "chart-card": {
+    "next24h": "Następne 24 godziny",
+    "next7d": "Następne 7 dni",
+    "editor.history_all": "Otwórz historię wszystkich encji",
+    "editor.legend_actions": "Otwieraj szczegóły z legendy",
+    "editor.day_marks": "Zaznacz północ i weekendy",
     "title": "Wykres",
     "today_tomorrow": "Dziś i jutro",
     "cheapest": "Najtańsze {window}",
