@@ -141,3 +141,10 @@ y_max: 100
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's
 ([charts](../customising.md#charts)).
+
+### Tap
+
+A chart of one entity opens its details on a tap and a hold. A chart of several entities opens Home Assistant's
+History with all of them over the chart's window, as its "…" round does: the details of one would tell of its first
+series alone. To open one series instead, name it, `tap_action: { action: more-info, entity: sensor.cellar }`; with
+`tap_action: { action: none }` the head is no button.

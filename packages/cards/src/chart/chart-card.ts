@@ -1,4 +1,5 @@
 import {
+  type ActionConfig,
   formatDate,
   formatNumber,
   formatTime,
@@ -44,7 +45,13 @@ import { fullDays, stepFor } from '../energy-model/period.js';
 import { bucketWords, grainOf, houseDates, rangeWords } from '../energy-model/range-words.js';
 import { HeadFit } from '../energy/head.js';
 import { axisHolds } from '../shared/axis.js';
-import { Card, type CardEditor, type HeadConfig } from '../shared/base.js';
+import {
+  Card,
+  MORE_INFO,
+  type CardEditor,
+  type HeadActions,
+  type HeadConfig,
+} from '../shared/base.js';
 import type { ChartKeys, Curve } from '../shared/chart-config.js';
 import { toneOf } from '../shared/colour.js';
 import { byState } from '../shared/config.js';
@@ -2248,9 +2255,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         name: true,
         sub: fitted.sub,
         cut: fitted.cut,
-        ...this.headActions(view.id),
+        ...this.chartHead(drawn, strips, window, view.id),
         trailing: round('dots', 'quiet', this.t('common.more'), () =>
-          this.tap(view.id, { action: 'more-info' }),
+          this.tap(view.id, this.allHistory(drawn, strips, window) ?? MORE_INFO),
         ),
       })}
       ${
@@ -3107,6 +3114,52 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     >`;
   }
 
+  /**
+   * The head's tap and hold: a chart of one entity opens its details; one of several opens them all, Home
+   * Assistant's History of every entity it draws over the chart's window (`allHistory`), where the details told of the
+   * first series alone. The card's own `tap_action` and `hold_action` still win.
+   */
+  private chartHead(
+    drawn: readonly Drawn[],
+    strips: readonly Strip[],
+    window: Window,
+    entityId: string,
+  ): HeadActions {
+    const all = this.allHistory(drawn, strips, window);
+    return all
+      ? {
+          ...this.pressOf(this.config, entityId, all, all),
+          ...this.iconActions(entityId),
+          hidden: this.headless,
+        }
+      : this.headActions(entityId);
+  }
+
+  /**
+   * History of every entity the chart draws, in its order, from the window's start to its end (`?entity_id=a,b`, as
+   * Home Assistant's own links write it): none where it draws fewer than two, a statistic of no entity left out.
+   */
+  private allHistory(
+    drawn: readonly Drawn[],
+    strips: readonly Strip[],
+    window: Window,
+  ): ActionConfig | undefined {
+    const ids = [
+      ...new Set(
+        [...drawn, ...strips]
+          .sort((a, b) => a.index - b.index)
+          .map((series) => series.view.id)
+          .filter((id) => this.hass?.states[id]),
+      ),
+    ];
+    if (ids.length < 2) return undefined;
+    const at = (t: number): string => encodeURIComponent(new Date(t).toISOString());
+    return {
+      action: 'navigate',
+      navigation_path: `/history?entity_id=${ids.map(encodeURIComponent).join(',')}&start_date=${at(window.start)}&end_date=${at(window.end)}&back=1`,
+    };
+  }
+
   /** The legend: each series' swatch in its colour, its name, its reading where it says it (`values`). */
   private legendOf(named: readonly Named[], values: boolean): TemplateResult {
     return legend(
@@ -3198,7 +3251,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         : [],
     );
     // the tile is the card's button; its circle answers of its own where the card says so (#179)
-    const { onTap, onHold, onIconTap, onIconHold, iconLabel } = this.headActions(view.id);
+    const { onTap, onHold, onIconTap, onIconHold, iconLabel } = this.chartHead(
+      drawn,
+      strips,
+      window,
+      view.id,
+    );
     return html`<article
       class="fv-tile fv-tile--tap ${usable ? '' : 'is-unavailable is-off'}"
       data-card

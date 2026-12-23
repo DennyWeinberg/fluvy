@@ -2893,3 +2893,66 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
     expect(await when(card, (count - 1 + 0.5) / count)).toEqual(['This week']);
   });
 });
+
+describe('the head of a chart of several entities', () => {
+  type Pressable = HTMLElement & { fvHold?: () => void };
+  const press = (card: Inner): void => {
+    const button = root(card).querySelector<Pressable>('.fv-card__tap');
+    button?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
+    );
+    window.dispatchEvent(new PointerEvent('pointerup'));
+    button?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1 }),
+    );
+  };
+  const went = async (config: Record<string, unknown>, act: (card: Inner) => void) => {
+    const paths: string[] = [];
+    const heard = (): void => void paths.push(window.location.pathname + window.location.search);
+    window.addEventListener('location-changed', heard);
+    try {
+      const card = await draw(config);
+      act(card);
+      return paths;
+    } finally {
+      window.removeEventListener('location-changed', heard);
+    }
+  };
+
+  it('opens History of all its entities over its window, where the details told of the first alone', async () => {
+    const series = ['sensor.temperature', 'sensor.cellar'];
+    const tapped = await went({ series, span: '24h' }, press);
+    expect(tapped).toHaveLength(1);
+    const url = new URL(tapped[0]!, 'http://h');
+    expect(url.pathname).toBe('/history');
+    expect(url.searchParams.get('entity_id')).toBe('sensor.temperature,sensor.cellar');
+    const start = Date.parse(url.searchParams.get('start_date')!);
+    const end = Date.parse(url.searchParams.get('end_date')!);
+    expect(end - start).toBeGreaterThanOrEqual(24 * HOUR);
+    expect(end).toBeGreaterThanOrEqual(Date.parse(NOW));
+    // its hold and its "more" round go there too
+    const held = await went({ series, span: '24h' }, (card) =>
+      root(card).querySelector<Pressable>('.fv-card__head')?.fvHold?.(),
+    );
+    expect(held[0]).toMatch(/^\/history\?entity_id=sensor\.temperature,sensor\.cellar&/);
+  });
+
+  it('keeps one entity’s details for a chart of one, and the card’s own tap where it names one', async () => {
+    expect(await went({ series: ['sensor.temperature'] }, press)).toEqual([]);
+    const own = await went(
+      {
+        series: ['sensor.temperature', 'sensor.cellar'],
+        tap_action: { action: 'navigate', navigation_path: '/own' },
+      },
+      press,
+    );
+    expect(own).toEqual(['/own']);
+    // one entity drawn twice is a chart of one
+    expect(
+      await went(
+        { series: ['sensor.temperature', { entity: 'sensor.temperature', stat: 'max' }] },
+        press,
+      ),
+    ).toEqual([]);
+  });
+});

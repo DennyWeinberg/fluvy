@@ -5,6 +5,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- A Chart card of several entities opens History with all of them over its window on a tap, a hold or its "…" round,
+  where it opened the first series' details alone. A chart of one keeps its details, and a card's own `tap_action`
+  still wins (#388).
+
 ## [1.30.0] — 2026-12-21
 
 ### Visible on upgrade
