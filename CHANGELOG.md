@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- A Tile or Template card whose tap and hold actions are both `none` no longer shows a pointer, a hover or a
+  press, so an information tile does not look like a button. Tiles that run something are unchanged (#385).
+
 ## [1.30.0] — 2026-12-21
 
 ### Visible on upgrade

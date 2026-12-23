@@ -886,3 +886,43 @@ describe('a quick action’s colour and icon by template (#356)', () => {
     expect(round(card).getAttribute('title')).toBe('Hall 21.5 °C');
   });
 });
+
+describe('an info tile: tap and hold of none, never pressed (#385)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  const NONE = { action: 'none' } as const;
+
+  it.each(VARIANTS)(
+    '%s: no pointer, no press, no cover, its words and its light kept',
+    async (variant) => {
+      const { tile } = await drawn({
+        variant,
+        entity: 'switch.washer',
+        name: 'Schedule',
+        secondary: 'on at the times below',
+        tap_action: NONE,
+        hold_action: NONE,
+      });
+      expect(tile().classList.contains('fv-tile--tap')).toBe(false);
+      expect(tile().querySelector('.fv-tile__tap')).toBeNull();
+      // lit as its entity is: read, as before
+      expect(tile().classList.contains('is-on')).toBe(true);
+    },
+  );
+
+  it.each(VARIANTS)(
+    '%s: a tile of nothing with no action is not pressed either',
+    async (variant) => {
+      const { tile } = await drawn({ variant, name: 'Garden' });
+      expect(tile().classList.contains('fv-tile--tap')).toBe(false);
+    },
+  );
+
+  it('pressed as before where its tap runs something', async () => {
+    const { tile } = await drawn({ entity: 'switch.washer' });
+    expect(tile().classList.contains('fv-tile--tap')).toBe(true);
+    document.body.replaceChildren();
+    const navigating = await drawn({ tap_action: { action: 'navigate', navigation_path: '/x' } });
+    expect(navigating.tile().classList.contains('fv-tile--tap')).toBe(true);
+  });
+});

@@ -1066,9 +1066,14 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     const coloured = Boolean(accent || this.config?.color);
     const tinted = rest && coloured ? ' is-tinted' : '';
     const surface = rest && !coloured && washesAtRest(tone) ? this.accents.lit(tone, 0) : nothing;
-    const classes = usable
-      ? `fv-tile fv-tile--${tone} fv-tile--tap${sizeClass}${tinted} ${on ? 'is-on' : ''}`
-      : `fv-tile fv-tile--off fv-tile--tap${sizeClass}`;
+    // pressed as a tile is (`fv-tile--tap`: its pointer, its press, its hover) only where it has something to run, as
+    // a stat tile and a room's square are: a tile whose tap and hold say none (#385) is read, never pressed
+    const classes = (pressable: boolean): string => {
+      const tap = pressable ? ' fv-tile--tap' : '';
+      return usable
+        ? `fv-tile fv-tile--${tone}${tap}${sizeClass}${tinted} ${on ? 'is-on' : ''}`
+        : `fv-tile fv-tile--off${tap}${sizeClass}`;
+    };
     // what switches the tile — its switch, its rocker, its circle that is one (D#342) — runs the toggle its tap runs,
     // else its circle's, where one toggles its entity (asking first as it says), else a plain one: asked as it asks
     const confirm = item.confirm ?? this.config?.confirm;
@@ -1188,7 +1193,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         { ...fit, ends: taken + (ends?.width ?? 0) },
       );
       return html`<article
-        class=${`${classes}${more?.worn ?? ''}`}
+        class=${`${classes(Boolean(tapNow || holdNow))}${more?.worn ?? ''}`}
         data-card
         data-accent=${(usable && accent) || nothing}
         data-surface=${surface}
@@ -1352,7 +1357,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       forms: told?.forms,
     });
     return html`<article
-      class=${`${classes}${fill ? ' fv-tile--fill' : ''}${foot === nothing ? ' fv-tile--footless' : this.nameFits(name) ? '' : ' fv-tile--tight'}`}
+      class=${`${classes(Boolean(tapNow || holdNow))}${fill ? ' fv-tile--fill' : ''}${foot === nothing ? ' fv-tile--footless' : this.nameFits(name) ? '' : ' fv-tile--tight'}`}
       data-card
       data-accent=${(usable && accent) || nothing}
       data-surface=${surface}
