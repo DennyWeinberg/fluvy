@@ -73,6 +73,7 @@ import {
   STOP,
   usualFor,
 } from '../cover-family.js';
+import { askFirst } from '../shared/rounds.js';
 import { muted } from '../shared/head-lines.js';
 import { drawnAs, listedRows } from '../shared/heights.js';
 import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
@@ -160,6 +161,12 @@ export interface CoverCardConfig extends RowsCardConfig, StateTintConfig, PartsC
    * the sheet, as the horizontal card draws it, with the card's favourites; unset, as the house's sheets are.
    */
   sheet_dial?: boolean;
+  /**
+   * Whether a tap that sends the cover somewhere asks first (#384, a tile's `confirm`): its open and close, its
+   * presets and its favourites wait for Home Assistant's own dialog, nothing moving before the answer; its stop, its
+   * rulers and its tilt's stepper never ask.
+   */
+  confirm?: boolean;
 }
 
 /**
@@ -381,6 +388,23 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
   private cardTilt(view: EntityView): Percent {
     const tilt = this.tiltOf(view);
     return tilt === null ? null : mirror(this.config?.invert_tilt === true, tilt);
+  }
+
+  /**
+   * Runs `go` at once; or, where the card asks first (`confirm`, #384), once Home Assistant's dialog has its yes, in
+   * its own sentence naming the cover and what the tap does ("Living room: Close").
+   */
+  private asking(view: EntityView, what: string, go: () => void): void {
+    if (!this.config?.confirm) return go();
+    const action = `${this.nameFor(view, this.config.name)}: ${what}`;
+    const key = 'ui.panel.lovelace.cards.actions.action_confirmation';
+    const said = this.hass?.localize?.(key, { action });
+    askFirst(
+      { run: (asked) => this.tap(view.id, asked) },
+      true,
+      said && said !== key ? said : action,
+      go,
+    );
   }
 
   private command(view: EntityView, key: string): void {
@@ -903,37 +927,40 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
       this.renderSlats(view, { name, width, tone, unusable, at });
 
     const ends = this.ends();
+    const word = (preset: number): string => {
+      const opening = figureOf(preset);
+      return opening >= 100 ? ends.open : opening <= 0 ? ends.closed : this.percent(preset);
+    };
     const positionPresets =
       side || across
         ? this.renderPresets(presetsOf(this.config?.position_presets), {
             value: said,
             unusable,
-            word: (preset) => {
-              const opening = figureOf(preset);
-              return opening >= 100 ? ends.open : opening <= 0 ? ends.closed : this.percent(preset);
-            },
-            pick: (preset) => this.moveTo(view, figureOf(preset)),
+            word,
+            pick: (preset) =>
+              this.asking(view, word(preset), () => this.moveTo(view, figureOf(preset))),
           })
         : nothing;
     // the tilt on a row of its own: over the commands where the cover takes no position, else under them
     const tiltPart =
       slatsAt === 'alone' || slatsAt === 'under' ? slatsOf(slatsAt, this.contentWidth) : tiltRow;
+    // an end in words where it is the slats' only one: shut both ways round past 135°, its figures there
+    const tiltWord = (preset: number): string => {
+      const k = openness(preset, angle);
+      return k >= 1 || (k <= 0 && angle < 135)
+        ? this.slatsSaid(preset)
+        : angle
+          ? `${formatNumber(this.hass, (preset * angle) / 100, { digits: 0 })}°`
+          : this.percent(preset);
+    };
     const tiltPresets = (named: boolean): TemplateResult | typeof nothing =>
       tilts && canSetTilt
         ? this.renderPresets(presetsOf(this.config?.tilt_presets), {
             value: cardTilt,
             unusable,
             ...(named ? { label: tiltLabel } : {}),
-            // an end in words where it is the slats' only one: shut both ways round past 135°, its figures there
-            word: (preset) => {
-              const k = openness(preset, angle);
-              return k >= 1 || (k <= 0 && angle < 135)
-                ? this.slatsSaid(preset)
-                : angle
-                  ? `${formatNumber(this.hass, (preset * angle) / 100, { digits: 0 })}°`
-                  : this.percent(preset);
-            },
-            pick: (preset) => this.tiltTo(preset),
+            word: tiltWord,
+            pick: (preset) => this.asking(view, tiltWord(preset), () => this.tiltTo(preset)),
           })
         : nothing;
 
@@ -1051,7 +1078,19 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
             </div>`
           : positionRow,
       controls: () =>
-        row.length ? actions(row, (key) => this.command(view, key), cells.columns) : nothing,
+        row.length
+          ? actions(
+              row,
+              // its stop never asks: it is what ends a travel asked about
+              (key) =>
+                key === 'stop'
+                  ? this.command(view, key)
+                  : this.asking(view, row.find((item) => item.key === key)?.label ?? key, () =>
+                      this.command(view, key),
+                    ),
+              cells.columns,
+            )
+          : nothing,
       position_presets: () => positionPresets,
       tilt: () => tiltPart,
       favorites: () =>
@@ -1060,7 +1099,10 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
               chipItems,
               (key) => {
                 const favorite = favorites[Number(key)];
-                if (favorite && !unusable) this.applyFavorite(view, favorite);
+                if (favorite && !unusable)
+                  this.asking(view, favorite.name ?? chipItems[Number(key)]?.label ?? '', () =>
+                    this.applyFavorite(view, favorite),
+                  );
               },
               this.config?.favorites_style,
               { ruler: this.head.ruler, width: this.contentWidth },

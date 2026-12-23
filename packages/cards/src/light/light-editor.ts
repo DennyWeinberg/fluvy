@@ -257,6 +257,7 @@ export const keys = configKeys<LightCardConfig>()([
   'show_rows',
   'max_rows',
   'sheet_dial',
+  'confirm',
   'show_effects',
   'effects',
   'effects_style',
@@ -349,6 +350,7 @@ export const lists: readonly RowsListSpec[] = [
 export const defaults: EditorDefaults = (config, hass) => ({
   show_brightness: true,
   live_update: false,
+  confirm: false,
   variant: 'auto',
   show_stepper: true,
   show_temperature: true,
@@ -452,7 +454,8 @@ export function getConfigForm(): LovelaceConfigForm {
         ...sliderFields().map((row) => onlyWhen(shown(bulbDims), row)),
       ),
       // its sheet's dial is its brightness: none to keep for a bulb that only switches
-      actionFields({ icon: true, dial: bulbDims }),
+      // its switch asks first where asked (#384), as a tile's
+      actionFields({ icon: true, dial: bulbDims, asks: () => true }),
     ],
     ...formLabels({
       ...PARTS_LABELS,

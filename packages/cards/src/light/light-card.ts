@@ -130,6 +130,11 @@ export interface LightCardConfig extends RowsCardConfig, PartsConfig {
    * across the sheet; unset, as the house's sheets are.
    */
   sheet_dial?: boolean;
+  /**
+   * Whether its switch asks first (#384, a tile's `confirm`): Home Assistant's own dialog before the light turns on or
+   * off, nothing moving before the answer; its rulers, its stepper, its colours and its effects never ask.
+   */
+  confirm?: boolean;
   /** The light's effects under its colours (D#312), the one running marked: off unless asked for. */
   show_effects?: boolean;
   /** The effects offered, in this order, each with a name of the person's own where given; none: every one the light lists. */
@@ -727,6 +732,10 @@ export class FluvyLightCard extends Card<LightCardConfig> {
             on,
             tone,
             (next) => {
+              // asked first (`confirm`, #384), the switch runs as a tile's that asks: Home Assistant's dialog, then
+              // its toggle, nothing held before the answer
+              if (this.config?.confirm)
+                return this.tap(view.id, { action: 'toggle', confirmation: true });
               this.expect(view.id, next ? 'on' : 'off');
               this.call('light', next ? 'turn_on' : 'turn_off');
             },

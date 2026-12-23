@@ -81,6 +81,7 @@ slider_style: house
 #   action: more-info
 # hold_action:
 #   action: more-info
+confirm: false
 # double_tap_action:
 #   action: none
 # icon_tap_action:
@@ -128,6 +129,7 @@ slider_style: house
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | **Interactions** |  |  |
+| `confirm` | `false` | Asks first, in Home Assistant’s dialog, before its switch turns the light on or off; its sliders, colours and effects never ask. |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
 <details>

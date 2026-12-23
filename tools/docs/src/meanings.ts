@@ -590,6 +590,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.',
   'items.sort': 'Sorts the items by one of their fields.',
   'items.subtitle': 'The line under the title.',
+  'light.confirm':
+    'Asks first, in Home Assistant’s dialog, before its switch turns the light on or off; its sliders, colours and effects never ask.',
   'light.effects_style':
     'How the effects are drawn: chips that fill their row, content-sized chips, or the one running, whose list opens from it. Left out, chips for six or fewer listed on a whole card, the dropdown for the rest.',
   'light.show_effects':
@@ -926,6 +928,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.series[]': 'The series the chart draws, an entity each.',
   'chart.thresholds[]': 'Values from which the line takes another tone.',
   'chips.chips[]': 'The chips, each a tab that opens a path or runs an action.',
+  'cover.confirm':
+    'Asks first, in Home Assistant’s dialog, before a tap sends the cover somewhere: open, close, a preset, a favourite. Stop, the sliders and the tilt’s − and + never ask.',
   'cover.favorites[]': 'Favourite positions, each a chip that moves the cover there.',
   'distribution.entities[]': 'The parts of the whole, a row and a share of the bar each.',
   'energy.legend[]': 'The rows of figures under the chart.',

@@ -2453,6 +2453,13 @@
           "default": "more-info"
         },
         {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks first, in Home Assistant’s dialog, before its switch turns the light on or off; its sliders, colours and effects never ask.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "double_tap_action",
           "label": "Double tap action",
           "does": "What two taps on the card do.",
@@ -9918,6 +9925,13 @@
           "does": "What a long press on the card does.",
           "type": "action",
           "default": "more-info"
+        },
+        {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks first, in Home Assistant’s dialog, before a tap sends the cover somewhere: open, close, a preset, a favourite. Stop, the sliders and the tilt’s − and + never ask.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "double_tap_action",
