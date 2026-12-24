@@ -1394,6 +1394,38 @@ describe('a weather’s forecast', () => {
     // the reading now is the weather's own
     expect(texts(card, '.ch-now .fv-readout__value')[0]?.replace(/\s+/g, '')).toBe('16.8°C');
   });
+  it('says each day under its column, an end’s name flush with the plot where its column cannot hold it', async () => {
+    const axis = async (width: number) => {
+      const card = document.createElement('fluvy-chart-card') as Inner;
+      // a 7 px glyph: "Today" is 36 wide, more than the half of its column a narrow column leaves it
+      Object.assign((card as unknown as { headFit: { ruler: object } }).headFit.ruler, {
+        width: (_cls: string, text: string) => text.length * 7 + 1,
+        pill: (_cls: string, text: string, sides: number) =>
+          Math.ceil((text.length * 7 + sides) / 4) * 4,
+        clear() {},
+      });
+      card.setConfig({
+        type: 'custom:fluvy-chart-card',
+        _now: NOW,
+        series: ['weather.home'],
+        span: 'next7d',
+      });
+      card.hass = house();
+      card.width = width;
+      document.body.append(card);
+      for (let i = 0; i < 3; i++) {
+        await card.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      return [...root(card).querySelectorAll('.ch-axis .fv-axis > *')].map(
+        (label) => `${label.textContent?.trim()} ${label.className || label.getAttribute('style')}`,
+      );
+    };
+    const wide = await axis(360);
+    expect(wide[0]).toBe('Today left:7.143%');
+    const narrow = await axis(211);
+    expect(narrow[0]).toBe('Today is-first');
+  });
 });
 
 describe('out of reach', () => {

@@ -1912,11 +1912,18 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         width;
     if (!this.picked() && span.kind === 'days') {
       const count = grid.edges.length - 1;
+      // a day's name centred under its column, but never past the plot's ends: one wider than its room there stands
+      // flush with the end, where axisHolds measures the ends (a narrow column's "Today")
+      const under = (i: number, text: string): [number, string] => {
+        const middle = (i + 0.5) / count;
+        const half = ruler.width('fv-axis', text) / 2 / width;
+        return [middle < half ? 0 : middle > 1 - half ? 1 : middle, text];
+      };
       for (let stride = 1; stride <= count; stride++) {
         const items = grid.edges
           .slice(0, -1)
           .flatMap((t, i): [number, string][] =>
-            i % stride ? [] : [[(i + 0.5) / count, i === 0 ? this.t('common.today') : weekday(t)]],
+            i % stride ? [] : [under(i, i === 0 ? this.t('common.today') : weekday(t))],
           );
         if (holds(items)) return items;
       }
