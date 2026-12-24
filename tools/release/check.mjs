@@ -343,7 +343,9 @@ const BUDGETS = {
   'alerts-forms': 3072,
   'appliances-forms': 6144,
   'automations-forms': 2048,
-  'chart-card-forms': 3072,
+  // 4 KB since 2026-12-24 (a chart's `show_values`, #399, and `scale`, #407, a field each): measured at 3.1 KB with
+  // both
+  'chart-card-forms': 4096,
   'devices-forms': 3072,
   'energy-forms': 4096,
   'energy-period-forms': 2048,

@@ -158,7 +158,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `alerts-forms` | 3 KB | the alerts family's editors (each family's editors in a chunk named after it, fetched the first time one of its cards is edited) |
 | `appliances-forms` | 6 KB | the Appliance and Appliances cards' editors: an appliance's roles and settings by kind |
 | `automations-forms` | 2 KB | the Automations card's editor |
-| `chart-card-forms` | 3 KB | the Chart card's editor: its series and their sources |
+| `chart-card-forms` | 4 KB | the Chart card's editor: its series and their sources |
 | `devices-forms` | 3 KB | the Camera, Cameras and printer cards' editors |
 | `energy-forms` | 4 KB | the energy family's editors and the energy sources' measures they share |
 | `energy-period-forms` | 2 KB | the Energy period and Energy usage cards' editors |
