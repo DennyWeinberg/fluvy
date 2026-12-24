@@ -95,6 +95,67 @@ export function windowOf(
   return { start, end, now: at };
 }
 
+/** A day mark on the plot (`day_marks`): a midnight's line or a weekend day's shade, its ends as fractions of the window. */
+export interface DayMark {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** The least a day spans on a rolling window's plot for its midnights to be drawn: closer, the lines read as a grid. */
+const LINED_DAY = 12;
+/** The least a day spans for the weekend's shade: a weekend of two is then a stretch of 4, a plot's least slot. */
+const SHADED_DAY = 2;
+
+/**
+ * Whether a span wears day marks: a window to come (its midnights by the hour, its weekend by the day), or a rolling
+ * one of a day or more, which always holds a midnight; a shorter one holds one only part of the day, and its axis says
+ * the clock already. A calendar day has no midnight inside it.
+ */
+export const daysMarked = (span: Span): boolean =>
+  span.kind === 'ahead' || span.kind === 'days' || (span.kind === 'rolling' && span.hours >= 24);
+
+/**
+ * The day marks a window wears (`day_marks`), on a plot `width` wide. Hours to come: a line at every midnight after
+ * their start. Days to come: each Saturday and Sunday shaded, their columns saying the days apart. A rolling window
+ * starts and ends mid-day: a line at every midnight inside it (its days part there, while a day spans 12 or more), and
+ * from two days on — where its axis says how many days ago — the weekend shaded, a Saturday or Sunday cut by its start
+ * or by now shaded as far as it reaches.
+ */
+export function dayMarks(
+  span: Span,
+  window: Pick<Window, 'start' | 'end'>,
+  hass: HomeAssistant | undefined,
+  width: number,
+): DayMark[] {
+  const length = window.end - window.start;
+  if (!daysMarked(span) || !(length > 0) || !(width > 0)) return [];
+  const rolling = span.kind === 'rolling';
+  const dayWidth = (DAY / length) * width;
+  const lines = span.kind === 'ahead' || (rolling && dayWidth >= LINED_DAY);
+  const weekends = span.kind === 'days' || (rolling && span.hours >= 48 && dayWidth >= SHADED_DAY);
+  const weekend = (start: number): boolean => {
+    const { year, month, day } = wallClock(new Date(start), houseZone(hass));
+    const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+    return weekday === 0 || weekday === 6;
+  };
+  const at = (t: number): number => (t - window.start) / length;
+  const marks: DayMark[] = [];
+  const date = new Date(window.start);
+  // the window's days from the one it starts in, up to a coarse rolling window's two years of them
+  for (let i = 0; i <= LONGEST_COARSE / 24; i++) {
+    const start = dayStart(hass, date, i);
+    if (start >= window.end) break;
+    if (lines && start > window.start) marks.push({ from: at(start), to: at(start) + 1 / width });
+    if (weekends && weekend(start)) {
+      marks.push({
+        from: Math.max(0, at(start)),
+        to: Math.min(1, at(dayStart(hass, date, i + 1))),
+      });
+    }
+  }
+  return marks;
+}
+
 /**
  * How far back the period a card compares with lies (its head's change): a rolling window's own length, the day
  * before for the calendar's.

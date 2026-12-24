@@ -117,7 +117,7 @@ show_axis: true
 | `show_legend` | `true` | Shows the legend under the chart. |
 | `history_all` | `false` | Opens History for all distinct entities over the chart window. Custom actions take priority. |
 | `legend_actions` | `false` | Makes each legend entry a full-size button that opens that entity’s details. |
-| `day_marks` | `false` | Marks midnight in an hourly forecast or shades the weekend in a daily forecast. |
+| `day_marks` | `false` | Marks midnight in an hourly forecast and shades the weekend in a daily one. Looking back a day or more, it marks each midnight, from two days the weekend too. |
 | `readouts` | `false` | Gives each series a readout over the chart, in place of the legend. |
 | `highlight` | `none` | Marks the windows to come: the cheapest, the dearest, or both. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest). |
 | `highlight_hours` | `1` | How many hours each marked window lasts. 1 to 12. |
@@ -376,8 +376,31 @@ series:
 ```
 
 With `day_marks: true` hourly windows mark midnight and daily windows shade weekends. Leave it out to keep
-the plot plain. Existing `24h` and `7d` windows still look back from now. A statistics series with `stat: change`
+the plot plain. Existing `24h` and `7d` windows still look back from now, and take `day_marks` too
+([looking back](#looking-back)). A statistics series with `stat: change`
 shows the change in the current slot at rest. A missing change is left blank.
+
+### Looking back
+
+`day_marks: true` works on a rolling window of a day or more as well. It draws a line at every midnight inside the
+window, so you can tell which day something happened on. From `48h` on, Saturdays and Sundays are shaded too, a
+weekend day at either end as far as the window reaches. The axis keeps its labels.
+
+```yaml
+type: custom:fluvy-chart-card
+title: Garage door
+span: 7d
+day_marks: true
+series:
+  - entity: sensor.garage_door_position
+    curve: step
+    stat: max
+  - entity: binary_sensor.garage_door
+    kind: states
+```
+
+On a long window the lines give way where days stand closer than 12 px, so a month on a narrow card shows its weekends
+alone. Windows under a day and a date picker's range (`collection_key`) have no day marks.
 
 ### Tap
 

@@ -485,7 +485,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.legend_actions':
     'Makes each legend entry a full-size button that opens that entity’s details.',
   'chart.day_marks':
-    'Marks midnight in an hourly forecast or shades the weekend in a daily forecast.',
+    'Marks midnight in an hourly forecast and shades the weekend in a daily one. Looking back a day or more, it marks each midnight, from two days the weekend too.',
   'chart.show_legend': 'Shows the legend under the chart.',
   'chart.y_max':
     'The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.',

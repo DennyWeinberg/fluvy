@@ -18,7 +18,16 @@ import * as chartEditor from './chart-editor.js';
 import { capsIn, defaultWindows, isPrice, seriesOf, spanIn, windowAt } from './config.js';
 import type { Reading } from './data/attribute.js';
 import { historyReadings, sourceOf, stateReadings } from './data/sources.js';
-import { evenEdges, gains, slotted, spanOf, stepOf, windowOf } from './data/span.js';
+import {
+  dayMarks,
+  daysMarked,
+  evenEdges,
+  gains,
+  slotted,
+  spanOf,
+  stepOf,
+  windowOf,
+} from './data/span.js';
 
 // the chart family lands with the index: the card's tag is defined before a page needs it
 await cardsDefined();
@@ -365,6 +374,103 @@ describe('the window', () => {
     expect(windowOf(both, now, hass, MIDNIGHT + 30 * HOUR).end).toBe(MIDNIGHT + 48 * HOUR);
     expect(windowOf(both, now, hass, MIDNIGHT + 23 * HOUR).end).toBe(MIDNIGHT + 24 * HOUR);
     expect(windowOf(both, now, hass).end).toBe(MIDNIGHT + 24 * HOUR);
+  });
+});
+
+describe('the day marks (`day_marks`)', () => {
+  const hass = house();
+  const DAY = 24 * HOUR;
+  /** A span's marks at `at` on a plot `width` wide, as [from, to] in hours from its start (lines one pixel wide). */
+  const marksAt = (raw: string, at: string, width = 360, house: HomeAssistant = hass) => {
+    const span = spanOf(raw);
+    const window = windowOf(span, new Date(at), house);
+    const hours = (window.end - window.start) / HOUR;
+    return dayMarks(span, window, house, width).map(({ from, to }) => [
+      Math.round(from * hours * 100) / 100,
+      Math.round((to - from) * width * 100) / 100 === 1
+        ? 'line'
+        : Math.round(to * hours * 100) / 100,
+    ]);
+  };
+
+  it('keeps what the windows to come wore: a line at each midnight by the hour, the weekend by the day', () => {
+    // Thursday 21:47: the window starts at 21:00, Friday begins three hours in
+    expect(marksAt('next24h', NOW)).toEqual([[3, 'line']]);
+    expect(marksAt('next7d', NOW)).toEqual([
+      [48, 72],
+      [72, 96],
+    ]);
+    expect(
+      dayMarks(spanOf('today'), windowOf(spanOf('today'), new Date(NOW), hass), hass, 360),
+    ).toEqual([]);
+  });
+
+  it('marks every midnight inside a rolling window, and its weekend shaded from two days on', () => {
+    // Thursday 10 Sep 21:47 to Thursday 17 Sep 21:47: seven midnights, Saturday and Sunday whole
+    const week = marksAt('7d', NOW);
+    expect(week.filter(([, to]) => to === 'line').map(([from]) => from)).toEqual(
+      Array.from({ length: 7 }, (_unused, n) => 2 + 13 / 60 + n * 24).map(
+        (h) => Math.round(h * 100) / 100,
+      ),
+    );
+    expect(week.filter(([, to]) => to !== 'line')).toEqual([
+      [26.22, 50.22],
+      [50.22, 74.22],
+    ]);
+    // a Saturday cut by the window's start is shaded from its start; a Saturday still running, up to now
+    expect(marksAt('48h', '2026-09-14T10:00:00Z')).toEqual([
+      [0, 14],
+      [14, 'line'],
+      [14, 38],
+      [38, 'line'],
+    ]);
+    expect(marksAt('7d', '2026-09-19T12:00:00Z').at(-1)).toEqual([156, 168]);
+  });
+
+  it('marks a day’s window with its midnight alone, and a shorter one not at all', () => {
+    // a Sunday morning: the midnight, no shade over most of the plot
+    expect(marksAt('24h', '2026-09-13T10:00:00Z')).toEqual([[14, 'line']]);
+    expect(marksAt('12h', '2026-09-13T10:00:00Z')).toEqual([]);
+    expect(daysMarked(spanOf('12h'))).toBe(false);
+    expect(daysMarked(spanOf('24h'))).toBe(true);
+    expect(daysMarked(spanOf('today+tomorrow'))).toBe(false);
+  });
+
+  it('leaves out the lines where the days stand closer than 12, the shade where closer than 2', () => {
+    const lines = (raw: string, width: number) =>
+      marksAt(raw, NOW, width).filter(([, to]) => to === 'line').length;
+    const shades = (raw: string, width: number) =>
+      marksAt(raw, NOW, width).filter(([, to]) => to !== 'line').length;
+    // a month (four weekends): a day 17 wide on a wall's 520, 7 on a section's 211
+    expect([lines('30d', 520), shades('30d', 520)]).toEqual([30, 8]);
+    expect([lines('30d', 211), shades('30d', 211)]).toEqual([0, 8]);
+    // 90 days in half a section: neither
+    expect(marksAt('90d', NOW, 152)).toEqual([]);
+  });
+
+  it('follows the house’s midnights through a change of the clock', () => {
+    const brussels = { ...hass, config: { ...hass.config, time_zone: 'Europe/Brussels' } };
+    const span = spanOf('7d');
+    const window = windowOf(span, new Date('2026-10-27T12:00:00Z'), brussels);
+    const midnights = dayMarks(span, window, brussels, 360)
+      .filter(({ from, to }) => Math.round((to - from) * 360) === 1)
+      .map(({ from }) => new Date(window.start + from * (window.end - window.start)).toISOString());
+    // 02:00 before the clocks go back on 25 October, 01:00 after
+    expect(midnights.slice(3, 6)).toEqual([
+      '2026-10-23T22:00:00.000Z',
+      '2026-10-24T22:00:00.000Z',
+      '2026-10-25T23:00:00.000Z',
+    ]);
+    expect(window.end - window.start).toBe(7 * DAY);
+  });
+
+  it('draws on a rolling week’s plot only where asked', async () => {
+    const config = { series: ['sensor.temperature'], span: '7d' };
+    expect(root(await draw(config)).querySelectorAll('.fc-stretch')).toHaveLength(0);
+    const marked = await draw({ ...config, day_marks: true });
+    expect(root(marked).querySelectorAll('.fc-stretch')).toHaveLength(9);
+    // the axis keeps its days ago
+    expect(texts(marked, '.ch-axis .fv-axis > *').at(-1)).toBe('Now');
   });
 });
 
@@ -1405,6 +1511,19 @@ describe('the Chart card’s editor', () => {
     expect(capsIn({ series: ['sensor.temperature'], span: 'today' }).now).toBe(true);
     expect(capsIn({ series: ['weather.home'] }).now).toBe(true);
     expect(capsIn({ series: ['a', 'b'] }).several).toBe(true);
+  });
+
+  it('offers the day marks where the window holds a midnight: one to come, or a rolling day or more', () => {
+    const offered = (config: Record<string, unknown>): boolean =>
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
+        '"day_marks"',
+      );
+    for (const span of ['next24h', 'next7d', '24h', '48h', '7d', '30d'])
+      expect(offered({ span })).toBe(true);
+    for (const span of [undefined, '12h', 'today', 'today+tomorrow'])
+      expect(offered({ span })).toBe(false);
+    // a date picker's range is not the card's own
+    expect(offered({ span: '7d', collection_key: 'energy_home' })).toBe(false);
   });
 
   it('offers the chart’s height in the full and compact cards, 120 where none is written', () => {

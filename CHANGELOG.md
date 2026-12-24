@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Chart `day_marks` also works on rolling windows of a day or more, such as `7d`. It marks each midnight
+  and, from `48h` on, shades the weekend (#402, by @DennyWeinberg).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

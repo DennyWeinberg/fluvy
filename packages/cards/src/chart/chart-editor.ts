@@ -63,6 +63,7 @@ import {
   defaultWindows,
   isStates,
   seriesOf,
+  spanIn,
   type ChartSeriesConfig,
 } from './config.js';
 import { timedAttributes, type Day } from './data/attribute.js';
@@ -75,7 +76,7 @@ import {
   type Source,
   type Stat,
 } from './data/sources.js';
-import { dayStart, DAY } from './data/span.js';
+import { dayStart, DAY, daysMarked } from './data/span.js';
 import { chartDefaultsFor, chartSection, seriesColourField } from './engine/fields.js';
 import { resolveStyle } from './engine/index.js';
 
@@ -489,10 +490,8 @@ export function getConfigForm(): LovelaceConfigForm {
           (data) => legended(data) && data['show_legend'] !== false,
           boolField('legend_actions'),
         ),
-        onlyWhen(
-          (data) => own(data) && String(data['span']).startsWith('next'),
-          boolField('day_marks'),
-        ),
+        // where its window holds a midnight: one to come, or a rolling one of a day or more
+        onlyWhen((data) => own(data) && daysMarked(spanIn(data)), boolField('day_marks')),
         onlyWhen(reads, boolField('readouts')),
         fieldRow(
           onlyWhen(

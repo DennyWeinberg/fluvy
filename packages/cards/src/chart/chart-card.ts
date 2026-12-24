@@ -1,8 +1,6 @@
 import {
   type ActionConfig,
   formatDate,
-  houseZone,
-  wallClock,
   formatNumber,
   formatTime,
   isPaletteRef,
@@ -83,6 +81,7 @@ import {
 import type { StatPeriod } from './data/statistics.js';
 import { bucketGrid, drawnPeriod, roundGrid, roundStep, type Grid } from './data/slots.js';
 import {
+  dayMarks,
   dayStart,
   DAY,
   evenEdges,
@@ -2688,30 +2687,10 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     };
     const bars = isBars(style.preset);
     const stretches: Stretch[] = marks.map((m) => ({ from: m.from, to: m.to, colour: m.tone }));
-    if (
-      this.config?.day_marks === true &&
-      !this.picked() &&
-      (this.span.kind === 'ahead' || this.span.kind === 'days')
-    ) {
-      const length = window.end - window.start;
-      const date = new Date(window.start);
-      const weekend = (start: number) => {
-        const { year, month, day } = wallClock(new Date(start), houseZone(this.hass));
-        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-        return weekday === 0 || weekday === 6;
-      };
-      for (let i = 0; i <= 90; i++) {
-        const start = dayStart(this.hass, date, i);
-        if (start >= window.end) break;
-        const end = dayStart(this.hass, date, i + 1);
-        if (this.span.kind === 'days' ? !weekend(start) : start <= window.start) continue;
-        const from = (start - window.start) / length;
-        stretches.push({
-          from,
-          to: this.span.kind === 'days' ? (end - window.start) / length : from + 1 / frame.width,
-          colour: toneOf(this.config, 'accent'),
-        });
-      }
+    // a followed picker's range is a day, a week or a year as it is picked, its slots with it: its days are not marked
+    if (this.config?.day_marks === true && !this.picked()) {
+      for (const mark of dayMarks(this.span, window, this.hass, frame.width))
+        stretches.push({ ...mark, colour: toneOf(this.config, 'accent') });
     }
     const columned = bars ? drawn : drawn.filter((d) => d.kind === 'columns');
     const lined = bars ? [] : drawn.filter((d) => d.kind !== 'columns');

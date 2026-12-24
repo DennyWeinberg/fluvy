@@ -36935,7 +36935,7 @@
         {
           "key": "day_marks",
           "label": "Mark midnight and weekends",
-          "does": "Marks midnight in an hourly forecast or shades the weekend in a daily forecast.",
+          "does": "Marks midnight in an hourly forecast and shades the weekend in a daily one. Looking back a day or more, it marks each midnight, from two days the weekend too.",
           "type": "boolean",
           "default": false
         },
