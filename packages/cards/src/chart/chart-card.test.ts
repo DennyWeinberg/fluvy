@@ -3038,3 +3038,112 @@ describe('the head of a chart of several entities', () => {
     ).toEqual([]);
   });
 });
+
+describe('the line under the title: the person’s own words, an entity’s state or a template', () => {
+  /** One `render_template` subscription: what it asked, where to answer, whether the card let it go. */
+  interface Open {
+    readonly message: Record<string, unknown>;
+    readonly answer: (event: unknown) => void;
+    released: boolean;
+  }
+  /** The house, its templates answered by the test: the rest of what it subscribes to as the house answers it. */
+  function templated(): { hass: HomeAssistant; open: Open[] } {
+    const hass = house();
+    const open: Open[] = [];
+    const forecasts = hass.connection.subscribeMessage.bind(hass.connection);
+    const connection = {
+      ...hass.connection,
+      subscribeMessage: (answer: (event: unknown) => void, message: Record<string, unknown>) => {
+        if (message['type'] !== 'render_template')
+          return forecasts(answer as never, message as never);
+        const entry: Open = { message, answer, released: false };
+        open.push(entry);
+        return Promise.resolve(() => {
+          entry.released = true;
+        });
+      },
+    };
+    return { hass: { ...hass, connection } as unknown as HomeAssistant, open };
+  }
+  const settled = async (card: Inner): Promise<void> => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await card.updateComplete;
+  };
+  const TOTALS = "{{ states('sensor.temperature') }} °C · 0 h sun";
+
+  it('keeps the window’s words where none is written, and words as they are written', async () => {
+    const window = await draw({ series: ['sensor.temperature'] });
+    expect(texts(window, '.fv-card__sub')).toEqual(['Last 12 h']);
+    const own = await draw({ series: ['sensor.temperature'], subtitle: 'South roof · 5.4 kWp' });
+    expect(texts(own, '.fv-card__sub')).toEqual(['South roof · 5.4 kWp']);
+    // a word that only looks like an entity's id, the house has none of
+    const named = await draw({ series: ['sensor.temperature'], subtitle: 'sensor.nowhere' });
+    expect(texts(named, '.fv-card__sub')).toEqual(['sensor.nowhere']);
+    // switched off
+    const none = await draw({ series: ['sensor.temperature'], subtitle: '' });
+    expect(texts(none, '.fv-card__sub').filter(Boolean)).toEqual([]);
+  });
+
+  it('says an entity’s state, and says it again when it changes', async () => {
+    const hass = house();
+    const card = await draw({ series: ['sensor.temperature'], subtitle: 'sensor.cellar' }, hass);
+    // as Home Assistant says it (this house's `formatEntityState` says the state alone, without its unit)
+    expect(texts(card, '.fv-card__sub')).toEqual(['14.2']);
+    // only the named entity moved: the card draws again for it
+    const cellar = hass.states['sensor.cellar']!;
+    card.hass = {
+      ...hass,
+      states: { ...hass.states, 'sensor.cellar': { ...cellar, state: '14.6' } },
+    };
+    await card.updateComplete;
+    expect(texts(card, '.fv-card__sub')).toEqual(['14.6']);
+  });
+
+  it('renders a template live: a blank line before its first answer, never the template', async () => {
+    const { hass, open } = templated();
+    const card = await draw({ series: ['sensor.temperature'], subtitle: TOTALS }, hass);
+    await settled(card);
+    expect(open.map((entry) => entry.message['template'])).toEqual([TOTALS]);
+    // the line holds its place until Home Assistant answers
+    expect(root(card).querySelector('.fv-card__sub')?.textContent).toBe('\u00a0');
+    open[0]!.answer({ result: '21.4 °C · 0 h sun' });
+    await card.updateComplete;
+    expect(texts(card, '.fv-card__sub')).toEqual(['21.4 °C · 0 h sun']);
+    open[0]!.answer({ result: '21.6 °C · 1 h sun' });
+    await card.updateComplete;
+    expect(texts(card, '.fv-card__sub')).toEqual(['21.6 °C · 1 h sun']);
+    // one subscription, kept while the card is on the page, let go when it leaves
+    expect(open).toHaveLength(1);
+    card.remove();
+    expect(open[0]!.released).toBe(true);
+  });
+
+  it('says nothing where the template fails, and the compact card renders it too', async () => {
+    const { hass, open } = templated();
+    const card = await draw({ series: ['sensor.temperature'], subtitle: TOTALS }, hass);
+    await settled(card);
+    open[0]!.answer({ error: 'UndefinedError: no such sensor', level: 'ERROR' });
+    await card.updateComplete;
+    expect(texts(card, '.fv-card__sub').filter(Boolean)).toEqual([]);
+    const compact = await draw(
+      { series: ['sensor.temperature'], subtitle: TOTALS, variant: 'compact' },
+      hass,
+    );
+    await settled(compact);
+    open[1]!.answer({ result: '21.4 °C · 0 h sun' });
+    await compact.updateComplete;
+    expect(texts(compact, '.fv-card__sub')).toEqual(['21.4 °C · 0 h sun']);
+  });
+
+  it('says a series out of reach whatever its own line says', async () => {
+    const { hass } = templated();
+    const card = await draw({ series: ['sensor.gone'], subtitle: TOTALS }, hass);
+    expect(texts(card, '.fv-card__sub')).toEqual(['Unavailable']);
+  });
+
+  it('says in the editor that the line takes an entity or a template', () => {
+    expect(JSON.stringify(chartEditor.getConfigForm().schema)).toContain(
+      '{"name":"subtitle","selector":{"text":{}},"helper":"editor.own_text_helper"}',
+    );
+  });
+});

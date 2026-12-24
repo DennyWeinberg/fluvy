@@ -2207,14 +2207,24 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const title = config?.title ?? (several ? s(this.hass, 'title') : (lead ?? first).name);
     // "Unavailable" is said once, under the title; several series each say theirs in the off skin
     const stated = !several && view.status !== 'ok';
-    const sub = stated ? stateText(this.hass, view) : (config?.subtitle ?? this.spanWords(window));
-    // a window's words give way before they are cut; a state never is ("Entity not found" is "Not found" where narrow)
+    // the person's own line (`ownText`): words, an entity's state or a template, held blank until Home Assistant
+    // answers; asked whether it shows or not, so a template stays subscribed while the series is out of reach
+    const own = this.ownText(config?.subtitle);
+    const sub = stated ? stateText(this.hass, view) : (own?.text ?? this.spanWords(window));
+    // a window's words give way before they are cut, and so do the person's (a value its shorter forms first); a
+    // state never is ("Entity not found" is "Not found" where narrow)
     const fitted = this.headFit.fit({
       width: this.contentWidth,
       title,
       sub,
       trailing: 44,
-      shorter: !stated ? [''] : view.status === 'missing' ? [stateWord(this.hass, view)] : [],
+      shorter: stated
+        ? view.status === 'missing'
+          ? [stateWord(this.hass, view)]
+          : []
+        : own?.shorter.length
+          ? own.shorter
+          : [''],
     });
     const tone: Tone = off ? 'off' : toneOf(config, 'accent');
     const loading =

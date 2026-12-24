@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- A Chart card's `subtitle` renders a template and shows an entity's state, as documented. Until Home
+  Assistant answers, the line stays blank. Your own words show as before (#396).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

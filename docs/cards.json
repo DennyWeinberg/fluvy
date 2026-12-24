@@ -36874,6 +36874,7 @@
           "key": "subtitle",
           "label": "Subtitle",
           "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
           "type": "text"
         },
         {

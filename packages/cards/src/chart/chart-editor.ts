@@ -35,6 +35,7 @@ import {
   numberField,
   numberFields,
   onlyWhen,
+  ownTextField,
   pickFields,
   selectField,
   headFields,
@@ -475,7 +476,7 @@ export function getConfigForm(): LovelaceConfigForm {
         selectField('variant', ['full', 'compact', 'tile']),
         onlyWhen((data) => data['variant'] !== 'tile', numberField('plot_height', 80, 480, 4)),
       ),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       showsSection(
         // the lists are edited item by item (the rows editor takes these fields out of the form)
         { name: 'series', selector: { object: {} } },

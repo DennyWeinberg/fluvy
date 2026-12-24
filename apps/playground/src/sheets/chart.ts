@@ -15,8 +15,8 @@ if (!customElements.get('fluvy-chart-card'))
  * sensor in the morning, before tomorrow is published; a Tibber-shaped `prices` map as columns; a Solcast forecast
  * list in kW under a kWh sensor; a weather's hourly forecast (`weather/subscribe_forecast`) after the measured
  * temperature; a sensor's history with its change on yesterday; its statistics' band; four rooms on one chart (the
- * legend under the axis), and four and six at half a section and in a narrow column; compact, tiles, empty, out of
- * reach and half a section; and at noon (#158), three rooms' day so far, a room beside the price of both days, the
+ * legend under the axis), and four and six at half a section and in a narrow column; compact, a line under the title of
+ * the person's own (a template's answer, an entity's state), tiles, empty, out of reach and half a section; and at noon (#158), three rooms' day so far, a room beside the price of both days, the
  * panels' power over the solar forecast as columns, and two units on one chart (a price's columns under a temperature,
  * a power beside a humidity), full, compact and as tiles. And #264: the supply's voltage in and out of a voltage
  * optimiser beside the house's power, a readout each (the reporter's picture), each voltage with thresholds of its own;
@@ -741,6 +741,24 @@ export const sheet: SheetSpec = {
     },
     { title: 'Chart · four rooms', cards: [ROOMS] },
     { title: 'Chart · compact', cards: [{ ...NORDPOOL, variant: 'compact' }] },
+    // the line under the title the person's own: a template's answer (a forecast's total), an entity's state
+    {
+      title: 'Chart · own subtitle',
+      cards: [
+        card({
+          title: 'Solar forecast',
+          series: [{ entity: 'sensor.ch_solcast_today', unit: 'kW', tone: 'solar' }],
+          span: 'today',
+          subtitle: "{{ states('sensor.ch_solcast_today') }} kWh · 6 h sun",
+        }),
+        card({
+          title: 'Living room',
+          series: ['sensor.ch_living_temperature'],
+          variant: 'compact',
+          subtitle: 'sensor.ch_cellar_temperature',
+        }),
+      ],
+    },
     {
       title: 'Chart · plot height',
       cards: [
