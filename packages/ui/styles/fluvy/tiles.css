@@ -261,12 +261,13 @@
 /* the same tile, smaller, for the people who group their lights in pairs and threes: compact = 76 tall
    (the scene tile's geometry: 16 padding, 44 icon), icon, name and state in a row; mini = 108 tall, icon over name. The whole tile is the button (tap
    toggles, hold opens the details) and the tone fill says "on", so no switch is drawn. These rules follow
-   `.fv-tile--off` on purpose: an unavailable compact tile keeps the compact geometry with the off skin. */
+   `.fv-tile--off` on purpose: an unavailable compact tile keeps the compact geometry with the off skin. The pointer
+   is not theirs: it comes with what the tile runs (`.fv-tile--tap`, its `.fv-tile__tap`), so a tile whose tap and
+   hold say none is read, never pointed at (#385) */
 .fv-tile--compact,
 .fv-tile--mini {
   display: flex;
   min-height: 0;
-  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;

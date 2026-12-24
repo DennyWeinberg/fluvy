@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- A compact or mini Tile or Template with no action loses the hand cursor too: 1.31.0 took away its press
+  effect, but the compact and mini tiles still drew the pointer of their own (#385, by @DennyWeinberg).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade
