@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- Forecast columns look the same in every card. The Chart card and Production's soft and columns styles now
+  outline them in a solid line, as Production's arrays already did, where they used a dashed one (#400).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

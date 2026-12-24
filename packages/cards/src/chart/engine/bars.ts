@@ -60,6 +60,9 @@ export interface Column {
   readonly sign: 1 | -1;
   /** The outermost segment of its sign in the slot: the one with the rounded end. */
   readonly outer: boolean;
+  /** Where its path is rounded, and by how much (0: a flush part of a stack). */
+  readonly rounded: Rounded;
+  readonly radius: number;
 }
 
 export interface ColumnsOptions {
@@ -140,12 +143,10 @@ export function columns(o: ColumnsOptions): Column[] {
               ? 'top'
               : 'bottom';
         const x = start + lanes.indexOf(laneOf(part.series)) * (bar + BESIDE);
-        const d =
-          outer || o.caps === 'both'
-            ? barPath(x, y, bar, height, radius, rounded)
-            : barPath(x, y, bar, height, 0, 'top');
+        const corner = outer || o.caps === 'both' ? radius : 0;
+        const shape: Rounded = corner ? rounded : 'top';
         out.push({
-          d,
+          d: barPath(x, y, bar, height, corner, shape),
           series: part.series,
           slot,
           value: part.value,
@@ -155,11 +156,29 @@ export function columns(o: ColumnsOptions): Column[] {
           height,
           sign,
           outer,
+          rounded: shape,
+          radius: corner,
         });
       });
     }
   }
   return out;
+}
+
+/**
+ * A column's outline, drawn inside it: its path brought in by half the stroke on every side, so a hollow column (a
+ * forecast) keeps the box and the corners of a filled one, as the production card's arrays draw theirs.
+ */
+export function outlinePath(c: Column, stroke: number): string {
+  const inset = stroke / 2;
+  return barPath(
+    c.x + inset,
+    c.y + inset,
+    Math.max(0, c.width - stroke),
+    Math.max(0, c.height - stroke),
+    Math.max(0, c.radius - inset),
+    c.rounded,
+  );
 }
 
 /**

@@ -1,6 +1,6 @@
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { AXIS_GAP } from './axis.js';
-import { columns, type Column } from './bars.js';
+import { columns, outlinePath, type Column } from './bars.js';
 import { chartBubble, cursorLine, dot, knob, nowLine, point, shadowCopy } from './decor.js';
 import type { ChartSeries, Stretch, ThresholdBand } from './model.js';
 import { seriesPaint, type SeriesPaint } from './palette.js';
@@ -152,6 +152,8 @@ interface Laid {
 
 /** The share of its slot a column takes under lines: wider than a lone one's, a calm ground for the line over it. */
 const COMBINED = 0.6;
+/** A forecast column's outline (`.fc-bar--hollow`'s stroke), drawn inside the column: the arrays' forecast's 1.5. */
+const HOLLOW = 1.5;
 
 const px = (n: number): string => n.toFixed(2);
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
@@ -656,7 +658,7 @@ function barsBody(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTem
     const on = lit(c.slot, c.series);
     // the slot still running reads so far: paler than a whole one, never hollow (it has readings)
     const soFar = spec.series[c.series]?.soFar === true && c.slot === laid.count - 1;
-    const bar = svg`<path class="fc-bar ${hollow ? 'fc-bar--hollow' : on === false ? 'fc-bar--quiet' : on ? 'is-lit' : ''} ${soFar ? 'fc-bar--sofar' : ''} ${!hollow && c.slot === read ? 'is-read' : ''} ${c.sign < 0 ? 'fc-bar--hanging' : ''}" d=${c.d} fill=${gradient && !hollow ? `url(#${gradient})` : nothing} style=${`animation-delay:${c.slot * 18}ms`} />`;
+    const bar = svg`<path class="fc-bar ${hollow ? 'fc-bar--hollow' : on === false ? 'fc-bar--quiet' : on ? 'is-lit' : ''} ${soFar ? 'fc-bar--sofar' : ''} ${!hollow && c.slot === read ? 'is-read' : ''} ${c.sign < 0 ? 'fc-bar--hanging' : ''}" d=${hollow ? outlinePath(c, HOLLOW) : c.d} fill=${gradient && !hollow ? `url(#${gradient})` : nothing} style=${`animation-delay:${c.slot * 18}ms`} />`;
     // a bar in a threshold's stretch wears its ink
     const over = thresholdAt(spec, c.series, c.value);
     return over ? bandPaint(over, bar) : group(spec, c.series, bar);

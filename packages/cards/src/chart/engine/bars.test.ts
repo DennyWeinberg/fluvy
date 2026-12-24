@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { barGeometry, barPath, columns, labelled, labelsApart, thinStep } from './bars.js';
+import {
+  barGeometry,
+  barPath,
+  columns,
+  labelled,
+  labelsApart,
+  outlinePath,
+  thinStep,
+} from './bars.js';
 
 describe('date labels', () => {
   it('thin to every n-th bar so neighbours keep 12 px, and never under every bar', () => {
@@ -116,5 +124,23 @@ describe('columns', () => {
     const trickle = columns({ series: [[0.2]], count: 1, left: 0, width: 100, y, least: 2 });
     expect(trickle[0]?.height).toBe(2);
     expect(columns({ series: [[0, null]], count: 2, left: 0, width: 100, y })).toEqual([]);
+  });
+
+  it('draws a hollow one’s outline inside it: brought in by half the stroke, its corners with it', () => {
+    const [rising, , hanging] = columns({
+      series: [[10], [20], [-5]],
+      count: 1,
+      left: 0,
+      width: 100,
+      y,
+    });
+    // a flush part of the stack keeps its square corners, the outermost its rounded end
+    expect(outlinePath(rising!, 1.5)).toBe(barPath(30.75, 90.75, 38.5, 8.5, 0, 'top'));
+    expect(outlinePath(hanging!, 1.5)).toBe(barPath(30.75, 100.75, 38.5, 3.5, 3.25, 'bottom'));
+    const [top] = columns({ series: [[10]], count: 1, left: 0, width: 100, y });
+    expect(outlinePath(top!, 1.5)).toBe(barPath(30.75, 90.75, 38.5, 8.5, 3.25, 'top'));
+    // a trickle too short for its outline is a stroke, never a negative box
+    const [trickle] = columns({ series: [[0.2]], count: 1, left: 0, width: 100, y, least: 1 });
+    expect(outlinePath(trickle!, 1.5)).toBe(barPath(30.75, 99.75, 38.5, 0, 0, 'top'));
   });
 });

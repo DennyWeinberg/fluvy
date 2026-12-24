@@ -213,6 +213,13 @@ describe('bars', () => {
     expect(drawing.querySelectorAll('.fc-bar').length).toBe(DAY.length);
     // now in the sixth slot: the five after it are forecast
     expect(drawing.querySelectorAll('.fc-bar--hollow').length).toBe(5);
+    // a forecast bar is outlined inside the box a filled one takes: its path brought in by half its 1.5 stroke (a path
+    // is written to a tenth of a pixel)
+    const filled = host(drawChart(spec('bars'))).querySelectorAll('.fc-bar');
+    const left = (bar: Element | undefined): number =>
+      Number(/^M([\d.]+),/.exec(bar?.getAttribute('d') ?? '')?.[1]);
+    const last = drawing.querySelectorAll('.fc-bar')[DAY.length - 1];
+    expect(Math.abs(left(last) - left(filled[DAY.length - 1]) - 0.75)).toBeLessThanOrEqual(0.1);
     const slot = 320 / DAY.length;
     expect(readAt(bars, 0.01).x).toBeCloseTo(slot / 2, 9);
     expect(readAt(bars, 0.01).index).toBe(0);

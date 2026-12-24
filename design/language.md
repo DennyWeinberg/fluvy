@@ -2422,7 +2422,9 @@ may lay its own nice scale and hand it over (`ChartSpec.ticks`: the Energy usage
 **Bars** stand for what adds up (a counter, energy, power, rain, gas, water, a price — never a measurement of a
 state): a window reads in at most 24 of them (an hour each over a day), each a slot's mean, or what a counter gained
 in it. A bar is 40 % of its slot, 2–40 wide, corners min(4, w/2) (under a line 60 %; several side by side share 70 %,
-§ Chart → Columns and lines together). A `null` reading breaks the line.
+§ Chart → Columns and lines together). A `null` reading breaks the line. A bar to come is **hollow** in every card
+that draws one: a solid 1.5 outline at 45 % of its ink, inside the bar's box (the arrays' forecast's, § Energy →
+Stacks of arrays) — a line to come is dashed, a bar to come never is.
 
 **Clipping and what stands proud.** Every line, area, copy and bar is clipped to the plot (after the scale's column,
 the line's half width either side for its round caps). Only the dot, Fluvy's knob and the bubble stand proud of it,

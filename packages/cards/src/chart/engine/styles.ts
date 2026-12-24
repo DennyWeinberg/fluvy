@@ -216,12 +216,12 @@ export const chartStyles = css`
   .fc-bar--quiet {
     fill: var(--fluvy-border);
   }
+  /* the forecast: a solid 1.5 outline at 45 % of the ink, inside the column (draw.ts brings its path in), as the
+     production card's arrays draw theirs (.en-bar.is-forecast): one look for the columns to come in every card */
   .fc-bar--hollow {
     fill: none;
-    stroke: var(--tone-ink, var(--fluvy-accent));
-    stroke-width: 1;
-    stroke-dasharray: 3 2;
-    stroke-opacity: 0.6;
+    stroke: color-mix(in srgb, var(--tone-ink, var(--fluvy-accent)) 45%, var(--fluvy-card));
+    stroke-width: 1.5;
   }
   .fc-bar--sofar {
     fill-opacity: 0.42;
