@@ -5,7 +5,8 @@
  * What it proves:
  * - nothing leaves the plot, in both modes: every line, area, run and bar inside its chart's clip box, the dot, the
  *   knob and the bubble whole inside the chart's room and the card; every word placed by rule — the scale's ticks on
- *   one column, a style's bubble inside the plot, the axis starting where the plot does, its ends flush;
+ *   one column, a style's bubble inside the plot, the axis starting where the plot does, its ends flush (a day's
+ *   name centred under its column is no end) and none of its words past them;
  * - Nordpool's prices today and tomorrow: now's hairline with one knob on it, the future dashed from it, the line
  *   drawn again in the warning's and the danger's ink where it crosses their thresholds, the cheapest and the dearest
  *   two hours marked behind it in the ok and the danger tones and named in their pills; before tomorrow is published,
@@ -103,7 +104,9 @@ const audit = (page) =>
             wrong.push(`${name}: the bubble leaves ${classic ? 'the card' : 'its plot'}`);
         }
       }
-      // the axis under the chart: it starts where the plot does, its ends flush with it
+      // the axis under the chart: it starts where the plot does, its ends flush with it — where they are its ends
+      // (`is-first`, `is-last`); a day's name centred under its column is no end (the days ahead), as the chart
+      // engine's suite reads it
       const chart = card.shadowRoot.querySelector('.ch-chart');
       const axis = card.shadowRoot.querySelector('.ch-axis .fv-axis');
       const svg = chart?.querySelector('svg.fc-chart');
@@ -112,11 +115,23 @@ const audit = (page) =>
         const plot =
           svg.getBoundingClientRect().left + (tick ? Number(tick.getAttribute('x')) + 8 : 0);
         const a = axis.getBoundingClientRect();
-        const first = axis.firstElementChild.getBoundingClientRect();
-        const last = axis.lastElementChild.getBoundingClientRect();
+        const first = axis.firstElementChild;
+        const last = axis.lastElementChild;
         if (Math.abs(a.left - plot) > 0.75) wrong.push(`${name}: the axis starts off the plot`);
-        if (Math.abs(first.left - a.left) > 0.75 || Math.abs(last.right - a.right) > 0.75)
+        if (
+          (first.classList.contains('is-first') &&
+            Math.abs(first.getBoundingClientRect().left - a.left) > 0.75) ||
+          (last.classList.contains('is-last') &&
+            Math.abs(last.getBoundingClientRect().right - a.right) > 0.75)
+        )
           wrong.push(`${name}: the axis's ends are not flush`);
+        // and no word of it past the plot's ends
+        for (const label of axis.children) {
+          const r = label.getBoundingClientRect();
+          const words = label.textContent.trim();
+          if (r.left < a.left - 0.75 || r.right > a.right + 0.75)
+            wrong.push(`${name}: the axis's "${words}" leaves the plot`);
+        }
       }
     }
     return { charts, wrong };
