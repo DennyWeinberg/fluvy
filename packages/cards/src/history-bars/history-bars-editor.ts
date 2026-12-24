@@ -43,6 +43,7 @@ import {
   textField,
   unitChoicesOf,
   type FormLabeler,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, FormHelper, RowsListSpec } from '../shared/rows-editor.js';
 import {
@@ -469,7 +470,7 @@ export function getConfigForm(): LovelaceConfigForm {
       selectField('variant', ['full', 'compact', 'mini']),
       headSection(
         headFields({ head: true }),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // its head's readouts and its facts are edited item by item (the rows editor takes them out of the form)
         { name: 'head', selector: { object: {} } },
       ),

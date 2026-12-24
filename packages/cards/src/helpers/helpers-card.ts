@@ -421,9 +421,8 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub:
-        this.config?.subtitle ??
-        [areas.size === 1 ? [...areas][0] : '', count].filter(Boolean).join(' · '),
+      // the card's own line (`ownText`: words, an entity's state, a template), else the area and the count
+      ...this.subtitle([areas.size === 1 ? [...areas][0] : '', count].filter(Boolean).join(' · ')),
     });
     return html`<article class="fv-card" data-card>
       ${head({

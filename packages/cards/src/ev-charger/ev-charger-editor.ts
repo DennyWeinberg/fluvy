@@ -22,6 +22,7 @@ import {
   showsSection,
   textField,
   unitChoicesOf,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
 import type { EvChargerCardConfig } from './ev-charger-card.js';
@@ -58,7 +59,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the line under its name: its own words, or the car's name after its status
       headSection(
         headFields({ badge: true }),
-        fieldRow(textField('subtitle'), textField('vehicle')),
+        fieldRow(ownTextField('subtitle'), textField('vehicle')),
       ),
       showsSection(
         fieldRow(

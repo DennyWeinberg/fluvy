@@ -10,7 +10,7 @@ import {
   formLabels,
   headSection,
   nameIconFields,
-  textField,
+  ownTextField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -48,7 +48,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(DOMAINS),
       nameIconFields(),
-      headSection(fieldRow(textField('subtitle'), boolField('show_subtitle'))),
+      headSection(fieldRow(ownTextField('subtitle'), boolField('show_subtitle'))),
       appearanceSection(...colourFields()),
       // a tap runs the scene where none is chosen
       actionFields({ tap: null }),

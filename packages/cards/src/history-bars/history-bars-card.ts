@@ -1264,7 +1264,9 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
 
     // a sensor that cannot be read now opens its line with the state (the history stays): the first segment never
     // gives way, where a badge in a narrow head would
-    const period = this.config?.subtitle ?? this.periodLine();
+    // the card's own words in the period's place (`ownText`: words, an entity's state, a template held blank)
+    const own = this.ownText(this.config?.subtitle);
+    const period = own?.text ?? this.periodLine();
     const sub = unusable ? `${stateText(this.hass, view)} · ${period}` : period;
     const showHead = this.shows('show_head');
     // the readouts sit beside the title only on a wide card where nothing of the head gives way for them
@@ -1273,14 +1275,16 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     // "Last 7 days" is "7 days" where half a section cannot hold it (nl "Afgelopen 7 dagen"); a missing sensor's
     // "Entity not found" is "Not found" (ja エンティティが見つかりません → 見つかりません)
     const shorter =
-      sub === this.periodLine() &&
-      span.current === 'asked' &&
-      span.period === 'day' &&
-      span.count > 1
-        ? [plural(this.hass, 'page.days', span.count)]
-        : unusable && view.status === 'missing'
-          ? [`${this.t('state.not_found')} · ${period}`]
-          : [];
+      own && !unusable
+        ? own.shorter
+        : sub === this.periodLine() &&
+            span.current === 'asked' &&
+            span.period === 'day' &&
+            span.count > 1
+          ? [plural(this.hass, 'page.days', span.count)]
+          : unusable && view.status === 'missing'
+            ? [`${this.t('state.not_found')} · ${period}`]
+            : [];
     let fitted = this.head.fit({
       width,
       title: name,

@@ -460,13 +460,18 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
         : this.t(kind === 'power' ? 'energy.drawing_now' : 'common.today');
     const line = (words: string): string =>
       [words, house === null ? '' : figure(house)].filter(Boolean).join(' · ');
+    // the card's own words in the period's place (`ownText`: words, an entity's state, a template), a template held
+    // blank only where nothing follows it (the house's figure stands alone until Home Assistant answers)
+    const own = this.ownText(this.config?.subtitle, house === null);
     const fitted = this.head.fit({
       width,
       title,
-      sub: none && first ? stateText(this.hass, first) : line(this.config?.subtitle ?? when),
-      // the period's words their shorter ones where half a section cannot hold them ("Last 7 days", "7 days")
-      shorter:
-        period && !range && this.config?.subtitle === undefined
+      sub: none && first ? stateText(this.hass, first) : line(own?.text ?? when),
+      // the period's words their shorter ones where half a section cannot hold them ("Last 7 days", "7 days"); an
+      // entity's state its own
+      shorter: own
+        ? own.shorter.map(line)
+        : period && !range
           ? periodShorter(this.hass, period).map(line)
           : [],
       // a share measured says something only when there are devices to measure it by

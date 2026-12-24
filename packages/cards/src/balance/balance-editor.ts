@@ -30,6 +30,7 @@ import {
   headFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { BALANCE_PERIODS, type EnergyBalanceCardConfig } from './balance-card.js';
@@ -113,7 +114,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(selectField('period', BALANCE_PERIODS), onlyWhen(periodic, collectionField())),
       headSection(
         headFields({ badge: true }),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // the chips under it while no date picker is followed
         onlyWhen((data) => !following(data), boolField('show_period')),
       ),

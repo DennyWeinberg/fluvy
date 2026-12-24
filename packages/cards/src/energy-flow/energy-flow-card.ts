@@ -913,9 +913,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     return gridBadge() ?? { text: this.t('energy.idle'), tone: 'neutral' };
   }
 
-  /** The head's second line: the freshness, or which source cannot be read and since when. */
+  /** The head's own second line: the freshness, or which source cannot be read and since when. */
   private sub(scene: Scene): string {
-    if (this.config?.subtitle !== undefined) return this.config.subtitle;
     // "Solar · unavailable · since 19:47", in segments the head drops from the end where the line would not hold
     const dead = scene.nodes.find((n) => n.dead);
     return dead?.entity ? downLine(this.hass, dead.label, dead.entity) : this.shownFreshness;
@@ -1131,7 +1130,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
           : this.follower.range()
             ? []
             : periodShorter(this.hass, scene.period);
-    const fitted = this.head.fit({ width: w, title, sub, badge, shorter });
+    // the card's own line in its place (`ownText`: words, an entity's state, a template)
+    const fitted = this.head.fit({ width: w, title, ...this.subtitle(sub, shorter), badge });
     const period = scene.period;
     const body =
       scene.empty === 'sources'

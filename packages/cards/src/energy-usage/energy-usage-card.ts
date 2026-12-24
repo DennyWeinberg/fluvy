@@ -1020,7 +1020,9 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       base.unit,
       Math.max(used, ...series.map((s) => s.total)) * base.factor,
     );
-    const own = this.config?.subtitle ?? this.outage() ?? this.stale(drawn);
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), else what is wrong, else the range
+    const line = this.ownText(this.config?.subtitle);
+    const own = line ? line.text : (this.outage() ?? this.stale(drawn));
     const range = followed ?? presetSpan(this.hass, GRAIN_PRESET[this.period()], now);
     const sub = own ?? rangeWords(this.hass, range, now);
     const tone = this.tone;
@@ -1029,6 +1031,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
         width: w,
         title,
         sub,
+        shorter: line?.shorter ?? [],
         badge:
           drawn && used > 0
             ? { text: `${writeFigure(this.hass, used * base.factor, totals)} ${totals.unit}`, tone }

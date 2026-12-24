@@ -23,6 +23,7 @@ import {
   showsSection,
   textField,
   toneField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { softIn } from '../shared/chart-config.js';
@@ -93,7 +94,7 @@ export function getConfigForm(): LovelaceConfigForm {
       entitiesField('entities', ['sensor'], true),
       fieldRow(textField('title'), iconField()),
       selectField('variant', ['stack', 'rows']),
-      headSection(headFields({ badge: true }), textField('subtitle')),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
       showsSection(
         onlyWhen(holdsDevice('entities'), namesField()),
         numberField('max_rows', 2, 10),

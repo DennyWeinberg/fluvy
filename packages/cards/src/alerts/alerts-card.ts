@@ -1034,7 +1034,7 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
       this.headFit.fit({
         width: this.contentWidth,
         title,
-        sub: this.config?.subtitle ?? '',
+        ...this.subtitle(''),
         badge,
         badgeFirst: true,
       });

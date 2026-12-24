@@ -595,7 +595,6 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'items.show_item_icon':
     'Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.',
   'items.sort': 'Sorts the items by one of their fields.',
-  'items.subtitle': 'The line under the title.',
   'light.confirm':
     'Asks before switching, changing brightness, colour or temperature, or applying an effect. Sliders ask once on release and suspend live updates.',
   'light.effects_style':

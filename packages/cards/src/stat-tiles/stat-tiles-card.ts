@@ -409,7 +409,8 @@ export class FluvyStatTilesCard extends Card<StatTilesCardConfig> {
     const fitted = this.head.fit({
       width,
       title,
-      sub: this.config?.subtitle ?? lead?.areaName ?? '',
+      // the card's own line (`ownText`: words, an entity's state, a template), else the lead's area
+      ...this.subtitle(lead?.areaName ?? ''),
       badge: badgeText ? { text: badgeText, tone: headTone } : null,
     });
 

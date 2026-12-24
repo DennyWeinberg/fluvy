@@ -371,7 +371,8 @@ export class FluvyActionsCard extends Card<ActionsCardConfig> {
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub: this.config?.subtitle ?? s(this.hass, 'subtitle'),
+      // the card's own line (`ownText`: words, an entity's state, a template), else what the actions are for
+      ...this.subtitle(s(this.hass, 'subtitle')),
     });
 
     return html`<article class="fv-card" data-card>

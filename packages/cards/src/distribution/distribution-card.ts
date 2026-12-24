@@ -280,7 +280,7 @@ export class FluvyDistributionCard extends Card<DistributionCardConfig> {
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub: this.config?.subtitle ?? this.t('energy.drawing_now'),
+      ...this.subtitle(this.t('energy.drawing_now')),
       badge: panel
         ? null
         : { text: dead ? stateText(this.hass, views[0] as EntityView) : text(total), tone },

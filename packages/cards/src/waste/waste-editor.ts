@@ -21,6 +21,7 @@ import {
   onlyWhen,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { wasteHeaded, wasteParts, WASTE_VARIANTS } from '../waste-family.js';
@@ -165,7 +166,7 @@ export function getConfigForm(): LovelaceConfigForm {
         'variant',
         WASTE_VARIANTS.map((variant) => [variant, `option.${variant}`] as const),
       ),
-      onlyWhen(notTile, headSection(headFields(), textField('subtitle'))),
+      onlyWhen(notTile, headSection(headFields(), ownTextField('subtitle'))),
       showsSection(
         // the full card's parts, each its own
         onlyWhen(

@@ -543,7 +543,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       ? this.head.fit({
           width: this.contentWidth,
           title,
-          sub: this.config?.subtitle ?? '',
+          ...this.subtitle(''),
           badge: this.config?.show_count && !panel ? onBadge(this.hass, active, tone) : null,
         })
       : null;

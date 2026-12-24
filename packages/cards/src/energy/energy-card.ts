@@ -1454,9 +1454,11 @@ export class FluvyEnergyCard extends Card<EnergyCardConfig> {
       live === null && range && last !== undefined
         ? readoutParts(this.hass, view, last, this.config)
         : this.reading(view);
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), asked whether it shows or not
+    const own = this.ownText(this.config?.subtitle);
     const sub = missing
       ? stateText(this.hass, view)
-      : (this.config?.subtitle ??
+      : (own?.text ??
         (range
           ? `${view.areaName || this.t('energy.home')} · ${rangeWords(this.hass, range, this.now())}`
           : day
@@ -1478,9 +1480,11 @@ export class FluvyEnergyCard extends Card<EnergyCardConfig> {
       trailing: 44,
       shorter: missing
         ? [stateWord(this.hass, view), '']
-        : range || day
-          ? []
-          : this.daySubShorter(),
+        : own
+          ? own.shorter
+          : range || day
+            ? []
+            : this.daySubShorter(),
     });
     const at = this.loaded_ ? this.scrubbed(line, extent, view, range) : null;
     // the cost beside the reading, or under it where the two do not hold the column: measured on what the reading
@@ -1583,13 +1587,12 @@ export class FluvyEnergyCard extends Card<EnergyCardConfig> {
       this.config?.name == null
         ? this.houseTitle(view ? 44 : 0)
         : this.nameFor(this.entity(), this.config?.name);
-    const sub = this.config?.subtitle ?? this.daySub(s(this.hass, 'by_source'));
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub,
+      // the card's own line (`ownText`: words, an entity's state, a template), else the day's
+      ...this.subtitle(this.daySub(s(this.hass, 'by_source')), this.daySubShorter()),
       trailing: view ? 44 : 0,
-      shorter: this.daySubShorter(),
     });
     const tone: Tone = toneOf(this.config, 'accent');
     const sourcesDay = this.day_;
@@ -1854,13 +1857,12 @@ export class FluvyEnergyCard extends Card<EnergyCardConfig> {
       this.config?.name == null
         ? this.houseTitle(view ? 44 : 0)
         : this.nameFor(this.entity(), this.config?.name);
-    const sub = this.config?.subtitle ?? this.daySub(s(this.hass, 'whole_house'));
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub,
+      // the card's own line (`ownText`: words, an entity's state, a template), else the day's
+      ...this.subtitle(this.daySub(s(this.hass, 'whole_house')), this.daySubShorter()),
       trailing: view ? 44 : 0,
-      shorter: this.daySubShorter(),
     });
     const tone: Tone = toneOf(this.config, 'accent');
     const day = this.day_;

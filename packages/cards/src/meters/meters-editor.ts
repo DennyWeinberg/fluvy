@@ -24,6 +24,7 @@ import {
   headFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { LADDERS } from '../shared/units.js';
@@ -108,7 +109,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(textField('title'), iconField()),
       // its layout, and a date picker to follow
       fieldRow(selectField('variant', METERS_VARIANTS), collectionField()),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       showsSection(numberFields({ units: LADDERS.volume })),
       appearanceSection(...colourFields()),
       actionFields({ icon: true }),

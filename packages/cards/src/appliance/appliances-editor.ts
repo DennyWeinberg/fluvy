@@ -26,6 +26,7 @@ import {
   showsSection,
   textField,
   toneField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import {
@@ -143,7 +144,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the head's line counts what runs, what is done, what rests
       headSection(
         onlyWhen(headed, headFields({ head: true })),
-        onlyWhen(headed, fieldRow(textField('subtitle'), boolField('show_count'))),
+        onlyWhen(headed, fieldRow(ownTextField('subtitle'), boolField('show_count'))),
       ),
       showsSection(
         fieldRow(

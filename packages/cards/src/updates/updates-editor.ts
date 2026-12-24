@@ -20,6 +20,7 @@ import {
   onlyWhen,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
@@ -70,7 +71,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entitiesField('entities', ['update'], true),
       fieldRow(textField('title'), iconField()),
-      headSection(headFields({ badge: true, head: true }), textField('subtitle')),
+      headSection(headFields({ badge: true, head: true }), ownTextField('subtitle')),
       showsSection(
         // how the updates are named: an update's own name says little beside its device's
         onlyWhen(holdsDevice('entities'), namesField()),

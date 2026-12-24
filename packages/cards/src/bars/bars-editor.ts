@@ -139,7 +139,7 @@ export function getConfigForm(): LovelaceConfigForm {
       selectField('variant', VARIANTS),
       headSection(
         headFields({ badge: true, head: true }),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // the head's badge in the person's own words while it shows: one whatever the rows say, else one for each case
         onlyWhen(badgeShown, ownTextField('badge')),
         onlyWhen(badgeShown, fieldRow(ownTextField('badge_ok'), ownTextField('badge_warn'))),

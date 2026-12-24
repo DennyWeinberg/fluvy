@@ -725,7 +725,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub: this.config?.subtitle ?? (this.config?.show_count === false ? '' : count),
+      ...this.subtitle(this.config?.show_count === false ? '' : count),
     });
     const tone: Tone = running ? 'accent' : 'neutral';
     const empty =

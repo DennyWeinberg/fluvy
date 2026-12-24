@@ -397,7 +397,9 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
       scene && !empty
         ? `${scaled(this.hass, scene.model.total * 1000, scene.scale)} ${scene.scale.unit}`
         : '';
-    const own = this.config?.subtitle ?? this.outage();
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), else what is wrong
+    const asked = this.ownText(this.config?.subtitle);
+    const own = asked ? asked.text : this.outage();
     const line = (words: string): string => [words, total].filter(Boolean).join(' · ');
     const range = this.follower.range();
     const sub =
@@ -405,7 +407,11 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
       line(range ? rangeWords(this.hass, range, this.now()) : flow(this.hass, `period_${period}`));
     // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column), "Last 7 days"
     // "7 days"
-    const shorter = own === undefined && !range ? periodShorter(this.hass, period).map(line) : [];
+    const shorter = asked
+      ? asked.shorter
+      : own === undefined && !range
+        ? periodShorter(this.hass, period).map(line)
+        : [];
     const fit = (words: string) =>
       this.head.fit({ width: w, title: words, sub, badge: null, shorter });
     let fitted = fit(title);

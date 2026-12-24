@@ -639,14 +639,17 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
 
   /**
    * The head's line as `HeadFit.fit` takes it: the card's own `subtitle` (`ownText`), else `line` and its `shorter`
-   * forms.
+   * forms. The person's words, and a template's answer, give way as the card has always let them (`words`: none, they
+   * end in an ellipsis; `['']`, the line goes rather than be cut); an entity's state to its own shorter forms.
    */
   protected subtitle(
     line: string,
     shorter: readonly string[] = [],
+    words: readonly string[] = [],
   ): { readonly sub: string; readonly shorter: readonly string[] } {
     const own = this.ownText((this.config as { subtitle?: unknown } | undefined)?.subtitle);
-    return own ? { sub: own.text, shorter: own.shorter } : { sub: line, shorter };
+    if (!own) return { sub: line, shorter };
+    return { sub: own.text, shorter: own.shorter.length ? own.shorter : words };
   }
 
   /** Whether the head's circle shows (`show_icon`); a value it does not know is `auto`, as none is. */

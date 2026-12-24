@@ -28,6 +28,7 @@ import {
   headSection,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { VERB_ORDER, VERBS, verbsFor, type Verb } from './schedule.js';
@@ -172,7 +173,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       fieldRow(textField('title'), iconField()),
       selectField('variant', AUTOMATIONS_VARIANTS),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       // the house's automations, or those it lists or its area's
       showsSection(
         entitiesField('entities', ['automation']),

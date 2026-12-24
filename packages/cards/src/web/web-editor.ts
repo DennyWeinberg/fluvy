@@ -20,6 +20,7 @@ import {
   headSection,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
 import { ALLOW, LEVELS, VARIANTS, type WebCardConfig, type WebLook } from './web-card.js';
@@ -106,7 +107,7 @@ export function getConfigForm(): LovelaceConfigForm {
       selectField('variant', VARIANTS),
       // the head is the plate variant's alone
       onlyWhen(isPlate, fieldRow(textField('title'), iconField())),
-      onlyWhen(isPlate, headSection(headFields(), textField('subtitle'))),
+      onlyWhen(isPlate, headSection(headFields(), ownTextField('subtitle'))),
       showsSection(
         // a height written decides the plate: the shape has no say then
         fieldRow(

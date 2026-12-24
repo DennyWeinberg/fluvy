@@ -30,6 +30,7 @@ import {
   textField,
   thresholdsField,
   toneField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -131,7 +132,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(selectField('variant', VARIANTS), selectField('columns', COLUMNS)),
       headSection(
         headFields(),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         fieldRow({ name: 'badge_entity', selector: { entity: {} } }, textField('badge_label')),
       ),
       showsSection(

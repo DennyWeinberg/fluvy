@@ -335,10 +335,13 @@ export class FluvyUpdatesCard extends Card<UpdatesCardConfig> {
     // the head fitted to its column: the badge, then the line's trailing segments, then the circle — never the title
     // cut ("Actualizaciones" at 211)
     const title = this.config?.title ?? s(this.hass, 'title');
+    // the card's own line (`ownText`: words, an entity's state, a template), else when they were checked; asked where
+    // the count takes its place too, so a template stays live
+    const line = this.subtitle(checked);
     const fitted = this.head.fit({
       width: this.contentWidth,
       title,
-      sub: narrow ? count : (this.config?.subtitle ?? checked),
+      ...(narrow ? { sub: count } : line),
       badge: narrow ? null : { text: count, tone: waiting.length ? 'accent' : 'neutral' },
     });
     return html`<article class="fv-card" data-card>

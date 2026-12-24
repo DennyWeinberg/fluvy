@@ -75,6 +75,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
 import type { AliasSpec } from '../shared/config.js';
 import { muted } from '../shared/head-lines.js';
+import type { OwnLine } from '../shared/secondary.js';
 import type { NumberKeys } from '../shared/units.js';
 import { Ticker } from '../shared/ticker.js';
 import { gridWay, type GridWay } from '../grid/grid.js';
@@ -448,9 +449,12 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     return liveWords(this.hass, this.newest(), this.now());
   }
 
-  /** The head's second line: the card's own, which source cannot be read and since when, or how fresh it is. */
-  private sub(m: Model): string {
-    if (this.config?.subtitle !== undefined) return this.config.subtitle;
+  /**
+   * The head's second line: the card's own (`own`, as `ownText` reads it), which source cannot be read and since when,
+   * or how fresh it is.
+   */
+  private sub(m: Model, own: OwnLine | undefined): string {
+    if (own) return own.text;
     if (m.empty) return ''; // nothing to be fresh about
     if (m.dead) return downLine(this.hass, m.dead.label, m.dead.entity);
     return this.freshness();
@@ -476,15 +480,17 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     const m = this.model ?? this.build();
     const w = this.contentWidth;
     const title = this.config?.title ?? s(this.hass, 'title');
-    const said = this.sub(m);
+    // the card's own line: words, an entity's state or a template, held blank until Home Assistant answers
+    const own = this.ownText(this.config?.subtitle);
+    const said = this.sub(m, own);
     // a title that already says the day ("Today") is not said again: the period's own words follow it
     const sub =
-      this.config?.subtitle === undefined &&
+      !own &&
       m.period === 'day' &&
       said.split(' · ')[0]?.toLocaleLowerCase() === title.toLocaleLowerCase()
         ? f(this.hass, 'period_day')
         : said;
-    this.shownSub = this.config?.subtitle === undefined ? this.freshness() : '';
+    this.shownSub = own ? '' : this.freshness();
     const fitted = this.head.fit({
       width: w,
       title,
@@ -492,8 +498,9 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       badge: this.badge(m),
       // stale, "Updated 32 days ago" says its age alone where the column cannot hold it; a period's words their
       // shorter ones ("Last 7 days", "7 days")
-      shorter:
-        sub !== this.shownSub
+      shorter: own
+        ? own.shorter
+        : sub !== this.shownSub
           ? []
           : m.period
             ? this.follower.range()

@@ -21,6 +21,7 @@ import {
   rowWhenField,
   selectField,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -145,7 +146,7 @@ export function getConfigForm(): LovelaceConfigForm {
       onlyWhen(
         headed,
         fieldRow(
-          onlyWhen((data) => !badged(data), textField('subtitle')),
+          onlyWhen((data) => !badged(data), ownTextField('subtitle')),
           textField('path'),
         ),
       ),

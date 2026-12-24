@@ -31,6 +31,7 @@ import {
   showsSection,
   textField,
   unitChoices,
+  ownTextField,
 } from '../shared/form.js';
 import type {
   EditorChoices,
@@ -227,7 +228,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(period, collectionField()),
       headSection(
         headFields({ badge: true }),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // the chips under it while no date picker is followed
         onlyWhen((data) => own(data) && full(data), boolField('show_period')),
       ),

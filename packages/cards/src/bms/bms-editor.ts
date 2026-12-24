@@ -18,7 +18,7 @@ import {
   iconField,
   nameField,
   showsSection,
-  textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { BmsCardConfig } from './model.js';
@@ -67,7 +67,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['sensor']),
       fieldRow(nameField(), iconField()),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       showsSection(
         entitiesField('statuses', ['binary_sensor']),
         entitiesField('readouts', ['sensor']),

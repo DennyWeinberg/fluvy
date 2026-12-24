@@ -31,6 +31,7 @@ import {
   headShown,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
 import type {
@@ -201,7 +202,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the head's line counts the items
       headSection(
         headFields({ head: true }),
-        fieldRow(textField('subtitle'), boolField('show_count')),
+        fieldRow(ownTextField('subtitle'), boolField('show_count')),
       ),
       // the items' circles, and their pictures in them where they show (#311)
       showsSection(

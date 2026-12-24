@@ -20,8 +20,9 @@ const NEVER = { type: WEB, url: PAGE, _slow: true };
 
 /**
  * The web page card (#61): a page on a plate under a head, in a frame or bare; its shape, its height, its scale,
- * its looks, its sandbox levels and its reload, at a full card, a half card and a wide band; an http page kept back
- * and a page still loading, their words clear of the rounds wherever the plate holds them.
+ * its looks, its sandbox levels and its reload, a line under the title of the person's own (a template's answer), at
+ * a full card, a half card and a wide band; an http page kept back and a page still loading, their words clear of the
+ * rounds wherever the plate holds them.
  */
 export const sheet: SheetSpec = {
   states: [],
@@ -33,6 +34,18 @@ export const sheet: SheetSpec = {
     {
       title: 'Plate · a map',
       cards: [{ type: WEB, url: MAP, title: 'Lightning', subtitle: 'Live strikes' }],
+    },
+    // the line under the title the person's own: a template's answer
+    {
+      title: 'Plate · own subtitle',
+      cards: [
+        {
+          type: WEB,
+          url: MAP,
+          title: 'Lightning',
+          subtitle: "{{ 'Live strikes' }} · {{ user }}",
+        },
+      ],
     },
     { title: 'Frame', cards: [{ type: WEB, url: PAGE, variant: 'frame' }] },
     { title: 'Bare', cards: [{ type: WEB, url: PAGE, variant: 'bare' }] },

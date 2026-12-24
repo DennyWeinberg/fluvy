@@ -52,6 +52,7 @@ import {
   headFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import {
@@ -271,7 +272,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(selectField('period', FLOW_PERIODS), onlyWhen(periodic, collectionField())),
       headSection(
         headFields(),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // its badge, and the chips under it while no date picker is followed
         fieldRow(
           {

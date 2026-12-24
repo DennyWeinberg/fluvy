@@ -34,6 +34,7 @@ import {
   textField,
   whenField,
   listed,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -265,7 +266,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the head's count of what is on is its badge
       headSection(
         headFields({ head: true }),
-        fieldRow(textField('subtitle'), boolField('show_count')),
+        fieldRow(ownTextField('subtitle'), boolField('show_count')),
       ),
       showsSection(
         whenField('show_rows_when'),

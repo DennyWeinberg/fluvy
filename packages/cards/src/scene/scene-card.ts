@@ -21,6 +21,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { iconOf } from '../shared/domain.js';
 import { TextRuler } from '../shared/fit.js';
 import { FontsSettled } from '../shared/fonts.js';
+import type { OwnLine } from '../shared/secondary.js';
 import type { AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 
@@ -168,9 +169,12 @@ export class FluvySceneCard extends Card<SceneCardConfig> {
     }, DONE_MS);
   }
 
-  /** Config text, else what the scene sets, else when it last ran. A scene that never ran has the state `unknown`: that is not an error. */
-  private meta(view: EntityView): string {
-    if (this.config?.subtitle !== undefined) return this.config.subtitle;
+  /**
+   * The card's own line (`own`, as `ownText` reads it), else what the scene sets, else when it last ran. A scene that
+   * never ran has the state `unknown`: that is not an error.
+   */
+  private meta(view: EntityView, own: OwnLine | undefined): string {
+    if (own) return own.text;
     const members = view.attr<readonly string[] | null>('entity_id');
     if (Array.isArray(members) && members.length > 0) {
       return plural(this.hass, 'scene.devices', members.length, { count: members.length });
@@ -220,10 +224,21 @@ export class FluvySceneCard extends Card<SceneCardConfig> {
     }
 
     const done = this.done_;
-    // a typed subtitle is the person's own words: a name, which may end in an ellipsis; a state is fitted or dropped
-    const typed = this.config?.subtitle !== undefined;
-    const meta = this.config?.show_subtitle === false ? '' : this.meta(view);
-    const line = done && meta ? s(this.hass, 'done') : typed ? meta : this.fitted(meta, isTight);
+    // the card's own line (`ownText`: words, an entity's state or a template, held blank), asked where the line shows
+    const shown = this.config?.show_subtitle !== false;
+    const own = shown ? this.ownText(this.config?.subtitle) : undefined;
+    // the person's own words (a template's answer too) are a name, which may end in an ellipsis; a state is fitted or
+    // dropped, an entity's its shorter forms first
+    const typed = own !== undefined && !own.shorter.length;
+    const meta = shown ? this.meta(view, own) : '';
+    const line =
+      done && meta
+        ? s(this.hass, 'done')
+        : typed
+          ? meta
+          : ([meta, ...(own?.shorter ?? [])]
+              .map((said) => this.fitted(said, isTight))
+              .find(Boolean) ?? '');
     const swap = this.swaps ? 'fv-swap' : '';
 
     // the tile is the scene's button: a tap runs it (or is its own tap), a still press is the hold action (its details

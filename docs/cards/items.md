@@ -93,7 +93,7 @@ sort_order: ascending
 | [`item_values`](#item_values) |  | The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read. A list: [its items](#item_values). |
 | **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
-| `subtitle` |  | The line under the title. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `show_count` | `true` | Says on the head’s line how many items there are. |
 | **What it shows** |  |  |
 | `max_rows` | `5` | How many rows the card has room for. 1 to 20. |

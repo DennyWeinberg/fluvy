@@ -421,16 +421,19 @@ export class FluvyGridCard extends Card<GridCardConfig> {
     const m = this.model ?? this.build();
     const w = this.contentWidth;
     const title = this.config?.title ?? g(this.hass, 'title');
-    const sub = this.config?.subtitle ?? this.subNow(m);
-    this.shownSub = this.config?.subtitle === undefined ? sub : '';
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), else how fresh it is
+    const own = this.ownText(this.config?.subtitle);
+    const sub = own ? own.text : this.subNow(m);
+    this.shownSub = own ? '' : sub;
     const fitted = this.head.fit({
       width: w,
       title,
       sub,
       badge: this.badge(m),
-      // stale, "Updated 32 days ago" says its age alone where the column cannot hold it
-      shorter:
-        this.shownSub && m.stale && !m.dead
+      // stale, "Updated 32 days ago" says its age alone where the column cannot hold it; an entity's state its own
+      shorter: own
+        ? own.shorter
+        : this.shownSub && m.stale && !m.dead
           ? staleShorter(this.hass, this.newest(m.source), this.now())
           : [],
     });

@@ -637,10 +637,10 @@ export class FluvyWebCard extends Card<WebCardConfig> {
       return html`<article class="fv-card wb-card is-frame" data-card>
         ${this.renderPlate(config, page, width, title)}
       </article>`;
-    const sub = config.subtitle ?? page.host;
     // the head gives way in its order (the sub, then the circle) before the title is cut; a host too long for a half
-    // card's line ("grafana.local:3000") goes whole rather than cut
-    const fitted = this.head.fit({ width, title, sub, shorter: [''] });
+    // card's line ("grafana.local:3000") goes whole rather than cut, as the card's own line does (`ownText`: words, an
+    // entity's state, a template)
+    const fitted = this.head.fit({ width, title, ...this.subtitle(page.host, [''], ['']) });
     return html`<article class="fv-card wb-card" data-card>
       ${head({
         icon: fitted.icon ? (config.icon ?? 'globe') : null,

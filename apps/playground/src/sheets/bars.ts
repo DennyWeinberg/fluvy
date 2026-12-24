@@ -70,7 +70,8 @@ const PLANTS_CARD = {
  * helpers — the low one an entity, the high one a template (the bathroom's ten points over) — and a badge that says
  * what the dehumidifier is doing, the card's own count while it rests; the plants' limits from Plant Monitor's number
  * entities; a range from an inverter's rating in kW for a string in W; limits that cannot be read, which keep their
- * defaults. `?template_delay=3000` holds every answer: a limit still to come warns of nothing, and the badge waits.
+ * defaults; a line under the title of the person's own, a template's answer. `?template_delay=3000` holds every answer:
+ * a limit still to come warns of nothing, the badge waits, and the line holds its place blank.
  */
 export const sheet: SheetSpec = {
   states: [
@@ -109,6 +110,17 @@ export const sheet: SheetSpec = {
       cards: [{ ...HUMIDITY_CARD, variant: 'compact' }],
     },
     { title: 'Bars · a plant’s own limits', cards: [PLANTS_CARD] },
+    // the line under the title the person's own: a template's answer, kept live
+    {
+      title: 'Bars · own subtitle',
+      cards: [
+        {
+          ...HUMIDITY_CARD,
+          subtitle:
+            "Comfort {{ states('input_number.bt_humidity_low') }} to {{ states('input_number.bt_humidity_high') }} %",
+        },
+      ],
+    },
     // half a section on a phone and on a desktop: a room's comfort band under its name gives way before its figure
     {
       title: 'Bars · limits from the house · halves',

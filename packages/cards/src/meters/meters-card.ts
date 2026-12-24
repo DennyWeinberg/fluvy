@@ -525,10 +525,11 @@ export class FluvyMetersCard extends Card<MetersCardConfig> {
         : this.follower.range()
           ? rangeWords(this.hass, { start: houseMidnight(this.hass, now), end: now }, this.clock())
           : this.t('common.today');
-    const sub =
-      this.config?.subtitle ?? (typical ? `${today} · ${s(this.hass, 'vs_typical')}` : today);
+    // the card's own line (`ownText`: words, an entity's state, a template), else the day and what it is set against
+    const line = this.subtitle(typical ? `${today} · ${s(this.hass, 'vs_typical')}` : today);
+    const sub = line.sub;
     const fit = (round: boolean) =>
-      this.head.fit({ width: w, title, sub, ...(round ? { trailing: 44 } : {}) });
+      this.head.fit({ width: w, title, ...line, ...(round ? { trailing: 44 } : {}) });
     // the "…" round opens the first meter's details, as the energy card's does (fig-029); it gives way before the
     // title or the day ("Aujourd'hui" in half a column) is cut, after the icon
     let more = isEntityId(first);

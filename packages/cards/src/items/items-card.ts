@@ -853,11 +853,12 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     const empty = !dead && !listing.pending && !items.length;
     const emptyKey = listing.preset?.empty ?? 'items.empty';
     const panel = emptyPanel(this, empty, this.glyph(listing.preset), emptyKey);
-    const sub = dead
-      ? stateText(this.hass, listing.view)
-      : (config?.subtitle ?? this.count(listing));
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), asked whether it shows or not;
+    // a line that would be cut goes, as the count does
+    const own = this.subtitle(this.count(listing), [''], ['']);
+    const line = dead ? { sub: stateText(this.hass, listing.view), shorter: [''] } : own;
     const fit = (title: string): FittedHead =>
-      this.headFit.fit({ width: this.contentWidth, title, sub, shorter: [''] });
+      this.headFit.fit({ width: this.contentWidth, title, ...line });
     let title = this.heading(listing);
     let fitted = fit(title);
     // the preset's title is the card's own words, not a name: where even the circle's room would leave it cut, its

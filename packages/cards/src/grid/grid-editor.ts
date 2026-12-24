@@ -27,6 +27,7 @@ import {
   headFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { GridCardConfig } from './grid-card.js';
@@ -92,7 +93,7 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), iconField()),
-      headSection(headFields({ badge: true }), textField('subtitle')),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
       // its power (the Energy dashboard's grid where none is named), its voltages, its price, its totals
       showsSection(
         ...measureFields(),

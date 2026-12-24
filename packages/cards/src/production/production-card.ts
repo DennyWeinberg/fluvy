@@ -812,9 +812,10 @@ export class FluvyProductionCard extends Card<ProductionCardConfig> {
       this.head.fit({
         width: this.contentWidth,
         title: name,
-        sub:
-          this.config?.subtitle ??
-          (versus ? `${this.dayWords()} · ${strings(this.hass, 'vs_forecast')}` : this.dayWords()),
+        // the card's own line (`ownText`: words, an entity's state, a template), else the day's
+        ...this.subtitle(
+          versus ? `${this.dayWords()} · ${strings(this.hass, 'vs_forecast')}` : this.dayWords(),
+        ),
         badge: unusable
           ? { text: stateWord(this.hass, view), tone: 'off' }
           : compared
@@ -1032,15 +1033,17 @@ export class FluvyProductionCard extends Card<ProductionCardConfig> {
     const fitted = this.head.fit({
       width: this.contentWidth,
       title: name,
-      sub:
-        this.config?.subtitle ??
-        (!daily || count === 1
+      // the card's own line (`ownText`: words, an entity's state, a template), else the days'; a column that does not
+      // hold the line says what the card is (an entity's state its own shorter forms first)
+      ...this.subtitle(
+        !daily || count === 1
           ? strings(hass, 'forecast_tomorrow')
           : count
             ? plural(hass, 'production.forecast_days', count, { count })
-            : strings(hass, 'forecast')),
-      // a column that does not hold the day says what the card is
-      shorter: [strings(hass, 'forecast')],
+            : strings(hass, 'forecast'),
+        [strings(hass, 'forecast')],
+        [strings(hass, 'forecast')],
+      ),
       // a compact card writes no figure under its head: the day's total, or the days', is its badge
       badge: compact && known ? { text: `${shown(total)} ${scale.unit}`, tone } : null,
     });

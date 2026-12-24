@@ -20,6 +20,7 @@ import {
   readingFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { LADDERS } from '../shared/units.js';
@@ -92,7 +93,7 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), iconField()),
-      headSection(headFields({ badge: true }), textField('subtitle')),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
       showsSection(
         numberField('reserve', 0, 100, 1),
         entityField(['select', 'input_select'], 'mode', false),

@@ -28,8 +28,8 @@ import {
   selectField,
   headFields,
   showsSection,
-  textField,
   unitChoicesOf,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -126,7 +126,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       headSection(
         headFields({ badge: true }),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // the badge compares the day, or a held hour, with today's forecast: nothing to choose without one
         onlyWhen(
           (data) => onDay('today')(data) && data['show_forecast'] !== false,

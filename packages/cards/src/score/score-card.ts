@@ -353,14 +353,20 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
     const w = this.contentWidth;
     const period = this.period();
     const configured = this.prefs === undefined || this.sources().length > 0;
-    const own = this.config?.subtitle ?? this.outage();
+    // the card's own line (`ownText`: words, an entity's state, a template held blank), else what is wrong
+    const asked = this.ownText(this.config?.subtitle);
+    const own = asked ? asked.text : this.outage();
     const range = this.follower.range();
     const sub =
       own ??
       (range ? rangeWords(this.hass, range, this.now()) : flow(this.hass, `period_${period}`));
     // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column), "Last 7 days"
     // "7 days"
-    const shorter = own === undefined && !range ? periodShorter(this.hass, period) : [];
+    const shorter = asked
+      ? asked.shorter
+      : own === undefined && !range
+        ? periodShorter(this.hass, period)
+        : [];
     const fit = (title: string) => this.head.fit({ width: w, title, sub, badge: null, shorter });
     let title = this.config?.title ?? s(this.hass, 'title');
     let fitted = fit(title);

@@ -250,6 +250,18 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // the line under the title the person's own: an entity's state (the water flowing now)
+    {
+      title: 'Own subtitle',
+      cards: [
+        {
+          type: 'custom:fluvy-meters-card',
+          meters: [{ entity: 'sensor.mt_water', rate: 'sensor.mt_water_flow' }],
+          subtitle: 'sensor.mt_water_flow',
+          _now: NOW,
+        },
+      ],
+    },
     {
       title: 'From the Energy dashboard',
       cards: [{ type: 'custom:fluvy-meters-card', _now: NOW }],

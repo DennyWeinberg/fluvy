@@ -790,14 +790,17 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
     const onOf = listedRows.length
       ? s(this.hass, 'on_of', { on: onCount, count: listedRows.length })
       : '';
+    // the card's own line (`ownText`): words, an entity's state (its shorter forms) or a template, held blank
+    const own = this.ownText(this.config?.subtitle);
     const fit = (sub: string) =>
       this.headFit.fit({
         width: this.contentWidth,
         title,
         sub,
         // the count keeps its figure where its words would not hold ("1/2")
-        shorter:
-          onOf && sub === onOf
+        shorter: own
+          ? own.shorter
+          : onOf && sub === onOf
             ? onOfShort(
                 this.hass,
                 onCount,
@@ -807,12 +810,9 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
             : [],
         trailing: trailing === nothing ? 0 : 44,
       });
-    const next =
-      this.config?.subtitle === undefined && !waiting ? this.nextFor(listedRows, now) : '';
+    const next = !own && !waiting ? this.nextFor(listedRows, now) : '';
     // while the first answer is on its way the line keeps its place, empty
-    let fitted = fit(
-      this.config?.subtitle ?? (waiting ? '\u00a0' : next ? `${next} · ${onOf}` : onOf),
-    );
+    let fitted = fit(own?.text ?? (waiting ? '\u00a0' : next ? `${next} · ${onOf}` : onOf));
     // the next change is never cut: where it would not hold its room (the circle's 56 — the smaller one's 52 — and the
     // round's 56 off, as the fit left them), the head says the count instead
     const circle = fitted.icon ? (fitted.small ? 52 : 56) : 0;

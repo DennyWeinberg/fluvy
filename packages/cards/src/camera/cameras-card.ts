@@ -832,9 +832,9 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     const fitted = this.headFit.fit({
       width: this.contentWidth,
       title,
-      sub: config?.subtitle ?? s(this.hass, 'sub'),
-      // a line that would be cut beside the round goes, as a lesser element does
-      shorter: [''],
+      // the card's own line (`ownText`: words, an entity's state, a template), else what the cameras are; a line that
+      // would be cut beside the round goes, as a lesser element does
+      ...this.subtitle(s(this.hass, 'sub'), [''], ['']),
       trailing: roundFits ? 44 : 0,
     });
     // a card of many has no entity to open: its head is a button only where its tap goes somewhere (its hold is its

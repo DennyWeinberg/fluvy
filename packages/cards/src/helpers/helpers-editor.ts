@@ -30,6 +30,7 @@ import {
   sliderFields,
   TEMPERATURE_BASE,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -124,7 +125,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entitiesField('entities', undefined, true),
       fieldRow(textField('title'), iconField()),
-      headSection(headFields({ head: true }), textField('subtitle')),
+      headSection(headFields({ head: true }), ownTextField('subtitle')),
       showsSection(
         onlyWhen(holdsDevice('rows', 'entities'), namesField()),
         // its selects' options, and the helpers before the rest folds away (#290)

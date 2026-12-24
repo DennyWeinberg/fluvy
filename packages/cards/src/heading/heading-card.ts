@@ -252,10 +252,12 @@ export class FluvyHeadingCard extends Card<HeadingCardConfig> {
       return html`<h3 class="fv-group" data-name>${title}</h3>`;
     const plain = this.config?.variant === 'plain';
     const badged = this.config?.variant === 'badges';
+    // its own words, an entity's state or a template (`ownText`: none until Home Assistant answers, as the meta beside
+    // the title holds no line's place), else the count
     const text =
       plain || badged
         ? ''
-        : (this.config?.subtitle ??
+        : (this.ownText(this.config?.subtitle, false)?.text ??
           counted(this.hass, idsOf(this.config?.entities), (id) => this.entity(id)));
     const action: ActionConfig | undefined = this.config?.path
       ? { action: 'navigate', navigation_path: this.config.path }

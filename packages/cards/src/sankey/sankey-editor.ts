@@ -28,6 +28,7 @@ import {
   headFields,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { LADDERS } from '../shared/units.js';
@@ -93,7 +94,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(selectField('period', PERIODS), collectionField()),
       headSection(
         headFields(),
-        textField('subtitle'),
+        ownTextField('subtitle'),
         // the chips under it while no date picker is followed
         onlyWhen((data) => !following(data), boolField('show_period')),
       ),

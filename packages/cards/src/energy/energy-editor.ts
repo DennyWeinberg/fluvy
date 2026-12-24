@@ -25,8 +25,8 @@ import {
   selectField,
   headFields,
   showsSection,
-  textField,
   unitChoicesOf,
+  ownTextField,
 } from '../shared/form.js';
 import type {
   EditorChoices,
@@ -141,7 +141,7 @@ export function getConfigForm(): LovelaceConfigForm {
       boolField('invert'),
       fieldRow(nameField(), iconField()),
       selectField('variant', ['full', 'compact', 'sources', 'overview']),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       showsSection(
         // a date picker's range stands in for the window; a stacked chart draws today
         fieldRow(

@@ -446,7 +446,7 @@ export class FluvyBarsCard extends Card<BarsCardConfig> {
     const fitted = this.head.fit({
       width,
       title,
-      sub: this.config?.subtitle ?? '',
+      ...this.subtitle(''),
       badge:
         panel || counting || !words
           ? null

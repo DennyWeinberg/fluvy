@@ -533,13 +533,13 @@ export class FluvyOpeningsCard extends Card<OpeningsCardConfig> {
     // the head gives way in its order: the sub's last part (the badge is the card's alert), the badge, the circle. The
     // sheet's "Openings & motion" where it keeps the circle and the badge whole, else the shorter default; a typed
     // title is the user's
+    // the card's own line (`ownText`: words, an entity's state, a template), else the count and the rooms
+    const line = this.subtitle(panel ? '' : roomText ? `${countText} · ${roomText}` : countText);
     const fit = (title: string): FittedHead =>
       this.headFit.fit({
         width: this.contentWidth,
         title,
-        sub:
-          this.config?.subtitle ??
-          (panel ? '' : roomText ? `${countText} · ${roomText}` : countText),
+        ...line,
         badge: counted ? { text: badgeText, tone: alerts.length > 0 ? tone : 'neutral' } : null,
         badgeFirst: true,
       });

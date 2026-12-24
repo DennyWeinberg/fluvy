@@ -17,7 +17,8 @@ if (!customElements.get('fluvy-production-card'))
  * sensor that is unavailable, one that is not there. Then 1.9's (issues #44 and #45): a day counter and a monthly
  * rain gauge as Home Assistant counts them and from zero on their cycles, a reading at the end by month, a lifetime
  * meter after a restart, a sensor read from its history, bars below zero in their own colour, a recorder that cannot
- * be read, a narrow column, today live on the page's clock, and a chart that is the card's tap.
+ * be read, a narrow column, today live on the page's clock, and a chart that is the card's tap. A line under the title
+ * of the person's own: a template's answer, an entity's state.
  */
 
 /** The sheet's moment: Saturday 10 October 2026 at noon, so the seven finished days read 03–09 October. */
@@ -508,6 +509,15 @@ export const sheet: SheetSpec = {
     },
     { title: 'Mock-up · Feed-in to grid', width: 760, cards: [feedIn] },
     { title: 'Mock-up · Grid import', width: 760, cards: [gridImport] },
+
+    /* ---- the line under the title the person's own: a template's answer, an entity's state ---- */
+    {
+      title: 'Own subtitle',
+      cards: [
+        { ...solar, subtitle: "{{ states('sensor.hb_roof') | round(0) }} kWh since installed" },
+        { ...house, subtitle: 'sensor.hb_live' },
+      ],
+    },
 
     /* ---- longer windows ---- */
     { title: '30 days', cards: [{ ...plain, days: 30 }] },

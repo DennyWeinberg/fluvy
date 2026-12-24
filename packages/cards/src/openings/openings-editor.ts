@@ -26,6 +26,7 @@ import {
   sinceChoices,
   sinceField,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
@@ -212,7 +213,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the head's count of what is open is its badge
       headSection(
         headFields({ head: true }),
-        fieldRow(textField('subtitle'), boolField('show_count')),
+        fieldRow(ownTextField('subtitle'), boolField('show_count')),
       ),
       showsSection(
         onlyWhen(holdsDevice('rows', 'entities'), namesField()),

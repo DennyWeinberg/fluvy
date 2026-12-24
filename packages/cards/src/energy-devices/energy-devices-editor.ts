@@ -23,6 +23,7 @@ import {
   showsSection,
   textField,
   toneField,
+  ownTextField,
 } from '../shared/form.js';
 import { PERIODS } from '../energy-model/period.js';
 import {
@@ -131,7 +132,7 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), iconField()),
-      headSection(headFields({ badge: true }), textField('subtitle')),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
       showsSection(
         entitiesField('entities', ['sensor']),
         // what the rows read, now or over a period with its chips (#324); over a period, a date picker to follow

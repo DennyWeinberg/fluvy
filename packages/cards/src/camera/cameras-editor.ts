@@ -27,6 +27,7 @@ import {
   showsSection,
   textField,
   toneField,
+  ownTextField,
 } from '../shared/form.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -166,7 +167,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
       ),
       entitiesField('entities', ['camera']),
-      headSection(headFields(), textField('subtitle')),
+      headSection(headFields(), ownTextField('subtitle')),
       showsSection(
         // the cameras' names, the list's or the area's
         onlyWhen(holdsDevice('cameras', 'entities', 'camera'), namesField()),

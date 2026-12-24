@@ -220,9 +220,8 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
       : null;
   }
 
-  /** The head's second line: how many and how much; for one battery, its name and what it does. */
+  /** The head's own second line: how many and how much; for one battery, its name and what it does. */
   private sub(all: readonly Battery[], net: number | null | undefined, scale: Scale): string {
-    if (this.config?.subtitle !== undefined) return this.config.subtitle;
     const capacity = totalCapacity(all.map((b) => b.cell));
     if (all.length > 1)
       return [
@@ -270,7 +269,13 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
     );
     const active = typeof net === 'number' && wayOf(net) !== 'idle';
     const badge = all.length ? this.badge(cells, net, tone) : null;
-    const fitted = this.head.fit({ width: w, title, sub: this.sub(all, net, scale), badge });
+    // the card's own line (`ownText`: words, an entity's state, a template), else how many and how much
+    const fitted = this.head.fit({
+      width: w,
+      title,
+      ...this.subtitle(this.sub(all, net, scale)),
+      badge,
+    });
     const first = all[0]?.entity;
     const waiting = !this.own().length && this.prefs === undefined;
     return html`<article class="fv-card ef-card en-card" data-card>

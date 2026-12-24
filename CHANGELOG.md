@@ -5,6 +5,14 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- The `subtitle` of the Actions, Alerts, Appliances, Automations, Bars, Batteries, Cameras, Distribution, Energy,
+  Energy balance, Energy devices, Energy flow, Energy sankey, Energy score, Energy usage, Entities, Grid, Heading,
+  Helpers, History bars, Items, Meters, Openings, Production, Scene, Stat tiles, Updates and Web cards renders a
+  template and shows an entity's state, as documented; the BMS, EV charger and Waste editors say so too. Until Home
+  Assistant answers, the line stays blank. Your own words show as before (#404).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

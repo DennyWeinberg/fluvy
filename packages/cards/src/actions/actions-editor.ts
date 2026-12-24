@@ -20,6 +20,7 @@ import {
   onlyWhen,
   showsSection,
   textField,
+  ownTextField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -81,7 +82,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(textField('title'), iconField()),
       // the actions a line, and the actions before the rest folds away (#290)
       fieldRow(numberField('columns', 1, 3), numberField('max_rows', 1)),
-      headSection(headFields({ head: true }), textField('subtitle')),
+      headSection(headFields({ head: true }), ownTextField('subtitle')),
       showsSection(onlyWhen(holdsDevice('rows', 'entities'), namesField()), emptyFields()),
       appearanceSection(...colourFields()),
       // the head's taps, where it shows one: each action runs itself
