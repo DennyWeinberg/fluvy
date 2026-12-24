@@ -3478,7 +3478,9 @@
     "editor.extremes": "Point le plus bas et le plus haut",
     "editor.readouts": "Une mesure par série",
     "editor.series_thresholds_helper": "Dans l’unité de cette série, à la place de ceux de la carte",
-    "editor.ends_helper": "Vide, automatique. Une mesure hors des deux étend quand même l’échelle"
+    "editor.ends_helper": "Vide, automatique. Une mesure hors des deux étend quand même l’échelle",
+    "editor.scale": "L’échelle suit",
+    "editor.scale_helper": "Les libellés, les lignes de grille, le min et le max de l’échelle sont ceux de cette série ; l’autre est tracée sur sa propre échelle, sans libellés"
   },
   "slider": {
     "mute": "Muet",

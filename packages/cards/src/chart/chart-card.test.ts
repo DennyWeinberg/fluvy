@@ -1077,6 +1077,153 @@ describe('the scale’s ends (#298)', () => {
   });
 });
 
+describe('a scale written for the line over the columns (`scale: line`)', () => {
+  /** A week's weather as lists of days from today: its highs across 0 °C, its rain and its sunshine. */
+  const HIGHS = [-3, -1, 2, 5, 8, 9, 4];
+  const RAIN = [0, 2.5, 6, 0.5, 0, 1, 3];
+  const SUN = [1, 0, 3, 5, 6, 2, 0];
+  const week = (): HomeAssistant => {
+    const base = house();
+    const list = (values: readonly number[]) =>
+      values.map((value, d) => ({ time: new Date(MIDNIGHT + d * 24 * HOUR).toISOString(), value }));
+    return {
+      ...base,
+      states: {
+        ...base.states,
+        'sensor.weather_daily': state('sensor.weather_daily', 'ok', {
+          highs: list(HIGHS),
+          rain: list(RAIN),
+          sun: list(SUN),
+        }),
+      },
+    } as HomeAssistant;
+  };
+  const WEATHER = {
+    series: [
+      { entity: 'sensor.weather_daily', attribute: 'highs', unit: '°C', name: 'High' },
+      { entity: 'sensor.weather_daily', attribute: 'rain', unit: 'mm', kind: 'columns' as const },
+      { entity: 'sensor.weather_daily', attribute: 'sun', unit: 'h', kind: 'columns' as const },
+    ],
+    span: 'next7d',
+    chart: 'soft' as const,
+    show_grid: 'y' as const,
+  };
+  const charts = (card: Inner) => [...root(card).querySelectorAll('svg.fc-chart')] as Element[];
+  /** The labelled drawing's ticks and their ys; where a value stands on them. */
+  const scaleOf = (card: Inner) => {
+    const ticks = [...(charts(card)[0] as Element).querySelectorAll('.fc-tick')];
+    const values = ticks.map((t) => Number(t.textContent?.replace('−', '-')));
+    const ys = ticks.map((t) => Number(t.getAttribute('y')) - 4);
+    const [low, high] = [values[0] as number, values.at(-1) as number];
+    const [floor, top] = [ys[0] as number, ys.at(-1) as number];
+    return {
+      values,
+      floor,
+      top,
+      y: (v: number) => floor - ((v - low) / (high - low)) * (floor - top),
+    };
+  };
+  /** The line's points, what has happened and what is to come (a week from today is nearly all to come). */
+  const lineYs = (card: Inner): number[] =>
+    [
+      ...(charts(card)[1] as Element).querySelectorAll(
+        '.fc-line:not(.fc-run), .fc-future:not(.fc-run)',
+      ),
+    ]
+      .flatMap((path) => [...(path.getAttribute('d') ?? '').matchAll(/-?[\d.]+,(-?[\d.]+)/g)])
+      .map((m) => Number(m[1]));
+  const barTops = (card: Inner): number[] =>
+    [...(charts(card)[0] as Element).querySelectorAll('.fc-bar')].map((bar) =>
+      Number(/^M[\d.]+,([\d.]+)/.exec(bar.getAttribute('d') ?? '')?.[1]),
+    );
+
+  it('labels the columns’ scale where it says nothing, as before', async () => {
+    const card = await draw(WEATHER, week());
+    // the rain's millimetres, from zero, never the temperature's
+    expect(scaleOf(card).values).toEqual([0, 2, 4, 6]);
+    expect((await draw({ ...WEATHER, scale: 'columns' }, week())).shadowRoot?.innerHTML).toBe(
+      card.shadowRoot?.innerHTML,
+    );
+  });
+
+  it('writes the first line’s ticks, the line on them and the columns from their own zero', async () => {
+    const card = await draw({ ...WEATHER, scale: 'line' }, week());
+    const scale = scaleOf(card);
+    // the highs' degrees, below zero too: a temperature is not held at zero
+    expect(scale.values).toEqual([-5, 0, 5, 10]);
+    // the line's highest point stands on its tick's height: 9 °C, a hair under 10
+    expect(Math.min(...lineYs(card))).toBeCloseTo(scale.y(9), 0);
+    expect(Math.max(...lineYs(card))).toBeCloseTo(scale.y(-3), 0);
+    // the columns each take the plot's height on a scale of their own: the wettest and the sunniest near its top
+    expect(Math.min(...barTops(card))).toBeLessThan(scale.y(5));
+    // the zero line is the columns' floor, at the plot's foot; 0 °C a gridline as any
+    const zero = [...(charts(card)[0] as Element).querySelectorAll('.fc-grid--zero')];
+    expect(zero).toHaveLength(1);
+    expect(Number(zero[0]?.getAttribute('y1'))).toBeCloseTo(scale.floor, -1);
+    const lines = [
+      ...(charts(card)[0] as Element).querySelectorAll('.fc-grid:not(.fc-grid--zero)'),
+    ];
+    expect(lines.some((l) => Math.abs(Number(l.getAttribute('y1')) - scale.y(0)) <= 1)).toBe(true);
+    // every figure still in its own unit
+    const values = texts(card, '.ch-lines .fc-legend__value').map((v) => v.replace(/\s+/g, ''));
+    expect(values[0]).toMatch(/°C$/);
+    expect(values[1]).toMatch(/mm$/);
+    expect(values[2]).toMatch(/h$/);
+  });
+
+  it('holds y_min and y_max to the labelled line’s scale, the columns keeping their own', async () => {
+    const card = await draw({ ...WEATHER, scale: 'line', y_min: -10, y_max: 20 }, week());
+    expect(scaleOf(card).values).toEqual([-10, 0, 10, 20]);
+    const loose = await draw({ ...WEATHER, scale: 'line' }, week());
+    expect(Math.min(...barTops(card))).toBeCloseTo(Math.min(...barTops(loose)), 0);
+  });
+
+  it('stands columns of the line’s unit on its scale, from zero', async () => {
+    const card = await draw(
+      {
+        ...WEATHER,
+        series: [
+          { entity: 'sensor.weather_daily', attribute: 'highs', unit: '°C' },
+          { entity: 'sensor.weather_daily', attribute: 'highs', unit: '°C', kind: 'columns' },
+        ],
+        scale: 'line',
+      },
+      week(),
+    );
+    expect(scaleOf(card).values).toEqual([-5, 0, 5, 10]);
+    const zero = (charts(card)[0] as Element).querySelector('.fc-grid--zero');
+    expect(Number(zero?.getAttribute('y1'))).toBeCloseTo(scaleOf(card).y(0), -1);
+  });
+
+  it('changes nothing where no line stands over columns', async () => {
+    const same = async (config: Record<string, unknown>) =>
+      expect((await draw({ ...config, scale: 'line' }, week())).shadowRoot?.innerHTML).toBe(
+        (await draw(config, week())).shadowRoot?.innerHTML,
+      );
+    // a lone line, columns alone, and a style of bars that draws every series as columns
+    await same({ ...WEATHER, series: [WEATHER.series[0]] });
+    await same({ ...WEATHER, series: [WEATHER.series[1]] });
+    await same({ ...WEATHER, chart: 'bars' });
+  });
+
+  it('is offered in the Chart section where a line stands over columns, on the cards that write a scale', () => {
+    const form = chartEditor.getConfigForm();
+    const offered = (config: Record<string, unknown>): boolean =>
+      JSON.stringify(visibleFields(form.schema, config)).includes('"scale"');
+    expect(offered({ series: WEATHER.series })).toBe(true);
+    expect(offered({ series: WEATHER.series, variant: 'tile' })).toBe(false);
+    expect(offered({ series: WEATHER.series, chart: 'columns' })).toBe(false);
+    expect(offered({ series: [WEATHER.series[0]] })).toBe(false);
+    expect(offered({ series: [WEATHER.series[1], WEATHER.series[2]] })).toBe(false);
+    const label = (name: string) => form.computeLabel?.({ name } as HaFormSchemaItem, (k) => k);
+    expect(label('scale')).toBe('Scale follows');
+    expect(form.computeHelper?.({ name: 'scale' } as HaFormSchemaItem, (k) => k)).toMatch(
+      /scale of its own/,
+    );
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['scale']).toBe('columns');
+  });
+});
+
 describe('a chart in another unit than the house’s (#316)', () => {
   const ticksOf = (card: Inner): number[] =>
     texts(card, 'svg.fc-chart .fc-tick').map((t) => Number(t.replace(/[^\d.-]/g, '')));

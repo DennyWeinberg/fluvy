@@ -487,10 +487,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.day_marks':
     'Marks midnight in an hourly forecast or shades the weekend in a daily forecast.',
   'chart.show_legend': 'Shows the legend under the chart.',
+  'chart.scale':
+    'Where a line stands over columns, which of them the scale is written for: the columns, or the first line; the other is drawn on a scale of its own, without labels.',
   'chart.y_max':
-    'The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.',
+    'The top of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading over it still stretches the scale, so nothing is cut.',
   'chart.y_min':
-    'The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut.',
+    'The bottom of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading under it still stretches the scale, so nothing is cut.',
   'chips.tint': 'When each chip shows its colour.',
   'chips.style':
     'Draws each chip as a pill, or plain on the page with no pill at rest, the open view’s chip keeping its own.',

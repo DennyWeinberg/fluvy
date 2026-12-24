@@ -3478,7 +3478,9 @@
     "editor.extremes": "En düşük ve en yüksek nokta",
     "editor.readouts": "Her seri için bir okuma",
     "editor.series_thresholds_helper": "Bu serinin biriminde, kartın eşikleri yerine",
-    "editor.ends_helper": "Boşsa, otomatik. Bu ikisinin dışındaki bir değer yine de ölçeği genişletir"
+    "editor.ends_helper": "Boşsa, otomatik. Bu ikisinin dışındaki bir değer yine de ölçeği genişletir",
+    "editor.scale": "Ölçek şunu izler",
+    "editor.scale_helper": "Ölçeğin etiketleri, kılavuz çizgileri, en küçük ve en büyük değeri bu seriye aittir; diğeri etiketsiz, kendi ölçeğinde çizilir"
   },
   "slider": {
     "mute": "Sessize al",

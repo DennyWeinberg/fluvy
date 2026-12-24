@@ -49,6 +49,8 @@
     "editor.extremes": "Lowest and highest point",
     "editor.readouts": "A readout for each series",
     "editor.series_thresholds_helper": "In this series’ unit, in place of the card’s",
-    "editor.ends_helper": "Empty: automatic. A reading outside the two still stretches the scale"
+    "editor.ends_helper": "Empty: automatic. A reading outside the two still stretches the scale",
+    "editor.scale": "Scale follows",
+    "editor.scale_helper": "The scale’s labels, gridlines, min and max are this series’; the other is drawn on a scale of its own, without labels"
   }
 }

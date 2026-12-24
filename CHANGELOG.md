@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A chart with a line over columns can write its scale for the line with `scale: line`: the line's unit
+  and range label the axis, and the columns stand on a scale of their own (#406, by @DennyWeinberg).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

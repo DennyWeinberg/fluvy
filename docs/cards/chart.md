@@ -133,8 +133,9 @@ show_axis: true
 | `show_axis` | `true` | Shows the scale’s labels beside the chart. |
 | `show_now` | `false` | Marks the present moment on the chart. |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
-| `y_min` |  | The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut. |
-| `y_max` |  | The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut. |
+| `scale` | `columns` | Where a line stands over columns, which of them the scale is written for: the columns, or the first line; the other is drawn on a scale of its own, without labels. `columns` · `line`. |
+| `y_min` |  | The bottom of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading under it still stretches the scale, so nothing is cut. |
+| `y_max` |  | The top of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading over it still stretches the scale, so nothing is cut. |
 | **Appearance** |  |  |
 | `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
@@ -349,6 +350,26 @@ y_max: 100
 ```
 
 ![Four bathrooms' humidity, each on a scale of its own where a still room fills its chart as a shower does, then on one scale of 30 to 100 %, in dark](../images/1.27/chart-range.webp)
+
+Where a line stands over columns, the scale is the columns'. `scale: line` writes it for the first line instead: a
+week's highs read in degrees, below zero too, and the rain under them stands on a scale of its own from its own zero,
+its figures in the legend and under the pointer. `y_min` and `y_max` are then the line's, in its unit.
+
+```yaml
+# the axis reads the temperature, not the rain
+type: custom:fluvy-chart-card
+title: This week
+span: next7d
+scale: line
+series:
+  - entity: weather.home
+    value_key: temperature
+    name: High
+  - entity: weather.home
+    value_key: precipitation
+    kind: columns
+    name: Rain
+```
 
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's

@@ -2082,7 +2082,9 @@
     "editor.extremes": "Legalacsonyabb és legmagasabb pont",
     "editor.readouts": "Kijelző minden adatsorhoz",
     "editor.series_thresholds_helper": "Az adatsor mértékegységében, a kártya küszöbértékei helyett",
-    "editor.ends_helper": "Üresen: automatikus. A kettőn kívüli érték így is kitágítja a skálát"
+    "editor.ends_helper": "Üresen: automatikus. A kettőn kívüli érték így is kitágítja a skálát",
+    "editor.scale": "A skála ehhez igazodik",
+    "editor.scale_helper": "A skála feliratai, rácsvonalai, minimuma és maximuma ehhez az adatsorhoz tartoznak; a másik saját skálán, feliratok nélkül jelenik meg"
   },
   "chart": {
     "gauge.cold": "Hideg",

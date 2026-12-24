@@ -3478,7 +3478,9 @@
     "editor.extremes": "Ponto mais baixo e mais alto",
     "editor.readouts": "Uma leitura por série",
     "editor.series_thresholds_helper": "Na unidade desta série, no lugar dos limites do cartão",
-    "editor.ends_helper": "Vazio, automático. Uma leitura fora dos dois ainda amplia a escala"
+    "editor.ends_helper": "Vazio, automático. Uma leitura fora dos dois ainda amplia a escala",
+    "editor.scale": "A escala segue",
+    "editor.scale_helper": "Os rótulos, as linhas de grade, o mínimo e o máximo da escala são desta série; a outra é desenhada em uma escala própria, sem rótulos"
   },
   "slider": {
     "mute": "Silenciar",

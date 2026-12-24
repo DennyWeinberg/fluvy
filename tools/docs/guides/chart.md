@@ -138,6 +138,26 @@ y_max: 100
 
 ![Four bathrooms' humidity, each on a scale of its own where a still room fills its chart as a shower does, then on one scale of 30 to 100 %, in dark](../images/1.27/chart-range.webp)
 
+Where a line stands over columns, the scale is the columns'. `scale: line` writes it for the first line instead: a
+week's highs read in degrees, below zero too, and the rain under them stands on a scale of its own from its own zero,
+its figures in the legend and under the pointer. `y_min` and `y_max` are then the line's, in its unit.
+
+```yaml
+# the axis reads the temperature, not the rain
+type: custom:fluvy-chart-card
+title: This week
+span: next7d
+scale: line
+series:
+  - entity: weather.home
+    value_key: temperature
+    name: High
+  - entity: weather.home
+    value_key: precipitation
+    kind: columns
+    name: Rain
+```
+
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's
 ([charts](../customising.md#charts)).

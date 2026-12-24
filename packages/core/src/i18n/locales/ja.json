@@ -3478,7 +3478,9 @@
     "editor.extremes": "最低点と最高点",
     "editor.readouts": "系列ごとの表示値",
     "editor.series_thresholds_helper": "この系列の単位で指定し、カードのしきい値の代わりに使われます",
-    "editor.ends_helper": "空のときは自動。範囲外の値があっても目盛りは広がります"
+    "editor.ends_helper": "空のときは自動。範囲外の値があっても目盛りは広がります",
+    "editor.scale": "目盛りの基準",
+    "editor.scale_helper": "目盛りのラベル、グリッド線、最小値と最大値はこの系列のものになり、もう一方はラベルなしの独自の目盛りで描かれます"
   },
   "slider": {
     "mute": "ミュート",

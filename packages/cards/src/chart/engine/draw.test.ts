@@ -173,6 +173,45 @@ describe('a scale', () => {
   it('draws no column without words to write in it', () => {
     expect(plotOf(spec('step')).left).toBe(0);
   });
+
+  it('stands bars a line’s ticks label on their own zero, the zero line theirs (`scale: line`)', () => {
+    const measure = (text: string): number => text.length * 7;
+    const ticks = { min: -5, max: 10, step: 5, ticks: [-5, 0, 5, 10], decimals: 0 };
+    const drawing = host(
+      drawChart(
+        spec('soft', {
+          series: [{ values: [0, 2.5, 6, 0.5], unit: 'mm' }],
+          kind: 'bars',
+          unit: '°C',
+          ticks,
+          tick: String,
+          measure,
+          style: resolveStyle('soft', { show_grid: 'y' }, caps),
+        }),
+      ),
+    );
+    // the line's ticks are written, the bars on their own 0 … 6 from the plot's floor
+    expect([...drawing.querySelectorAll('.fc-tick')].map((t) => t.textContent)).toEqual([
+      '-5',
+      '0',
+      '5',
+      '10',
+    ]);
+    const floor = frame.height - 8;
+    const zero = [...drawing.querySelectorAll('.fc-grid--zero')];
+    expect(zero).toHaveLength(1);
+    expect(Number(zero[0]?.getAttribute('y1'))).toBeCloseTo(floor + 0.5, 1);
+    // 0 °C a gridline as any, the -5 on the floor not drawn twice
+    const across = [...drawing.querySelectorAll('.fc-grid')].map((l) => l.getAttribute('y1'));
+    expect(across).toHaveLength(4);
+    expect(new Set(across).size).toBe(4);
+    const tallest = Math.min(
+      ...[...drawing.querySelectorAll('.fc-bar')].map((bar) =>
+        Number(/^M[\d.]+,([\d.]+)/.exec(bar.getAttribute('d') ?? '')?.[1]),
+      ),
+    );
+    expect(tallest).toBeLessThan(frame.headroom + 8);
+  });
 });
 
 describe('what the scale and the marks read', () => {

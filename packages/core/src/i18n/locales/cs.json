@@ -800,7 +800,9 @@
     "editor.extremes": "Nejnižší a nejvyšší bod",
     "editor.readouts": "Hodnota pro každou řadu",
     "editor.series_thresholds_helper": "V jednotce této řady, místo prahů karty",
-    "editor.ends_helper": "Prázdné: automaticky. Hodnota mimo obě meze stupnici přesto roztáhne"
+    "editor.ends_helper": "Prázdné: automaticky. Hodnota mimo obě meze stupnici přesto roztáhne",
+    "editor.scale": "Stupnice podle",
+    "editor.scale_helper": "Popisky, mřížka, minimum a maximum stupnice patří této řadě; druhá se kreslí na vlastní stupnici bez popisků"
   },
   "chart": {
     "gauge.cold": "Zima",

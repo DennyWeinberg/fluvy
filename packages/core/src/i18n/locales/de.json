@@ -3478,7 +3478,9 @@
     "editor.extremes": "Tiefster und höchster Punkt",
     "editor.readouts": "Ein Messwert je Reihe",
     "editor.series_thresholds_helper": "In der Einheit dieser Reihe, anstelle der Schwellenwerte der Karte",
-    "editor.ends_helper": "Leer: automatisch. Ein Messwert außerhalb der beiden erweitert die Skala trotzdem"
+    "editor.ends_helper": "Leer: automatisch. Ein Messwert außerhalb der beiden erweitert die Skala trotzdem",
+    "editor.scale": "Skala folgt",
+    "editor.scale_helper": "Beschriftung, Rasterlinien, Min und Max der Skala gehören zu dieser Reihe; die andere wird auf einer eigenen Skala ohne Beschriftung gezeichnet"
   },
   "slider": {
     "mute": "Stumm",

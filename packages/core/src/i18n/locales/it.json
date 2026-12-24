@@ -3478,7 +3478,9 @@
     "editor.extremes": "Punto più basso e più alto",
     "editor.readouts": "Una lettura per serie",
     "editor.series_thresholds_helper": "Nell’unità di questa serie, al posto di quelle della scheda",
-    "editor.ends_helper": "Vuoto, automatico. Una lettura fuori dai due allarga comunque la scala"
+    "editor.ends_helper": "Vuoto, automatico. Una lettura fuori dai due allarga comunque la scala",
+    "editor.scale": "La scala segue",
+    "editor.scale_helper": "Etichette, linee della griglia, minimo e massimo della scala sono di questa serie; l’altra è disegnata su una scala propria, senza etichette"
   },
   "slider": {
     "mute": "Silenzia",

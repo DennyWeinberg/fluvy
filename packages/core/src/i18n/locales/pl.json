@@ -990,7 +990,9 @@
     "editor.extremes": "Najniższy i najwyższy punkt",
     "editor.readouts": "Odczyt dla każdej serii",
     "editor.series_thresholds_helper": "W jednostce tej serii, zamiast progów karty",
-    "editor.ends_helper": "Puste: automatycznie. Odczyt poza nimi i tak poszerza skalę"
+    "editor.ends_helper": "Puste: automatycznie. Odczyt poza nimi i tak poszerza skalę",
+    "editor.scale": "Skala według",
+    "editor.scale_helper": "Etykiety, linie siatki, minimum i maksimum skali należą do tej serii; druga jest rysowana na własnej skali, bez etykiet"
   },
   "chips": {
     "rooms": "Pomieszczenia",

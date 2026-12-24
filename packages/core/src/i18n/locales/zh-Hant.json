@@ -1649,7 +1649,9 @@
     "editor.extremes": "最低點與最高點",
     "editor.readouts": "每個數列一個讀數",
     "editor.series_thresholds_helper": "使用此數列的單位，取代卡片的臨界值",
-    "editor.ends_helper": "留空：自動。超出此範圍的讀數仍會擴展刻度"
+    "editor.ends_helper": "留空：自動。超出此範圍的讀數仍會擴展刻度",
+    "editor.scale": "刻度依據",
+    "editor.scale_helper": "刻度的標籤、格線、最小值和最大值屬於此系列；另一個系列依自己的刻度繪製，不帶標籤"
   },
   "chart": {
     "gauge.cold": "寒冷",

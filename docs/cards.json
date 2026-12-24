@@ -37089,16 +37089,28 @@
           "default": true
         },
         {
+          "key": "scale",
+          "label": "Scale follows",
+          "does": "Where a line stands over columns, which of them the scale is written for: the columns, or the first line; the other is drawn on a scale of its own, without labels.",
+          "helper": "The scale’s labels, gridlines, min and max are this series’; the other is drawn on a scale of its own, without labels",
+          "type": "choice",
+          "default": "columns",
+          "values": {
+            "columns": "Columns",
+            "line": "Line"
+          }
+        },
+        {
           "key": "y_min",
           "label": "Minimum",
-          "does": "The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut.",
+          "does": "The bottom of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading under it still stretches the scale, so nothing is cut.",
           "helper": "Empty: automatic. A reading outside the two still stretches the scale",
           "type": "number"
         },
         {
           "key": "y_max",
           "label": "Maximum",
-          "does": "The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.",
+          "does": "The top of the scale, in the first series’ unit (with `scale: line`, the line’s); a reading over it still stretches the scale, so nothing is cut.",
           "type": "number"
         },
         {

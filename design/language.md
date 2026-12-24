@@ -2612,6 +2612,12 @@ drawings told), in every style.
   line's lowest and highest in the ok and danger tones.
 - **The keys.** In the readouts a series drawn in columns is keyed by a column (6 × 10, its top round), a line by its
   line.
+- **The scale** is the columns' (a column's height is its value on it); a line of another unit stands on one of its
+  own, unlabelled. A card may write it for the line instead (`scale: line`, #406), where the line is what is read
+  and the columns can say their own figures: the first line's unit takes the ticks, the gridlines and the card's ends
+  (`y_min`, `y_max`), a measurement keeping to its own range (below zero too); columns of another unit stand on a
+  nice scale of their own from their own zero, unlabelled, and the zero line is their floor, the ticks' zero a
+  gridline as any. Every figure stays in its series' unit.
 - **Two kinds of columns** stand side by side in their slot, a lane a series in the series' order, across 70 % of it,
   2 apart; the `columns` style stacks them, each unit's stack in a lane of its own.
 - Seen and set aside (2026-11-30): the columns fading to the floor under a ring of the card round the line. The fade

@@ -28,6 +28,8 @@ import { CHART_PRESETS, resolveStyle, type Bounds } from './engine/index.js';
 export type SeriesKind = 'line' | 'area' | 'columns' | 'band' | 'states';
 /** The windows a card marks (`highlight`): the lowest, the highest, both, or none. */
 export type Windows = 'none' | 'min' | 'max' | 'both';
+/** The series a chart of columns and lines writes its scale for (`scale`): the columns' (the default), or a line's. */
+export type ScaleOf = 'columns' | 'line';
 
 /**
  * A series of the chart: its entity and where it is read from, its name, its colour, how it is drawn and written, its

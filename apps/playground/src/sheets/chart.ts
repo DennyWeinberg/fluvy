@@ -503,6 +503,40 @@ const DAYS_AND_WEATHER = card({
   chart: 'soft',
   readouts: true,
 });
+/**
+ * A week of the weather from today as lists of days (`{time, value}`, a template sensor's): the highs, the rain and the
+ * sunshine — a mild week, and a frosty one whose highs cross 0 °C.
+ */
+const weekOf = (values: readonly number[]) =>
+  values.map((value, d) => ({
+    time: local(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + d).getTime()),
+    value,
+  }));
+const WEEK = {
+  highs: weekOf([14.2, 12.8, 9.1, 10.4, 13.6, 15.1, 11.3]),
+  rain: weekOf([0, 1.2, 6.4, 3.1, 0.2, 0, 2.4]),
+  sun: weekOf([7.5, 4.2, 0.5, 2.1, 6.8, 8.4, 3.3]),
+};
+const FROSTY_WEEK = {
+  highs: weekOf([-2.4, -0.8, 1.6, 4.9, 7.8, 8.6, 3.2]),
+  rain: weekOf([0, 0.4, 2.6, 5.8, 1.1, 0, 0.6]),
+  sun: weekOf([6.1, 5.2, 1.4, 0, 2.9, 4.6, 6.8]),
+};
+/** A week's weather card: the highs as a line over the rain and the sunshine as columns. */
+const weather = (id: string, title: string, extra: Record<string, unknown> = {}) =>
+  card({
+    title,
+    icon: 'cloud',
+    series: [
+      { entity: id, attribute: 'highs', unit: '°C', name: 'High' },
+      { entity: id, attribute: 'rain', unit: 'mm', kind: 'columns', name: 'Rain' },
+      { entity: id, attribute: 'sun', unit: 'h', kind: 'columns', name: 'Sunshine' },
+    ],
+    span: 'next7d',
+    chart: 'soft',
+    show_grid: 'y',
+    ...extra,
+  });
 /** Two weeks of what the house used beside what its panels made: two columns a day, each series its own. */
 const USED_AND_MADE = card({
   title: 'Used and made',
@@ -628,6 +662,8 @@ export const sheet: SheetSpec = {
       device_class: 'energy',
       state_class: 'total_increasing',
     }),
+    sensor('sensor.ch_weather_week', 'ok', 'Weather this week', WEEK),
+    sensor('sensor.ch_weather_frosty_week', 'ok', 'Weather this week', FROSTY_WEEK),
   ],
   history: {
     'sensor.ch_living_temperature': LIVING,
@@ -980,6 +1016,24 @@ export const sheet: SheetSpec = {
     },
     { title: 'Chart · two kinds of columns', width: 360, cards: [USED_AND_MADE] },
     { title: 'Chart · columns under a band', width: 360, cards: [DAYS_UNDER_BAND] },
+    // a week's highs over its rain and sunshine: the scale the columns' (the default), then the line's (`scale: line`),
+    // the columns each on a scale of their own; and a frosty week whose highs cross 0 °C, the same two ways
+    {
+      title: 'Chart · a week’s weather, the scale the columns’ and the line’s',
+      width: 360,
+      cards: [
+        weather('sensor.ch_weather_week', 'This week'),
+        weather('sensor.ch_weather_week', 'This week', { scale: 'line' }),
+      ],
+    },
+    {
+      title: 'Chart · a frosty week, the scale the columns’ and the line’s',
+      width: 360,
+      cards: [
+        weather('sensor.ch_weather_frosty_week', 'This week'),
+        weather('sensor.ch_weather_frosty_week', 'This week', { scale: 'line' }),
+      ],
+    },
     // the editor (1.27): its layout, then its head, its window and readouts, the chart, its look
     {
       title: 'The editor · a chart, in its sections',

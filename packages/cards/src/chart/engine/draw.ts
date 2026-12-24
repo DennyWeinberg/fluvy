@@ -77,7 +77,10 @@ export interface ChartSpec {
    * drawn over these bars, the period before as ghost columns under them).
    */
   readonly reach?: readonly number[];
-  /** A nice scale a card lays itself (the usage card's, hugging its stacks on both sides of zero): drawn as given. */
+  /**
+   * A nice scale a card lays itself (the usage card's, hugging its stacks on both sides of zero; the Chart card's line's
+   * under its columns, `scale: line`, its `unit` the line's): drawn as given.
+   */
   readonly ticks?: Ticks;
   /** The fraction of the plot's width the series covers: a day's axis at 21:47 → 0.908. */
   readonly extent?: number;
@@ -132,6 +135,11 @@ interface Laid {
   readonly box: PlotBox;
   readonly scales: readonly Scale[];
   readonly ticks: Ticks | null;
+  /**
+   * Where no bar stands on the scale the ticks label (no bar is of the axis's unit: the lines' ticks label the plot,
+   * the Chart card's `scale: line`): the first bar's zero's y, the zero line there. None: the ticks' zero.
+   */
+  readonly floor: number | null;
   readonly count: number;
   /** A reading's slot (bars, steps), or the distance between two readings (lines). */
   readonly slot: number;
@@ -287,6 +295,10 @@ function layout(spec: ChartSpec, cursor: number | null | undefined): Laid {
   const extent = spec.extent !== undefined && spec.extent > 0 ? Math.min(1, spec.extent) : 1;
   const span = Math.max(1, plotWidth * extent);
   const box: PlotBox = { top: frame.headroom, bottom: frame.height - (frame.pad ?? 8) };
+  const floor =
+    bars && spec.series.length && !spec.series.some((s) => s.unit === axis)
+      ? yOf(0, scales[0] as Scale, box)
+      : null;
   // bars and steps hold a slot each; a line's readings are its points, end to end
   const slot = count > 0 ? span / (bars || step ? count : Math.max(1, count - 1)) : span;
   // a stepped series holds each of its readings across its own slot (a day's 24 prices beside a line's 25 points)
@@ -362,6 +374,7 @@ function layout(spec: ChartSpec, cursor: number | null | undefined): Laid {
     box,
     scales,
     ticks,
+    floor,
     count,
     slot,
     heldOf,
@@ -580,18 +593,26 @@ function grid(spec: ChartSpec, laid: Laid): SVGTemplateResult {
         })
       : nothing;
   const ticks = laid.ticks;
+  const level = (y: number): number => Math.round(y) + 0.5;
+  // bars on a scale of their own stand on their own zero: the zero line is theirs, the ticks' zero a gridline as any
+  const floor = laid.floor === null ? null : level(laid.floor);
   const y =
     ticks && ticks.ticks.length > 1
       ? ticks.ticks.flatMap((tick) => {
+          const zero = tick === 0 && floor === null;
+          const gy = level(yOf(tick, ticks, laid.box));
           // the zero line is the bars' floor: it stays when the gridlines go
-          if (tick !== 0 && axes !== 'y' && axes !== 'both') return [];
-          const gy = Math.round(yOf(tick, ticks, laid.box)) + 0.5;
+          if ((!zero && axes !== 'y' && axes !== 'both') || gy === floor) return [];
           return [
-            svg`<line class="fc-grid ${tick === 0 ? 'fc-grid--zero' : dashed}" x1=${laid.left} y1=${gy} x2=${frame.width} y2=${gy} />`,
+            svg`<line class="fc-grid ${zero ? 'fc-grid--zero' : dashed}" x1=${laid.left} y1=${gy} x2=${frame.width} y2=${gy} />`,
           ];
         })
       : nothing;
-  return svg`${x}${y}`;
+  const under =
+    floor === null
+      ? nothing
+      : svg`<line class="fc-grid fc-grid--zero" x1=${laid.left} y1=${floor} x2=${frame.width} y2=${floor} />`;
+  return svg`${x}${y}${under}`;
 }
 
 /** The scale's tick labels, right-aligned on one column 8 before the plot, each centred on its tick. */

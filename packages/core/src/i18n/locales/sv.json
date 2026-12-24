@@ -1649,7 +1649,9 @@
     "editor.extremes": "Lägsta och högsta punkt",
     "editor.readouts": "Ett mätvärde per serie",
     "editor.series_thresholds_helper": "I seriens enhet, i stället för kortets",
-    "editor.ends_helper": "Tomt: automatiskt. Ett värde utanför de två vidgar ändå skalan"
+    "editor.ends_helper": "Tomt: automatiskt. Ett värde utanför de två vidgar ändå skalan",
+    "editor.scale": "Skalan följer",
+    "editor.scale_helper": "Skalans etiketter, rutnätslinjer, min och max hör till den här serien; den andra ritas på en egen skala utan etiketter"
   },
   "chart": {
     "gauge.cold": "Kallt",

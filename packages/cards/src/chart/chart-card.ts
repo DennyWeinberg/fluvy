@@ -112,6 +112,7 @@ import {
   spanIn,
   windowAt,
   type ChartSeriesConfig,
+  type ScaleOf,
   type SeriesKind,
   type Windows,
 } from './config.js';
@@ -157,6 +158,7 @@ import {
   type SeriesColour,
   type SeriesPaint,
   type Stretch,
+  type Ticks,
   type Window,
 } from './engine/index.js';
 
@@ -178,7 +180,7 @@ const figureText = ({ value, unit }: { readonly value: string; readonly unit: st
   unit ? `${value} ${unit}` : value;
 
 export type ChartVariant = 'full' | 'compact' | 'tile';
-export type { ChartSeriesConfig, SeriesKind, Windows } from './config.js';
+export type { ChartSeriesConfig, ScaleOf, SeriesKind, Windows } from './config.js';
 
 export interface ChartCardConfig
   extends FluvyCardConfig, HeadConfig, ThresholdsConfig, Omit<ChartKeys, 'highlight'> {
@@ -209,10 +211,17 @@ export interface ChartCardConfig
   plot_height?: number;
   /**
    * The scale's ends (#298), either alone, in the first series' unit: the same on several cards puts them on one
-   * scale. A reading past one stretches the scale, so nothing is cut; an end left out follows the readings.
+   * scale. A reading past one stretches the scale, so nothing is cut; an end left out follows the readings. Under
+   * `scale: line`, the labelled line's ends, in its unit.
    */
   y_min?: number;
   y_max?: number;
+  /**
+   * Which series the scale is written for where a line stands over columns: the columns' (the default), or the first
+   * line's (`line`) — its unit's ticks and gridlines, the columns of another unit on a scale of their own from their
+   * own zero, unlabelled, as such a line is under the columns'. Elsewhere it changes nothing.
+   */
+  scale?: ScaleOf;
   /**
    * A readout a series in the value row (#264), the several sensors' card's, in place of the legend's lines: the full
    * card with its head over two series of numbers or more (`readsEach`).
@@ -302,6 +311,10 @@ const YEAR_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', 
  */
 const marksPoints = (d: Drawn, numbers: number, style: ResolvedStyle): boolean =>
   extremesAsked(d.item) !== undefined && !(style.preset === 'columns' && numbers > 1);
+
+/** Whether a series' quantity starts at zero (a price, power, rain): its scale holds zero; a temperature's need not. */
+const startsAtZero = (d: Drawn): boolean =>
+  d.price || readingsOf(d.view.deviceClass, d.view.attr('state_class'), d.view.unit).zero;
 
 /**
  * How many a row a legend of four series or more lays under the axis, by their count and the card's width alone: three
@@ -2721,8 +2734,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       const highlight = marksPoints(d, drawn.length, style) ? extremesAsked(d.item) : undefined;
       return {
         unit: d.scale.unit,
-        zero:
-          d.price || readingsOf(d.view.deviceClass, d.view.attr('state_class'), d.view.unit).zero,
+        zero: startsAtZero(d),
         values: slots || d.curve === 'step' ? d.slots : d.points,
         ...(d.at && !slots && d.curve !== 'step' ? { at: d.at } : {}),
         ...(window.running && (slots || d.curve === 'step' || d.kind === 'band')
@@ -2776,10 +2788,14 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       };
     }
     // the scale's ticks are the columns' (a column's height is its value on them): a line of their unit stands on them,
-    // one of another unit on its own, its figure in the row, the legend and the bubble
-    const unit = (columned[0] as Drawn).scale.unit;
+    // one of another unit on its own, its figure in the row, the legend and the bubble — or, where the card asks
+    // (`scale: line`), the first line's: its unit's lines and columns stand on them, the other columns on a scale of
+    // their own from their own zero, unlabelled as such a line is
+    const byLine = this.config?.scale === 'line' && lined.length > 0;
+    const unit = (byLine ? (lined[0] as Drawn) : (columned[0] as Drawn)).scale.unit;
     const main: ChartSpec = {
       ...common,
+      ...(byLine ? { ticks: this.lineTicks(lined, columned, ghostly), unit } : {}),
       series: columned.map((d) => asSeries(d, true)),
       // now is marked once: on the end of the lines drawn over the columns, where they are (the columns to come hollow)
       style: lined.length ? { ...style, now: 'none' } : style,
@@ -2811,6 +2827,37 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     };
     // the columns are the lines' ground (`combined`), told of them: their bands stand behind the columns
     return { main: { ...main, combined: true, lines: over }, over, of: [columned, lined] };
+  }
+
+  /**
+   * The scale a card labels with its first line where it asks (`scale: line`): nice ticks in that line's unit, reaching
+   * every line and column written in it and the range a followed picker compares with (which stands on the labelled
+   * scale, as under the columns'); from zero where a column of that unit stands on it or its quantity starts there (a
+   * temperature keeps to its own range, below zero too), held to the card's ends (#298) written in that line's unit.
+   */
+  private lineTicks(
+    lined: readonly Drawn[],
+    columned: readonly Drawn[],
+    ghostly: readonly number[],
+  ): Ticks {
+    const first = lined[0] as Drawn;
+    const unit = first.scale.unit;
+    const ours = (d: Drawn): boolean => d.scale.unit === unit;
+    const ends = [
+      ...lined
+        .filter(ours)
+        .flatMap((d) => [
+          ...(d.curve === 'step' ? d.slots : d.points),
+          ...(d.band ? [...d.band.low, ...d.band.high] : []),
+        ]),
+      ...columned.filter(ours).flatMap((d) => d.slots),
+      ...ghostly,
+    ].filter((v): v is number => v !== null && Number.isFinite(v));
+    const bounds = boundsOf(this.config, (value) => this.figureIn(value, first.item.entity));
+    // columns always stand on zero; a line keeps off it where its floor is given (the engine's rule)
+    const zero =
+      columned.some(ours) || (bounds.min === undefined && lined.filter(ours).some(startsAtZero));
+    return niceTicks(Math.min(...ends), Math.max(...ends), 4, zero, bounds);
   }
 
   /**

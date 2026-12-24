@@ -1649,7 +1649,9 @@
     "editor.extremes": "Laveste og højeste punkt",
     "editor.readouts": "En aflæsning for hver serie",
     "editor.series_thresholds_helper": "I seriens enhed, i stedet for kortets",
-    "editor.ends_helper": "Tom: automatisk. En måling uden for de to udvider stadig skalaen"
+    "editor.ends_helper": "Tom: automatisk. En måling uden for de to udvider stadig skalaen",
+    "editor.scale": "Skalaen følger",
+    "editor.scale_helper": "Skalaens etiketter, gitterlinjer, min og maks hører til denne serie; den anden tegnes på sin egen skala uden etiketter"
   },
   "chart": {
     "gauge.cold": "Koldt",

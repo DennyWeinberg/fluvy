@@ -3478,7 +3478,9 @@
     "editor.extremes": "Laagste en hoogste punt",
     "editor.readouts": "Een meetwaarde per reeks",
     "editor.series_thresholds_helper": "In de eenheid van deze reeks, in plaats van die van de kaart",
-    "editor.ends_helper": "Leeg: automatisch. Een meting buiten de twee rekt de schaal toch op"
+    "editor.ends_helper": "Leeg: automatisch. Een meting buiten de twee rekt de schaal toch op",
+    "editor.scale": "Schaal volgt",
+    "editor.scale_helper": "De labels, rasterlijnen, min en max van de schaal horen bij deze reeks; de andere wordt op een eigen schaal zonder labels getekend"
   },
   "slider": {
     "mute": "Dempen",

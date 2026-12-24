@@ -1694,7 +1694,9 @@
     "editor.extremes": "Cel mai mic și cel mai mare punct",
     "editor.readouts": "O citire pentru fiecare serie",
     "editor.series_thresholds_helper": "În unitatea acestei serii, în locul celor ale cardului",
-    "editor.ends_helper": "Gol: automat. O citire în afara celor două tot extinde scara"
+    "editor.ends_helper": "Gol: automat. O citire în afara celor două tot extinde scara",
+    "editor.scale": "Scara urmează",
+    "editor.scale_helper": "Etichetele, liniile de grilă, minimul și maximul scării sunt ale acestei serii; cealaltă este desenată pe o scară proprie, fără etichete"
   },
   "chart": {
     "gauge.cold": "Frig",
