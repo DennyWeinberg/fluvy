@@ -2038,6 +2038,8 @@
     "editor.history_all": "Az összes entitás előzményeinek megnyitása",
     "editor.legend_actions": "Részletek megnyitása a jelmagyarázatból",
     "editor.day_marks": "Éjfél és hétvégék jelölése",
+    "editor.show_values": "Értékek az oszlopok felett",
+    "editor.show_values_helper": "Mind: minden oszlop értéke, ha mindegyik elfér (különben mint az Automatikus). Nincs: csak a sorozat által jelölt legkisebb és legnagyobb",
     "title": "Diagram",
     "today_tomorrow": "Ma és holnap",
     "cheapest": "Legolcsóbb {window}",

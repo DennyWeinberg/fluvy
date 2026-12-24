@@ -487,6 +487,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.day_marks':
     'Marks midnight in an hourly forecast or shades the weekend in a daily forecast.',
   'chart.show_legend': 'Shows the legend under the chart.',
+  'chart.show_values':
+    'Which columns have their value written over them: as the style does (`auto`), every column of every series, beside lines too, where all of them have room (`all`; else as `auto`), or only the lowest and highest a series marks (`none`).',
   'chart.y_max':
     'The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.',
   'chart.y_min':

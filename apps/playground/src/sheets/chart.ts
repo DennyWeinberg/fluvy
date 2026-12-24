@@ -26,7 +26,8 @@ if (!customElements.get('fluvy-chart-card'))
  * And #273: the house's electricity a day from the recorder's statistics, as columns and as a line (the reporter's
  * card), beside the outside's mean of the day, and ninety days of it by the week; a line over columns in each style, two
  * weeks of what the house used beside what its panels made as two kinds of columns, and its days under the outside's
- * band.
+ * band. And a week's weather by the day: its high as a line over its rain and its sun as two kinds of columns, their
+ * values as the card writes them, then every one (`show_values: all`), and in a narrow column where they have no room.
  */
 
 const QUARTER = 15 * 60_000;
@@ -162,6 +163,22 @@ const FORECAST = Array.from({ length: 30 }, (_unused, h) => {
     temperature: Math.round((14.5 + 8 * Math.exp(-((hour - 15) ** 2) / 14)) * 10) / 10,
   };
 });
+
+/**
+ * A week's weather by the day, from today: the high (`temperature`) and the low, the rain (mm) and the hours of sun —
+ * the sun in a sensor's attribute list, as a provider's sunshine forecast comes.
+ */
+const WEEK_FORECAST = Array.from({ length: 7 }, (_unused, d) => ({
+  datetime: new Date(TODAY + d * 24 * HOUR + 12 * HOUR).toISOString(),
+  condition: d === 2 || d === 3 ? 'rainy' : 'partlycloudy',
+  temperature: [19.4, 17.8, 14.6, 13.9, 16.2, 18.5, 20.1][d],
+  templow: [11.2, 10.4, 9.1, 8.6, 9.3, 10.8, 12.0][d],
+  precipitation: [0, 1.2, 8.4, 5.1, 0.6, 0, 0.3][d],
+}));
+const SUNSHINE = Array.from({ length: 7 }, (_unused, d) => ({
+  datetime: new Date(TODAY + d * 24 * HOUR).toISOString(),
+  sunshine: [6.5, 3.2, 0.4, 1.1, 4.8, 8.2, 9.0][d],
+}));
 
 /**
  * The supply's last six hours, five minutes a reading (#264): the grid's voltage at the meter, the house's after its
@@ -534,6 +551,30 @@ const BY_WEEK = card({
   chart: 'soft',
 });
 
+/** A week's weather: the high as a line over the rain and the sun as two kinds of columns. */
+const WEEK_WEATHER = card({
+  title: 'Weather',
+  icon: 'cloudSun',
+  series: [
+    { entity: 'weather.ch_home', name: 'High' },
+    {
+      entity: 'weather.ch_home',
+      value_key: 'precipitation',
+      kind: 'columns',
+      name: 'Rain',
+    },
+    {
+      entity: 'sensor.ch_sunshine_forecast',
+      attribute: 'forecast',
+      value_key: 'sunshine',
+      kind: 'columns',
+      name: 'Sun',
+    },
+  ],
+  span: 'next7d',
+  chart: 'soft',
+});
+
 /** Four rooms' day, a readout each, its lowest and highest points under it. */
 const ROOMS_READ = card({
   title: 'Rooms',
@@ -582,6 +623,10 @@ export const sheet: SheetSpec = {
         supported_features: 3,
       },
     ],
+    sensor('sensor.ch_sunshine_forecast', String(SUNSHINE[0]?.sunshine), 'Sunshine forecast', {
+      unit_of_measurement: 'h',
+      forecast: SUNSHINE,
+    }),
     sensor('sensor.ch_living_temperature', '21.4', 'Living room', TEMPERATURE),
     sensor('sensor.ch_office_temperature', '22.9', 'Office', TEMPERATURE),
     sensor('sensor.ch_bedroom_temperature', '19.6', 'Bedroom', TEMPERATURE),
@@ -662,7 +707,7 @@ export const sheet: SheetSpec = {
       message['entity_id'] === 'weather.ch_home'
         ? {
             type: message['forecast_type'],
-            forecast: message['forecast_type'] === 'hourly' ? FORECAST : null,
+            forecast: message['forecast_type'] === 'hourly' ? FORECAST : WEEK_FORECAST,
           }
         : undefined,
   },
@@ -980,6 +1025,18 @@ export const sheet: SheetSpec = {
     },
     { title: 'Chart · two kinds of columns', width: 360, cards: [USED_AND_MADE] },
     { title: 'Chart · columns under a band', width: 360, cards: [DAYS_UNDER_BAND] },
+    // a week's weather, its columns' values as the card writes them (none under a line), then every one
+    // (show_values: all); in a narrow column, where seven days of two columns have no room for them: none, not some
+    {
+      title: 'Chart · a week’s weather, every value',
+      width: 360,
+      cards: [WEEK_WEATHER, { ...WEEK_WEATHER, show_values: 'all' }],
+    },
+    {
+      title: 'Chart · a week’s weather in a narrow column',
+      width: 211,
+      cards: [{ ...WEEK_WEATHER, show_values: 'all' }],
+    },
     // the editor (1.27): its layout, then its head, its window and readouts, the chart, its look
     {
       title: 'The editor · a chart, in its sections',

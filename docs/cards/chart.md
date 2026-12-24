@@ -118,6 +118,7 @@ show_axis: true
 | `history_all` | `false` | Opens History for all distinct entities over the chart window. Custom actions take priority. |
 | `legend_actions` | `false` | Makes each legend entry a full-size button that opens that entity’s details. |
 | `day_marks` | `false` | Marks midnight in an hourly forecast or shades the weekend in a daily forecast. |
+| `show_values` | `auto` | Which columns have their value written over them: as the style does (`auto`), every column of every series, beside lines too, where all of them have room (`all`; else as `auto`), or only the lowest and highest a series marks (`none`). `auto` · `all` · `none`. |
 | `readouts` | `false` | Gives each series a readout over the chart, in place of the legend. |
 | `highlight` | `none` | Marks the windows to come: the cheapest, the dearest, or both. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest). |
 | `highlight_hours` | `1` | How many hours each marked window lasts. 1 to 12. |
@@ -378,6 +379,13 @@ series:
 With `day_marks: true` hourly windows mark midnight and daily windows shade weekends. Leave it out to keep
 the plot plain. Existing `24h` and `7d` windows still look back from now. A statistics series with `stat: change`
 shows the change in the current slot at rest. A missing change is left blank.
+
+By default only a lone series of columns with no line over it writes every column's value over it (where its slot
+holds 30 px); otherwise only the columns a style or a series' `highlight` lights carry theirs. `show_values: all`
+writes every column's value of every series, beside a line too (the week's rain and sunshine under its temperature).
+It writes them all or none: where one value would cross another, stand on the column above it or leave the chart, the
+chart writes the values as it would without the option (a phone's next 24 hours have no room for 24 values).
+`show_values: none` writes only the lowest and highest a series marks with its own `highlight`.
 
 ### Tap
 

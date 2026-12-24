@@ -756,6 +756,8 @@
     "editor.history_all": "Otevřít historii všech entit",
     "editor.legend_actions": "Otevřít podrobnosti z legendy",
     "editor.day_marks": "Vyznačit půlnoc a víkendy",
+    "editor.show_values": "Hodnoty nad sloupci",
+    "editor.show_values_helper": "Vše: hodnota každého sloupce, pokud se všechny vejdou (jinak jako Automaticky). Žádné: jen nejnižší a nejvyšší, které řada označí",
     "title": "Graf",
     "today_tomorrow": "Dnes a zítra",
     "cheapest": "Nejlevnější {window}",

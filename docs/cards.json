@@ -36940,6 +36940,19 @@
           "default": false
         },
         {
+          "key": "show_values",
+          "label": "Values over the columns",
+          "does": "Which columns have their value written over them: as the style does (`auto`), every column of every series, beside lines too, where all of them have room (`all`; else as `auto`), or only the lowest and highest a series marks (`none`).",
+          "helper": "All: every column’s value, where they all have room (else as Automatic). None: only the lowest and highest a series marks",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "all": "All",
+            "none": "None"
+          }
+        },
+        {
           "key": "readouts",
           "label": "A readout for each series",
           "does": "Gives each series a readout over the chart, in place of the legend.",

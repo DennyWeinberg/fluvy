@@ -1605,6 +1605,8 @@
     "editor.history_all": "Öppna historik för alla entiteter",
     "editor.legend_actions": "Öppna detaljer från teckenförklaringen",
     "editor.day_marks": "Markera midnatt och helger",
+    "editor.show_values": "Värden över staplarna",
+    "editor.show_values_helper": "Alla: varje stapels värde, om alla får plats (annars som Automatisk). Ingen: bara det lägsta och högsta en serie markerar",
     "title": "Diagram",
     "today_tomorrow": "I dag och i morgon",
     "cheapest": "Billigaste {window}",

@@ -202,6 +202,12 @@ export interface ChartCardConfig
   /** Open History for all distinct entities. Default: first entity's details. */
   history_all?: boolean;
   day_marks?: boolean;
+  /**
+   * The values written over the columns: as the style writes them (`auto`, the default), every column's of every
+   * series, beside lines too, where they all have their room (`all`, else as `auto`), or only the lowest and highest a
+   * series marks (`none`).
+   */
+  show_values?: 'auto' | 'all' | 'none';
   /** The value now, big, over the chart, with its change on the period before. */
   show_head?: boolean;
   variant?: ChartVariant;
@@ -2784,8 +2790,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       // now is marked once: on the end of the lines drawn over the columns, where they are (the columns to come hollow)
       style: lined.length ? { ...style, now: 'none' } : style,
       kind: 'bars',
-      // a column's figure over it, in its series' unit
+      // a column's figure over it, in its series' unit; every column's where the card asks (all or none, measured)
       value: (value, series) => this.figureOf(columned[series] ?? lead, value).value,
+      ...(this.config?.show_values === 'all' || this.config?.show_values === 'none'
+        ? { showValues: this.config.show_values }
+        : {}),
+      measureValue: (text, lit) =>
+        this.headFit.ruler.width(lit ? 'fc-value is-lit' : 'fc-value', text),
       reach: [
         ...lined
           .filter((d) => d.scale.unit === unit)

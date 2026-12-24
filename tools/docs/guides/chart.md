@@ -167,6 +167,13 @@ With `day_marks: true` hourly windows mark midnight and daily windows shade week
 the plot plain. Existing `24h` and `7d` windows still look back from now. A statistics series with `stat: change`
 shows the change in the current slot at rest. A missing change is left blank.
 
+By default only a lone series of columns with no line over it writes every column's value over it (where its slot
+holds 30 px); otherwise only the columns a style or a series' `highlight` lights carry theirs. `show_values: all`
+writes every column's value of every series, beside a line too (the week's rain and sunshine under its temperature).
+It writes them all or none: where one value would cross another, stand on the column above it or leave the chart, the
+chart writes the values as it would without the option (a phone's next 24 hours have no room for 24 values).
+`show_values: none` writes only the lowest and highest a series marks with its own `highlight`.
+
 ### Tap
 
 A tap or hold on the head opens the first entity's details, as does the more button. Choose either or both options

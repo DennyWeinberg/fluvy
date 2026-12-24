@@ -3434,6 +3434,8 @@
     "editor.history_all": "Verlauf aller Entitäten öffnen",
     "editor.legend_actions": "Details über die Legende öffnen",
     "editor.day_marks": "Mitternacht und Wochenenden markieren",
+    "editor.show_values": "Werte über den Säulen",
+    "editor.show_values_helper": "Alle: der Wert jeder Säule, wenn alle Platz haben (sonst wie Automatisch). Keine: nur der niedrigste und höchste Wert, den eine Reihe markiert",
     "title": "Diagramm",
     "today_tomorrow": "Heute und morgen",
     "cheapest": "Am günstigsten {window}",

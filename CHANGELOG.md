@@ -5,6 +5,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Chart option `show_values: all` writes every column's value, also beside lines and for several column
+  series (a weather chart's rain and sunshine under its temperature). The values are written all or none, never
+  some; `show_values: none` keeps only a series' own lowest and highest (#398).
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

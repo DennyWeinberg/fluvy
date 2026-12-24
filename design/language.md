@@ -2440,7 +2440,8 @@ dot.
 on their tick; under a scale the axis row starts where the plot does. The scale's ticks (11/500, secondary ink)
 right-aligned on one column 8 before the plot, each centred on its tick, the zero line the strong border. A bar's
 value centred over it: where the style lights some (a highlight, the MAX bar), over the lit ones alone; else over
-every bar where the slot holds 30, over none where it does not. The bubble centred on its x and kept
+every bar where the slot holds 30, over none where it does not. A card may ask for every bar's, all or none
+(`show_values: all`, § Columns and lines together), or for none but a series' lowest and highest (`none`). The bubble centred on its x and kept
 inside the plot's width — its tail moves, not the pill (the classic bubble leans 16 into the card's padding, as 1.0
 drew it).
 
@@ -2604,7 +2605,11 @@ drawings told), in every style.
   38 % into the card's (20 % for the period still running): solid, so a band behind them never shows through and a
   see-through card keeps them whole. The ones the style lights keep their ink (the soft style's highest, the step
   style's lowest and highest), and the column read is lit in its ink whatever the style quiets: it is the cursor, and
-  no line is drawn across the plot. No bar's value is written over every column: only over the ones a style lights.
+  no line is drawn across the plot. No bar's value is written over every column: only over the ones a style lights
+  — unless the card asks for every one (`show_values: all`), and then **all or none**: each value 12/500 in its
+  place over its column (under a hanging one), clear of every other by 2, off the column stacked over it and inside
+  the drawing, else the values as the style writes them (never some of them, which would read as the ones that
+  matter).
 - **The line** has no fill nor soft copy of the style's (a series' own `fill`, and `kind: area`, keep theirs). A smooth
   one is monotone (Steffen's slopes): through each point, flat where it turns, never past the two points a stretch
   joins, so it never bulges over a peak no column reaches; its points stand on the columns' middles. A line's band

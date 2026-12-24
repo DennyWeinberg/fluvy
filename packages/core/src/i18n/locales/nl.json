@@ -3434,6 +3434,8 @@
     "editor.history_all": "Geschiedenis van alle entiteiten openen",
     "editor.legend_actions": "Details openen via de legenda",
     "editor.day_marks": "Middernacht en weekenden markeren",
+    "editor.show_values": "Waarden boven de kolommen",
+    "editor.show_values_helper": "Alle: de waarde van elke kolom, als ze allemaal passen (anders als Automatisch). Geen: alleen de laagste en hoogste die een reeks markeert",
     "title": "Grafiek",
     "today_tomorrow": "Vandaag en morgen",
     "cheapest": "Goedkoopst {window}",

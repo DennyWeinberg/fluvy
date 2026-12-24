@@ -1605,6 +1605,8 @@
     "editor.history_all": "Åbn historik for alle entiteter",
     "editor.legend_actions": "Åbn detaljer fra signaturforklaringen",
     "editor.day_marks": "Markér midnat og weekender",
+    "editor.show_values": "Værdier over søjlerne",
+    "editor.show_values_helper": "Alle: hver søjles værdi, hvis der er plads til dem alle (ellers som Automatisk). Ingen: kun den laveste og højeste, en serie markerer",
     "title": "Graf",
     "today_tomorrow": "I dag og i morgen",
     "cheapest": "Billigste {window}",

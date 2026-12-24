@@ -3434,6 +3434,8 @@
     "editor.history_all": "Ouvrir l’historique de toutes les entités",
     "editor.legend_actions": "Ouvrir les détails depuis la légende",
     "editor.day_marks": "Marquer minuit et les week-ends",
+    "editor.show_values": "Valeurs au-dessus des colonnes",
+    "editor.show_values_helper": "Tous : la valeur de chaque colonne, si toutes ont la place (sinon comme Automatique). Aucun : seulement la plus basse et la plus haute qu’une série marque",
     "title": "Graphique",
     "today_tomorrow": "Aujourd’hui et demain",
     "cheapest": "Le moins cher {window}",

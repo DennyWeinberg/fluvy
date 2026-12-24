@@ -1605,6 +1605,8 @@
     "editor.history_all": "開啟所有實體的歷史記錄",
     "editor.legend_actions": "從圖例開啟詳細資料",
     "editor.day_marks": "標示午夜和週末",
+    "editor.show_values": "柱上數值",
+    "editor.show_values_helper": "全部：所有數值都放得下時顯示每根柱的數值（否則同自動）。無：僅顯示序列標示的最低和最高值",
     "title": "圖表",
     "today_tomorrow": "今天和明天",
     "cheapest": "最便宜 {window}",

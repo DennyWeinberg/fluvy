@@ -77,7 +77,7 @@ import {
 } from './data/sources.js';
 import { dayStart, DAY } from './data/span.js';
 import { chartDefaultsFor, chartSection, seriesColourField } from './engine/fields.js';
-import { resolveStyle } from './engine/index.js';
+import { isBars, resolveStyle } from './engine/index.js';
 
 /**
  * The Chart card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. Its
@@ -393,6 +393,7 @@ export const keys = configKeys<ChartCardConfig>()([
   'history_all',
   'legend_actions',
   'day_marks',
+  'show_values',
   'readouts',
   'highlight',
   'highlight_hours',
@@ -429,6 +430,7 @@ export const defaults: EditorDefaults = (config, hass) => {
     history_all: false,
     legend_actions: false,
     day_marks: false,
+    show_values: 'auto',
     readouts: false,
     highlight: defaultWindows(config['chart']),
     highlight_hours: 1,
@@ -452,12 +454,19 @@ export function getConfigForm(): LovelaceConfigForm {
   // a scale is drawn where a series of numbers is
   const numbers = (data: Readonly<Record<string, unknown>>): boolean =>
     seriesOf(data).some((item) => !isStates(item));
+  // values are written over columns: a series drawn in them, or every series of numbers in a style of bars
+  const columned = (data: Readonly<Record<string, unknown>>): boolean =>
+    seriesOf(data).some((item) => item.kind === 'columns') ||
+    (numbers(data) &&
+      isBars(resolveStyle(data['chart'] as ChartPreset | undefined, {}, CHART_CAPS).preset));
   const helper: FormHelper = (schema, localize, data) =>
     schema.name === 'span'
       ? s(editorLanguage(), 'editor.span_helper')
-      : schema.name === 'y_min'
-        ? s(editorLanguage(), 'editor.ends_helper')
-        : collectionHelper(schema, localize, data);
+      : schema.name === 'show_values'
+        ? s(editorLanguage(), 'editor.show_values_helper')
+        : schema.name === 'y_min'
+          ? s(editorLanguage(), 'editor.ends_helper')
+          : collectionHelper(schema, localize, data);
   // the Chart section is the engine's, but for the highlight: this card marks its windows with it, in every style;
   // and the scale's ends after it (#298), side by side
   const section = chartSection(CHART_CAPS, capsIn);
@@ -493,6 +502,7 @@ export function getConfigForm(): LovelaceConfigForm {
           (data) => own(data) && String(data['span']).startsWith('next'),
           boolField('day_marks'),
         ),
+        onlyWhen(columned, selectField('show_values', ['auto', 'all', 'none'])),
         onlyWhen(reads, boolField('readouts')),
         fieldRow(
           onlyWhen(
@@ -522,6 +532,7 @@ export function getConfigForm(): LovelaceConfigForm {
         'history_all',
         'legend_actions',
         'day_marks',
+        'show_values',
         'show_head',
         'readouts',
       ),

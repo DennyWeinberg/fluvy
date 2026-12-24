@@ -756,6 +756,8 @@
     "editor.history_all": "Otvoriť históriu všetkých entít",
     "editor.legend_actions": "Otvoriť podrobnosti z legendy",
     "editor.day_marks": "Vyznačiť polnoc a víkendy",
+    "editor.show_values": "Hodnoty nad stĺpcami",
+    "editor.show_values_helper": "Všetko: hodnota každého stĺpca, ak sa všetky zmestia (inak ako Automaticky). Žiadne: iba najnižšia a najvyššia, ktoré rad označí",
     "title": "Graf",
     "today_tomorrow": "Dnes a zajtra",
     "cheapest": "Najlacnejšie {window}",

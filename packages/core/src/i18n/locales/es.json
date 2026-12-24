@@ -3434,6 +3434,8 @@
     "editor.history_all": "Abrir el historial de todas las entidades",
     "editor.legend_actions": "Abrir detalles desde la leyenda",
     "editor.day_marks": "Marcar medianoche y fines de semana",
+    "editor.show_values": "Valores sobre las columnas",
+    "editor.show_values_helper": "Todos: el valor de cada columna, si todos caben (si no, como Automático). Nada: solo el más bajo y el más alto que marca una serie",
     "title": "Gráfico",
     "today_tomorrow": "Hoy y mañana",
     "cheapest": "Más barato {window}",

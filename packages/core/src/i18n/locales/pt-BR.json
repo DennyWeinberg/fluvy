@@ -3434,6 +3434,8 @@
     "editor.history_all": "Abrir histórico de todas as entidades",
     "editor.legend_actions": "Abrir detalhes pela legenda",
     "editor.day_marks": "Marcar meia-noite e fins de semana",
+    "editor.show_values": "Valores sobre as colunas",
+    "editor.show_values_helper": "Todos: o valor de cada coluna, se todos couberem (senão, como Automático). Nenhum: só o menor e o maior que uma série marca",
     "title": "Gráfico",
     "today_tomorrow": "Hoje e amanhã",
     "cheapest": "Mais barato {window}",

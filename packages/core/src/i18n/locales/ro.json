@@ -1650,6 +1650,8 @@
     "editor.history_all": "Deschide istoricul tuturor entităților",
     "editor.legend_actions": "Deschide detaliile din legendă",
     "editor.day_marks": "Marchează miezul nopții și weekendurile",
+    "editor.show_values": "Valori deasupra coloanelor",
+    "editor.show_values_helper": "Toate: valoarea fiecărei coloane, dacă toate au loc (altfel ca Automat). Niciunul: doar cea mai mică și cea mai mare pe care o marchează o serie",
     "title": "Grafic",
     "today_tomorrow": "Azi și mâine",
     "cheapest": "Cele mai ieftine {window}",

@@ -737,6 +737,8 @@
     "editor.history_all": "打开所有实体的历史记录",
     "editor.legend_actions": "从图例打开详情",
     "editor.day_marks": "标记午夜和周末",
+    "editor.show_values": "柱上数值",
+    "editor.show_values_helper": "全部：所有数值都放得下时显示每根柱的数值（否则同自动）。无：仅显示序列标记的最低和最高值",
     "title": "图表",
     "today_tomorrow": "今天和明天",
     "cheapest": "{window} 最便宜",

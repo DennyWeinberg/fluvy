@@ -1354,6 +1354,31 @@ describe('a weather’s forecast', () => {
     expect(root(card).querySelectorAll('button.fc-legend__open')).toHaveLength(2);
     expect(root(card).textContent).toContain('Next 7 days');
   });
+  it('writes every day’s value over its column under a line where asked, all or none', async () => {
+    const week = (more: Partial<ChartCardConfig> = {}, width = 360) =>
+      draw(
+        {
+          series: [{ entity: 'weather.home', kind: 'columns' }, 'sensor.temperature'],
+          span: 'next7d',
+          ...more,
+        },
+        house(),
+        width,
+      );
+    // as before: a line over the columns, so no column says its value
+    expect(texts(await week(), '.fc-value')).toEqual([]);
+    expect(texts(await week({ show_values: 'auto' }), '.fc-value')).toEqual([]);
+    const all = texts(await week({ show_values: 'all' }), '.fc-value');
+    expect(all).toHaveLength(7);
+    expect(all[0]).toBe('15.0');
+    // half a section has no room for seven: none rather than some
+    expect(texts(await week({ show_values: 'all' }, 152), '.fc-value')).toEqual([]);
+    // a lone series of columns writes its values; none takes them away
+    const lone = { series: [{ entity: 'weather.home', kind: 'columns' as const }], span: 'next7d' };
+    expect(texts(await draw(lone, house()), '.fc-value')).toHaveLength(7);
+    expect(texts(await draw({ ...lone, show_values: 'none' }, house()), '.fc-value')).toEqual([]);
+  });
+
   it('is subscribed by the hour and drawn as what is to come', async () => {
     const asked: Asked = { messages: [], subscriptions: [] };
     const card = await draw(
@@ -1448,6 +1473,23 @@ describe('the Chart card’s editor', () => {
     expect(steps({ series: ['sensor.temperature'], chart: 'bars' })).toEqual([]);
     // the house's window where the card names none
     expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['span']).toBe('12h');
+  });
+
+  it('offers the values over the columns only where columns are drawn, automatic where none is written', () => {
+    const offered = (config: Record<string, unknown>) =>
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
+        '"name":"show_values"',
+      );
+    expect(offered({ series: ['sensor.temperature'] })).toBe(false);
+    expect(
+      offered({ series: [{ entity: 'weather.home', kind: 'columns' }, 'sensor.cellar'] }),
+    ).toBe(true);
+    expect(offered({ series: ['sensor.temperature'], chart: 'bars' })).toBe(true);
+    expect(offered({ series: [{ entity: 'switch.fan', kind: 'states' }], chart: 'bars' })).toBe(
+      false,
+    );
+    expect(chartEditor.keys).toContain('show_values');
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['show_values']).toBe('auto');
   });
 
   it('offers the legend only where one is drawn: several series on the full card', () => {

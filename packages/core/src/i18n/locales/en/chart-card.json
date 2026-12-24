@@ -5,6 +5,8 @@
     "editor.history_all": "Open history for all entities",
     "editor.legend_actions": "Open details from the legend",
     "editor.day_marks": "Mark midnight and weekends",
+    "editor.show_values": "Values over the columns",
+    "editor.show_values_helper": "All: every column’s value, where they all have room (else as Automatic). None: only the lowest and highest a series marks",
     "title": "Chart",
     "today_tomorrow": "Today and tomorrow",
     "cheapest": "Cheapest {window}",

@@ -3434,6 +3434,8 @@
     "editor.history_all": "Tüm varlıkların geçmişini aç",
     "editor.legend_actions": "Açıklamalardan ayrıntıları aç",
     "editor.day_marks": "Gece yarısını ve hafta sonlarını işaretle",
+    "editor.show_values": "Sütunların üzerindeki değerler",
+    "editor.show_values_helper": "Tümü: hepsine yer varsa her sütunun değeri (yoksa Otomatik gibi). Yok: yalnızca bir serinin işaretlediği en düşük ve en yüksek",
     "title": "Grafik",
     "today_tomorrow": "Bugün ve yarın",
     "cheapest": "En ucuz {window}",

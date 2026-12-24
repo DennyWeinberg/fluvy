@@ -101,6 +101,18 @@ export interface ChartSpec {
   readonly measure?: (text: string) => number;
   /** A bar's value over it, where the style writes one: in its series' unit. */
   readonly value?: (value: number, series: number) => string;
+  /**
+   * Which bars have their value written over them (`value`): as the style writes them (`auto`, the default: a lone
+   * series' every bar where a slot holds 30 and no line stands over it, else the lit ones), every bar of every series
+   * (`all`: all or none — where one would not have its room, as `auto`), or none but the lowest and highest a series
+   * asks for (`none`).
+   */
+  readonly showValues?: 'auto' | 'all' | 'none';
+  /**
+   * A value's width over its bar as the card's ruler measures it, at its face (12/500; 12/600 lit): what `all` holds
+   * the values apart by. None (or 0, not laid out yet): `measure`'s at the ticks' 11, scaled to 12, else an estimate.
+   */
+  readonly measureValue?: (text: string, lit: boolean) => number;
   /** The word on the highest bar's line ("MAX"), where the style draws one. */
   readonly maxWord?: string;
   /**
@@ -663,11 +675,71 @@ function barsBody(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTem
   })}`;
 }
 
+/** A value's line over its bar (12/500): from 10 over its baseline to 2 under it (a comma's tail), 2 kept clear around. */
+const VALUE_ASCENT = 10;
+const VALUE_DESCENT = 2;
+const VALUE_PAD = 2;
+
+/** A box on the drawing: its left and right, its top and bottom. */
+interface Box {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+const overlaps = (a: Box, b: Box): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** Where a bar's value stands: centred over it, 6 above it (14 under a hanging one, to its baseline). */
+const valueAt = (c: Column): { readonly x: number; readonly y: number } => ({
+  x: c.x + c.width / 2,
+  y: c.sign > 0 ? c.y - 6 : c.y + c.height + 14,
+});
+
+/**
+ * Whether every value written over its bar has its room (`showValues: all`): each line inside the drawing, clear of
+ * every other by 2, and off the bars of its own stack (a stacked part's value would stand on the part over it); a
+ * neighbour's lane beside it may be crossed. All or none: never some of them, which would read as the ones that matter.
+ */
+export function valuesFit(
+  frame: Pick<ChartFrame, 'width' | 'height'>,
+  labels: ReadonlyArray<{ readonly column: Column; readonly width: number }>,
+  drawn: readonly Column[],
+): boolean {
+  const boxes = labels.map(({ column, width }): Box => {
+    const { x, y: baseline } = valueAt(column);
+    return {
+      left: x - width / 2 - VALUE_PAD,
+      right: x + width / 2 + VALUE_PAD,
+      top: baseline - VALUE_ASCENT - VALUE_PAD,
+      bottom: baseline + VALUE_DESCENT + VALUE_PAD,
+    };
+  });
+  return boxes.every((box, i) => {
+    const own = (labels[i] as (typeof labels)[number]).column;
+    const inside =
+      box.left + VALUE_PAD >= 0 &&
+      box.right - VALUE_PAD <= frame.width &&
+      box.top + VALUE_PAD >= 0 &&
+      box.bottom - VALUE_PAD <= frame.height;
+    const clear = boxes.every((other, k) => k === i || !overlaps(box, other));
+    const offStack = drawn.every(
+      (c) =>
+        c === own ||
+        c.slot !== own.slot ||
+        c.x !== own.x ||
+        !overlaps(box, { left: c.x, right: c.x + c.width, top: c.y, bottom: c.y + c.height }),
+    );
+    return inside && clear && offStack;
+  });
+}
+
 /**
  * What is written over bars, outside the clip: the highest bar's dashed line and its word (the soft style), and a
  * bar's value centred over it (under a hanging one) — a lone series' every bar where a slot holds it and no line
  * stands over it, else its lit ones; of several, those of a series that asks for its lowest and highest (#264), each
- * lit one its point's figure.
+ * lit one its point's figure. The card may ask for every bar's (`showValues: all`, where all have their room) or for
+ * none but a series' lowest and highest (`none`).
  */
 function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTemplateResult {
   const { style, frame } = spec;
@@ -683,12 +755,29 @@ function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTe
   const maxY =
     style.bars === 'max' && maxAt >= 0 ? yOf(first[maxAt] as number, scale, laid.box) : null;
   const lone = spec.series.length === 1;
+  const asked = spec.showValues ?? 'auto';
   const shown = (c: Column): boolean => {
     const on = lit(c.slot, c.series);
     if (spec.series[c.series]?.highlight) return on === true;
+    if (asked === 'none') return false;
     return lone && (on ?? (laid.slot >= 30 && !spec.combined));
   };
   const value = spec.value;
+  // every bar's value where each has its room (measured in its face, the lit ones bolder; a ruler that could not lay
+  // it out yet says 0), else as the style writes
+  const widthOf = (text: string, bold: boolean): number =>
+    spec.measureValue?.(text, bold) || ((spec.measure?.(text) ?? 0) * 12) / 11 || text.length * 7.5;
+  const every =
+    value && asked === 'all'
+      ? drawn.map((column) => ({
+          column,
+          width: widthOf(
+            value(figure(column), column.series),
+            lit(column.slot, column.series) === true,
+          ),
+        }))
+      : [];
+  const written = every.length && valuesFit(frame, every, drawn) ? drawn : drawn.filter(shown);
   return svg`${
     maxY === null
       ? nothing
@@ -699,12 +788,10 @@ function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTe
         }`
   }${
     value
-      ? drawn
-          .filter(shown)
-          .map(
-            (c) =>
-              svg`<text class="fc-value ${lit(c.slot, c.series) ? 'is-lit' : ''}" x=${px(c.x + c.width / 2)} y=${px(c.sign > 0 ? c.y - 6 : c.y + c.height + 14)} text-anchor="middle">${value(figure(c), c.series)}</text>`,
-          )
+      ? written.map(
+          (c) =>
+            svg`<text class="fc-value ${lit(c.slot, c.series) ? 'is-lit' : ''}" x=${px(valueAt(c).x)} y=${px(valueAt(c).y)} text-anchor="middle">${value(figure(c), c.series)}</text>`,
+        )
       : nothing
   }`;
 }

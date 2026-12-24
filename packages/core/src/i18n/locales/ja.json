@@ -3434,6 +3434,8 @@
     "editor.history_all": "すべてのエンティティの履歴を開く",
     "editor.legend_actions": "凡例から詳細を開く",
     "editor.day_marks": "午前0時と週末を強調",
+    "editor.show_values": "棒の上の値",
+    "editor.show_values_helper": "すべて：すべてが収まる場合は各棒の値（収まらない場合は自動と同じ）。なし：系列が示す最小値と最大値のみ",
     "title": "グラフ",
     "today_tomorrow": "今日と明日",
     "cheapest": "最安{window}",

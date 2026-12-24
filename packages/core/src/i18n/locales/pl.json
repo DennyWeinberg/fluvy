@@ -946,6 +946,8 @@
     "editor.history_all": "Otwórz historię wszystkich encji",
     "editor.legend_actions": "Otwieraj szczegóły z legendy",
     "editor.day_marks": "Zaznacz północ i weekendy",
+    "editor.show_values": "Wartości nad słupkami",
+    "editor.show_values_helper": "Wszystkie: wartość każdego słupka, jeśli wszystkie się mieszczą (inaczej jak Automatycznie). Brak: tylko najniższa i najwyższa, które zaznacza seria",
     "title": "Wykres",
     "today_tomorrow": "Dziś i jutro",
     "cheapest": "Najtańsze {window}",

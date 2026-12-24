@@ -3434,6 +3434,8 @@
     "editor.history_all": "Apri la cronologia di tutte le entità",
     "editor.legend_actions": "Apri i dettagli dalla legenda",
     "editor.day_marks": "Evidenzia mezzanotte e fine settimana",
+    "editor.show_values": "Valori sopra le colonne",
+    "editor.show_values_helper": "Tutti: il valore di ogni colonna, se c’è spazio per tutti (altrimenti come Automatico). Nessuno: solo il più basso e il più alto che una serie segna",
     "title": "Grafico",
     "today_tomorrow": "Oggi e domani",
     "cheapest": "Più conveniente {window}",

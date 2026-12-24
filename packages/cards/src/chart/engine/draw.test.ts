@@ -908,6 +908,143 @@ describe('a series’ own thresholds and points (#264)', () => {
   });
 });
 
+describe('every column’s value, where the card asks (showValues)', () => {
+  const written = (drawing: HTMLElement): string[] =>
+    [...drawing.querySelectorAll('.fc-value')].map((t) => t.textContent ?? '');
+  // a week's rain and sunshine side by side, each on a scale of its own, under the lines the card draws over them
+  const week = (more: Partial<ChartSpec> = {}): ChartSpec =>
+    spec('soft', {
+      kind: 'bars',
+      combined: true,
+      series: [
+        { values: [2, 0.5, 4, 1], unit: 'mm' },
+        { values: [3, 6, 1, 5], unit: 'h' },
+      ],
+      value: String,
+      ...more,
+    });
+
+  it('writes none beside lines or of several series by default, as before', () => {
+    expect(written(host(drawChart(week())))).toEqual([]);
+    expect(written(host(drawChart(week({ showValues: 'auto' }))))).toEqual([]);
+  });
+
+  it('writes every column of every series beside lines where all have room, each centred over its own', () => {
+    const drawing = host(drawChart(week({ showValues: 'all' })));
+    expect(written(drawing)).toEqual(['2', '3', '0.5', '6', '4', '1', '1', '5']);
+    const bars = [...drawing.querySelectorAll('.fc-bar')];
+    [...drawing.querySelectorAll('.fc-value')].forEach((text, i) => {
+      const d = bars[i]?.getAttribute('d') ?? '';
+      // the path starts at the bar's left edge; its value stands over its middle
+      const left = Number(/^M([\d.]+),/.exec(d)?.[1]);
+      expect(Number(text.getAttribute('x'))).toBeGreaterThan(left);
+    });
+  });
+
+  it('writes them all or none: where two would cross, the values are the style’s (the soft style’s highest)', () => {
+    const many = Array.from({ length: 24 }, (_unused, i) => 10 + (i % 5));
+    const lone = spec('soft', { kind: 'bars', series: [{ values: many }], value: String });
+    expect(written(host(drawChart({ ...lone, showValues: 'all' })))).toEqual(
+      written(host(drawChart(lone))),
+    );
+    expect(written(host(drawChart(lone)))).toEqual(['14']);
+    // two lanes of the same heights, their values wider than a lane: they would cross
+    const twins = spec('bars', {
+      kind: 'bars',
+      series: [
+        { values: [12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5] },
+        { values: [12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5] },
+      ],
+      value: String,
+      showValues: 'all',
+    });
+    expect(written(host(drawChart(twins)))).toEqual([]);
+  });
+
+  it('holds them apart by the card’s measure of the value’s face, the lit ones in theirs', () => {
+    const asked: Array<[string, boolean]> = [];
+    const fits = host(
+      drawChart(
+        week({
+          showValues: 'all',
+          series: [
+            { values: [2, 0.5, 4, 1], unit: 'mm', highlight: 'max' },
+            { values: [3, 6, 1, 5], unit: 'h' },
+          ],
+          measureValue: (text, lit) => {
+            asked.push([text, lit]);
+            return 10;
+          },
+        }),
+      ),
+    );
+    expect(written(fits)).toHaveLength(8);
+    expect(asked).toContainEqual(['4', true]);
+    expect(asked).toContainEqual(['2', false]);
+    expect(fits.querySelector('.fc-value.is-lit')?.textContent).toBe('4');
+    // a face too wide for the slots: only what the series asks for itself
+    const wide = host(
+      drawChart(
+        week({
+          showValues: 'all',
+          series: [
+            { values: [2, 0.5, 4, 1], unit: 'mm', highlight: 'max' },
+            { values: [3, 6, 1, 5], unit: 'h' },
+          ],
+          measureValue: () => 90,
+        }),
+      ),
+    );
+    expect(written(wide)).toEqual(['4']);
+  });
+
+  it('never writes a stacked part’s value on the part over it, nor one the drawing would cut', () => {
+    const stacked = spec('columns', {
+      kind: 'bars',
+      series: [{ values: [4, 5] }, { values: [4, 3] }],
+      value: String,
+      showValues: 'all',
+    });
+    expect(written(host(drawChart(stacked)))).toEqual([]);
+    // a column to the plot's top under a headroom of 12: its value would stand over the drawing
+    const tight = spec('bars', {
+      kind: 'bars',
+      frame: { ...frame, headroom: 12 },
+      series: [{ values: [2, 4] }, { values: [1, 3] }],
+      scale: { min: 0, max: 4 },
+      value: String,
+      showValues: 'all',
+    });
+    expect(written(host(drawChart(tight)))).toEqual([]);
+    expect(written(host(drawChart({ ...tight, frame })))).toEqual(['2', '1', '4', '3']);
+  });
+
+  it('writes a hanging column’s value under it, where the drawing holds it', () => {
+    const hanging = spec('bars', {
+      kind: 'bars',
+      series: [{ values: [2, -2] }, { values: [1, 1] }],
+      bounds: { min: -4 },
+      value: String,
+      showValues: 'all',
+    });
+    const texts = [...host(drawChart(hanging)).querySelectorAll('.fc-value')];
+    expect(texts.map((t) => t.textContent)).toEqual(['2', '1', '1', '-2']);
+    // under the zero line: lower than every value over a rising column
+    const y = texts.map((t) => Number(t.getAttribute('y')));
+    expect(y[3]).toBeGreaterThan(Math.max(...(y.slice(0, 3) as number[])));
+    // one hanging to the plot's floor would be written under the drawing: none are
+    expect(written(host(drawChart({ ...hanging, bounds: {} })))).toEqual([]);
+  });
+
+  it('writes none but a series’ own lowest and highest with none', () => {
+    const lone = spec('bars', { kind: 'bars', series: [{ values: [1, 2, 3] }], value: String });
+    expect(written(host(drawChart(lone)))).toEqual(['1', '2', '3']);
+    expect(written(host(drawChart({ ...lone, showValues: 'none' })))).toEqual([]);
+    const marked = { ...lone, series: [{ values: [1, 2, 3], highlight: 'both' as const }] };
+    expect(written(host(drawChart({ ...marked, showValues: 'none' })))).toEqual(['1', '3']);
+  });
+});
+
 describe('the gauges, each one of Fluvy’s controls read-only', () => {
   const gauge = (preset: Parameters<typeof resolveGauge>[0], value: number | null = 62) =>
     host(
