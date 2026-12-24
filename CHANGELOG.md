@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- A chart of the days ahead (`span: next7d`) in a narrow column keeps today's name on the plot: a first or
+  last day's name wider than its column stands flush with the plot's end, where it hung past its edge.
+
 ### Added
 
 - A chart with a line over columns can write its scale for the line with `scale: line`: the line's unit
