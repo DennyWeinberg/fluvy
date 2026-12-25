@@ -326,6 +326,10 @@ column of several days is said by its days ("16–17 Sep"). With `collection_key
 `readouts: true` gives two series or more a readout each over the chart, in place of the legend, as the sensor card
 does for several sensors; where a column would cut a name, the legend's lines come back.
 
+A pointer on a legend entry (a finger held on it, or the focus on its button) brings its series forward: the other
+series — their lines, columns, marks and strips — and their entries fade until it leaves, so you can tell which line
+is which among similar colours. Nothing moves or changes size.
+
 `plot_height` sets the chart's height in the full and compact layouts (120 by default, 80 to 480): the card grows or
 shrinks with it. With [`stretch: true`](../customising.md#as-tall-as-its-row), in a sections view, the card is as tall
 as its row, or as the rows Home Assistant's Layout tab gives it, and its chart takes the room, never shorter than its

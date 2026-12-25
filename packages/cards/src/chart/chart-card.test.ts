@@ -3038,3 +3038,64 @@ describe('the head of a chart of several entities', () => {
     ).toEqual([]);
   });
 });
+
+describe('a series pointed at in the legend', () => {
+  /** A pointer onto the legend item of `name` (`on`), or off it again. */
+  async function point(card: Inner, name: string, on = true): Promise<void> {
+    const item = [...root(card).querySelectorAll('.fc-legend__item')].find(
+      (li) => li.querySelector('.fc-legend__name')?.textContent?.trim() === name,
+    );
+    expect(item).toBeDefined();
+    item?.dispatchEvent(new Event(on ? 'pointerenter' : 'pointerleave'));
+    await card.updateComplete;
+  }
+  const faded = (card: Inner, selector: string): number =>
+    root(card).querySelectorAll(`${selector}.fc-faded`).length;
+  const PRICES = [
+    { entity: 'sensor.nordpool', name: 'Price' },
+    { entity: 'sensor.nordpool_morning', name: 'Morning' },
+  ];
+
+  it('steps the others back, their lines, strips and legend items, until the pointer leaves', async () => {
+    const card = await draw({
+      series: [...PRICES, { entity: 'switch.charger', kind: 'states', name: 'Charger' }],
+      span: 'today+tomorrow',
+    });
+    expect(root(card).querySelectorAll('.ch-strip')).toHaveLength(1);
+    expect(faded(card, '.fc-chart g')).toBe(0);
+    expect(faded(card, '.fc-legend__item')).toBe(0);
+    await point(card, 'Morning');
+    expect(faded(card, '.fc-chart g')).toBe(1);
+    expect(faded(card, '.ch-strip')).toBe(1);
+    expect(
+      [...root(card).querySelectorAll('.fc-legend__item')].map((li) =>
+        li.classList.contains('fc-faded'),
+      ),
+    ).toEqual([true, false, true]);
+    // a pointer on the strip's own item brings the strip forward and steps both lines back
+    await point(card, 'Charger');
+    expect(faded(card, '.fc-chart g')).toBe(2);
+    expect(faded(card, '.ch-strip')).toBe(0);
+    await point(card, 'Charger', false);
+    expect(faded(card, '.fc-chart g')).toBe(0);
+    expect(faded(card, '.ch-strip')).toBe(0);
+    expect(faded(card, '.fc-legend__item')).toBe(0);
+  });
+
+  it('steps back the columns of the others, and a line’s knob leaves with it', async () => {
+    const columns = await draw({ chart: 'columns', series: PRICES, span: 'today+tomorrow' });
+    const bars = root(columns).querySelectorAll('.fc-bar').length;
+    await point(columns, 'Price');
+    const quiet = root(columns).querySelectorAll('.fc-faded .fc-bar').length;
+    expect(quiet).toBeGreaterThan(0);
+    expect(quiet).toBeLessThan(bars);
+
+    const soft = await draw({ chart: 'soft', series: PRICES, span: 'today+tomorrow' });
+    await readAt(soft, 0.25);
+    expect(root(soft).querySelectorAll('.fc-knob')).toHaveLength(2);
+    await point(soft, 'Morning');
+    expect(root(soft).querySelectorAll('.fc-knob')).toHaveLength(1);
+    await point(soft, 'Morning', false);
+    expect(root(soft).querySelectorAll('.fc-knob')).toHaveLength(2);
+  });
+});

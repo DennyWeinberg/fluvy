@@ -347,6 +347,15 @@ export const chartStyles = css`
   .fc-legend__value[data-ink] {
     color: var(--fv-ink);
   }
+  /* a series pointed at in the legend reads among the rest: the others step back, their items in the legend with
+     them, in the short fade both ways; a group's opacity, so what fades in inside it keeps its own */
+  .fc-chart :is(g, .fc-value),
+  .fc-legend__item {
+    transition: opacity var(--fv-fast) var(--fv-ease);
+  }
+  .fc-faded {
+    opacity: 0.3;
+  }
 
   /* ---------- a thing's states through time (states.ts): its stretches on the track's own fill ---------- */
   /* a stretch spent switched on: the accent itself, so a glance reads the day without looking twice */

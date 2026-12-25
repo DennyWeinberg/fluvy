@@ -626,6 +626,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         background: var(--fluvy-inset, var(--fluvy-page));
         animation: ch-reveal 900ms var(--fv-ease-out) both;
         animation-delay: calc(var(--fv-enter-delay, 0ms) + 120ms);
+        /* it steps back with its series while another is pointed at in the legend (\`fc-faded\`) */
+        transition: opacity var(--fv-fast) var(--fv-ease);
       }
       .ch-strips.is-still > .ch-strip {
         animation: none;
@@ -962,6 +964,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     answers_: { state: true },
     states_: { state: true },
     ghost_: { state: true },
+    pointed_: { state: true },
   };
 
   /** What each series' history or statistics answered, by its index: kept while a newer read is asked. */
@@ -970,6 +973,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
   declare states_: ReadonlyArray<Answer<readonly StateRow[]> | undefined>;
   /** What the first series' answered over the range a followed picker compares with. */
   declare ghost_: Answer | undefined;
+  /** The series whose legend item a pointer is on (its index), brought forward while the others step back; null: none. */
+  declare pointed_: number | null;
   /** What each series asked last, and when: asked again once the key moves or five minutes pass (the ghost's last). */
   private readonly reads: Array<{ key: string; at: number } | undefined> = [];
   /** Where the chart is read (a fraction of its width); null: at rest. */
@@ -983,6 +988,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     this.answers_ = [];
     this.states_ = [];
     this.ghost_ = undefined;
+    this.pointed_ = null;
   }
 
   /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
@@ -2560,7 +2566,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     let before = '';
     // a drawing: its stretches lie where their minutes do, off the grid
     return html`<div
-      class="ch-strip ${paint.className}"
+      class="ch-strip ${paint.className} ${this.fadedAt(strip.index) ? 'fc-faded' : ''}"
       data-measure="drawn"
       data-accent=${strip.accent ?? nothing}
       style=${paint.style ?? nothing}
@@ -2737,6 +2743,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         ...(d.thresholds ? { thresholds: d.thresholds.bands() } : {}),
         ...(highlight ? { highlight } : {}),
         ...(highlight && d.extremes ? { extremes: d.extremes } : {}),
+        ...(this.fadedAt(d.index) ? { faded: true } : {}),
       };
     };
     const common = {
@@ -3311,8 +3318,21 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
             ? {}
             : { tone: d.colour as Tone }),
         ...(values ? { value: figureText(d), ink: d.ink } : {}),
+        point: (on: boolean) => this.point(d.index, on),
+        ...(this.fadedAt(d.index) ? { faded: true } : {}),
       })),
     );
+  }
+
+  /** A pointer came onto a series' legend item (`on`) or left it: that series forward, or every one back as it was. */
+  private point(index: number, on: boolean): void {
+    if (on) this.pointed_ = index;
+    else if (this.pointed_ === index) this.pointed_ = null;
+  }
+
+  /** Whether a series steps back: another one is pointed at in the legend. */
+  private fadedAt(index: number): boolean {
+    return this.pointed_ !== null && this.pointed_ !== index;
   }
 
   /**

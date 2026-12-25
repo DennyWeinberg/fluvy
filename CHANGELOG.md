@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Point at a Chart card's legend entry to bring its series forward: the other lines, columns and strips fade
+  until the pointer leaves, so similar colours are told apart. Nothing moves or changes size.
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade

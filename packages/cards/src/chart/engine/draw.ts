@@ -474,10 +474,20 @@ const painted = (
   content: unknown,
   accent?: string,
   clip?: string,
-): SVGTemplateResult =>
-  svg`<g class=${paint.className || nothing} data-accent=${accent ?? nothing} style=${paint.style ?? nothing} clip-path=${clip ? `url(#${clip})` : nothing}>${content}</g>`;
+  faded?: boolean,
+): SVGTemplateResult => {
+  const className = `${paint.className}${faded ? ' fc-faded' : ''}`.trim();
+  return svg`<g class=${className || nothing} data-accent=${accent ?? nothing} style=${paint.style ?? nothing} clip-path=${clip ? `url(#${clip})` : nothing}>${content}</g>`;
+};
+/** A series' group, faint while another is pointed at in the legend (`ChartSeries.faded`). */
 const group = (spec: ChartSpec, index: number, content: unknown): SVGTemplateResult =>
-  painted(paintOf(spec, index), content, spec.series[index]?.accent);
+  painted(
+    paintOf(spec, index),
+    content,
+    spec.series[index]?.accent,
+    undefined,
+    spec.series[index]?.faded,
+  );
 
 /** The stretches of the scale that colour a series: its own (#264), else the chart's written in its unit. */
 const thresholdsOf = (spec: ChartSpec, index: number): readonly ThresholdBand[] => {
@@ -513,8 +523,12 @@ const thresholdAtY = (
 };
 
 /** A stretch's paint: its colour's, or the person's colour on its `data-accent`. */
-const bandPaint = (t: ThresholdBand, content: unknown, clip?: string): SVGTemplateResult =>
-  painted(seriesPaint(t.colour), content, t.accent, clip);
+const bandPaint = (
+  t: ThresholdBand,
+  content: unknown,
+  clip?: string,
+  faded?: boolean,
+): SVGTemplateResult => painted(seriesPaint(t.colour), content, t.accent, clip, faded);
 
 /**
  * A line again in each stretch's ink, clipped to it (`ThresholdBand`): where the readings cross an end the line
@@ -659,7 +673,9 @@ function barsBody(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTem
     const bar = svg`<path class="fc-bar ${hollow ? 'fc-bar--hollow' : on === false ? 'fc-bar--quiet' : on ? 'is-lit' : ''} ${soFar ? 'fc-bar--sofar' : ''} ${!hollow && c.slot === read ? 'is-read' : ''} ${c.sign < 0 ? 'fc-bar--hanging' : ''}" d=${c.d} fill=${gradient && !hollow ? `url(#${gradient})` : nothing} style=${`animation-delay:${c.slot * 18}ms`} />`;
     // a bar in a threshold's stretch wears its ink
     const over = thresholdAt(spec, c.series, c.value);
-    return over ? bandPaint(over, bar) : group(spec, c.series, bar);
+    return over
+      ? bandPaint(over, bar, undefined, spec.series[c.series]?.faded)
+      : group(spec, c.series, bar);
   })}`;
 }
 
@@ -692,18 +708,19 @@ function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTe
   return svg`${
     maxY === null
       ? nothing
-      : svg`<line class="fc-max" x1=${laid.left} y1=${px(maxY)} x2=${frame.width} y2=${px(maxY)} />${
+      : // the first series' highest: it steps back with that series (`ChartSeries.faded`)
+        svg`<g class=${spec.series[0]?.faded ? 'fc-faded' : nothing}><line class="fc-max" x1=${laid.left} y1=${px(maxY)} x2=${frame.width} y2=${px(maxY)} />${
           spec.maxWord
             ? svg`<text class="fc-max__word" x=${frame.width} y=${px(Math.max(10, maxY - 6))} text-anchor="end">${spec.maxWord}</text>`
             : nothing
-        }`
+        }</g>`
   }${
     value
       ? drawn
           .filter(shown)
           .map(
             (c) =>
-              svg`<text class="fc-value ${lit(c.slot, c.series) ? 'is-lit' : ''}" x=${px(c.x + c.width / 2)} y=${px(c.sign > 0 ? c.y - 6 : c.y + c.height + 14)} text-anchor="middle">${value(figure(c), c.series)}</text>`,
+              svg`<text class="fc-value ${lit(c.slot, c.series) ? 'is-lit' : ''} ${spec.series[c.series]?.faded ? 'fc-faded' : ''}" x=${px(c.x + c.width / 2)} y=${px(c.sign > 0 ? c.y - 6 : c.y + c.height + 14)} text-anchor="middle">${value(figure(c), c.series)}</text>`,
           )
       : nothing
   }`;
@@ -898,16 +915,19 @@ export function drawChart(spec: ChartSpec): TemplateResult {
       return dots;
     // a line's end in a threshold's stretch wears its ink, as the line there does
     const band = thresholdAtY(spec, laid, index, y);
-    if (style.end === 'knob')
-      knobs.push(
-        knob(
-          at,
-          y,
-          band ? seriesPaint(band.colour) : paintOf(spec, index),
-          band ? band.accent : spec.series[index]?.accent,
-        ),
-      );
-    else dots.push(band ? bandPaint(band, dot(at, y)) : dot(at, y));
+    // a knob is a box of the page over the drawing, out of its group's fade (and its own fade-in owns its opacity):
+    // a series that steps back leaves it out
+    if (style.end === 'knob') {
+      if (!spec.series[index]?.faded)
+        knobs.push(
+          knob(
+            at,
+            y,
+            band ? seriesPaint(band.colour) : paintOf(spec, index),
+            band ? band.accent : spec.series[index]?.accent,
+          ),
+        );
+    } else dots.push(band ? bandPaint(band, dot(at, y)) : dot(at, y));
     return dots;
   };
   // a series is one group: its body clipped to the plot, then its marks; the cursor lies under them — inside a lone
@@ -940,7 +960,7 @@ export function drawChart(spec: ChartSpec): TemplateResult {
           svg`${body === nothing ? nothing : clipped(body)}${several ? nothing : cursor}${marks}`,
         );
       });
-  if (knobAtNow && nowX !== null && nowY !== null)
+  if (knobAtNow && nowX !== null && nowY !== null && !spec.series[0]?.faded)
     knobs.push(knob(nowX, nowY, paintOf(spec, 0), spec.series[0]?.accent));
   return html`<svg
       class="fv-curve fc-chart ${style.preset === 'classic' ? '' : `fc-chart--${style.preset}`} ${style.animate ? '' : 'is-still'} ${spec.combined ? 'fc-combined ' : ''}${spec.className ?? ''}"

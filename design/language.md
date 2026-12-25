@@ -2578,6 +2578,10 @@ forecast. It is the engine's (§ Charts) in its house's style or its own.
   no bubble is drawn: the cursor and its mark on the line alone, the marked windows' pills where they were. Where the
   row has nothing to say the chart takes its room (200) and keeps the bubble's 44; without the head (`show_head:
   false`) the bubble reads the chart in its 44 above the plot, under a row of the pills alone too.
+- **Pointing at the legend.** A pointer on a legend item (a finger held on it, or the focus on its open button)
+  brings its series forward: every other series — its line and fill, its marks, its columns and their figures, its
+  strip — and its item step back to 30 % in the short fade, both ways; a knob, a box of the page out of the drawing's
+  groups, leaves. Nothing moves or is laid out again; the reading and the bubble are what they were.
 - **Compact** is the head, the chart and its axis; **the tile** the reading over a spark of every series. The scale's
   column folds where it would leave the plot under 120 (half a section).
 - **The axis of a calendar window** says the day of a midnight between its ends ("Thu 00:00 · Fri 00:00 · Sat

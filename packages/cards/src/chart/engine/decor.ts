@@ -148,17 +148,31 @@ export interface LegendItem {
   readonly value?: string;
   /** The value's ink past a threshold (#264): its band's, as a figure's words (`AccentSheet.ink`). */
   readonly ink?: string | undefined;
+  /**
+   * Told when a pointer comes onto the item and leaves it (a finger held on it), or the focus does (its open button's):
+   * the card brings its series forward. None: the item is only read.
+   */
+  readonly point?: (on: boolean) => void;
+  /** Another item is pointed at: this one steps back with its series (`fc-faded`). */
+  readonly faded?: boolean;
 }
 
-/** A legend under a chart of several series: a 12 px swatch (radius 3) and the name, 12/500, the value beside it. */
+/**
+ * A legend under a chart of several series: a 12 px swatch (radius 3) and the name, 12/500, the value beside it; an
+ * item that is told of a pointer (`point`) brings its series forward while one is on it.
+ */
 export const legend = (items: readonly LegendItem[]): TemplateResult =>
   html`<ul class="fc-legend${items.some((item) => item.open) ? ' is-interactive' : ''}">
     ${items.map(
       (item) =>
         html`<li
-          class="fc-legend__item ${item.tone ? `fv-tone--${item.tone}` : ''} ${item.paint?.className ?? ''}"
+          class="fc-legend__item ${item.tone ? `fv-tone--${item.tone}` : ''} ${item.paint?.className ?? ''} ${item.faded ? 'fc-faded' : ''}"
           data-accent=${item.accent ?? nothing}
           style=${item.paint?.style ?? nothing}
+          @pointerenter=${item.point ? () => item.point?.(true) : nothing}
+          @pointerleave=${item.point ? () => item.point?.(false) : nothing}
+          @focusin=${item.point ? () => item.point?.(true) : nothing}
+          @focusout=${item.point ? () => item.point?.(false) : nothing}
         >
           <i class="fc-legend__swatch"></i
           ><span class="fc-legend__name" data-name>${item.name}</span>${

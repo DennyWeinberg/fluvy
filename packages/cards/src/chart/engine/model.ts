@@ -64,6 +64,11 @@ export interface ChartSeries {
    */
   readonly highlight?: 'min' | 'max' | 'both';
   /**
+   * Another series is pointed at in the legend: this one steps back — its body and its marks faint (`fc-faded`), its
+   * knob gone — so the one pointed at reads among the rest.
+   */
+  readonly faded?: boolean;
+  /**
    * The lowest and the highest its readings reached across each of its values' slots or points, which a value's mean
    * averages away: its lowest and highest points' figures are theirs, each marked where its value is drawn.
    */
