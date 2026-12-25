@@ -236,12 +236,13 @@ const bars = frame(page, 'Bars · template').locator('fluvy-bars-card');
   const bars = await suite.sheet('bars');
   const card = frame(bars, HUMIDITY).locator('fluvy-bars-card');
   const count = () => bars.evaluate(() => window.fluvyMock.templates());
-  // each full Humidity card (three) asks a high and a line for each of its rooms, and its badge (11); the compact one
-  // no lines (6); the batteries' two limits that fail stay asked, as Home Assistant keeps listening
+  // each full Humidity card (four) asks a high and a line for each of its rooms, and its badge (11); the compact one
+  // no lines (6); the batteries' two limits that fail stay asked, as Home Assistant keeps listening; the own
+  // subtitle's template one more
   const open = await count();
   check(
     'bars: the sheet holds one subscription per template · row pair',
-    open === 41,
+    open === 53,
     String(open),
   );
   const set = async (id, state) => {
